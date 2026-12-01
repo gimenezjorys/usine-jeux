@@ -3,3 +3,15 @@ export { creerHorloge, avancer } from "./horloge.ts";
 export type { Horloge } from "./horloge.ts";
 export { creerHasard, tirer, entre } from "./hasard.ts";
 export type { Hasard } from "./hasard.ts";
+export { plancher, puissance, estFini, minimum, maximum } from "./nombres.ts";
+export { creerStock, quantite, ajouter, aAssez, retirer, encaisser } from "./ressources.ts";
+export type { Stock, Gain } from "./ressources.ts";
+export type { Equilibrage, FormuleCout, RessourceEquilibrage, ObjetEquilibrage, ZoneEquilibrage } from "./equilibrage.ts";
+export {
+  creerEtat, niveau, zoneOuverte, gainsParSeconde, collecter, geste, vendre, vendreTout,
+  coutAmelioration, ameliorer, prochaineZone, peutDebloquer, debloquer,
+} from "./boucle.ts";
+export type { Etat, Niveaux } from "./boucle.ts";
+export { calculerHorsLigne } from "./horsLigne.ts";
+export { VERSION_SAUVEGARDE, sauvegarder, migrer, charger } from "./sauvegarde.ts";
+export type { Sauvegarde, SauvegardeBrute } from "./sauvegarde.ts";

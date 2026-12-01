@@ -1,0 +1,23 @@
+{
+  "monnaie": "pieces",
+  "depart": [{ "ressource": "pieces", "quantite": 0 }],
+  "ressources": [
+    { "id": "bois", "prixVente": 1 },
+    { "id": "pierre", "prixVente": 4 }
+  ],
+  "objets": [
+    { "id": "hache", "zone": "foret", "ressource": "bois", "gainParSeconde": 0, "gainParGeste": 1,
+      "cout": { "base": 10, "facteur": 1.15, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 50 },
+    { "id": "scierie", "zone": "foret", "ressource": "bois", "gainParSeconde": 0.5, "gainParGeste": 0,
+      "cout": { "base": 25, "facteur": 1.2, "ajout": 0 }, "niveauDepart": 0, "niveauMax": 50 },
+    { "id": "pioche", "zone": "carriere", "ressource": "pierre", "gainParSeconde": 0, "gainParGeste": 1,
+      "cout": { "base": 60, "facteur": 1.15, "ajout": 5 }, "niveauDepart": 0, "niveauMax": 50 },
+    { "id": "foreuse", "zone": "carriere", "ressource": "pierre", "gainParSeconde": 0.4, "gainParGeste": 0,
+      "cout": { "base": 150, "facteur": 1.25, "ajout": 0 }, "niveauDepart": 0, "niveauMax": 50 }
+  ],
+  "zones": [
+    { "id": "foret", "cout": 0 },
+    { "id": "carriere", "cout": 300 }
+  ],
+  "horsLigne": { "dureeMaxSecondes": 7200, "part": 0.5 }
+}
