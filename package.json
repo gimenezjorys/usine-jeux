@@ -8,7 +8,9 @@
     "verifier": "npm run types && npm test && node outils/regles-coeur.ts"
   },
   "devDependencies": {
+    "@types/node": "22.19.1",
+    "phaser": "3.90.0",
     "typescript": "5.9.3",
-    "@types/node": "22.19.1"
+    "vite": "8.4.0"
   }
 }

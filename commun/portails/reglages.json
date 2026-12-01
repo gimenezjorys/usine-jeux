@@ -1,0 +1,10 @@
+{
+  "adresseSdkCrazyGames": "https://sdk.crazygames.com/crazygames-sdk-v3.js",
+  "intervallePubPause": 180,
+  "dureePubLocale": 2,
+  "zip": {
+    "portails": ["crazygames", "itch"],
+    "maxOctets": 20971520,
+    "maxFichiers": 1500
+  }
+}
