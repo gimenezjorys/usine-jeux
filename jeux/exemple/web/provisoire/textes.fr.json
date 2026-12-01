@@ -1,0 +1,8 @@
+{
+  "pieces": "{n} pièces",
+  "parSeconde": "{n} par seconde · niveau {niveau}",
+  "collecter": "Collecter",
+  "ameliorer": "Améliorer\n{cout} pièces",
+  "pubBonus": "▶ Pub\n+{n} pièces",
+  "gain": "+{n}"
+}

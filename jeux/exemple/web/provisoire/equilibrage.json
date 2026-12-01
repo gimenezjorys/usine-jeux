@@ -1,0 +1,10 @@
+{
+  "gainParGeste": 1,
+  "bonusGesteParNiveau": 1,
+  "gainParSecondeParNiveau": 0.5,
+  "coutBase": 10,
+  "facteurCout": 1.5,
+  "bonusPubSecondes": 60,
+  "bonusPubMinimum": 50,
+  "momentFortTousLes": 5
+}
