@@ -1,0 +1,7 @@
+{
+	"nomStore": "joueurs_v1",
+	"nomClassement": "record_v1",
+	"recompensesQuotidiennes": [50, 75, 100, 150, 200, 300, 500],
+	"produits": [],
+	"passes": []
+}
