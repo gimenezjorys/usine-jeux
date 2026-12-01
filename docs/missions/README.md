@@ -43,7 +43,7 @@ Ce qui a changé par rapport au pack de prompts de la fournée 2 : les prompts 1
 | Fait | Voie | Mission | En une phrase | Modèle · effort |
 |---|---|---|---|---|
 | [x] | Jorys B | [R1 : les règles pour des mineurs](recherche/R1-mineurs.md) | Qui peut ouvrir quel compte et toucher l'argent, sur chaque portail et sur Roblox, et comment le déclarer en France. | Opus 5.5 · élevé |
-| [ ] | Jorys B | [R2 : installer Roblox avec Claude](recherche/R2-installer-roblox.md) | Le guide d'installation de Roblox Studio, roblox-ts, Rojo et Claude, pas à pas. | Sonnet 5.5 · moyen |
+| [x] | Jorys B | [R2 : installer Roblox avec Claude](recherche/R2-installer-roblox.md) | Le guide d'installation de Roblox Studio, roblox-ts, Rojo et Claude, pas à pas. | Sonnet 5.5 · moyen |
 | [ ] | Romain | [R3 : le devlog de 30 jours](recherche/R3-devlog.md) | 30 vidéos courtes prêtes à tourner pour faire connaître l'équipe. | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [R4 : TypeScript et roblox-ts en accéléré](recherche/R4-apprendre-ts.md) | Un cours d'un week-end avec exercices corrigés, à partir du cœur de ce dépôt. | Sonnet 5.5 · moyen |
 
