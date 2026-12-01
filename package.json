@@ -1,0 +1,14 @@
+{
+  "name": "usine-jeux",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"commun/**/tests/*.test.ts\" \"jeux/**/tests/*.test.ts\"",
+    "types": "tsc --noEmit",
+    "verifier": "npm run types && npm test && node outils/regles-coeur.ts"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.19.1"
+  }
+}

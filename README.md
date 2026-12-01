@@ -1,0 +1,35 @@
+# Usine de jeux
+
+Le dépôt commun de Jorys, Romain et Paulin pour sortir un petit jeu toutes les 1 à 1,5 semaine : **web d'abord** (CrazyGames, itch.io, puis Poki et Playgama), **Roblox ensuite** pour les jeux qui marchent.
+
+Il remplace les trois dépôts prévus au départ (moule-jeux, sdk-portails, base-roblox-ts) : un seul dépôt, un seul cœur, des règles communes, moins de choses à relier.
+
+## Pour lancer une session
+
+Ouvre Claude Code sur ce dépôt et colle :
+`Je suis <Jorys A | Jorys B | Romain | Paulin>. Fais ma prochaine mission.`
+Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/README.md), et fait le reste.
+
+## La carte
+
+| Dossier | Ce qu'il contient |
+|---|---|
+| `CLAUDE.md` | Les règles pour tous les Claude (zones, fusion, autonomie, pubs) |
+| `docs/missions/` | Le tableau de bord et une mission par fichier (`socle/` : les outils communs ; `jeux/` : un jeu) |
+| `docs/idees/grille.md` | La grille pour choisir un jeu, et le top 5 |
+| `docs/regles-coeur.md` | Ce que le cœur a le droit d'utiliser, pour compiler en web et en Roblox |
+| `docs/publier-portails.md` | Envoyer un jeu sur CrazyGames et itch.io (partie Claude, partie humain) |
+| `docs/pieges.md` | Les erreurs déjà faites, à ne pas refaire |
+| `docs/tests/` | Comment tester un jeu et le format d'un rapport |
+| `journal/` | Une ligne par session et par personne ; `demandes.md` pour ce qu'on attend des autres |
+| `commun/coeur/` | Le cœur partagé en TypeScript pur (horloge, hasard, boucle collecter, améliorer, débloquer) |
+| `commun/web/`, `commun/portails/` | L'affichage web et les SDK des portails (mission U2) |
+| `commun/roblox/` | La base roblox-ts (mission U3) |
+| `jeux/<nom>/` | Un jeu : `fiche.md`, `equilibrage.json`, `textes.fr.json`, `textes.en.json`, `coeur/`, `web/`, `roblox/`, `promo/` |
+
+## Commandes
+
+- `npm run verifier` : vérifie les types et lance les tests du cœur (le même contrôle que GitHub).
+- `npm test` : les tests seulement.
+
+Les commandes du web (`dev`, `zip`) et de Roblox arrivent avec les missions U2 et U3.
