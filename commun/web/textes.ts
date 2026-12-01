@@ -19,8 +19,9 @@ export function choisirLangue(disponibles: readonly string[], preferees: readonl
 }
 
 export function creerTraducteur(langue: string, dictionnaire: Dictionnaire): Traducteur {
-  const format = new Intl.NumberFormat(langue, { maximumFractionDigits: 0 });
-  const nombre = (valeur: number): string => format.format(Math.floor(valeur));
+  // Arrondi vers le bas, avec une décimale sous 10 (« 0,5 par seconde ») : on n'affiche jamais plus qu'on a.
+  const format = new Intl.NumberFormat(langue, { maximumFractionDigits: 1 });
+  const nombre = (valeur: number): string => format.format(valeur < 10 ? Math.floor(valeur * 10) / 10 : Math.floor(valeur));
   return {
     langue,
     nombre,

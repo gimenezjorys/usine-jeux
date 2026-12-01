@@ -13,6 +13,7 @@ test("la langue du joueur est prise si le jeu l'a, sinon celle par défaut", () 
 test("t remplace les valeurs et garde une clé inconnue", () => {
   const textes = creerTraducteur("fr", { gain: "+{n} pièces" });
   assert.equal(textes.t("gain", { n: 1234.7 }), "+1 234 pièces");
+  assert.equal(textes.t("gain", { n: 0.56 }), "+0,5 pièces");
   assert.equal(textes.t("absente"), "absente");
 });
 
