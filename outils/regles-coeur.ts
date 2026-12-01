@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const interdits: Array<[string, string]> = [
-  ["Date.", "Date"], ["new Date", "Date"], ["Math.random", "Math.random"], ["performance.", "performance"],
+  ["Date.", "Date"], ["new Date", "Date"], ["Math.", "Math (absent de roblox-ts)"], ["typeof", "typeof (absent de roblox-ts)"], ["performance.", "performance"],
   ["setTimeout", "setTimeout"], ["setInterval", "setInterval"], ["console.", "console"],
   ["null", "null"], ["JSON.", "JSON"], ["window.", "window"], ["document.", "document"],
   ["localStorage", "localStorage"], ["RegExp", "expression régulière"], ["game:GetService", "service Roblox"],

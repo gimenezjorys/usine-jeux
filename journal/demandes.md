@@ -4,7 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
-- DEMANDE (de Jorys A, U3) : `commun/coeur/hasard.ts` ne compile pas en roblox-ts, `Math` n'y existe pas. Lignes 16 `t = Math.imul(t ^ (t >>> 15), t | 1);`, 17 `t ^= t + Math.imul(t ^ (t >>> 7), t | 61);` et 23 `return min + Math.floor(tirer(hasard) * (max - min + 1));`. Remplace le fichier par `commun/roblox/provisoire/hasard.ts` (mêmes tirages, testé), supprime ce provisoire, et n'utilise plus `Math` dans le cœur (ajoute-le à `outils/regles-coeur.ts` et à `docs/regles-coeur.md`).
+- rien pour l'instant.
 
 ## Pour Romain (le web)
 

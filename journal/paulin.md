@@ -8,3 +8,4 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-01 | U1 | Cœur partagé : stock, boucle (collecter, vendre, améliorer, débloquer), hors ligne, sauvegarde versionnée, exemple d'équilibrage, 28 tests dont 10 minutes simulées. `hasard.ts` sans `Math` : le cœur compile en roblox-ts. | Jorys relit la pull request (index.ts, regles-coeur.md). |
