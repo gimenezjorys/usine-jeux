@@ -1,6 +1,6 @@
 # Tatou creuse (Tatou Digs Deep) : la fiche du jeu n°1
 
-**Statut : proposée, attend le oui de Jorys.** Premier jeu du top 5 (« Creuser vers le bas », `docs/idees/grille.md`). Chiffres : `equilibrage.json`. Textes : `textes.fr.json`, `textes.en.json`.
+**Statut : validée par Jorys le 1er décembre 2026.** Premier jeu du top 5 (« Creuser vers le bas », `docs/idees/grille.md`). Chiffres : `equilibrage.json`. Textes : `textes.fr.json`, `textes.en.json`.
 
 ## En une phrase
 
