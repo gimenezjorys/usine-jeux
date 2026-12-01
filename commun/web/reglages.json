@@ -1,0 +1,8 @@
+{
+  "parent": "jeu",
+  "largeur": 1280,
+  "hauteur": 720,
+  "langueParDefaut": "en",
+  "intervalleSauvegarde": 10,
+  "police": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+}

@@ -3,9 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "vite",
+    "build": "tsc -p commun/web && vite build",
+    "zip": "node commun/web/zip.ts",
     "test": "node --test \"commun/**/tests/*.test.ts\" \"jeux/**/tests/*.test.ts\"",
     "types": "tsc --noEmit",
-    "verifier": "npm run types && npm test && node outils/regles-coeur.ts"
+    "verifier": "npm run types && npm test && node outils/regles-coeur.ts && npm run build"
   },
   "devDependencies": {
     "@types/node": "22.19.1",

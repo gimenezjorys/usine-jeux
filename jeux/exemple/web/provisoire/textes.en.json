@@ -1,0 +1,8 @@
+{
+  "pieces": "{n} coins",
+  "parSeconde": "{n} per second · level {niveau}",
+  "collecter": "Collect",
+  "ameliorer": "Upgrade\n{cout} coins",
+  "pubBonus": "▶ Ad\n+{n} coins",
+  "gain": "+{n}"
+}

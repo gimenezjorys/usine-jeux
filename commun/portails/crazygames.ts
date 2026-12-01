@@ -36,7 +36,9 @@ function chargerScript(adresse: string): Promise<void> {
   });
 }
 
-const appels: Record<Evenement, keyof SdkCrazyGames["game"]> = {
+type AppelJeu = "loadingStart" | "loadingStop" | "gameplayStart" | "gameplayStop" | "happytime";
+
+const appels: Record<Evenement, AppelJeu> = {
   chargementDebut: "loadingStart",
   chargementFin: "loadingStop",
   partieDebut: "gameplayStart",
@@ -50,8 +52,7 @@ export function piloteCrazyGames(adresseSdk: string): Pilote {
 
   function appeler(nom: Evenement): void {
     try {
-      const methode = sdk?.game[appels[nom]];
-      if (typeof methode === "function") methode.call(sdk?.game);
+      sdk?.game[appels[nom]]();
     } catch {
       // un événement perdu ne doit jamais arrêter le jeu
     }
