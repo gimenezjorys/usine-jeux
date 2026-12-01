@@ -21,6 +21,7 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 | `docs/publier-portails.md` | Envoyer un jeu sur CrazyGames et itch.io (partie Claude, partie humain) |
 | `docs/pieges.md` | Les erreurs déjà faites, à ne pas refaire |
 | `docs/tests/` | Comment tester un jeu et le format d'un rapport |
+| `docs/recherche/` | Les résultats des missions de recherche (R1 à R3) |
 | `journal/` | Une ligne par session et par personne ; `demandes.md` pour ce qu'on attend des autres |
 | `commun/coeur/` | Le cœur partagé en TypeScript pur (horloge, hasard, boucle collecter, améliorer, débloquer) |
 | `commun/web/`, `commun/portails/` | L'affichage web et les SDK des portails (mission U2) |
