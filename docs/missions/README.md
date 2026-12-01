@@ -34,7 +34,7 @@ Ce qui a changé par rapport au pack de prompts de la fournée 2 : les prompts 1
 |---|---|---|---|---|
 | [x] | Jorys B | Mise en place | Ce dépôt, ses règles, le cœur de départ et le contrôle GitHub. | — |
 | [x] | Paulin | [U1 : le cœur partagé](socle/U1-coeur.md) | La boucle « collecter, vendre, améliorer, débloquer » complète dans `commun/coeur/`, avec sauvegarde versionnée et tests. | Opus 5.5 · moyen |
-| [ ] | Romain | [U2 : le web et les portails](socle/U2-web-portails.md) | Vite + Phaser qui affichent un cœur, une interface Portail (CrazyGames, itch.io, local) avec les pubs, et `npm run zip`. | Opus 5.5 · élevé |
+| [x] | Romain | [U2 : le web et les portails](socle/U2-web-portails.md) | Vite + Phaser qui affichent un cœur, une interface Portail (CrazyGames, itch.io, local) avec les pubs, et `npm run zip`. | Opus 5.5 · élevé |
 | [x] | Jorys A | [U3 : la base Roblox](socle/U3-roblox.md) | Un projet roblox-ts + Rojo qui compile `commun/coeur/` tel quel et sauvegarde le joueur. | Opus 5.5 · élevé |
 | [ ] | Jorys B | [U4 : la fiche du premier jeu](socle/U4-premiere-fiche.md) | La fiche du jeu n°1 (le premier du top 5), notée avec la grille, et ses fichiers de données. | Sonnet 5.5 · moyen |
 

@@ -9,6 +9,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Romain (le web)
 
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
+- Reste U2 : quand la boucle du cœur (U1) est dans main, `jeux/exemple/web/scene.ts` appelle ses noms et `jeux/exemple/web/provisoire/` disparaît.
 
 ## Pour Jorys A (Roblox)
 
