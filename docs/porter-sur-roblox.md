@@ -35,14 +35,9 @@ Condition : le cœur respecte `docs/regles-coeur.md` (en particulier : pas de `M
 
 Un jeu Roblox vit dans `jeux/<nom>/roblox/` avec la même forme que `commun/roblox/` : son `tsconfig.json` ajoute à `rootDirs` les dossiers du cœur du jeu et de `commun/roblox/src`, et son `default.project.json` (Rojo) range chaque dossier compilé (`out/…`) à sa place. Un fichier importé (`.ts` ou `.json`) doit être dans un `rootDirs` et sous un `$path` de Rojo, sinon roblox-ts refuse de compiler.
 
-## Installation, pas à pas (une fois par ordinateur)
+## Installation (une fois par ordinateur)
 
-1. **Node.js** : sur [nodejs.org](https://nodejs.org), télécharge la version « LTS », installe-la en cliquant « Suivant » partout. Vérifie dans un terminal : `node -v` affiche un numéro.
-2. **Roblox Studio** : sur [create.roblox.com](https://create.roblox.com), connecte-toi, clique « Start Creating », installe Studio.
-3. **Rokit** (installe Rojo) : suis la page [github.com/rojo-rbx/rokit](https://github.com/rojo-rbx/rokit) (une ligne à coller dans le terminal), ferme et rouvre le terminal.
-4. **Rojo** : dans le dossier `commun/roblox` (ou `jeux/<nom>/roblox`), tape `rokit add rojo-rbx/rojo`. Vérifie : `rojo --version`.
-5. **Le plugin Rojo dans Studio** : tape `rojo plugin install`, puis redémarre Studio. Un bouton « Rojo » apparaît dans l'onglet « Plugins ».
-6. **roblox-ts** : dans le même dossier, tape `npm install`. Il s'installe dans le projet, rien de global.
+Suis [installer-roblox.md](installer-roblox.md). Rojo est épinglé dans `commun/roblox/rokit.toml` : dans ce dossier, `rokit install` puis `npm install`.
 
 ## Travailler (à chaque séance)
 
