@@ -1,0 +1,87 @@
+{
+  "titre": "Tatou creuse",
+  "accroche": "Creuse, vends, améliore : jusqu'où descendra Tatou ?",
+  "boutons": {
+    "jouer": "Jouer",
+    "remonter": "Remonter",
+    "redescendre": "Redescendre",
+    "vendre": "Tout vendre",
+    "ameliorer": "Améliorer",
+    "boutique": "Améliorations",
+    "fermer": "Fermer",
+    "dynamite": "Dynamite",
+    "briserDalle": "Briser la dalle ({prix} pièces)",
+    "ouvrirCoffre": "Ouvrir le coffre",
+    "langue": "English"
+  },
+  "affichage": {
+    "pieces": "{n} pièces",
+    "sac": "Sac : {n}/{max}",
+    "profondeur": "Profondeur : {n} m",
+    "record": "Record : {n} m",
+    "niveau": "Niveau {n}",
+    "niveauMax": "Niveau max",
+    "prix": "{n} pièces",
+    "charges": "{n}/{max}"
+  },
+  "couches": {
+    "prairie": "Prairie",
+    "argile": "Argile",
+    "roche": "Roche",
+    "cristal": "Cristal",
+    "magma": "Magma"
+  },
+  "ressources": {
+    "galet": "Galet",
+    "cuivre": "Cuivre",
+    "ambre": "Ambre",
+    "quartz": "Quartz",
+    "argent": "Argent",
+    "fossile": "Fossile",
+    "amethyste": "Améthyste",
+    "jade": "Jade",
+    "obsidienne": "Obsidienne",
+    "rubis": "Rubis",
+    "geode": "Géode",
+    "pepite": "Pépite géante"
+  },
+  "ameliorations": {
+    "griffes": { "nom": "Griffes", "description": "Creuse plus fort : +1 de force." },
+    "sac": { "nom": "Sac", "description": "+4 places pour tes minerais." },
+    "lampe": { "nom": "Lampe frontale", "description": "Plus de chances de trouver une pépite géante." },
+    "dynamite": { "nom": "Dynamite", "description": "+1 charge. Casse un carré de 3 x 3." },
+    "robot": { "nom": "Robot fouisseur", "description": "Gagne des pièces tout seul, même quand tu n'es pas là." }
+  },
+  "messages": {
+    "sacPlein": "Sac plein ! Remonte vendre.",
+    "tropDur": "Trop dur ! Améliore tes griffes.",
+    "dalle": "Une dalle bloque le passage. Brise-la pour ouvrir la couche {couche}.",
+    "coucheOuverte": "Couche {couche} ouverte !",
+    "pepite": "Une pépite géante !",
+    "vente": "+{n} pièces",
+    "pasAssez": "Il te manque {n} pièces.",
+    "plusDeDynamite": "Plus de dynamite. La prochaine arrive dans {n} s.",
+    "horsLigne": "Pendant ton absence, le robot a gagné {n} pièces.",
+    "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil."
+  },
+  "quotidien": {
+    "titre": "Coffre du jour",
+    "contenu": "{n} pièces",
+    "serie": "Série : {n} jour(s)",
+    "filon": "Filon du jour : le {ressource} se vend 2 fois plus cher !",
+    "revenir": "Reviens demain pour un nouveau coffre."
+  },
+  "pubs": {
+    "venteDouble": "Regarder une pub : vente x 2",
+    "dynamites": "Regarder une pub : +3 dynamites",
+    "merci": "Merci ! Ta récompense est là.",
+    "indisponible": "Aucune pub pour l'instant, réessaie plus tard."
+  },
+  "tutoriel": [
+    "Touche une case à côté de Tatou pour creuser.",
+    "Les minerais vont dans ton sac.",
+    "Sac plein ? Touche « Remonter » et vends tout au marchand.",
+    "Améliore tes griffes pour creuser plus vite.",
+    "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas."
+  ]
+}

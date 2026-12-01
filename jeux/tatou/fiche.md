@@ -1,0 +1,123 @@
+# Tatou creuse (Tatou Digs Deep) : la fiche du jeu n°1
+
+**Statut : proposée, attend le oui de Jorys.** Premier jeu du top 5 (« Creuser vers le bas », `docs/idees/grille.md`). Chiffres : `equilibrage.json`. Textes : `textes.fr.json`, `textes.en.json`.
+
+## En une phrase
+
+Tatou, un petit tatou mineur, creuse un puits de plus en plus profond, remonte vendre ses pierres, améliore ses griffes et brise la dalle qui ouvre la couche suivante.
+
+## Le personnage
+
+**Tatou** : un tatou orange et rond, carapace à bandes, casque jaune avec une lampe, de grandes griffes. Il se roule en boule quand il saute dans le puits. Personnage, nom et monde originaux. Dessiné en formes simples ou en SVG dans le code.
+
+## La boucle en 3 lignes
+
+1. **Creuser** : on touche une case à côté de Tatou (gauche, droite, dessous) ; chaque toucher lui retire autant de solidité que la force des griffes ; une case cassée lâche parfois un minerai, qui va dans le sac.
+2. **Vendre** : sac plein (ou bouton « Remonter »), Tatou remonte en rappel en 2 secondes, vend tout au marchand, puis redescend d'un toucher à sa profondeur.
+3. **Améliorer et débloquer** : les pièces achètent les améliorations ; au fond de chaque couche, une dalle impossible à creuser se brise en payant : la couche suivante est plus dure et plus riche.
+
+## Commandes
+
+Toucher ou clic sur la case voisine à creuser. Clavier : flèches ou Q, D, S (ZQSD) pour creuser, Z ou flèche haut pour remonter, Espace pour la dynamite. Paysage, jouable dès 844 x 390.
+
+## Les 10 objets et zones
+
+| # | Nom | Ce qu'il fait | Prix |
+|---|---|---|---|
+| 1 | Couche **Prairie** | Terre tendre (solidité 2), galets et cuivre | ouverte |
+| 2 | Couche **Argile** | Solidité 5, cuivre, ambre, fossiles | 150 pièces |
+| 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 200 |
+| 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 10 000 |
+| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 90 000 |
+| 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
+| 7 | **Sac** | 8 places, +4 par niveau | 25 × 1,25^niveau |
+| 8 | **Lampe frontale** | Chance de pépite géante : +0,2 point par niveau (1 % au départ) | 150 × 1,35^niveau |
+| 9 | **Dynamite** | Une charge par niveau ; casse un carré de 3 x 3 ; une charge revient toutes les 45 s | 200 × 1,5^niveau |
+| 10 | **Robot fouisseur** | 0,5 pièce par seconde et par niveau, même hors ligne (2 h au plus, à moitié) | 120 × 1,17^niveau |
+
+**Les minerais** (prix de vente en pièces) : galet 1, cuivre 3, ambre 8, quartz 15, argent 25, fossile 40, améthyste 45, jade 70, obsidienne 120, rubis 180, géode 200, et la **pépite géante** 300 (un minerai sur cent environ, dans toutes les couches).
+
+Une case trop dure (plus de 20 touchers) affiche « Trop dur ! Améliore tes griffes ». La dynamite casse les cases jusqu'à 10 fois la force des griffes, et triple la chance de pépite.
+
+## Le moment à filmer (15 secondes)
+
+Tatou, au fond de la Roche, lance une dynamite sur une veine qui brille. Boum, l'écran tremble, un carré de 3 x 3 vole en éclats, et une **pépite géante** plus grosse que lui jaillit en tournant. Il remonte en rappel, la pose sur le comptoir : « +300 » en grosses lettres dorées. Il paie la dalle : elle se fend, une lumière violette monte de la couche Cristal.
+
+## La miniature
+
+Paysage 16:9 (et une version carrée recadrée). Une coupe du sol en cinq bandes nettes : vert, ocre, gris, violet, rouge lave. Au milieu, Tatou, casque jaune et lampe allumée, griffes levées, serre une pépite dorée énorme qui brille (éclats autour). En haut à droite, le titre **TATOU DIGS DEEP** en grosses lettres blanches bordées de noir. Rien d'autre d'écrit. Faite à partir d'une vraie capture, retouchée en SVG.
+
+## 10 minutes de jeu en moyenne
+
+Simulation faite avec les chiffres de `equilibrage.json` (3 touchers par seconde, un joueur qui économise pour la couche suivante) :
+
+| Minute | Ce qui se passe |
+|---|---|
+| 0 à 1 | Premières cases, premiers galets, première vente, griffes niveau 2 |
+| 1 à 2 | Couche Argile ouverte ; premier fossile |
+| 2 à 5 | Sac et griffes améliorés, premier robot, souvent la première pépite géante |
+| 5 à 7 | Couche Roche ouverte (pub de pause à ce moment calme) |
+| 7 à 10 | Première dynamite améliorée ; le Cristal (10 000) est en vue mais pas encore payé |
+
+Après : Cristal vers 13 minutes, Magma vers 55 minutes de jeu, donc sur deux ou trois jours.
+
+## Revenir le lendemain
+
+- **Le robot travaille la nuit** : il rapporte hors ligne pendant 2 heures au plus, à moitié prix. Au retour : « Pendant ton absence, le robot a gagné … pièces ».
+- **Le coffre du jour** : 100 pièces × (numéro de la couche la plus profonde ouverte)², +10 % par jour de série, jusqu'à 7 jours.
+- **Le filon du jour** : chaque jour, un minerai des couches ouvertes se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même pour tout le monde).
+- Le Cristal à 10 000 pièces, presque atteint en 10 minutes.
+
+## Les pubs sur les portails
+
+Par le SDK du portail (`commun/portails/`), jamais ailleurs. itch.io : aucune pub.
+- **Récompensée** (choisie par le joueur) : « Vente × 2 » sur la prochaine vente (au plus toutes les 3 minutes) ; « +3 dynamites » quand il n'en reste plus.
+- **De pause** : quand une couche s'ouvre (le joueur regarde la dalle se briser), jamais pendant qu'il creuse.
+
+## Sur Roblox : ce qu'on vendrait
+
+Seulement si le jeu passe le test des portails. Achats honnêtes : prix affiché avant l'achat, **aucun tirage au hasard payant**, rien qui bloque la progression sans payer, achats donnés une seule fois (module `achats.ts` de U3). Le classement (profondeur record) reste gagnable sans rien payer.
+
+| Achat | Type | Prix | Comparaison réelle |
+|---|---|---|---|
+| Sac géant (capacité × 2) | Game Pass | 199 R$ | Sac infini de Mining Simulator 2 : 799 R$ ([earnaldo](https://earnaldo.com/blog/pickaxe-tycoon-vs-mining-simulator-2)) |
+| Vente à distance (vendre sans remonter) | Game Pass | 149 R$ | « Sell Anywhere » de Dig : 249 R$ ([beebom](https://beebom.com/dig-gamepasses)) |
+| Pièces × 2 | Game Pass | 249 R$ | « Double XP » de Dig : 249 R$ ; « 2x All Money » de Pickaxe Tycoon : 12 R$ |
+| Casque doré (cosmétique) | Game Pass | 99 R$ | Passes de Dig : de 99 à 499 R$ |
+| Caisse de 5 dynamites | Developer Product | 25 R$ | « Auto Loot » de Pickaxe Tycoon : 79 R$ |
+| Coffre du robot (2 heures de robot d'un coup) | Developer Product | 49 R$ | idem |
+
+## La note avec la grille
+
+| Critère | Note | Appuyée sur |
+|---|---|---|
+| Cash (× 2) | 7 | DIG : 56,5 millions de visites, record de 119 871 joueurs en même temps le 5 juillet 2025 ([Rolimons](https://www.rolimons.com/game/126244816328678)) ; passes de 99 à 499 R$ ([beebom](https://beebom.com/dig-gamepasses)). Mais Drill Digging Simulator, 121 millions de visites ([Rolimons](https://www.rolimons.com/game/125723653259639)), est retombé à 457 joueurs au plus en août 2026, gains estimés entre 9 et 84 dollars par jour ([RoVitals](https://rovitals.com/game/125723653259639)) : le genre rapporte, mais pas au niveau de Grow a Garden (22,3 millions de joueurs en même temps, [Wikipédia](https://en.wikipedia.org/wiki/Grow_a_Garden)). |
+| Rapidité | 8 | La boucle est celle du cœur commun (U1) ; en plus, une grille 2D, un tirage de butin et 4 améliorations. Jouable en 5 à 7 jours à deux. |
+| Viralité | 6 | La dynamite et la pépite géante se filment en 15 s ; mais un jeu de creusage se partage moins qu'un jeu de vol ou de mutation (Steal a Brainrot, Grow a Garden). |
+| Extensibilité | 9 | Une couche et deux minerais de plus par semaine = quelques lignes de `equilibrage.json` et de textes, sans toucher au code. |
+| Faible risque | 7 | Genre ancien et très présent (Motherload en 2004, Mr. Mine, Galactic Drill sur [CrazyGames](https://www.crazygames.com/game/galactic-drill), Obby: Dig Down en juillet 2026) : la mécanique est libre, nos noms et notre personnage sont à nous ; rien de trompeur, rien de violent. Risque : un marché encombré. |
+
+**Score = (2 × 7 + 8 + 6 + 9 + 7) / 6 = 7,3.** Note web (départage) : 7, la catégorie « Mining » de CrazyGames a ses succès (Mr. Mine, Galactic Drill).
+
+## Ce que le jeu n'a pas (pour rester en 5 à 7 jours)
+
+Pas de multijoueur, pas de chat, pas de compte, pas de carburant ni de vie, pas d'achat avec de l'argent réel sur le web. Toute idée en plus : une IDÉE dans `journal/demandes.md`.
+
+## Sauvegarde (version 1)
+
+Pièces, contenu du sac, niveaux des améliorations et du robot, couches ouvertes, profondeur actuelle et record, charges de dynamite, état des 15 rangées autour de Tatou (au-dessus, le puits est vidé), graine du monde, dernier jour du coffre et série, heure de la dernière sauvegarde (pour le robot hors ligne).
+
+## Contenu chaque semaine
+
+Semaine 2 : sous le Magma, la couche **Cœur de la Terre**, avec deux minerais. Semaine 3 : une nouvelle amélioration (pelle à vapeur). Semaine 4 : un événement du week-end (filon double). Chaque ajout : `equilibrage.json` et les deux fichiers de textes.
+
+## Chiffres du portail (rempli par Jorys B, 7 jours après la sortie)
+
+| Portail | Joueurs | Temps moyen | Retour le lendemain | Décision |
+|---|---|---|---|---|
+| CrazyGames | | | | |
+| itch.io | | | | |
+
+## En ligne
+
+(Liens et dates après la mission de sortie.)

@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-01 | U4 (Jorys B) | Jeu n°1 « Tatou creuse » : fiche notée 7,3 avec la grille, `equilibrage.json` calé par simulation, textes FR et EN, 3 missions et 4 lignes au tableau. | Jorys valide la fiche avant fusion. |
 | 2026-12-01 | R2 (Jorys B) | `docs/installer-roblox.md` : Studio, Git, Node, Rokit, Rojo, roblox-ts, VS Code, Claude Code et le serveur MCP intégré à Studio, travail à plusieurs, 10 tests et 10 erreurs ; Windows puis Mac. | Jorys A : ajouter `rokit.toml` et renvoyer l'installation de `porter-sur-roblox.md` vers ce guide (DEMANDE). |
 | 2026-12-01 | R1 (Jorys B) | `docs/recherche/mineurs.md` : tableau par plateforme avec sources, impôts en France, partage à trois, données des joueurs. Tout compte qui touche de l'argent est au nom d'un parent. | Un parent relit les points « à vérifier » avant de signer (âge exact CrazyGames, Poki, Playgama). |
 | 2026-12-01 | U3 (Jorys A) | Base roblox-ts + Rojo dans `commun/roblox/` : sauvegarde à verrou et migrations, récompense du jour, classement, achats idempotents ; guide `docs/porter-sur-roblox.md`. | Le cœur ne compile pas encore en roblox-ts (`Math`, DEMANDE à Paulin) : ensuite rendre l'étape CI bloquante. |
