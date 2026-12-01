@@ -1,0 +1,87 @@
+{
+  "titre": "Tatou Digs Deep",
+  "accroche": "Dig, sell, upgrade: how deep can Tatou go?",
+  "boutons": {
+    "jouer": "Play",
+    "remonter": "Go up",
+    "redescendre": "Go back down",
+    "vendre": "Sell all",
+    "ameliorer": "Upgrade",
+    "boutique": "Upgrades",
+    "fermer": "Close",
+    "dynamite": "Dynamite",
+    "briserDalle": "Break the slab ({prix} coins)",
+    "ouvrirCoffre": "Open the chest",
+    "langue": "Français"
+  },
+  "affichage": {
+    "pieces": "{n} coins",
+    "sac": "Bag: {n}/{max}",
+    "profondeur": "Depth: {n} m",
+    "record": "Best: {n} m",
+    "niveau": "Level {n}",
+    "niveauMax": "Max level",
+    "prix": "{n} coins",
+    "charges": "{n}/{max}"
+  },
+  "couches": {
+    "prairie": "Meadow",
+    "argile": "Clay",
+    "roche": "Rock",
+    "cristal": "Crystal",
+    "magma": "Magma"
+  },
+  "ressources": {
+    "galet": "Pebble",
+    "cuivre": "Copper",
+    "ambre": "Amber",
+    "quartz": "Quartz",
+    "argent": "Silver",
+    "fossile": "Fossil",
+    "amethyste": "Amethyst",
+    "jade": "Jade",
+    "obsidienne": "Obsidian",
+    "rubis": "Ruby",
+    "geode": "Geode",
+    "pepite": "Giant nugget"
+  },
+  "ameliorations": {
+    "griffes": { "nom": "Claws", "description": "Dig harder: +1 strength." },
+    "sac": { "nom": "Bag", "description": "+4 slots for your ores." },
+    "lampe": { "nom": "Headlamp", "description": "Better chance to find a giant nugget." },
+    "dynamite": { "nom": "Dynamite", "description": "+1 charge. Blasts a 3 x 3 square." },
+    "robot": { "nom": "Digger bot", "description": "Earns coins on its own, even while you're away." }
+  },
+  "messages": {
+    "sacPlein": "Bag full! Go up and sell.",
+    "tropDur": "Too hard! Upgrade your claws.",
+    "dalle": "A slab blocks the way. Break it to open the {couche} layer.",
+    "coucheOuverte": "{couche} layer open!",
+    "pepite": "A giant nugget!",
+    "vente": "+{n} coins",
+    "pasAssez": "You need {n} more coins.",
+    "plusDeDynamite": "No dynamite left. Next one in {n} s.",
+    "horsLigne": "While you were away, your bot earned {n} coins.",
+    "sauvegardeImpossible": "Your game can't be saved on this device."
+  },
+  "quotidien": {
+    "titre": "Daily chest",
+    "contenu": "{n} coins",
+    "serie": "Streak: {n} day(s)",
+    "filon": "Lucky vein of the day: {ressource} sells for double!",
+    "revenir": "Come back tomorrow for a new chest."
+  },
+  "pubs": {
+    "venteDouble": "Watch an ad: sell x 2",
+    "dynamites": "Watch an ad: +3 dynamite",
+    "merci": "Thanks! Here's your reward.",
+    "indisponible": "No ad right now, try again later."
+  },
+  "tutoriel": [
+    "Tap a tile next to Tatou to dig.",
+    "Ores go into your bag.",
+    "Bag full? Tap \"Go up\" and sell everything to the trader.",
+    "Upgrade your claws to dig faster.",
+    "At the bottom of each layer, a slab: break it to dig deeper."
+  ]
+}

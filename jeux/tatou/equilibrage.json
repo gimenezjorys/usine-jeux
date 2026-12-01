@@ -1,0 +1,75 @@
+{
+  "monnaie": "pieces",
+  "depart": [{ "ressource": "pieces", "quantite": 0 }],
+  "ressources": [
+    { "id": "galet", "prixVente": 1 },
+    { "id": "cuivre", "prixVente": 3 },
+    { "id": "ambre", "prixVente": 8 },
+    { "id": "quartz", "prixVente": 15 },
+    { "id": "argent", "prixVente": 25 },
+    { "id": "fossile", "prixVente": 40 },
+    { "id": "amethyste", "prixVente": 45 },
+    { "id": "jade", "prixVente": 70 },
+    { "id": "obsidienne", "prixVente": 120 },
+    { "id": "rubis", "prixVente": 180 },
+    { "id": "geode", "prixVente": 200 },
+    { "id": "pepite", "prixVente": 300 }
+  ],
+  "objets": [
+    { "id": "robot", "zone": "prairie", "ressource": "pieces", "gainParSeconde": 0.5, "gainParGeste": 0,
+      "cout": { "base": 120, "facteur": 1.17, "ajout": 0 }, "niveauDepart": 0, "niveauMax": 100 }
+  ],
+  "zones": [
+    { "id": "prairie", "cout": 0 },
+    { "id": "argile", "cout": 150 },
+    { "id": "roche", "cout": 1200 },
+    { "id": "cristal", "cout": 10000 },
+    { "id": "magma", "cout": 90000 }
+  ],
+  "horsLigne": { "dureeMaxSecondes": 7200, "part": 0.5 },
+  "creusage": {
+    "largeurPuits": 11,
+    "rangeesGardees": 15,
+    "trajetSecondes": 2,
+    "chanceMinerai": 0.35,
+    "touchersMaxParCase": 20,
+    "pepite": { "ressource": "pepite", "chance": 0.01 },
+    "couches": [
+      { "zone": "prairie", "rangees": 30, "solidite": 2,
+        "minerais": [{ "ressource": "galet", "poids": 80 }, { "ressource": "cuivre", "poids": 20 }] },
+      { "zone": "argile", "rangees": 40, "solidite": 5,
+        "minerais": [{ "ressource": "cuivre", "poids": 60 }, { "ressource": "ambre", "poids": 35 }, { "ressource": "fossile", "poids": 5 }] },
+      { "zone": "roche", "rangees": 50, "solidite": 12,
+        "minerais": [{ "ressource": "quartz", "poids": 60 }, { "ressource": "argent", "poids": 35 }, { "ressource": "fossile", "poids": 5 }] },
+      { "zone": "cristal", "rangees": 70, "solidite": 30,
+        "minerais": [{ "ressource": "amethyste", "poids": 60 }, { "ressource": "jade", "poids": 35 }, { "ressource": "geode", "poids": 5 }] },
+      { "zone": "magma", "rangees": 90, "solidite": 70,
+        "minerais": [{ "ressource": "obsidienne", "poids": 60 }, { "ressource": "rubis", "poids": 35 }, { "ressource": "geode", "poids": 5 }] }
+    ],
+    "ameliorations": [
+      { "id": "griffes", "effet": "force", "depart": 0, "parNiveau": 1,
+        "cout": { "base": 15, "facteur": 1.18, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 60 },
+      { "id": "sac", "effet": "capacite", "depart": 4, "parNiveau": 4,
+        "cout": { "base": 25, "facteur": 1.25, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 40 },
+      { "id": "lampe", "effet": "chancePepite", "depart": 0, "parNiveau": 0.002,
+        "cout": { "base": 150, "facteur": 1.35, "ajout": 0 }, "niveauDepart": 0, "niveauMax": 20 },
+      { "id": "dynamite", "effet": "charges", "depart": 0, "parNiveau": 1,
+        "cout": { "base": 200, "facteur": 1.5, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 10 }
+    ],
+    "dynamite": { "rayon": 1, "rechargeSecondes": 45, "soliditeMaxFoisForce": 10, "multiplicateurPepite": 3 },
+    "quotidien": { "coffreBase": 100, "bonusSerieParJour": 0.1, "serieMax": 7, "multiplicateurFilon": 2 },
+    "pubs": { "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3 }
+  },
+  "roblox": {
+    "gamePass": [
+      { "id": "sacGeant", "prixRobux": 199, "effet": "capacite", "multiplicateur": 2 },
+      { "id": "venteADistance", "prixRobux": 149, "effet": "vendreSansRemonter" },
+      { "id": "piecesDouble", "prixRobux": 249, "effet": "pieces", "multiplicateur": 2 },
+      { "id": "casqueDore", "prixRobux": 99, "effet": "cosmetique" }
+    ],
+    "produits": [
+      { "id": "caisseDynamite", "prixRobux": 25, "dynamites": 5 },
+      { "id": "coffreRobot", "prixRobux": 49, "secondesDeRobot": 7200 }
+    ]
+  }
+}
