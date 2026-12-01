@@ -19,6 +19,7 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 | `docs/idees/grille.md` | La grille pour choisir un jeu, et le top 5 |
 | `docs/regles-coeur.md` | Ce que le cœur a le droit d'utiliser, pour compiler en web et en Roblox |
 | `docs/publier-portails.md` | Envoyer un jeu sur CrazyGames et itch.io (partie Claude, partie humain) |
+| `docs/installer-roblox.md` | Installer Roblox Studio, roblox-ts, Rojo et Claude (Windows, puis Mac) |
 | `docs/pieges.md` | Les erreurs déjà faites, à ne pas refaire |
 | `docs/tests/` | Comment tester un jeu et le format d'un rapport |
 | `docs/recherche/` | Les résultats des missions de recherche (R1 à R3) |
