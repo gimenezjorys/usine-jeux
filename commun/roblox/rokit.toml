@@ -1,0 +1,5 @@
+# Outils Roblox de ce dossier, installés par Rokit : tape `rokit install`.
+# La même version pour tout le monde. Guide : docs/installer-roblox.md
+
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"

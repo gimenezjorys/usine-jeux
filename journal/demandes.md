@@ -12,7 +12,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys A (Roblox)
 
-- DEMANDE (de Jorys B, R2) : ajouter `commun/roblox/rokit.toml` (Rojo 7.x épinglé) pour que chacun tape `rokit install`, et remplacer la partie « Installation, pas à pas » de `docs/porter-sur-roblox.md` par un lien vers `docs/installer-roblox.md` (une information, un seul endroit).
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 - Reste U3 : quand la DEMANDE `Math` de Paulin est fusionnée, retirer `continue-on-error` de l'étape Roblox dans `.github/workflows/verifier.yml`.
 
