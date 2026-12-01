@@ -16,6 +16,7 @@ Exemple déjà fait : le Jeu du Royaume, mission `docs/missions/sortie/P-portail
 
 ## Partie humaine (une fois par compte, Claude donne chaque clic)
 
-- Créer les comptes itch.io et CrazyGames (developer.crazygames.com). Un compte qui reçoit de l'argent est au nom d'un parent tant qu'on est mineur.
+- Créer les comptes itch.io et CrazyGames (developer.crazygames.com).
+- Comptes : un parent ouvre, signe et encaisse tout compte qui touche de l'argent (CrazyGames, Poki, Playgama, PayPal, DevEx) ; itch.io gratuit (« No payments ») demande seulement son accord. Détail et sources : [recherche/mineurs.md](recherche/mineurs.md).
 - Cliquer « Envoyer » ou « Publier ».
 - Coller à Claude les courriels de réponse des portails.
