@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-02 | M2 | Réglage I de l'audit dans `equilibrage.json` (Cristal 4 500, Magma 40 000, robot × 1,30, hors ligne 1 h), filon du jour fixe pour tous, sauvegarde version 2 (recharge, vente doublée, attente de pub ; migration 1 → 2 ; version plus récente refusée ; charges plafonnées), tests « Cristal » et « vie de joueur », fiche à jour. Magma à la 8e partie (4e jour), pas au 5e comme l'audit. | Problème 23 (cases creusées gardées) : pas demandé par Jorys, pas fait. Script d'audit à mettre à jour (demande Jorys B). |
 | 2026-12-02 | R4 | Cours d'un week-end dans `docs/apprendre/` : TypeScript, roblox-ts (noms réservés `table` et `type`), mémo et 10 exercices corrigés côté cœur, web et Roblox, avec 9 tests. Les corrigés compilent en roblox-ts. | rien |
 | 2026-12-02 | Tatou cœur | Règles de Tatou dans `jeux/tatou/coeur/` (monde à graine, creuser, sac, améliorations, dynamite, quotidien, sauvegarde v1), 28 tests dont 10 minutes simulées ; compile en roblox-ts. `chanceMinerai` 0,35 -> 0,4 (Prairie) et 0,55 (couches suivantes). | Le Cristal n'est pas atteignable vers 13 min comme le dit la fiche (IDÉE à Jorys B). |
 | 2026-12-01 | U1 | Cœur partagé : stock, boucle (collecter, vendre, améliorer, débloquer), hors ligne, sauvegarde versionnée, exemple d'équilibrage, 28 tests dont 10 minutes simulées. `hasard.ts` sans `Math` : le cœur compile en roblox-ts. | Jorys relit la pull request (index.ts, regles-coeur.md). |

@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
-import { creerPartie, sauvegarderPartie, chargerPartie, avancerTemps, toucher, VERSION_TATOU } from "../index.ts";
+import {
+  creerPartie, sauvegarderPartie, chargerPartie, avancerTemps, toucher, offrirDynamites, chargesMax, VERSION_TATOU,
+} from "../index.ts";
 import type { SauvegardeTatouBrute } from "../index.ts";
 import { equilibrage } from "./outils.ts";
 
@@ -55,15 +57,15 @@ test("au-dessus de la fenêtre gardée, le puits est vidé", () => {
   assert.equal(q.trous["3:18"], 1);
 });
 
-test("le robot hors ligne : plafonné à 2 heures, à moitié", () => {
+test("le robot hors ligne : plafonné à 1 heure, à moitié", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   p.etat.niveaux["robot"] = 4; // 2 pièces par seconde
   const s = sauvegarderPartie(p, eq, 0);
   assert.equal(chargerPartie(eq, s, 100)!.gainHorsLigne, 100);
   const r = chargerPartie(eq, s, 1e7)!;
-  assert.equal(r.gainHorsLigne, 7200);
-  assert.equal(quantite(r.partie.etat.stock, "pieces"), 7200);
+  assert.equal(r.gainHorsLigne, 3600); // 2 pièces par seconde × 3600 s × 0,5
+  assert.equal(quantite(r.partie.etat.stock, "pieces"), 3600);
 });
 
 test("une sauvegarde abîmée s'ouvre quand même, une non-sauvegarde donne undefined", () => {
@@ -81,4 +83,49 @@ test("une sauvegarde abîmée s'ouvre quand même, une non-sauvegarde donne unde
   assert.equal(q.etat.niveaux["robot"], 2);
   assert.deepEqual(q.etat.zones, ["prairie", "argile"]);
   assert.deepEqual([q.x, q.y, q.charges], [5, -1, 1]);
+});
+
+test("version 2 : la recharge de la dynamite, la vente doublée et l'attente de la pub reviennent", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 5);
+  p.charges = 0;
+  p.recharge = 20;
+  p.venteDouble = true;
+  p.attentePubVente = 90;
+  const s = sauvegarderPartie(p, eq, 0);
+  assert.deepEqual([s.version, s.recharge, s.venteDouble, s.attentePubVente], [2, 20, true, 90]);
+  const q = chargerPartie(eq, JSON.parse(JSON.stringify(s)) as SauvegardeTatouBrute, 0)!.partie;
+  assert.deepEqual([q.charges, q.recharge, q.venteDouble, q.attentePubVente], [0, 20, true, 90]);
+  assert.deepEqual(sauvegarderPartie(q, eq, 0), s);
+});
+
+test("migration 1 → 2 : une partie de version 1 s'ouvre, sans recharge ni pub en cours", () => {
+  const eq = equilibrage();
+  const ancienne = JSON.parse('{"version":1,"pieces":321,"sac":{"cuivre":2},"niveaux":{"griffes":4,"robot":3},"couches":["prairie","argile"],"x":2,"y":7,"record":9,"charges":0,"trous":{"2:7":1},"graine":42,"dernierJourCoffre":20000,"serie":3,"instant":500}');
+  const r = chargerPartie(eq, ancienne as SauvegardeTatouBrute, 500);
+  assert.ok(r !== undefined);
+  const q = r.partie;
+  assert.deepEqual([quantite(q.etat.stock, "pieces"), q.ameliorations["griffes"], q.etat.niveaux["robot"], q.etat.zones.length], [321, 4, 3, 2]);
+  assert.deepEqual([q.x, q.y, q.record, q.graine, q.serie, q.charges], [2, 7, 9, 42, 3, 0]);
+  assert.deepEqual([q.recharge, q.venteDouble, q.attentePubVente], [0, false, 0]);
+  assert.equal(sauvegarderPartie(q, eq, 500).version, 2);
+});
+
+test("une sauvegarde d'une version plus récente que celle du jeu est refusée", () => {
+  const eq = equilibrage();
+  assert.equal(chargerPartie(eq, { version: VERSION_TATOU + 1, pieces: 50 }, 0), undefined);
+  assert.ok(chargerPartie(eq, { version: VERSION_TATOU, pieces: 50 }, 0) !== undefined);
+});
+
+test("les charges relues ne dépassent pas ce que le jeu peut donner, les 3 de la pub restent", () => {
+  const eq = equilibrage();
+  const trop = chargerPartie(eq, { version: 2, charges: 9999, niveaux: { dynamite: 1e9 } }, 0)!.partie;
+  assert.equal(trop.charges, chargesMax(trop, eq));
+  // Le maximum est 1, la pub en offre 3 : une partie sauvegardée avec ces 3 charges les retrouve.
+  const p = creerPartie(eq, 1);
+  p.charges = 0;
+  assert.equal(offrirDynamites(p, eq), true);
+  assert.equal(p.charges, 3);
+  const q = chargerPartie(eq, sauvegarderPartie(p, eq, 0), 0)!.partie;
+  assert.equal(q.charges, 3);
 });

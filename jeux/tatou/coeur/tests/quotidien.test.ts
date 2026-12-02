@@ -20,15 +20,24 @@ test("le coffre du jour : une fois par jour, série plafonnée, couches au carr�
   assert.ok(quantite(p.etat.stock, "pieces") > 0);
 });
 
-test("le filon du jour : le même pour tous, parmi les couches ouvertes", () => {
+test("le filon du jour : le même pour tous, quelles que soient les couches ouvertes", () => {
   const eq = equilibrage();
-  const a = creerPartie(eq, 1);
-  const b = creerPartie(eq, 999);
+  const debutant = creerPartie(eq, 1);
+  const ancien = creerPartie(eq, 999);
+  for (const zone of ["argile", "roche", "cristal", "magma"]) ancien.etat.zones.push(zone);
   const vus = new Set<string>();
-  for (let jour = 0; jour < 60; jour++) {
-    const filon = filonDuJour(a, eq, jour);
-    assert.equal(filon, filonDuJour(b, eq, jour));
+  for (let jour = 0; jour < 400; jour++) {
+    const filon = filonDuJour(debutant, eq, jour);
+    assert.equal(filon, filonDuJour(ancien, eq, jour));
     vus.add(filon!);
   }
-  assert.deepEqual([...vus].sort(), ["cuivre", "galet"]);
+  // Un minerai de n'importe quelle couche peut sortir (appât pour une couche encore fermée), et rien d'autre.
+  const minerais = new Set<string>();
+  for (const couche of eq.creusage.couches) for (const m of couche.minerais) minerais.add(m.ressource);
+  assert.deepEqual([...vus].sort(), [...minerais].sort());
+});
+
+test("le filon du jour : rien si le jour n'est pas un nombre", () => {
+  const eq = equilibrage();
+  assert.equal(filonDuJour(creerPartie(eq, 1), eq, Number.NaN), undefined);
 });

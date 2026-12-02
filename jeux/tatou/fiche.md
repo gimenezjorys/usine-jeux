@@ -28,12 +28,12 @@ Toucher ou clic sur la case voisine à creuser. Clavier : flèches ou Q, D, S (Z
 | 2 | Couche **Argile** | Solidité 5, cuivre, ambre, fossiles | 150 pièces |
 | 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 200 |
 | 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 4 500 |
-| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 18 000 |
+| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 40 000 |
 | 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
 | 7 | **Sac** | 8 places, +4 par niveau | 25 × 1,25^niveau |
 | 8 | **Lampe frontale** | Chance de pépite géante : +0,2 point par niveau (1 % au départ) | 150 × 1,35^niveau |
 | 9 | **Dynamite** | Une charge par niveau ; casse un carré de 3 x 3 ; une charge revient toutes les 45 s | 200 × 1,5^niveau |
-| 10 | **Robot fouisseur** | 0,5 pièce par seconde et par niveau, même hors ligne (2 h au plus, à moitié) | 120 × 1,17^niveau |
+| 10 | **Robot fouisseur** | 0,5 pièce par seconde et par niveau, même hors ligne (1 h au plus, à moitié) | 120 × 1,30^niveau |
 
 **Les minerais** (prix de vente en pièces) : galet 1, cuivre 3, ambre 8, quartz 15, argent 25, fossile 40, améthyste 45, jade 70, obsidienne 120, rubis 180, géode 200, et la **pépite géante** 300 (un minerai sur cent environ, dans toutes les couches).
 
@@ -59,14 +59,14 @@ Simulation faite avec les chiffres de `equilibrage.json` (3 touchers par seconde
 | 5 à 7 | Couche Roche ouverte (pub de pause à ce moment calme) |
 | 7 à 10 | Première dynamite améliorée ; le Cristal (4 500) est en vue mais pas encore payé |
 
-Après : Cristal vers 22 minutes, Magma vers 65 minutes de jeu (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre), donc sur plusieurs jours. Réglage du 2 décembre : avec 10 000 et 90 000, une couche entière ne payait pas la suivante (Cristal vers 43 minutes, Magma jamais en 90 minutes).
+Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre). Il faut donc revenir : avec 2 parties de 10 minutes par jour, le robot hors ligne et le coffre (`vieDeJoueur()` dans le même test), le Cristal s'ouvre à la 2e partie (1er jour), le Magma à la 8e (le soir du 4e jour, à la 7e avec la pub « Vente × 2 »), le fond du monde à la 10e (5e jour) : le contenu tient les 7 jours du test des portails, jusqu'à la couche de la semaine 2. Réglage du 2 décembre (réglage I de l'audit) : Cristal 4 500, Magma 40 000, robot × 1,30 par niveau, hors ligne 1 heure.
 
 ## Revenir le lendemain
 
-- **Le robot travaille la nuit** : il rapporte hors ligne pendant 2 heures au plus, à moitié prix. Au retour : « Pendant ton absence, le robot a gagné … pièces ».
+- **Le robot travaille la nuit** : il rapporte hors ligne pendant 1 heure au plus, à moitié prix. Au retour : « Pendant ton absence, le robot a gagné … pièces ».
 - **Le coffre du jour** : 100 pièces × (numéro de la couche la plus profonde ouverte)², +10 % par jour de série, jusqu'à 7 jours.
-- **Le filon du jour** : chaque jour, un minerai des couches ouvertes se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même pour tout le monde).
-- Le Cristal à 4 500 pièces, en vue après 10 minutes.
+- **Le filon du jour** : chaque jour, un minerai du jeu se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même toute la journée et pour tout le monde). Si sa couche est encore fermée, il dit au joueur quoi viser en l'ouvrant.
+- Les couches sont faites pour plusieurs jours : le Cristal dès le 1er jour, le Magma vers le 4e, le fond du monde vers le 5e.
 
 ## Les pubs sur les portails
 
@@ -103,9 +103,9 @@ Seulement si le jeu passe le test des portails. Achats honnêtes : prix affiché
 
 Pas de multijoueur, pas de chat, pas de compte, pas de carburant ni de vie, pas d'achat avec de l'argent réel sur le web. Toute idée en plus : une IDÉE dans `journal/demandes.md`.
 
-## Sauvegarde (version 1)
+## Sauvegarde (version 2)
 
-Pièces, contenu du sac, niveaux des améliorations et du robot, couches ouvertes, profondeur actuelle et record, charges de dynamite, état des 15 rangées autour de Tatou (au-dessus, le puits est vidé), graine du monde, dernier jour du coffre et série, heure de la dernière sauvegarde (pour le robot hors ligne).
+Pièces, contenu du sac, niveaux des améliorations et du robot, couches ouvertes, profondeur actuelle et record, charges de dynamite et temps avant la prochaine, vente doublée en attente et attente avant la pub « Vente × 2 » (ajoutés en version 2 : une sauvegarde de version 1 s'ouvre sans eux), état des 15 rangées autour de Tatou (au-dessus, le puits est vidé), graine du monde, dernier jour du coffre et série, heure de la dernière sauvegarde (pour le robot hors ligne).
 
 ## Contenu chaque semaine
 
