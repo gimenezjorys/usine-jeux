@@ -28,7 +28,7 @@ La planche est fusionnée, avec une capture des croquis dans la pull request. La
 
 # Tatou creuse : l'habillage
 
-Voie : Romain · Opus 5.5, moyen. Après M1 et la planche de style.
+Voie : Romain · Opus 5.5, moyen. Après T2 (`docs/missions/tatou/T2-web-corrections.md`) et la planche de style.
 
 ## But
 Tatou a l'air d'un vrai jeu de portail : cases en relief, Tatou grand et animé, effets, interface lisible au téléphone.
