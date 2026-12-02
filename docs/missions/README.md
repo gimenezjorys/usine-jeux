@@ -10,23 +10,22 @@ Le tableau de bord. Les règles : [CLAUDE.md](../../CLAUDE.md). Choisir un jeu :
 
 Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps : un nom qui n'est pas encore dans main se remplace par un `provisoire.ts`. L'auteur coche sa case dans la pull request de sa mission.
 
-## Ce soir (1er décembre 2026) : qui colle quoi, dans l'ordre
+## Fournée 2 (2 décembre 2026) : qui colle quoi, dans l'ordre
 
-Chacun ouvre Claude Code sur le bon dépôt, une session neuve par ligne, règle le modèle et l'effort, puis colle la phrase. Quand une session finit et qu'il reste de la limite : session neuve, ligne suivante.
+Fournée 1 : tout est fusionné sauf U1 (attend la validation de Jorys, PR #3), R4 et Sortie P (Paulin). Chacun ouvre Claude Code sur le bon dépôt, une session neuve par ligne, règle le modèle et l'effort, puis colle la phrase.
 
 | Compte | Dépôt | Réglage | À coller |
 |---|---|---|---|
-| Jorys, Max | usine-jeux | Opus 5.5 · élevé | `Je suis Jorys A. Fais la mission U3 (docs/missions/socle/U3-roblox.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | `Je suis Jorys B. Fais la mission U4 (docs/missions/socle/U4-premiere-fiche.md).` |
-| Jorys, Pro | usine-jeux | Opus 5.5 · élevé | `Je suis Jorys B. Fais la mission R1 (docs/missions/recherche/R1-mineurs.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | `Je suis Jorys B. Fais la mission R2 (docs/missions/recherche/R2-installer-roblox.md).` |
-| Paulin | jeu-du-royaume | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` |
-| Paulin | usine-jeux | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission U1 (docs/missions/socle/U1-coeur.md).` |
-| Paulin | usine-jeux | Sonnet 5.5 · moyen | `Je suis Paulin. Fais la mission R4 (docs/missions/recherche/R4-apprendre-ts.md).` |
-| Romain | usine-jeux | Opus 5.5 · élevé | `Je suis Romain. Fais la mission U2 (docs/missions/socle/U2-web-portails.md).` |
-| Romain | usine-jeux | Sonnet 5.5 · moyen | `Je suis Romain. Fais la mission R3 (docs/missions/recherche/R3-devlog.md).` |
+| Jorys (avant tout) | GitHub | — | Valider et fusionner la PR #3 (U1), ou dire « fusionne la #3 » au fil de pilotage. |
+| Paulin | usine-jeux | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Tatou cœur (docs/missions/jeux/tatou-coeur.md).` |
+| Paulin | jeu-du-royaume | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (si pas encore faite) |
+| Paulin | usine-jeux | Sonnet 5.5 · moyen | `Je suis Paulin. Fais la mission R4 (docs/missions/recherche/R4-apprendre-ts.md).` (si pas encore faite) |
+| Romain | usine-jeux | Sonnet 5.5 · moyen | `Je suis Romain. Fais la mission Tatou web (docs/missions/jeux/tatou-web.md).` (le cœur de Tatou en provisoire s'il n'est pas encore dans main) |
+| Jorys, Max | usine-jeux | Sonnet 5.5 · faible | `Je suis Jorys A. Traite ta section de journal/demandes.md.` (après la fusion de la PR #3) |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · faible | `Je suis Jorys B. Traite ta section de journal/demandes.md.` (après la fusion de la PR #3) |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` (quand Tatou web est fusionnée) |
 
-Ce qui a changé par rapport au pack de prompts de la fournée 2 : les prompts 1, 2 et 3 (trois dépôts) sont devenus U1, U2 et U3 dans ce seul dépôt ; le prompt 6 (12 jeux web) est remplacé par la grille et le top 5 (`docs/idees/grille.md`) et la mission U4 ; le prompt 9 (vos 2 autres jeux) attend que ces jeux soient sur GitHub. Les prompts 4, 5, 7 et 8 sont R1, R2, R3 et R4 : ils se font dans Claude Code pour que le résultat reste dans le dépôt.
+Fournée 1, ce qui avait changé par rapport au pack de prompts : les prompts 1, 2 et 3 (trois dépôts) sont devenus U1, U2 et U3 dans ce seul dépôt ; le prompt 6 (12 jeux web) est remplacé par la grille et le top 5 (`docs/idees/grille.md`) et la mission U4 ; le prompt 9 (vos 2 autres jeux) attend que ces jeux soient sur GitHub. Les prompts 4, 5, 7 et 8 sont R1, R2, R3 et R4 : ils se font dans Claude Code pour que le résultat reste dans le dépôt.
 
 ## Socle : l'usine (à faire une fois)
 
