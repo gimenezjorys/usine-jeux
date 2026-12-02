@@ -7,12 +7,6 @@ import type { Traducteur } from "../../../commun/web/textes.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
 
-// « Toucher pour jouer » attend son texte (DEMANDE à Jorys B) : d'ici là, « Jouer ».
-function texteJouer(textes: Traducteur): string {
-  const cle = "boutons.toucherPourJouer";
-  return textes.t(cle) === cle ? textes.t("boutons.jouer") : textes.t(cle);
-}
-
 export class Titre {
   private voile: Phaser.GameObjects.Container;
   private quandFerme: () => void;
@@ -26,7 +20,7 @@ export class Titre {
       .setStroke(apparence.contour, 10).setOrigin(0.5);
     const accroche = scene.add.text(largeur / 2, hauteur * 0.52, textes.t("accroche"), { ...styleTexte(T.texte), align: "center", wordWrap: { width: 900 } })
       .setOrigin(0.5);
-    const jouer = scene.add.text(largeur / 2, hauteur * 0.74, texteJouer(textes), styleTexte(T.message))
+    const jouer = scene.add.text(largeur / 2, hauteur * 0.74, textes.t("boutons.toucherPourJouer"), styleTexte(T.message))
       .setStroke(apparence.contour, 7).setOrigin(0.5);
     scene.tweens.add({ targets: jouer, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     this.voile = scene.add.container(0, 0, [fond, nom, accroche, jouer]).setScrollFactor(0).setDepth(40);

@@ -13,7 +13,7 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
   doublerProchaineVente, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
-  sauvegarderPartie, toucher, vendreSac,
+  fondDuMonde, sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -24,7 +24,6 @@ import { LARGEUR_HUD, Puits, T, Tatou, centreX, centreY, dessinerSurface, eclair
 import { DROITE, Ecran, ICONE_PIECES, ICONE_SAC, RANGEES_BOUTONS, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
 import { chargerTextures } from "./textures.ts";
-import { fondDuMonde } from "./provisoire.ts";
 import { Titre } from "./titre.ts";
 import { BULLES, Tutoriel } from "./tutoriel.ts";
 
@@ -54,6 +53,7 @@ export class SceneTatou extends Phaser.Scene {
   private ecran!: Ecran;
   private tutoriel!: Tutoriel;
   private titre!: Titre;
+  private finAnnoncee = false; // le fond du monde est dit une seule fois (déjà atteint au chargement : rien)
   private occupe = false; // l'animation de la dalle bloque les gestes
   private figee = false; // le panneau de test recule la sauvegarde : plus d'enregistrement avant le rechargement
   private depuisSauvegarde = 0;
@@ -77,6 +77,7 @@ export class SceneTatou extends Phaser.Scene {
     this.sauvegarde = creerSauvegarde<SauvegardeTatouBrute>(portail, { cle: CLE_SAUVEGARDE, version: VERSION_ENVELOPPE, migrer: () => ({}) });
     const chargee = this.charger();
     this.p = chargee?.partie ?? creerPartie(eq, graine());
+    this.finAnnoncee = fondDuMonde(this.p, eq);
 
     this.cameras.main.setBackgroundColor(apparence.fond);
     dessinerSurface(this, eq);
@@ -154,6 +155,7 @@ export class SceneTatou extends Phaser.Scene {
     const vise = this.tatou.conteneur.y - reglages.hauteur * 0.36;
     camera.scrollY += (vise - camera.scrollY) * Math.min(1, delta / 150);
     this.puits.mettreAJour(camera.scrollY, temps);
+    if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
     if (this.boutique.ouverte()) this.boutique.rafraichir();
   }
@@ -229,7 +231,7 @@ export class SceneTatou extends Phaser.Scene {
       this.son("erreur");
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
-      if (fondDuMonde(r.prix)) this.dire(t("messages.fondDuMonde"));
+      if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
     }
     this.puits.rafraichir();
@@ -394,6 +396,14 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   // La boutique couvre l'écran : un message attendrait derrière, il n'est pas montré.
+  // Tatou arrive au fond du monde : le message (quoi faire ensuite), un moment fort pour le portail, et on sauvegarde.
+  private annoncerFond(): void {
+    this.finAnnoncee = true;
+    this.dire(this.ctx.textes.t("messages.fondDuMonde"));
+    this.ctx.portail.momentFort();
+    this.enregistrer();
+  }
+
   private dire(texte: string): void {
     if (!this.boutique?.ouverte()) this.ecran.dire(texte);
   }
