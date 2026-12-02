@@ -75,18 +75,21 @@ Les fichiers sont dans `docs/tests/audit-2/missions/`. À coller : `Je suis <voi
 | [x] | Jorys A | [M4 : Roblox fiable](../tests/audit-2/missions/M4-roblox-fiable.md) | Rojo, classement, verrou de 3 min, achats. | Opus 5.5 · moyen |
 | [ ] | Jorys B, puis Romain | [M5 : planche de style, puis habillage](../tests/audit-2/missions/M5-tatou-habillage.md) | Le nouveau look de Tatou (après M1). | Sonnet 5.5 · moyen, puis Opus 5.5 · moyen |
 | [ ] | Romain | [M6 : un jeu qui se teste vite](../tests/audit-2/missions/M6-web-se-teste-vite.md) | 10 minutes de jeu vérifiées en une minute (après M1). | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
+| [x] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 
 | Travail | Modèle | Effort |
 |---|---|---|
 | Mission bornée dans une zone (la plupart) | Sonnet 5.5 | moyen |
+| Cocher une case, corriger un texte | Haiku 5.5 | faible |
 | Textes, données, petites corrections | Sonnet 5.5 | faible |
 | Socle (U1 à U3), cœur d'un nouveau jeu | Opus 5.5 | moyen ou élevé |
 
 - **Jamais** effort extra ou max, ni plusieurs agents à la fois : ça vide la limite sans rien apporter à une mission déjà décrite.
 - Une mission qui échoue : session neuve, un cran au-dessus.
+- **Débranche les connecteurs inutiles** (Canva, ElevenLabs, bases de données…) : chacun ajoute ses outils au début de chaque session et mange de la limite. Garde ceux que la mission utilise.
+- **La limite est partagée** entre Claude (claude.ai, appli) et Claude Code d'un même compte : une longue conversation de chat réduit ce qui reste pour les missions.
 
 ## Comment ce dossier vit
 

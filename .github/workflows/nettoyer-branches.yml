@@ -1,0 +1,37 @@
+name: Nettoyer les branches
+# Une session ne peut pas supprimer de branche : cette action le fait.
+# Elle supprime les branches dont la pull request a été fusionnée, et seulement
+# si personne n'y a poussé depuis la fusion. main n'est jamais touchée.
+# Elle tourne après chaque fusion dans main, et à la demande (onglet Actions, « Run workflow »).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  nettoyer:
+    name: Nettoyer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer les branches déjà fusionnées
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          PAR_DEFAUT: ${{ github.event.repository.default_branch }}
+        run: |
+          set -eu
+          # branche et dernier commit de chaque pull request fusionnée dont la branche est dans ce dépôt
+          gh api --paginate "repos/$DEPOT/pulls?state=closed&per_page=100" \
+            --jq '.[] | select(.merged_at != null and .head.repo.full_name == "'"$DEPOT"'") | "\(.head.sha) \(.head.ref)"' \
+            | sort -u > fusionnees.txt
+          while read -r sha branche; do
+            [ "$branche" = "$PAR_DEFAUT" ] && continue
+            actuel=$(gh api "repos/$DEPOT/git/ref/heads/$branche" --jq .object.sha 2>/dev/null || true)
+            # branche déjà supprimée, ou quelqu'un y a poussé depuis la fusion : on n'y touche pas
+            [ "$actuel" = "$sha" ] || continue
+            gh api -X DELETE "repos/$DEPOT/git/refs/heads/$branche" && echo "supprimée : $branche"
+          done < fusionnees.txt

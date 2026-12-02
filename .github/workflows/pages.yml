@@ -1,0 +1,64 @@
+name: Lien fixe des jeux
+# Publie sur GitHub Pages la version itch.io (sans pub) de chaque jeu :
+#   https://gimenezjorys.github.io/usine-jeux/<jeu>/
+# Sur une pull request, le site est seulement construit (pas mis en ligne).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    name: Construire le site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Construire chaque jeu (portail itch, sans pub) et assembler le site
+        run: |
+          set -eu
+          mkdir -p site
+          liste=""
+          for dossier in jeux/*/web; do
+            jeu=$(basename "$(dirname "$dossier")")
+            # « exemple » est le jeu de démonstration du socle : pas de lien pour les testeurs.
+            if [ "$jeu" = "exemple" ] || [ ! -f "$dossier/index.html" ]; then continue; fi
+            JEU="$jeu" npx vite build --mode itch
+            cp -r "dist/$jeu/itch" "site/$jeu"
+            liste="$liste<li><a href=\"$jeu/\">$jeu</a></li>"
+          done
+          printf '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Usine de jeux</title><h1>Usine de jeux</h1><ul>%s</ul>\n' "$liste" > site/index.html
+          touch site/.nojekyll
+          find site -maxdepth 1 | sort
+      - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  mettre-en-ligne:
+    name: Mettre en ligne
+    # Seulement depuis main : le lien fixe montre toujours la dernière version fusionnée.
+    if: github.ref == 'refs/heads/main'
+    needs: construire
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v4

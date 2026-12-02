@@ -89,7 +89,7 @@ Chacun fusionne son propre travail quand :
 
 Personne n'attend une relecture humaine : si ces quatre points passent, la session fusionne elle-même, y compris pour `CLAUDE.md`, `docs/regles-coeur.md` ou `commun/coeur/index.ts` (le contrôle attrape ce qui casse). Elle écrit dans la pull request ce qui change pour les autres voies. Seuls restent à l'humain : choisir un jeu (sa fiche), une nouvelle bibliothèque (une ligne d'accord dans `journal/demandes.md`), et cliquer « Envoyer » ou « Publier » sur un portail.
 
-main doit toujours rester vert.
+main doit toujours rester vert. **« Publie »** (tout ce qui est fini dans main, vérifié, zippé, lien fixe à jour) : [docs/publier.md](docs/publier.md).
 
 ## Ce que tu ne fais jamais
 
