@@ -78,7 +78,8 @@
     "plusDeDynamite": "No dynamite left. Next one in {n} s.",
     "horsLigne": "While you were away, your bot earned {n} coins.",
     "sauvegardeImpossible": "Your game can't be saved on this device.",
-    "tourner": "Turn your phone sideways to play"
+    "tourner": "Turn your phone sideways to play",
+    "fondDuMonde": "You reached the bottom of the world! Well done!"
   },
   "quotidien": {
     "titre": "Daily chest",

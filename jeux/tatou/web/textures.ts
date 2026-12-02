@@ -201,8 +201,8 @@ function pub(): string {
     `<path d="M14 8 L24 14 L14 20 Z" fill="#d64545" stroke="${C}" stroke-width="2" stroke-linejoin="round"/>`);
 }
 
-// Toutes les images du jeu : [clé, svg, largeur, hauteur].
-function catalogue(): Array<[string, string, number, number]> {
+// Toutes les images du jeu : [clé, svg, largeur, hauteur]. Aussi lues par les couvertures (promo/images.ts).
+export function catalogue(): Array<[string, string, number, number]> {
   const liste: Array<[string, string, number, number]> = [];
   apparence.couches.forEach((teintes, i) => {
     for (let v = 0; v < VARIANTES; v++) liste.push([cleCase(i, v, false), caseTerre(teintes, v), T, T]);

@@ -227,7 +227,8 @@ export class SceneTatou extends Phaser.Scene {
       this.son("erreur");
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
-      this.dire(t("messages.dalle", { couche: this.nomCouche(couchesOuvertes(p, eq)) }));
+      if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
+      else this.dire(t("messages.dalle", { couche: this.nomCouche(couchesOuvertes(p, eq)) }));
     }
     this.puits.rafraichir();
     this.placerTatou(avant);

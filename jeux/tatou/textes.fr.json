@@ -78,7 +78,8 @@
     "plusDeDynamite": "Plus de dynamite. La prochaine arrive dans {n} s.",
     "horsLigne": "Pendant ton absence, le robot a gagné {n} pièces.",
     "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil.",
-    "tourner": "Tourne ton téléphone pour jouer"
+    "tourner": "Tourne ton téléphone pour jouer",
+    "fondDuMonde": "Tu as atteint le fond du monde ! Bravo !"
   },
   "quotidien": {
     "titre": "Coffre du jour",

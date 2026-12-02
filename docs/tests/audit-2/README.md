@@ -10,7 +10,7 @@ Le rapport : [../audit-complet-2026-12-02.md](../audit-complet-2026-12-02.md). I
 | `navigateur.ts` | Tatou au doigt en 844 x 390 : 10 minutes de jeu, les pubs (faux SDK CrazyGames), itch.io, chargement, images par seconde, portrait | `JEU=tatou npx vite build && npm run zip -- tatou`, puis `PLAYWRIGHT=/opt/npm-tools/node_modules/playwright/index.mjs node docs/tests/audit-2/navigateur.ts <partie, pubs, pause, itch ou mesures>` | `sorties/navigateur-*.txt`, `captures/` |
 
 - `ancienne-sauvegarde.json` : une sauvegarde telle que le web l'écrit aujourd'hui (`provisoire.ts`), pour vérifier qu'une ancienne partie ne fait rien planter.
-- `navigateur.ts` lit l'état du jeu dans la sauvegarde du web d'aujourd'hui (forme de `provisoire.ts`) : après M1, il faudra l'adapter (M6 lui donne `window.__usine`).
+- `navigateur.ts` est la preuve de l'audit sur l'ancien web : il importe `provisoire.ts`, supprimé par M1, et ne tourne plus. Ses sorties et captures restent ici ; pour essayer Tatou aujourd'hui : `node docs/tests/tatou-au-doigt.ts`.
 - `sorties/controle.txt` : `npm ci`, `npm run verifier`, la compilation Roblox du dépôt, les tests des corrigés de R4, les zips.
 - `captures/` : une capture par écran vérifié, à `deviceScaleFactor: 1`.
 - `missions/` : les missions proposées, prêtes à copier dans `docs/missions/` (Jorys choisit).
