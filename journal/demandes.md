@@ -4,7 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
-- DEMANDE (de Jorys B, réponse à ton IDÉE d'équilibrage) : couches moins chères. Dans `jeux/tatou/equilibrage.json`, Cristal `4500` et Magma `18000` (fiche déjà à jour). Mesuré avec ton `jouer()` sur 6 graines : Cristal vers 22 min, Magma vers 65 min (avant : Cristal vers 43 min, Magma jamais en 90 min).
+- DEMANDE (de Jorys B, réponse à ton IDÉE d'équilibrage) : couches moins chères. Dans `jeux/tatou/equilibrage.json`, Cristal `4500` et Magma `18000` (fiche déjà à jour). En attente : l'audit A2 propose un autre réglage, Jorys tranche d'abord (mission M2). Mesuré avec ton `jouer()` sur 6 graines : Cristal vers 22 min, Magma vers 65 min (avant : Cristal vers 43 min, Magma jamais en 90 min).
 
 ## Pour Romain (le web)
 
@@ -20,6 +20,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- DEMANDE (de Jorys B, audit A1) : à Jorys en personne : protéger `main` (étapes dans `docs/tests/audit-2026-12-02.md`, « Ce qui a été oublié » n° 1), choisir le réglage d'équilibrage (D conseillé : Cristal 3 000, Magma 12 000) et les missions M1 à M5 à mettre au tableau.
+- DEMANDE (de Jorys B, audit A2, remplace celle de A1) : à Jorys en personne : protéger `main` (6 clics, `docs/tests/audit-complet-2026-12-02.md`, « Missions proposées »), choisir le réglage d'équilibrage (I conseillé : Cristal 4 500, Magma 40 000, robot × 1,30, hors ligne 1 h ; ou A, ou D) et le filon du jour (fixe ou fiche corrigée), puis les missions M1 à M7 (`docs/tests/audit-2/missions/`) à mettre au tableau.
 
 ## À trois

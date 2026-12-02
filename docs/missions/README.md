@@ -50,7 +50,7 @@ Fournée 1, ce qui avait changé par rapport au pack de prompts : les prompts 1,
 | Fait | Voie | Mission | En une phrase | Modèle · effort |
 |---|---|---|---|---|
 | [x] | Jorys B | [A1 : audit de la base](audit/A1-audit-de-la-base.md) | Tout vérifier (socle, Tatou, Roblox, outils, doc) et rendre un rapport classé par gravité avec les missions de correction, sans toucher au code. | Opus 5.5 · élevé |
-| [ ] | Jorys B | [A2 : audit complet, deuxième passe](audit/A2-audit-complet.md) | Faire tourner chaque mécanisme (partie scriptée, navigateur, pubs, Roblox), comparer la structure au Royaume, noter chaque partie sur 10 : prêt ou pas. | Opus 5.5 · élevé |
+| [x] | Jorys B | [A2 : audit complet, deuxième passe](audit/A2-audit-complet.md) | Faire tourner chaque mécanisme (partie scriptée, navigateur, pubs, Roblox), comparer la structure au Royaume, noter chaque partie sur 10 : prêt ou pas. | Opus 5.5 · élevé |
 
 ## Jeux
 
