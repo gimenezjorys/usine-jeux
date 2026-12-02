@@ -20,6 +20,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- rien pour l'instant.
+- DEMANDE (de Jorys B, audit A1) : à Jorys en personne : protéger `main` (étapes dans `docs/tests/audit-2026-12-02.md`, « Ce qui a été oublié » n° 1), choisir le réglage d'équilibrage (D conseillé : Cristal 3 000, Magma 12 000) et les missions M1 à M5 à mettre au tableau.
 
 ## À trois
