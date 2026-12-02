@@ -32,7 +32,8 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 
 ## Commandes
 
-- `npm run verifier` : vérifie les types et lance les tests du cœur (le même contrôle que GitHub).
+- `npm run verifier` : types, tests (cœur, web, portails), règles du cœur, construction web du jeu d'exemple et compilation Roblox (le même contrôle que GitHub).
 - `npm test` : les tests seulement.
-
-Les commandes du web (`dev`, `zip`) et de Roblox arrivent avec les missions U2 et U3.
+- `npm run dev` : lance le jeu d'exemple dans le navigateur ; pour un autre jeu, `JEU=tatou npm run dev` (PowerShell : `$env:JEU="tatou"; npm run dev`).
+- `npm run zip -- <jeu>` : un zip par portail dans `dist/` (CrazyGames, itch.io), avec les limites de taille vérifiées.
+- `npm run roblox` : compile `commun/roblox/` et le cœur commun avec roblox-ts.

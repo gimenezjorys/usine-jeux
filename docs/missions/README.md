@@ -12,11 +12,10 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 ## Fournée 2 (2 décembre 2026) : qui colle quoi, dans l'ordre
 
-Fournée 1 : tout est fusionné sauf U1 (attend la validation de Jorys, PR #3), R4 et Sortie P (Paulin). Chacun ouvre Claude Code sur le bon dépôt, une session neuve par ligne, règle le modèle et l'effort, puis colle la phrase.
+Fournée 1 : tout est fusionné (U1 : PR #3, R4 : PR #15) ; Sortie P (Paulin) se suit dans le dépôt jeu-du-royaume. Chacun ouvre Claude Code sur le bon dépôt, une session neuve par ligne, règle le modèle et l'effort, puis colle la phrase.
 
 | Compte | Dépôt | Réglage | À coller |
 |---|---|---|---|
-| Jorys (avant tout) | GitHub | — | Valider et fusionner la PR #3 (U1), ou dire « fusionne la #3 » au fil de pilotage. |
 | Paulin | usine-jeux | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Tatou cœur (docs/missions/jeux/tatou-coeur.md).` |
 | Paulin | jeu-du-royaume | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (si pas encore faite) |
 | Paulin | usine-jeux | Sonnet 5.5 · moyen | `Je suis Paulin. Fais la mission R4 (docs/missions/recherche/R4-apprendre-ts.md).` (si pas encore faite) |
@@ -50,7 +49,7 @@ Fournée 1, ce qui avait changé par rapport au pack de prompts : les prompts 1,
 
 | Fait | Voie | Mission | En une phrase | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Jorys B | [A1 : audit de la base](audit/A1-audit-de-la-base.md) | Tout vérifier (socle, Tatou, Roblox, outils, doc) et rendre un rapport classé par gravité avec les missions de correction, sans toucher au code. | Opus 5.5 · élevé |
+| [x] | Jorys B | [A1 : audit de la base](audit/A1-audit-de-la-base.md) | Tout vérifier (socle, Tatou, Roblox, outils, doc) et rendre un rapport classé par gravité avec les missions de correction, sans toucher au code. | Opus 5.5 · élevé |
 
 ## Jeux
 
