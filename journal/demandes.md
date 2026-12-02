@@ -17,11 +17,10 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Jorys A (Roblox)
 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
-- Reste U3 : quand la DEMANDE `Math` de Paulin est fusionnée, retirer `continue-on-error` de l'étape Roblox dans `.github/workflows/verifier.yml`.
 
 ## Pour Jorys B (idées, sortie)
 
 - IDÉE (de Paulin, Tatou cœur) : le monde est fini (11 cases de large) et chaque couche entière rapporte moins que la suivante ne coûte : Roche entière ≈ 6 700 pièces (pépites comprises) pour un Cristal à 10 000, Cristal entier ≈ 27 000 pour un Magma à 90 000. Le Cristal « vers 13 minutes » de la fiche n'arrive pas (rien en 20 minutes simulées) : seuls le robot et le coffre comblent l'écart. À trancher : plus de rangées dans les couches profondes, des minerais plus chers, ou des couches moins chères (`jeux/tatou/equilibrage.json`, je fais le réglage choisi).
-- DEMANDE (de Jorys A, U3) : dans `package.json`, ajouter la compilation Roblox à `verifier` (`npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox`) une fois la DEMANDE `Math` de Paulin faite. Le contrôle GitHub le fait déjà.
+- DEMANDE (de Jorys A, U3) : dans `package.json`, ajouter la compilation Roblox à `verifier` (`npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox`) : le cœur compile maintenant, et le contrôle GitHub le fait déjà (étape bloquante).
 
 ## À trois

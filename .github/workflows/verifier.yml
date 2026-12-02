@@ -18,5 +18,3 @@ jobs:
       - run: npm ci --prefix commun/roblox
       - name: compilation roblox-ts
         run: npm run compiler --prefix commun/roblox
-        # Provisoire : le cœur utilise encore Math (DEMANDE à Paulin). À retirer dès que c'est corrigé.
-        continue-on-error: true
