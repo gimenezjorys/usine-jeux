@@ -97,6 +97,15 @@ export function prixDalle(partie: Partie, eq: EquilibrageTatou): number | undefi
   return prochaineZone(partie.etat, eq)?.cout;
 }
 
+// Le fond du monde : toutes les couches sont ouvertes et Tatou est déjà descendu jusqu'à la dalle finale,
+// celle qui ne se paie pas. Lu dans le record : il le reste quand Tatou remonte, et après une recharge
+// (aucun changement de sauvegarde). Une couche ajoutée plus tard (semaine 2) le rouvre d'elle-même.
+export function fondDuMonde(partie: Partie, eq: EquilibrageTatou): boolean {
+  let rangees = 0;
+  for (const couche of eq.creusage.couches) rangees += couche.rangees;
+  return rangees > 0 && prochaineZone(partie.etat, eq) === undefined && partie.record >= rangees - 2;
+}
+
 // Vrai si la case sous Tatou est une dalle qu'on peut briser en payant.
 export function devantDalle(partie: Partie, eq: EquilibrageTatou): boolean {
   return partie.lieu === "fond" && etatCase(partie, eq, partie.x, partie.y + 1).type === "dalle";

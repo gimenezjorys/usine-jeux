@@ -5,7 +5,7 @@ export { valeurEffet } from "./equilibrage.ts";
 export type { TypeCase, EtatCase } from "./monde.ts";
 export { etatCase, coucheDe } from "./monde.ts";
 export type { Direction, ResultatToucher } from "./creuser.ts";
-export { toucher, briserDalle, devantDalle, prixDalle, forceGriffes, chancePepite } from "./creuser.ts";
+export { toucher, briserDalle, devantDalle, prixDalle, fondDuMonde, forceGriffes, chancePepite } from "./creuser.ts";
 export { capacite, remplissageSac, sacPlein, remonter, redescendre, vendreSac, prixDeVente, peutDoublerVente, doublerProchaineVente } from "./sac.ts";
 export { ameliorerTatou, coutTatou, niveauDe, niveauMax } from "./ameliorations.ts";
 export type { ResultatDynamite } from "./dynamite.ts";
