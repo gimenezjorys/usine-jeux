@@ -52,6 +52,10 @@ async function ouvrir(sauvegarde?: string): Promise<{ page: Page; erreurs: strin
   await page.goto(adresse);
   await page.waitForFunction(() => (window as any).__usine?.relie === true, null, { timeout: 20000 });
   await page.waitForTimeout(400);
+  // L'écran titre « Toucher pour jouer » : capturé, puis fermé d'un toucher au milieu.
+  await page.screenshot({ path: join(captures, "0-titre.png") });
+  await page.touchscreen.tap(422, 195);
+  await page.waitForTimeout(300);
   return { page, erreurs, fermer: () => contexte.close() };
 }
 const partie = (page: Page): Promise<any> => page.evaluate(() => (window as any).__usine.partie);
