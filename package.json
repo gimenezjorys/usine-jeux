@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node outils/dev.ts",
     "build": "tsc -p commun/web && vite build",
     "zip": "node commun/web/zip.ts",
-    "test": "node --test \"commun/**/tests/*.test.ts\" \"jeux/**/tests/*.test.ts\"",
-    "types": "tsc --noEmit",
-    "verifier": "npm run types && npm test && node outils/regles-coeur.ts && npm run build && npm run roblox",
-    "roblox": "npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox"
+    "test": "node --test \"commun/**/tests/*.test.ts\" \"jeux/**/tests/*.test.ts\" \"outils/tests/*.test.ts\" \"docs/apprendre/3-exercices/corriges/tests/*.test.ts\"",
+    "types": "tsc --noEmit && tsc -p docs/apprendre/3-exercices/corriges",
+    "verifier": "npm run types && npm test && node outils/regles-coeur.ts && npm run build && npm run zips && npm run roblox",
+    "roblox": "npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox && node outils/roblox-jeux.ts",
+    "zips": "node outils/zips.ts"
   },
   "devDependencies": {
     "@types/node": "22.19.1",
