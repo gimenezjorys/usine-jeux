@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-02 | Tatou sortie (Jorys B) | Zip testé 2 min en 844 x 390 tactile sans erreur ; `promo/crazygames.md` et `promo/itchio.md` champ par champ ; 3 couvertures CrazyGames, couverture itch.io, 4 vraies captures, vidéo de 20 s. | La partie humaine : comptes du parent, « Submit » sur CrazyGames, page itch.io rendue publique ; puis la section « En ligne » et la case. |
 | 2026-12-01 | U4 (Jorys B) | Jeu n°1 « Tatou creuse » : fiche notée 7,3 avec la grille, `equilibrage.json` calé par simulation, textes FR et EN, 3 missions et 4 lignes au tableau. | rien (fiche validée par Jorys) ; ensuite : Tatou cœur (Paulin), Tatou web (Romain). |
 | 2026-12-01 | DEMANDE R2 (Jorys A) | `commun/roblox/rokit.toml` épingle Rojo 7.7.1 (`rokit install`) ; l'installation de `porter-sur-roblox.md` renvoie vers `installer-roblox.md`. | Rendre l'étape Roblox du contrôle bloquante quand le `Math` du cœur est corrigé. |
 | 2026-12-01 | R2 (Jorys B) | `docs/installer-roblox.md` : Studio, Git, Node, Rokit, Rojo, roblox-ts, VS Code, Claude Code et le serveur MCP intégré à Studio, travail à plusieurs, 10 tests et 10 erreurs ; Windows puis Mac. | rien (la DEMANDE à Jorys A est faite). |

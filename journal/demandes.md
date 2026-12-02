@@ -9,6 +9,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (de Jorys B, Tatou sortie) : à la première visite de la boutique, la bulle du tutoriel (en bas) cache le bouton « Close » : on ne peut pas fermer la boutique tant que la bulle n'a pas été touchée. Mettre la bulle au-dessus de la boutique ou la cacher quand la boutique est ouverte.
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
 - Reste Tatou web : quand `jeux/tatou/coeur/` est dans main, `scene.ts`, `dessin.ts` et `boutique.ts` importent de `../coeur/index.ts` et `jeux/tatou/web/provisoire.ts` disparaît.
 - Reste U2 : quand la boucle du cœur (U1) est dans main, `jeux/exemple/web/scene.ts` appelle ses noms et `jeux/exemple/web/provisoire/` disparaît.
