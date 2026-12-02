@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-02 | T2 (session de Paulin) | Écran titre « Toucher pour jouer » (partie et gameplayStart seulement après), aide de 3 bulles, onglet caché : son coupé et horloge arrêtée, gameplayStop boutique ouverte, plus de menu au toucher long ni de zoom. Pas de rapport de test dans main : les problèmes web de l'audit étaient déjà tous réglés par M1, M5, M6. | G ; quand T1 exporte `fondDuMonde`, retirer `jeux/tatou/web/provisoire.ts`. |
 | 2026-12-02 | M6 (session de Paulin) | Panneau de test `?debug=1` (temps × 10 et × 60, absence de 2 h et 24 h) et `window.__usine` en lecture, local seulement et jamais dans un zip ; pub sans réponse finie en 120 s ; pas de délai de pub pour CrazyGames ; écran de chargement ; pub de pause de Tatou au début de la dalle (PR à venir). | M1 : brancher le vrai cœur en gardant les ajouts de M6 (voir demandes). |
 | 2026-12-02 | Tatou web | Tatou jouable au doigt en 844 x 390 : puits, surface, boutique, dalle, pubs, tutoriel, sauvegarde, zips ; sur un cœur provisoire (PR #11). | Brancher sur `jeux/tatou/coeur/` quand il est fusionné, puis supprimer `provisoire.ts`. |
 | 2026-12-01 | R3 | Plan devlog de 30 jours dans `docs/recherche/devlog.md` : nom, calendrier, formats, tournage en 20 min, règles mineurs sourcées, chiffres (PR #9). | Choisir le nom, un parent ouvre les comptes ; régler les seuils après un mois. |
