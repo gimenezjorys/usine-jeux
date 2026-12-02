@@ -1,13 +1,12 @@
-// La boutique de la surface : les 5 améliorations (nom, effet, niveau, prix) et « Fermer ».
+// La boutique de la surface : les 5 améliorations (nom, effet, niveau, prix) et « Fermer », sur une planche de bois.
 import Phaser from "phaser";
-import { creerBouton } from "../../../commun/web/bouton.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
-import type { Traducteur } from "../../../commun/web/textes.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
-import { coutTatou, niveauMax } from "./provisoire.ts";
-import type { EquilibrageTatou, IdAmelioration, Partie } from "./provisoire.ts";
-
-const IDS: IdAmelioration[] = ["griffes", "sac", "lampe", "dynamite", "robot"];
+import type { Traducteur } from "../../../commun/web/textes.ts";
+import { coutTatou, niveauDe, niveauMax, pieces } from "../coeur/index.ts";
+import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
+import apparence from "./apparence.json" with { type: "json" };
+import { creerPlanche, dessinerPlanche, texteBois } from "./bois.ts";
 
 export interface Boutique {
   ouvrir(): void;
@@ -16,46 +15,69 @@ export interface Boutique {
   rafraichir(): void;
 }
 
+// Les améliorations de Tatou, puis les objets du cœur commun (le robot), dans l'ordre de l'équilibrage.
+function identifiants(eq: EquilibrageTatou): string[] {
+  return [...eq.creusage.ameliorations.map((a) => a.id), ...eq.objets.map((o) => o.id)];
+}
+
 export function creerBoutique(
-  scene: Phaser.Scene, textes: Traducteur, p: () => Partie, eq: EquilibrageTatou, acheter: (id: IdAmelioration) => void,
+  scene: Phaser.Scene, textes: Traducteur, p: () => Partie, eq: EquilibrageTatou,
+  acheter: (id: string) => void, quandChange: (ouverte: boolean) => void,
 ): Boutique {
   const { t } = textes;
-  const police = reglages.police;
-  const fond = scene.add.rectangle(640, 360, 800, 640, 0x14181f, 0.97).setStrokeStyle(4, 0xffd45c).setInteractive();
-  const titre = scene.add.text(640, 80, t("boutons.boutique"), { fontFamily: police, fontSize: "34px", color: "#ffd45c", fontStyle: "bold" }).setOrigin(0.5);
-  const panneau = scene.add.container(0, 0, [fond, titre]).setScrollFactor(0).setDepth(20).setVisible(false);
-  const lignes: Array<{ id: IdAmelioration; niveau: Phaser.GameObjects.Text; bouton: Bouton }> = [];
+  const tailles = apparence.tailles;
+  const cx = reglages.largeur / 2;
+  const voile = scene.add.rectangle(cx, reglages.hauteur / 2, reglages.largeur, reglages.hauteur, couleurFond(), 0.55).setInteractive();
+  const planche = scene.add.graphics();
+  dessinerPlanche(planche, cx - 430, 16, 860, 688, 24);
+  const titre = texteBois(scene, cx, 62, t("boutons.boutique"), tailles.titre, apparence.bois.or).setOrigin(0.5);
+  const panneau = scene.add.container(0, 0, [voile, planche, titre]).setScrollFactor(0).setDepth(20).setVisible(false);
+  const lignes: Array<{ id: string; niveau: Phaser.GameObjects.Text; bouton: Bouton }> = [];
 
-  IDS.forEach((id, i) => {
-    const y = 160 + i * 94;
-    const nom = scene.add.text(270, y - 22, t(`ameliorations.${id}.nom`), { fontFamily: police, fontSize: "26px", color: "#ffffff", fontStyle: "bold" });
-    const description = scene.add.text(270, y + 10, t(`ameliorations.${id}.description`), { fontFamily: police, fontSize: "18px", color: "#c8d0e0", wordWrap: { width: 360 } });
-    const niveau = scene.add.text(700, y, "", { fontFamily: police, fontSize: "20px", color: "#c8d0e0" }).setOrigin(0.5);
-    const bouton = creerBouton(scene, { x: 900, y, largeur: 230, hauteur: 78, couleur: 0x2369c4, texte: "", taille: 22, rappel: () => acheter(id) });
+  identifiants(eq).forEach((id, i) => {
+    const y = 148 + i * 98;
+    const nom = texteBois(scene, cx - 390, y - 30, t(`ameliorations.${id}.nom`), 28);
+    const description = texteBois(scene, cx - 390, y + 2, t(`ameliorations.${id}.description`), tailles.texte, apparence.bois.texteDoux)
+      .setWordWrapWidth(420).setLineSpacing(-6);
+    const niveau = texteBois(scene, cx + 90, y, "", tailles.texte, apparence.bois.texteDoux).setOrigin(0.5);
+    const bouton = creerPlanche(scene, { x: cx + 285, y, largeur: 230, hauteur: 82, texte: "", rappel: () => acheter(id) });
     panneau.add([nom, description, niveau, bouton.conteneur]);
     lignes.push({ id, niveau, bouton });
   });
-  const fermer = creerBouton(scene, { x: 640, y: 638, largeur: 240, hauteur: 64, couleur: 0x555e6b, texte: t("boutons.fermer"), taille: 24, rappel: () => panneau.setVisible(false) });
-  panneau.add(fermer.conteneur);
+  const fermer = (): void => {
+    panneau.setVisible(false);
+    quandChange(false);
+  };
+  const boutonFermer = creerPlanche(scene, { x: cx, y: 646, largeur: 240, hauteur: 64, texte: t("boutons.fermer"), rappel: fermer });
+  panneau.add(boutonFermer.conteneur);
   // Tous les enfants fixés à l'écran : sinon leur zone de toucher suit la caméra et ne répond plus.
   panneau.setScrollFactor(0, 0, true);
 
   const rafraichir = (): void => {
     const partie = p();
+    const argent = pieces(partie, eq);
     for (const ligne of lignes) {
-      const niveau = partie.niveaux[ligne.id];
-      const auMax = niveau >= niveauMax(eq, ligne.id);
       const cout = coutTatou(partie, eq, ligne.id);
-      ligne.niveau.setText(t("affichage.niveau", { n: niveau }));
-      ligne.bouton.etiquette.setText(auMax ? t("affichage.niveauMax") : `${t("boutons.ameliorer")}\n${t("affichage.prix", { n: cout })}`);
-      ligne.bouton.activer(!auMax && partie.pieces >= cout);
+      const auMax = cout === undefined || niveauDe(partie, eq, ligne.id) >= niveauMax(eq, ligne.id);
+      ligne.niveau.setText(t("affichage.niveau", { n: niveauDe(partie, eq, ligne.id) }));
+      const prix = cout ?? 0;
+      ligne.bouton.etiquette.setText(auMax ? t("affichage.niveauMax") : `${t("boutons.ameliorer")}\n${t("affichage.prix", { n: prix })}`);
+      ligne.bouton.activer(!auMax && argent >= prix);
     }
   };
 
   return {
-    ouvrir: () => { rafraichir(); panneau.setVisible(true); },
-    fermer: () => panneau.setVisible(false),
+    ouvrir: () => {
+      rafraichir();
+      panneau.setVisible(true);
+      quandChange(true);
+    },
+    fermer,
     ouverte: () => panneau.visible,
     rafraichir,
   };
+}
+
+function couleurFond(): number {
+  return parseInt(apparence.fond.slice(1), 16);
 }

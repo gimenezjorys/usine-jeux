@@ -20,7 +20,13 @@ export interface Contexte {
   portail: Portail;
   horloge: Horloge; // le temps du cœur : arrêté pendant une pub
   textes: Traducteur;
+  son: SonDuJoueur; // le bouton son du jeu : le choix du joueur, gardé par le portail
   debug?: Debug; // seulement avec ?debug=1 sur le portail local : le jeu y branche sa partie (relier)
+}
+
+export interface SonDuJoueur {
+  coupe(): boolean;
+  basculer(): void;
 }
 
 export interface OptionsLancement {
@@ -63,10 +69,10 @@ function finirChargement(): void {
 
 export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game> {
   const horloge = creerHorloge();
-  const sonCoupe = { parPub: false, parPortail: false };
+  const sonCoupe = { parPub: false, parPortail: false, parJoueur: false };
   let jeu: Phaser.Game | undefined;
   const appliquerSon = (): void => {
-    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail;
+    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur;
   };
   const crochets = {
     debutPub: () => { horloge.enPause = true; sonCoupe.parPub = true; appliquerSon(); },
@@ -80,6 +86,15 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   await portail.init();
   portail.chargementDebut();
   portail.ecouterSon((coupe) => { sonCoupe.parPortail = coupe; appliquerSon(); });
+  sonCoupe.parJoueur = portail.lire(CLE_SON) === "coupe";
+  const son: SonDuJoueur = {
+    coupe: () => sonCoupe.parJoueur,
+    basculer: () => {
+      sonCoupe.parJoueur = !sonCoupe.parJoueur;
+      portail.ecrire(CLE_SON, sonCoupe.parJoueur ? "coupe" : "ouvert");
+      appliquerSon();
+    },
+  };
 
   // La langue choisie par le joueur (changerLangue) passe avant celle du navigateur.
   const choisie = portail.lire(CLE_LANGUE);
@@ -88,7 +103,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   const langue = choisirLangue(Object.keys(options.textes), preferees, reglages.langueParDefaut);
   document.documentElement.lang = langue;
   const debug = await brancherDebug(horloge, portail);
-  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])), debug };
+  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])), son, debug };
 
   return new Phaser.Game({
     type: Phaser.AUTO,
@@ -116,6 +131,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
 }
 
 const CLE_LANGUE = "usine.langue";
+const CLE_SON = "usine.son";
 
 // Garde la langue choisie et relance le jeu dans cette langue (la partie est sauvegardée avant par le jeu).
 export function changerLangue(portail: Portail, langue: string): void {

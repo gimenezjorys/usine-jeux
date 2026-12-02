@@ -13,8 +13,9 @@ permissions:
   pages: write
   id-token: write
 
+# Une seule mise en ligne à la fois ; les constructions des pull requests ne l'attendent pas.
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -46,6 +47,7 @@ jobs:
           find site -maxdepth 1 | sort
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main'
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -56,6 +58,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: construire
     runs-on: ubuntu-latest
+    # Tant que Pages n'est pas activé (docs/publier.md), cette étape échoue sans rendre main rouge.
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
