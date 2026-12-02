@@ -1,0 +1,15 @@
+// Ce que le cœur de Tatou offre à l'affichage (web, puis Roblox). Les noms de la mission sont attendus par le web :
+// s'ils changent, une DEMANDE à Romain. Le temps : avancer() du cœur commun, puis avancerTemps(partie, eq, secondes).
+export type { EquilibrageTatou, CoucheTatou, MineraiTatou, AmeliorationTatou, CreusageTatou } from "./equilibrage.ts";
+export { valeurEffet } from "./equilibrage.ts";
+export type { TypeCase, EtatCase } from "./monde.ts";
+export { etatCase, coucheDe } from "./monde.ts";
+export type { Direction, ResultatToucher } from "./creuser.ts";
+export { toucher, briserDalle, devantDalle, prixDalle, forceGriffes, chancePepite } from "./creuser.ts";
+export { capacite, remplissageSac, sacPlein, remonter, redescendre, vendreSac, prixDeVente, peutDoublerVente, doublerProchaineVente } from "./sac.ts";
+export { ameliorerTatou, coutTatou, niveauDe, niveauMax } from "./ameliorations.ts";
+export type { ResultatDynamite } from "./dynamite.ts";
+export { lancerDynamite, chargesMax, offrirDynamites } from "./dynamite.ts";
+export { ouvrirCoffre, coffreDisponible, filonDuJour, couchesOuvertes } from "./quotidien.ts";
+export type { Partie, Lieu, SauvegardeTatou, SauvegardeTatouBrute, ChargementTatou } from "./partie.ts";
+export { creerPartie, pieces, avancerTemps, sauvegarderPartie, chargerPartie, VERSION_TATOU } from "./partie.ts";
