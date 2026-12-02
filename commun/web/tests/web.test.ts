@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { choisirLangue, creerTraducteur } from "../textes.ts";
+import { aplatir, choisirLangue, creerTraducteur } from "../textes.ts";
 import { creerSauvegarde } from "../sauvegarde.ts";
 import type { Stockage } from "../../portails/stockage.ts";
 
@@ -33,4 +33,10 @@ test("une sauvegarde se relit, une ancienne est migrée, une abîmée est ignor�
   assert.deepEqual(sauvegarde.charger(), { pieces: 7, niveau: 0 });
   stockage.valeurs.set("s", "{abîmé");
   assert.equal(sauvegarde.charger(), undefined);
+});
+
+test("les textes en groupes et en listes sont aplatis", () => {
+  assert.deepEqual(aplatir({ titre: "T", boutons: { jouer: "Jouer" }, tutoriel: ["a", "b"] }), {
+    titre: "T", "boutons.jouer": "Jouer", "tutoriel.0": "a", "tutoriel.1": "b",
+  });
 });

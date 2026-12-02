@@ -12,8 +12,8 @@ import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
 import { adresseSdkCrazyGames, dureePubLocale, intervallePubPause } from "../portails/reglages.json";
 import reglages from "./reglages.json" with { type: "json" };
-import { choisirLangue, creerTraducteur } from "./textes.ts";
-import type { Dictionnaire, Traducteur } from "./textes.ts";
+import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
+import type { Textes, Traducteur } from "./textes.ts";
 
 export interface Contexte {
   portail: Portail;
@@ -23,7 +23,7 @@ export interface Contexte {
 
 export interface OptionsLancement {
   scenes: Phaser.Types.Scenes.SceneType[];
-  textes: Record<string, Dictionnaire>; // { fr: …, en: … } lus dans textes.<langue>.json
+  textes: Record<string, Textes>; // { fr: …, en: … } lus dans textes.<langue>.json
   fond: string; // couleur de fond, par exemple "#1b2230"
 }
 
@@ -54,10 +54,13 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   portail.chargementDebut();
   portail.ecouterSon((coupe) => { sonCoupe.parPortail = coupe; appliquerSon(); });
 
-  const preferees = navigator.languages?.length ? navigator.languages : [navigator.language];
+  // La langue choisie par le joueur (changerLangue) passe avant celle du navigateur.
+  const choisie = portail.lire(CLE_LANGUE);
+  const navigateur = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const preferees = choisie ? [choisie, ...navigateur] : navigateur;
   const langue = choisirLangue(Object.keys(options.textes), preferees, reglages.langueParDefaut);
   document.documentElement.lang = langue;
-  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, options.textes[langue]) };
+  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])) };
 
   return new Phaser.Game({
     type: Phaser.AUTO,
@@ -81,6 +84,14 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
       postBoot: appliquerSon,
     },
   });
+}
+
+const CLE_LANGUE = "usine.langue";
+
+// Garde la langue choisie et relance le jeu dans cette langue (la partie est sauvegardée avant par le jeu).
+export function changerLangue(portail: Portail, langue: string): void {
+  portail.ecrire(CLE_LANGUE, langue);
+  location.reload();
 }
 
 export function contexte(scene: Phaser.Scene): Contexte {
