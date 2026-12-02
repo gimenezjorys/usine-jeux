@@ -5,6 +5,8 @@ on:
     branches: [main]
 jobs:
   verifier:
+    # Ce nom est celui que la règle de protection de main attend.
+    name: Vérifier
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
