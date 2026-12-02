@@ -1,0 +1,84 @@
+## 1. Une partie d'affilée de 90 minutes (médiane de 6 graines, minutes de jeu ; entre parenthèses : parties qui y arrivent)
+
+| Réglage | Argile | Roche | Cristal | Magma | Le plus long sans nouvelle couche |
+|---|---|---|---|---|---|
+| Fichier actuel (Cristal 10 000, Magma 90 000) | 1.6 | 4.8 | 43.1 | jamais (0/6) | 46.9 min |
+| A : la fiche (4 500 / 18 000) | 1.6 | 4.8 | 22.7 | 68.1 | 45.2 min |
+| D : 3 000 / 12 000 | 1.6 | 4.8 | 8.9 | 30.0 | 31.2 min |
+| E : A, solidité Cristal 20, Magma 45 | 1.6 | 4.8 | 22.7 | 57.1 | 34.4 min |
+| G : 2 500 / 12 000, Roche 900 | 1.6 | 3.8 | 7.3 | 29.7 | 31.2 min |
+| D, robot × 1,30 par niveau | 1.6 | 4.5 | 8.1 | 32.0 | 31.3 min |
+| D, robot × 1,30, hors ligne 1 h | 1.6 | 4.5 | 8.1 | 32.0 | 31.3 min |
+| Fichier actuel, robot × 1,30, hors ligne 1 h | 1.6 | 4.5 | 61.1 | jamais (0/6) | 56.6 min |
+| A, robot × 1,30, hors ligne 1 h | 1.6 | 4.5 | 29.4 | 84.8 (4/6) | 57.2 min |
+| H : 6 000 / 40 000, robot × 1,30, hors ligne 1 h | 1.6 | 4.5 | 38.9 | jamais (0/6) | 51.1 min |
+| I : 4 500 / 40 000, robot × 1,30, hors ligne 1 h | 1.6 | 4.5 | 29.4 | jamais (0/6) | 60.6 min |
+
+## 2. Deux parties de 10 minutes par jour, coffre chaque jour, robot hors ligne entre les parties
+
+Pour chaque couche : la partie (n° de partie de 10 min) où elle s'ouvre, médiane de 6 graines ; jour = (partie + 1) / 2.
+
+| Réglage | Pub « Vente × 2 » | Argile | Roche | Cristal | Magma | Fond du monde | Pièces du robot hors ligne et du coffre, 7 premiers jours |
+|---|---|---|---|---|---|---|---|
+| Fichier actuel (Cristal 10 000, Magma 90 000) | non | 1 (jour 1) | 1 (jour 1) | 3 (jour 2) | 8 (jour 4) | 10 (jour 5) | 711140 |
+| Fichier actuel (Cristal 10 000, Magma 90 000) | oui | 1 (jour 1) | 1 (jour 1) | 3 (jour 2) | 8 (jour 4) | 10 (jour 5) | 746240 |
+| A : la fiche (4 500 / 18 000) | non | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5 (jour 3) | 753760 |
+| A : la fiche (4 500 / 18 000) | oui | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 2.5 (jour 2) | 5 (jour 3) | 812755 |
+| D : 3 000 / 12 000 | non | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5 (jour 3) | 754660 |
+| D : 3 000 / 12 000 | oui | 1 (jour 1) | 1 (jour 1) | 1.5 (jour 1) | 2 (jour 1) | 4.5 (jour 3) | 814150 |
+| E : A, solidité Cristal 20, Magma 45 | non | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5 (jour 3) | 775360 |
+| E : A, solidité Cristal 20, Magma 45 | oui | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 2 (jour 1) | 4 (jour 2) | 824050 |
+| G : 2 500 / 12 000, Roche 900 | non | 1 (jour 1) | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 5 (jour 3) | 777250 |
+| G : 2 500 / 12 000, Roche 900 | oui | 1 (jour 1) | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 4 (jour 2) | 820450 |
+| D, robot × 1,30 par niveau | non | 1 (jour 1) | 1.5 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5.5 (jour 3) | 441460 |
+| D, robot × 1,30 par niveau | oui | 1 (jour 1) | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 5 (jour 3) | 484750 |
+| D, robot × 1,30, hors ligne 1 h | non | 1 (jour 1) | 1.5 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5.5 (jour 3) | 213760 |
+| D, robot × 1,30, hors ligne 1 h | oui | 1 (jour 1) | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 5 (jour 3) | 239950 |
+| Fichier actuel, robot × 1,30, hors ligne 1 h | non | 1 (jour 1) | 1.5 (jour 1) | 4.5 (jour 3) | 17.5 (jour 9) | 19.5 (jour 10) | 179270 |
+| Fichier actuel, robot × 1,30, hors ligne 1 h | oui | 1 (jour 1) | 1 (jour 1) | 4 (jour 2) | 16 (jour 8) | 18 (jour 9) | 192740 |
+| A, robot × 1,30, hors ligne 1 h | non | 1 (jour 1) | 1.5 (jour 1) | 2.5 (jour 2) | 4.5 (jour 3) | 6.5 (jour 4) | 206985 |
+| A, robot × 1,30, hors ligne 1 h | oui | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 3 (jour 2) | 5 (jour 3) | 239860 |
+| H : 6 000 / 40 000, robot × 1,30, hors ligne 1 h | non | 1 (jour 1) | 1.5 (jour 1) | 3 (jour 2) | 9 (jour 5) | 11 (jour 6) | 190130 |
+| H : 6 000 / 40 000, robot × 1,30, hors ligne 1 h | oui | 1 (jour 1) | 1 (jour 1) | 3 (jour 2) | 7 (jour 4) | 9 (jour 5) | 215690 |
+| I : 4 500 / 40 000, robot × 1,30, hors ligne 1 h | non | 1 (jour 1) | 1.5 (jour 1) | 2.5 (jour 2) | 8.5 (jour 5) | 10.5 (jour 6) | 196545 |
+| I : 4 500 / 40 000, robot × 1,30, hors ligne 1 h | oui | 1 (jour 1) | 1 (jour 1) | 2 (jour 1) | 7 (jour 4) | 9 (jour 5) | 224110 |
+
+Fichier actuel (Cristal 10 000, Magma 90 000), graine 1, sans pub : d'où viennent les pièces
+
+| Jour | Ventes | Robot en jeu | Robot hors ligne | Coffre | Niveau du robot le soir |
+|---|---|---|---|---|---|
+| 1 | 9618 | 3427 | 23400 | 100 | 11 |
+| 2 | 30050 | 11969 | 75600 | 990 | 23 |
+| 3 | 0 | 15899 | 95400 | 1920 | 27 |
+| 4 | 0 | 17400 | 104400 | 2080 | 29 |
+| 5 | 56880 | 19071 | 117000 | 2240 | 33 |
+
+D : 3 000 / 12 000, graine 1, sans pub : d'où viennent les pièces
+
+| Jour | Ventes | Robot en jeu | Robot hors ligne | Coffre | Niveau du robot le soir |
+|---|---|---|---|---|---|
+| 1 | 16613 | 3413 | 27000 | 100 | 13 |
+| 2 | 54420 | 12569 | 79200 | 1760 | 25 |
+| 3 | 30180 | 17265 | 104400 | 3000 | 30 |
+| 4 | 0 | 19500 | 117000 | 3250 | 33 |
+| 5 | 0 | 20700 | 124200 | 3500 | 35 |
+
+D, robot × 1,30, hors ligne 1 h, graine 1, sans pub : d'où viennent les pièces
+
+| Jour | Ventes | Robot en jeu | Robot hors ligne | Coffre | Niveau du robot le soir |
+|---|---|---|---|---|---|
+| 1 | 17263 | 1871 | 8100 | 100 | 8 |
+| 2 | 35055 | 6719 | 20700 | 1760 | 13 |
+| 3 | 58980 | 9192 | 27900 | 3000 | 16 |
+| 4 | 0 | 10200 | 30600 | 3250 | 17 |
+| 5 | 0 | 10800 | 32400 | 3500 | 18 |
+
+## 3. Ce que rapporte chaque couche creusée en entier (moyenne de 6 graines, lampe au niveau 0, sans filon ni pub)
+
+| Couche | Cases | Minerais | Pépites | Pièces si tout est vendu | Prix de la couche suivante (fichier) | Rapport |
+|---|---|---|---|---|---|---|
+| prairie | 319 | 129 | 1.0 | 481 (cumul 481) | 150 | 3.21 |
+| argile | 429 | 234 | 2.2 | 2238 (cumul 2720) | 1200 | 1.87 |
+| roche | 539 | 289 | 2.7 | 6483 (cumul 9202) | 10000 | 0.65 |
+| cristal | 759 | 410 | 4.7 | 26658 (cumul 35860) | 90000 | 0.30 |
+| magma | 979 | 540 | 5.3 | 78707 (cumul 114567) | — | — |

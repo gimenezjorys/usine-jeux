@@ -1,0 +1,54 @@
+$ npm ci
+
+found 0 vulnerabilities
+
+real	0m3.404s
+user	0m2.561s
+sys	0m1.385s
+
+$ npm run verifier   (code de sortie 0, 9,7 s)
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+Règles du cœur respectées.
+✓ 30 modules transformed.
+dist/exemple/local/index.html                    0.60 kB │ gzip:   0.38 kB
+dist/exemple/local/assets/index-4b7D-y9w.js  1,203.65 kB │ gzip: 322.26 kB
+✓ built in 388ms
+> compiler
+> rbxtsc
+
+$ npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox   (code 0)
+Fichiers produits dans commun/roblox/out :
+out/coeur/boucle.luau
+out/coeur/equilibrage.luau
+out/coeur/hasard.luau
+out/coeur/horloge.luau
+out/coeur/horsLigne.luau
+out/coeur/init.luau
+out/coeur/nombres.luau
+out/coeur/ressources.luau
+out/coeur/sauvegarde.luau
+out/roblox/src/serveur/achats.luau
+out/roblox/src/serveur/classement.luau
+out/roblox/src/serveur/main.server.luau
+out/roblox/src/serveur/quotidien.luau
+out/roblox/src/serveur/reessayer.luau
+out/roblox/src/serveur/sauvegarde.luau
+(aucun fichier de jeux/tatou/coeur : le cœur de Tatou n est pas compilé)
+
+$ node --test docs/apprendre/3-exercices/corriges/tests/corriges.test.ts
+# tests 9
+# pass 9
+# fail 0
+(9 tests qui passent, mais lancés par aucun contrôle)
+
+$ JEU=tatou npx vite build && npm run zip -- tatou
+dist/tatou/local/assets/index-….js  1 230,57 kB │ gzip: 331,51 kB
+dist/tatou-crazygames.zip : 2 fichiers, 1.17 Mo
+dist/tatou-itch.zip : 2 fichiers, 1.17 Mo
+grep -c "sdk.crazygames.com" : crazygames 1, itch 0, local 0

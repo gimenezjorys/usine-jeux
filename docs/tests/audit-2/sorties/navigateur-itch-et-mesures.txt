@@ -1,0 +1,9 @@
+## Scénario « itch »
+- itch.io : canevas en 974 ms, 1202 Kio, titre « Tatou Digs Deep » ; requêtes vers CrazyGames : 0 ; écran de pub : non ; console : rien
+## Scénario « mesures »
+- Chargement, réseau local : écran du jeu en 1209 ms
+- Chargement, réseau 4G (9 Mbit/s, 60 ms) : écran du jeu en 2204 ms
+- Chargement, réseau 3G rapide (1,6 Mbit/s, 150 ms) : écran du jeu en 7398 ms
+- Images par seconde : 16 (rendu : ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe))
+- Images par seconde, processeur ralenti 4 fois : 11 (rendu : ANGLE (Mesa, Vulkan 1.4.335 (llvmpipe (LLVM 20.1.2 256 bits) (0x00000000)), llvmpipe))
+- Portrait 390 x 844 : image du jeu 390 x 219, une case de 19 px ; texte « tourne ton téléphone » : aucun
