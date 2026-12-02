@@ -1,0 +1,12 @@
+{
+  "monnaie": "pieces",
+  "depart": [{ "ressource": "pieces", "quantite": 0 }],
+  "ressources": [{ "id": "pieces", "prixVente": 1 }],
+  "objets": [
+    { "id": "atelier", "zone": "atelier", "ressource": "pieces", "gainParSeconde": 0.5, "gainParGeste": 1,
+      "cout": { "base": 10, "facteur": 1.5, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 100 }
+  ],
+  "zones": [{ "id": "atelier", "cout": 0 }],
+  "horsLigne": { "dureeMaxSecondes": 3600, "part": 0.5 },
+  "exemple": { "bonusPubSecondes": 60, "bonusPubMinimum": 50, "momentFortTousLes": 5 }
+}
