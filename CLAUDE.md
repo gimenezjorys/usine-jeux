@@ -87,7 +87,7 @@ Chacun fusionne son propre travail quand :
 - seuls des fichiers de tes zones ont changé (plus ce que la mission prête, ta case, ton journal, les demandes) ;
 - la mission fait ce que son fichier décrit, ni plus ni moins.
 
-**Ce que Jorys valide avant fusion** (relecture de la pull request, il fusionne lui-même) : un changement de `CLAUDE.md`, de `docs/regles-coeur.md`, de `commun/coeur/index.ts` (ce que tous les jeux utilisent), une nouvelle bibliothèque, ou un jeu envoyé à un portail.
+Personne n'attend une relecture humaine : si ces quatre points passent, la session fusionne elle-même, y compris pour `CLAUDE.md`, `docs/regles-coeur.md` ou `commun/coeur/index.ts` (le contrôle attrape ce qui casse). Elle écrit dans la pull request ce qui change pour les autres voies. Seuls restent à l'humain : choisir un jeu (sa fiche), une nouvelle bibliothèque (une ligne d'accord dans `journal/demandes.md`), et cliquer « Envoyer » ou « Publier » sur un portail.
 
 main doit toujours rester vert.
 
