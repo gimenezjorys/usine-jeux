@@ -1,4 +1,5 @@
-// Creuser : toucher une case voisine (gauche, droite, dessous), ramasser son butin, tomber dans le vide.
+// Creuser : toucher une case (voisine, ou n'importe où par les galeries), ramasser son butin.
+// Tatou s'accroche aux parois avec ses griffes : il ne tombe que s'il n'a plus rien à gauche, à droite ni dessous.
 import { debloquer, prochaineZone } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
@@ -13,10 +14,11 @@ export type Direction = "gauche" | "droite" | "bas";
 // de la solidité ; casse : la case (x, y) est cassée, butin = ce qui est entré dans le sac, sacPlein = un minerai
 // perdu ; tropDur : il faut de meilleures griffes ; dalle : il faut payer prix pour ouvrir la couche suivante.
 // chute : rangées descendues en tombant.
+// toucherCase renvoie aussi le chemin : les cases où Tatou est passé, dans les galeries, avant de creuser.
 export type ResultatToucher =
   | { type: "rien" }
   | { type: "deplace"; chute: number }
-  | { type: "fissure" }
+  | { type: "fissure"; x: number; y: number }
   | { type: "casse"; x: number; y: number; butin: string | undefined; sacPlein: boolean; chute: number }
   | { type: "tropDur" }
   | { type: "dalle"; couche: number; prix: number | undefined };
@@ -57,10 +59,24 @@ export function casserCase(partie: Partie, eq: EquilibrageTatou, x: number, y: n
   return { butin: undefined, sacPlein: true };
 }
 
-// Tatou tombe tant que la case sous lui est vide ; renvoie le nombre de rangées. Met le record à jour.
+export interface Case {
+  x: number;
+  y: number;
+}
+
+function plein(partie: Partie, eq: EquilibrageTatou, x: number, y: number): boolean {
+  return !estPassable(etatCase(partie, eq, x, y).type);
+}
+
+// Tatou tient s'il a un appui : une case pleine à gauche, à droite ou dessous (ses griffes dans la paroi).
+export function soutenu(partie: Partie, eq: EquilibrageTatou, x: number, y: number): boolean {
+  return plein(partie, eq, x - 1, y) || plein(partie, eq, x + 1, y) || plein(partie, eq, x, y + 1);
+}
+
+// Tatou tombe tant qu'il n'a aucun appui ; renvoie le nombre de rangées. Met le record à jour.
 export function tomber(partie: Partie, eq: EquilibrageTatou): number {
   let chute = 0;
-  while (estPassable(etatCase(partie, eq, partie.x, partie.y + 1).type)) {
+  while (!soutenu(partie, eq, partie.x, partie.y)) {
     partie.y += 1;
     chute += 1;
   }
@@ -84,7 +100,7 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
   if (force <= 0 || touchersNecessaires(visee.solidite, force) > eq.creusage.touchersMaxParCase) return { type: "tropDur" };
   if (visee.degats + force < visee.solidite) {
     partie.trous[cleCase(x, y)] = visee.degats + force;
-    return { type: "fissure" };
+    return { type: "fissure", x, y };
   }
   const casse = casserCase(partie, eq, x, y, 1);
   partie.x = x;
@@ -116,6 +132,108 @@ export function briserDalle(partie: Partie, eq: EquilibrageTatou): boolean {
   const zone = prochaineZone(partie.etat, eq);
   if (zone === undefined || !devantDalle(partie, eq)) return false;
   if (!debloquer(partie.etat, eq, zone.id)) return false;
+  partie.y += 1;
   tomber(partie, eq);
   return true;
+}
+
+export interface ResultatToucherCase {
+  resultat: ResultatToucher;
+  chemin: Case[]; // les cases traversées dans les galeries avant le geste (sans la case de départ)
+}
+
+const VOISINS: Case[] = [{ x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
+
+interface Galeries {
+  venue: Record<string, Case>; // la case d'où Tatou arrive
+  distance: Record<string, number>; // le nombre de pas depuis Tatou
+}
+
+// Les cases vides que Tatou peut atteindre en grimpant dans les galeries (la surface comprise).
+function galeries(partie: Partie, eq: EquilibrageTatou): Galeries {
+  const depart: Case = { x: partie.x, y: partie.y };
+  const g: Galeries = { venue: {}, distance: {} };
+  g.venue[cleCase(depart.x, depart.y)] = depart;
+  g.distance[cleCase(depart.x, depart.y)] = 0;
+  const file: Case[] = [depart];
+  for (const ici of file) {
+    const pas = (g.distance[cleCase(ici.x, ici.y)] ?? 0) + 1;
+    for (const d of VOISINS) {
+      const x = ici.x + d.x;
+      const y = ici.y + d.y;
+      if (y < -1 || g.venue[cleCase(x, y)] !== undefined || plein(partie, eq, x, y)) continue;
+      g.venue[cleCase(x, y)] = ici;
+      g.distance[cleCase(x, y)] = pas;
+      file.push({ x, y });
+    }
+  }
+  return g;
+}
+
+// Le chemin de Tatou jusqu'à arrivee (sans sa case de départ), rangé du premier pas au dernier.
+function remonterChemin(g: Galeries, ici: Case, depart: Case, chemin: Case[]): void {
+  if (ici.x === depart.x && ici.y === depart.y) return;
+  remonterChemin(g, g.venue[cleCase(ici.x, ici.y)]!, depart, chemin);
+  chemin.push(ici);
+}
+
+function cheminVers(g: Galeries, arrivee: Case, depart: Case): Case[] {
+  const chemin: Case[] = [];
+  remonterChemin(g, arrivee, depart, chemin);
+  return chemin;
+}
+
+// D'où creuser la case (x, y) : depuis sa droite, sa gauche ou au-dessus d'elle.
+function postes(x: number, y: number): { poste: Case; direction: Direction }[] {
+  return [
+    { poste: { x, y: y - 1 }, direction: "bas" },
+    { poste: { x: x + 1, y }, direction: "gauche" },
+    { poste: { x: x - 1, y }, direction: "droite" },
+  ];
+}
+
+function aller(partie: Partie, fin: Case): void {
+  partie.x = fin.x;
+  partie.y = fin.y;
+  if (partie.y > partie.record) partie.record = partie.y;
+}
+
+// Vers une case loin de Tatou qu'il ne peut pas atteindre : il creuse dans sa direction (indulgent pour les doigts).
+function directionVers(partie: Partie, x: number, y: number): Direction | undefined {
+  const dx = x - partie.x;
+  const dy = y - partie.y;
+  if (dy > 0 && (dx < 0 ? -dx : dx) <= dy) return "bas";
+  if (dx !== 0) return dx < 0 ? "gauche" : "droite";
+  return undefined;
+}
+
+// Le toucher sur une case précise : Tatou y va par les galeries si elle est vide, ou va à côté et la creuse.
+// Il ne tombe pas au fond des trous : il s'accroche aux parois.
+export function toucherCase(partie: Partie, eq: EquilibrageTatou, x: number, y: number): ResultatToucherCase {
+  const rien: ResultatToucherCase = { resultat: { type: "rien" }, chemin: [] };
+  if (partie.lieu !== "fond") return rien;
+  const cible = y < -1 ? -1 : y;
+  const visee = etatCase(partie, eq, x, cible);
+  if (visee.type === "bord") return rien;
+  const depart: Case = { x: partie.x, y: partie.y };
+  const g = galeries(partie, eq);
+  if (estPassable(visee.type)) {
+    if (g.venue[cleCase(x, cible)] === undefined) return rien;
+    const chemin = cheminVers(g, { x, y: cible }, depart);
+    aller(partie, { x, y: cible });
+    return { resultat: { type: "deplace", chute: tomber(partie, eq) }, chemin };
+  }
+  let meilleur: { poste: Case; direction: Direction; distance: number } | undefined;
+  for (const { poste, direction } of postes(x, cible)) {
+    const distance = g.distance[cleCase(poste.x, poste.y)];
+    if (distance === undefined) continue;
+    if (meilleur === undefined || distance < meilleur.distance) meilleur = { poste, direction, distance };
+  }
+  if (meilleur !== undefined) {
+    const chemin = cheminVers(g, meilleur.poste, depart);
+    aller(partie, meilleur.poste);
+    return { resultat: toucher(partie, eq, meilleur.direction), chemin };
+  }
+  const direction = directionVers(partie, x, cible);
+  return direction === undefined ? rien : { resultat: toucher(partie, eq, direction), chemin: [] };
 }

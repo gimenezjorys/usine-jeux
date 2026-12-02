@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
-import { creerPartie, toucher, etatCase, briserDalle, devantDalle, remplissageSac } from "../index.ts";
+import { creerPartie, toucher, toucherCase, etatCase, briserDalle, devantDalle, remplissageSac } from "../index.ts";
 import { equilibrage } from "./outils.ts";
 
 test("deux touchers cassent la terre de la Prairie, Tatou entre dans la case", () => {
@@ -23,12 +23,58 @@ test("on ne creuse pas hors du puits, ni pendant le trajet", () => {
   assert.equal(toucher(p, eq, "bas").type, "rien");
 });
 
-test("Tatou tombe dans les cases vides et marche à la surface", () => {
+test("Tatou marche à la surface et s'accroche aux parois d'un puits au lieu d'y tomber", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   for (let y = 0; y < 5; y++) p.trous[`4:${y}`] = 2;
   assert.equal(toucher(p, eq, "gauche").type, "deplace");
-  assert.deepEqual([p.x, p.y], [4, 4]);
+  assert.deepEqual([p.x, p.y], [4, 0]);
+  assert.equal(toucher(p, eq, "bas").type, "deplace");
+  assert.deepEqual([p.x, p.y], [4, 1]);
+});
+
+test("à côté d'un puits déjà creusé, Tatou creuse sur le côté sans tomber", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  for (let y = 0; y < 10; y++) p.trous[`5:${y}`] = 2;
+  p.x = 5;
+  p.y = 3;
+  assert.equal(toucher(p, eq, "gauche").type, "fissure");
+  assert.equal(toucher(p, eq, "gauche").type, "casse");
+  assert.deepEqual([p.x, p.y], [4, 3]);
+});
+
+test("toucher une case loin : Tatou y va par les galeries et la creuse", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  for (let y = 0; y < 10; y++) p.trous[`5:${y}`] = 2;
+  p.x = 5;
+  p.y = 2;
+  const r = toucherCase(p, eq, 4, 8);
+  assert.equal(r.resultat.type, "fissure");
+  assert.deepEqual([p.x, p.y], [5, 8]);
+  assert.equal(r.chemin.length, 6);
+  assert.equal(toucherCase(p, eq, 5, 1).resultat.type, "deplace");
+  assert.deepEqual([p.x, p.y], [5, 1]);
+  assert.equal(toucherCase(p, eq, 5, 1).resultat.type, "deplace");
+  assert.equal(toucherCase(p, eq, -1, 1).resultat.type, "rien");
+});
+
+test("une case qu'aucune galerie n'atteint : Tatou creuse dans sa direction", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  assert.equal(toucherCase(p, eq, 5, 4).resultat.type, "fissure");
+  assert.equal(etatCase(p, eq, 5, 0).degats, 1);
+});
+
+test("dans une grande salle vidée, Tatou tombe jusqu'au sol", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  for (let x = 0; x < 11; x++) for (let y = 0; y < 4; y++) p.trous[`${x}:${y}`] = 2;
+  p.x = 5;
+  p.y = 0;
+  assert.equal(toucherCase(p, eq, 5, 1).resultat.type, "deplace");
+  assert.deepEqual([p.x, p.y], [5, 3]);
 });
 
 test("trop dur au-delà de touchersMaxParCase", () => {
