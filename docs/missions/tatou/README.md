@@ -17,7 +17,9 @@ La suite après le test de fin de jeu (2 décembre). Le but : un Tatou **beau, a
 | 0 | M5 : la planche de style | Jorys B | — (PR #30) |
 | 1 | [T1 : cœur, corrections et fin de partie](T1-coeur-corrections.md) | Paulin | le test |
 | 1 | [T2 : web, corrections et premier lancement](T2-web-corrections.md) | Romain | M1, le test |
-| 2 | M5 : l'habillage | Romain | T2, la planche |
+| 2 | **Jorys fait les 8 images** dans ChatGPT ([les textes](../../../jeux/tatou/promo/images-chatgpt.md)) | humain | — (dès maintenant) |
+| 2 | [G : les images ChatGPT dans le jeu](G-images.md) | Romain | T2, les images |
+| 2 | M5 : l'habillage | Romain | G |
 | 3 | [T3 : le test à trois, préparé](T3-test-a-trois.md) | Jorys B | l'habillage |
 | 3 | **Vous trois jouez** (15 min chacun, puis 5 min le lendemain) | humains | T3 |
 | 4 | [T4 : les retours deviennent des retouches](T4-retours.md) | Jorys B | vos retours |

@@ -28,7 +28,7 @@ La planche est fusionnée, avec une capture des croquis dans la pull request. La
 
 # Tatou creuse : l'habillage
 
-Voie : Romain · Opus 5.5, moyen. Après T2 (`docs/missions/tatou/T2-web-corrections.md`) et la planche de style.
+Voie : Romain · Opus 5.5, moyen. Après G (`docs/missions/tatou/G-images.md`).
 
 ## But
 Tatou a l'air d'un vrai jeu de portail : cases en relief, Tatou grand et animé, effets, interface lisible au téléphone.
@@ -37,7 +37,7 @@ Tatou a l'air d'un vrai jeu de portail : cases en relief, Tatou grand et animé,
 `jeux/tatou/promo/style.md` ; « Les visuels » et problèmes 12 et 35 du rapport ; `jeux/tatou/web/dessin.ts` et `apparence.json`.
 
 ## À faire
-1. Textures SVG écrites en code (cases par couche avec variations tirées de la graine, dalle, minerais visibles, Tatou en 3 poses), créées au démarrage.
+1. Les images viennent de la mission G (`docs/missions/tatou/G-images.md`) ; les textures SVG en code ne servent qu'en repli pour une image qui manque.
 2. Tatou deux fois plus grand ; cases de 80 ; textes du jeu à 24 px au moins ; police notée dans `CREDITS.md`.
 3. Particules de terre, minerai qui saute vers le sac, « +n » doré, éclair et secousse de la dynamite, lumière de la dalle ; une musique CC0 notée dans `CREDITS.md`.
 4. Le puits n'est redessiné que quand une case change.
