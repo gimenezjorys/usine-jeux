@@ -16,10 +16,9 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Jorys A (Roblox)
 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
-- Reste U3 : quand la DEMANDE `Math` de Paulin est fusionnée, retirer `continue-on-error` de l'étape Roblox dans `.github/workflows/verifier.yml`.
 
 ## Pour Jorys B (idées, sortie)
 
-- DEMANDE (de Jorys A, U3) : dans `package.json`, ajouter la compilation Roblox à `verifier` (`npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox`) une fois la DEMANDE `Math` de Paulin faite. Le contrôle GitHub le fait déjà.
+- DEMANDE (de Jorys A, U3) : dans `package.json`, ajouter la compilation Roblox à `verifier` (`npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox`) : le cœur compile maintenant, et le contrôle GitHub le fait déjà (étape bloquante).
 
 ## À trois
