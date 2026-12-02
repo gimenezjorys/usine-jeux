@@ -83,7 +83,7 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 
 | Fait | Voie | Mission | Après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Paulin | [T1 : cœur, corrections et fin de partie](tatou/T1-coeur-corrections.md) | le test de fin de jeu | Opus 5.5 · moyen |
+| [x] | Paulin | [T1 : cœur, corrections et fin de partie](tatou/T1-coeur-corrections.md) | le test de fin de jeu | Opus 5.5 · moyen |
 | [x] | Romain | [T2 : web, corrections et premier lancement](tatou/T2-web-corrections.md) | M1 | Sonnet 5.5 · moyen |
 | [ ] | Romain | [G : les images ChatGPT dans le jeu](tatou/G-images.md) | T2, les 8 images | Opus 5.5 · moyen |
 | [x] | Romain | M5 : l'habillage (plus haut), fait en SVG avec M1 (PR #31) ; G le reprendra avec les images | G | Opus 5.5 · moyen |
