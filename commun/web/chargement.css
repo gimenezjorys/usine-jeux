@@ -1,0 +1,9 @@
+/* Écran de chargement : s'affiche avant tout script (7 s de blanc en 3G sinon). À mettre dans l'index.html du jeu :
+   <link rel="stylesheet" href="../../../commun/web/chargement.css" />   et   <div id="chargement"><div class="barre"></div></div>
+   La barre avance seule (elle ne sait pas la taille du téléchargement) puis lancer.ts la remplit au premier affichage. */
+#chargement { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: inherit; transition: opacity .4s; }
+#chargement .barre { position: relative; width: min(60vw, 360px); height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+#chargement .barre::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background: #f2c14e; animation: remplir 14s cubic-bezier(.1, .6, .3, 1) forwards; }
+#chargement.fini { opacity: 0; pointer-events: none; }
+#chargement.fini .barre::after { animation: none; width: 100%; }
+@keyframes remplir { to { width: 92%; } }

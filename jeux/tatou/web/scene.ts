@@ -49,6 +49,7 @@ export class SceneTatou extends Phaser.Scene {
   private tutoriel = 0;
   private etapesTutoriel = 0;
   private occupe = false; // une animation bloque les gestes (remontée, dalle)
+  private figee = false; // le panneau de test recule la sauvegarde : plus d'enregistrement avant le rechargement
   private depuisSauvegarde = 0;
   private dernierSacPlein = -10;
 
@@ -77,6 +78,13 @@ export class SceneTatou extends Phaser.Scene {
     this.boutique = creerBoutique(this, textes, () => this.p, eq, (id) => this.ameliorer(id));
     this.creerTutoriel(Number(portail.lire(CLE_TUTORIEL) ?? 0));
 
+    this.ctx.debug?.relier({
+      lirePartie: () => this.p,
+      reculerSauvegarde: (secondes) => {
+        this.figee = true;
+        this.sauvegarde.enregistrer(regles.sauvegarderPartie(this.p, maintenant() - secondes));
+      },
+    });
     if (chargee && chargee.gainHorsLigne > 0) this.dire(textes.t("messages.horsLigne", { n: chargee.gainHorsLigne }));
     this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.enregistrer());
     portail.chargementFin();
@@ -266,6 +274,7 @@ export class SceneTatou extends Phaser.Scene {
       return;
     }
     this.occupe = true;
+    void this.ctx.portail.pubPause(); // la seule pub de pause du jeu, dès le début de l'animation : le joueur regarde, ses gestes sont bloqués
     this.son("dalle");
     this.cameras.main.shake(600, 0.01);
     this.cameras.main.flash(500, 150, 90, 230);
@@ -277,7 +286,6 @@ export class SceneTatou extends Phaser.Scene {
       this.occupe = false;
       this.placerTatou(avant);
       this.enregistrer();
-      void this.ctx.portail.pubPause(); // la seule pub de pause du jeu : le joueur regarde la couche s'ouvrir
     });
   }
 
@@ -420,6 +428,7 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private enregistrer(): void {
+    if (this.figee) return;
     this.depuisSauvegarde = 0;
     this.sauvegarde.enregistrer(regles.sauvegarderPartie(this.p, maintenant()));
   }

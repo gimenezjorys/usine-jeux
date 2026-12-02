@@ -4,5 +4,12 @@
   "hauteur": 720,
   "langueParDefaut": "en",
   "intervalleSauvegarde": 10,
-  "police": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+  "chargementFonduMs": 400,
+  "police": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  "debug": {
+    "vitesses": [1, 10, 60],
+    "absencesHeures": [2, 24],
+    "libelleTest": "Test",
+    "libelleAbsence": "absence"
+  }
 }

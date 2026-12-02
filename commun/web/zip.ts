@@ -23,6 +23,10 @@ let fautes = 0;
 for (const portail of reglages.zip.portails) {
   await build({ mode: portail, logLevel: "warn" });
   const entrees = lister(join("dist", jeu, portail));
+  for (const interdit of reglages.zip.interdits) {
+    const fichier = entrees.find((entree) => Buffer.from(entree.contenu).includes(interdit));
+    if (fichier) { console.error(`${jeu}-${portail} : « ${interdit} » trouvé dans ${fichier.nom} (outils de test dans un zip de portail)`); fautes++; }
+  }
   const octets = entrees.reduce((total, entree) => total + entree.contenu.length, 0);
   const sortie = join("dist", `${jeu}-${portail}.zip`);
   writeFileSync(sortie, fabriquerZip(entrees));
