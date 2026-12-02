@@ -37,6 +37,8 @@ export function creerBoutique(
   });
   const fermer = creerBouton(scene, { x: 640, y: 638, largeur: 240, hauteur: 64, couleur: 0x555e6b, texte: t("boutons.fermer"), taille: 24, rappel: () => panneau.setVisible(false) });
   panneau.add(fermer.conteneur);
+  // Tous les enfants fixés à l'écran : sinon leur zone de toucher suit la caméra et ne répond plus.
+  panneau.setScrollFactor(0, 0, true);
 
   const rafraichir = (): void => {
     const partie = p();
