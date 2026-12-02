@@ -4,7 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
-- rien pour l'instant.
+- DEMANDE (de Jorys B, réponse à ton IDÉE d'équilibrage) : couches moins chères. Dans `jeux/tatou/equilibrage.json`, Cristal `4500` et Magma `18000` (fiche déjà à jour). Mesuré avec ton `jouer()` sur 6 graines : Cristal vers 22 min, Magma vers 65 min (avant : Cristal vers 43 min, Magma jamais en 90 min).
 
 ## Pour Romain (le web)
 
@@ -20,7 +20,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- IDÉE (de Paulin, Tatou cœur) : le monde est fini (11 cases de large) et chaque couche entière rapporte moins que la suivante ne coûte : Roche entière ≈ 6 700 pièces (pépites comprises) pour un Cristal à 10 000, Cristal entier ≈ 27 000 pour un Magma à 90 000. Le Cristal « vers 13 minutes » de la fiche n'arrive pas (rien en 20 minutes simulées) : seuls le robot et le coffre comblent l'écart. À trancher : plus de rangées dans les couches profondes, des minerais plus chers, ou des couches moins chères (`jeux/tatou/equilibrage.json`, je fais le réglage choisi).
-- DEMANDE (de Jorys A, U3) : dans `package.json`, ajouter la compilation Roblox à `verifier` (`npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox`) : le cœur compile maintenant, et le contrôle GitHub le fait déjà (étape bloquante).
+- rien pour l'instant.
 
 ## À trois

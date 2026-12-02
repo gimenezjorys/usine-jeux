@@ -13,8 +13,5 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Types, tests, règles du cœur, build web, puis compilation Roblox (roblox-ts, sans Roblox Studio).
       - run: npm run verifier
-      # Compile commun/roblox (et donc le cœur) en Luau avec roblox-ts : pas besoin de Roblox Studio.
-      - run: npm ci --prefix commun/roblox
-      - name: compilation roblox-ts
-        run: npm run compiler --prefix commun/roblox

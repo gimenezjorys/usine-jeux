@@ -27,8 +27,8 @@ Toucher ou clic sur la case voisine à creuser. Clavier : flèches ou Q, D, S (Z
 | 1 | Couche **Prairie** | Terre tendre (solidité 2), galets et cuivre | ouverte |
 | 2 | Couche **Argile** | Solidité 5, cuivre, ambre, fossiles | 150 pièces |
 | 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 200 |
-| 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 10 000 |
-| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 90 000 |
+| 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 4 500 |
+| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 18 000 |
 | 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
 | 7 | **Sac** | 8 places, +4 par niveau | 25 × 1,25^niveau |
 | 8 | **Lampe frontale** | Chance de pépite géante : +0,2 point par niveau (1 % au départ) | 150 × 1,35^niveau |
@@ -57,16 +57,16 @@ Simulation faite avec les chiffres de `equilibrage.json` (3 touchers par seconde
 | 1 à 2 | Couche Argile ouverte ; premier fossile |
 | 2 à 5 | Sac et griffes améliorés, premier robot, souvent la première pépite géante |
 | 5 à 7 | Couche Roche ouverte (pub de pause à ce moment calme) |
-| 7 à 10 | Première dynamite améliorée ; le Cristal (10 000) est en vue mais pas encore payé |
+| 7 à 10 | Première dynamite améliorée ; le Cristal (4 500) est en vue mais pas encore payé |
 
-Après : Cristal vers 13 minutes, Magma vers 55 minutes de jeu, donc sur deux ou trois jours.
+Après : Cristal vers 22 minutes, Magma vers 65 minutes de jeu (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre), donc sur plusieurs jours. Réglage du 2 décembre : avec 10 000 et 90 000, une couche entière ne payait pas la suivante (Cristal vers 43 minutes, Magma jamais en 90 minutes).
 
 ## Revenir le lendemain
 
 - **Le robot travaille la nuit** : il rapporte hors ligne pendant 2 heures au plus, à moitié prix. Au retour : « Pendant ton absence, le robot a gagné … pièces ».
 - **Le coffre du jour** : 100 pièces × (numéro de la couche la plus profonde ouverte)², +10 % par jour de série, jusqu'à 7 jours.
 - **Le filon du jour** : chaque jour, un minerai des couches ouvertes se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même pour tout le monde).
-- Le Cristal à 10 000 pièces, presque atteint en 10 minutes.
+- Le Cristal à 4 500 pièces, en vue après 10 minutes.
 
 ## Les pubs sur les portails
 

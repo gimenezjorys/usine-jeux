@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-02 | Demandes (Jorys B) | `npm run verifier` compile aussi Roblox (`npm run roblox`), étape en double retirée du contrôle GitHub ; IDÉE d'équilibrage de Paulin tranchée : Cristal 4 500, Magma 18 000 (mesuré avec le vrai cœur), fiche à jour. | Paulin : appliquer les deux prix (DEMANDE). Tatou sortie : attend que le web passe au vrai cœur (DEMANDE de Paulin à Romain). |
 | 2026-12-02 | Reste U3 (Jorys A) | PR #3 (U1) fusionnée à la demande de Jorys ; le cœur compile en roblox-ts, l'étape Roblox du contrôle GitHub devient bloquante. | rien |
 | 2026-12-02 | Tatou sortie (Jorys B) | Zip testé 2 min en 844 x 390 tactile sans erreur ; `promo/crazygames.md` et `promo/itchio.md` champ par champ ; 3 couvertures CrazyGames, couverture itch.io, 4 vraies captures, vidéo de 20 s. | La partie humaine : comptes du parent, « Submit » sur CrazyGames, page itch.io rendue publique ; puis la section « En ligne » et la case. |
 | 2026-12-01 | U4 (Jorys B) | Jeu n°1 « Tatou creuse » : fiche notée 7,3 avec la grille, `equilibrage.json` calé par simulation, textes FR et EN, 3 missions et 4 lignes au tableau. | rien (fiche validée par Jorys) ; ensuite : Tatou cœur (Paulin), Tatou web (Romain). |
