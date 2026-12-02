@@ -3,6 +3,7 @@
   "accroche": "Creuse, vends, améliore : jusqu'où descendra Tatou ?",
   "boutons": {
     "jouer": "Jouer",
+    "toucherPourJouer": "Touche pour jouer",
     "remonter": "Remonter",
     "redescendre": "Redescendre",
     "vendre": "Tout vendre",
@@ -79,7 +80,7 @@
     "horsLigne": "Pendant ton absence, le robot a gagné {n} pièces.",
     "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil.",
     "tourner": "Tourne ton téléphone pour jouer",
-    "fondDuMonde": "Tu as atteint le fond du monde ! Bravo !"
+    "fondDuMonde": "Tu as atteint le fond du monde ! Une nouvelle couche arrive bientôt : en attendant, améliore ton robot et ouvre ton coffre chaque jour."
   },
   "quotidien": {
     "titre": "Coffre du jour",

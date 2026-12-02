@@ -3,6 +3,7 @@
   "accroche": "Dig, sell, upgrade: how deep can Tatou go?",
   "boutons": {
     "jouer": "Play",
+    "toucherPourJouer": "Tap to play",
     "remonter": "Go up",
     "redescendre": "Go back down",
     "vendre": "Sell all",
@@ -79,7 +80,7 @@
     "horsLigne": "While you were away, your bot earned {n} coins.",
     "sauvegardeImpossible": "Your game can't be saved on this device.",
     "tourner": "Turn your phone sideways to play",
-    "fondDuMonde": "You reached the bottom of the world! Well done!"
+    "fondDuMonde": "You reached the bottom of the world! A new layer is coming soon: until then, upgrade your robot and open your chest every day."
   },
   "quotidien": {
     "titre": "Daily chest",
