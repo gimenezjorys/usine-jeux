@@ -9,7 +9,6 @@ import { demarrerClassement, envoyerScore, lireClassement } from "./classement";
 import { jourDuServeur, reclamerQuotidien } from "./quotidien";
 import { demarrerSauvegarde, partie } from "./sauvegarde";
 
-const Players = game.GetService("Players");
 const ReplicatedStorage = game.GetService("ReplicatedStorage");
 
 // Les seules portes entre client et serveur. Le client demande ; le serveur décide.
@@ -47,11 +46,14 @@ demarrerSauvegarde(
 			jeu: { horloge: creerHorloge() },
 		}),
 		migrations: [],
+		messages: reglages.messages,
 	},
 	(joueur) => {
-		verifierPasses(joueur);
 		afficherStats(joueur);
+		task.spawn(verifierPasses, joueur); // Roblox peut tarder à répondre : la partie commence sans attendre
 	},
+	// Le record part au classement au départ du joueur et à la fermeture du serveur.
+	(joueur, donnees) => envoyerScore(joueur.UserId, donnees.record),
 );
 demarrerClassement(reglages.nomClassement);
 demarrerAchats(reglages.passes);
@@ -66,8 +68,3 @@ quotidien.OnServerInvoke = (joueur) => {
 };
 
 classement.OnServerInvoke = () => lireClassement();
-
-Players.PlayerRemoving.Connect((joueur) => {
-	const donnees = partie(joueur);
-	if (donnees) envoyerScore(joueur.UserId, donnees.record);
-});
