@@ -46,6 +46,12 @@ Fournée 1, ce qui avait changé par rapport au pack de prompts : les prompts 1,
 | [x] | Romain | [R3 : le devlog de 30 jours](recherche/R3-devlog.md) | 30 vidéos courtes prêtes à tourner pour faire connaître l'équipe. | Sonnet 5.5 · moyen |
 | [x] | Paulin | [R4 : TypeScript et roblox-ts en accéléré](recherche/R4-apprendre-ts.md) | Un cours d'un week-end avec exercices corrigés, à partir du cœur de ce dépôt. | Sonnet 5.5 · moyen |
 
+## Audit
+
+| Fait | Voie | Mission | En une phrase | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Jorys B | [A1 : audit de la base](audit/A1-audit-de-la-base.md) | Tout vérifier (socle, Tatou, Roblox, outils, doc) et rendre un rapport classé par gravité avec les missions de correction, sans toucher au code. | Opus 5.5 · élevé |
+
 ## Jeux
 
 Un jeu = 3 missions, une par voie, plus la sortie. Le modèle : [jeux/MODELE.md](jeux/MODELE.md). Jorys B ajoute les lignes d'un jeu quand sa fiche est validée.
