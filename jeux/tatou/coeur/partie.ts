@@ -1,0 +1,184 @@
+// L'état complet d'une partie de Tatou, le temps qui passe, et la sauvegarde version 1 (contenu : la fiche).
+import {
+  creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
+} from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux } from "../../../commun/coeur/index.ts";
+import type { EquilibrageTatou } from "./equilibrage.ts";
+import { cleCase } from "./monde.ts";
+import { avancerTrajet } from "./sac.ts";
+import { chargesMax, rechargerDynamite } from "./dynamite.ts";
+
+// fond : Tatou creuse ; montee et descente : le rappel ; surface : chez le marchand.
+export type Lieu = "fond" | "montee" | "surface" | "descente";
+
+export interface Partie {
+  etat: Etat; // cœur commun : pièces (stock), robot (niveaux), couches ouvertes (zones)
+  sac: Stock; // les minerais ramassés, pas encore vendus
+  ameliorations: Niveaux; // griffes, sac, lampe, dynamite
+  graine: number; // la graine du monde
+  x: number; // colonne de Tatou (0 à largeurPuits - 1)
+  y: number; // rangée de Tatou : -1 à la surface du puits, puis 0, 1, 2... en descendant
+  record: number; // la rangée la plus profonde atteinte
+  lieu: Lieu;
+  trajet: number; // secondes qui restent au rappel en cours
+  trous: { [cle: string]: number }; // dégâts des cases touchées, clé « x:y »
+  videJusque: number; // les rangées au-dessus sont vides (le puits vidé d'une sauvegarde)
+  charges: number; // dynamites prêtes
+  recharge: number; // secondes vers la prochaine charge
+  dernierJourCoffre: number;
+  serie: number;
+  venteDouble: boolean; // la prochaine vente compte double (pub vue)
+  attentePubVente: number; // secondes avant de pouvoir reproposer « Vente × 2 »
+}
+
+// Une partie neuve : Tatou au milieu, en haut du puits, chaque amélioration à son niveau de départ.
+export function creerPartie(eq: EquilibrageTatou, graine: number): Partie {
+  const ameliorations: Niveaux = {};
+  for (const amelioration of eq.creusage.ameliorations) ameliorations[amelioration.id] = amelioration.niveauDepart;
+  const partie: Partie = {
+    etat: creerEtat(eq), sac: creerStock(), ameliorations, graine: estFini(graine) ? graine >>> 0 : 0,
+    x: plancher(eq.creusage.largeurPuits / 2), y: -1, record: -1, lieu: "fond", trajet: 0, trous: {}, videJusque: 0,
+    charges: 0, recharge: 0, dernierJourCoffre: -1, serie: 0, venteDouble: false, attentePubVente: 0,
+  };
+  partie.charges = chargesMax(partie, eq);
+  return partie;
+}
+
+// Les pièces du joueur (elles sont dans le stock du cœur commun).
+export function pieces(partie: Partie, eq: EquilibrageTatou): number {
+  return quantite(partie.etat.stock, eq.monnaie);
+}
+
+// Le temps du jeu passe (les secondes rendues par avancer() du cœur commun) : robot, rappel, dynamite, pub.
+export function avancerTemps(partie: Partie, eq: EquilibrageTatou, secondes: number): void {
+  if (!estFini(secondes) || secondes <= 0) return;
+  collecter(partie.etat, eq, secondes);
+  avancerTrajet(partie, secondes);
+  rechargerDynamite(partie, eq, secondes);
+  partie.attentePubVente = maximum(0, partie.attentePubVente - secondes);
+}
+
+export const VERSION_TATOU = 1;
+
+export interface SauvegardeTatou {
+  version: number;
+  pieces: number;
+  sac: Stock;
+  niveaux: Niveaux; // améliorations et robot
+  couches: string[];
+  x: number;
+  y: number;
+  record: number;
+  charges: number;
+  trous: { [cle: string]: number }; // seulement les rangeesGardees rangées autour de Tatou
+  graine: number;
+  dernierJourCoffre: number;
+  serie: number;
+  instant: number; // secondes, donné par l'affichage : sert au robot hors ligne
+}
+
+// Ce qu'on relit : peut-être ancien ou abîmé.
+export interface SauvegardeTatouBrute {
+  version?: number;
+  pieces?: number;
+  sac?: Stock;
+  niveaux?: Niveaux;
+  couches?: string[];
+  x?: number;
+  y?: number;
+  record?: number;
+  charges?: number;
+  trous?: { [cle: string]: number };
+  graine?: number;
+  dernierJourCoffre?: number;
+  serie?: number;
+  instant?: number;
+}
+
+export interface ChargementTatou {
+  partie: Partie;
+  gainHorsLigne: number; // pièces gagnées par le robot pendant l'absence (déjà ajoutées)
+}
+
+function demiFenetre(eq: EquilibrageTatou): number {
+  return plancher(eq.creusage.rangeesGardees / 2);
+}
+
+function entierPositif(n: number | undefined): number | undefined {
+  return estFini(n) && n >= 0 ? plancher(n) : undefined;
+}
+
+// Une copie de la partie, prête à écrire. maintenant : l'heure de l'affichage, en secondes.
+export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintenant: number): SauvegardeTatou {
+  const sac: Stock = {};
+  for (const ressource of eq.ressources) sac[ressource.id] = quantite(partie.sac, ressource.id);
+  const niveaux: Niveaux = {};
+  for (const amelioration of eq.creusage.ameliorations) niveaux[amelioration.id] = partie.ameliorations[amelioration.id] ?? 0;
+  for (const objet of eq.objets) niveaux[objet.id] = partie.etat.niveaux[objet.id] ?? 0;
+  const trous: { [cle: string]: number } = {};
+  const demi = demiFenetre(eq);
+  for (let y = partie.y - demi; y <= partie.y + demi; y++) {
+    for (let x = 0; x < eq.creusage.largeurPuits; x++) {
+      const degats = partie.trous[cleCase(x, y)];
+      if (degats !== undefined) trous[cleCase(x, y)] = degats;
+    }
+  }
+  return {
+    version: VERSION_TATOU, pieces: quantite(partie.etat.stock, eq.monnaie), sac, niveaux,
+    couches: partie.etat.zones.filter(() => true), x: partie.x, y: partie.y, record: partie.record,
+    charges: partie.charges, trous, graine: partie.graine, dernierJourCoffre: partie.dernierJourCoffre,
+    serie: partie.serie, instant: estFini(maintenant) ? maintenant : 0,
+  };
+}
+
+// Relit une sauvegarde (undefined si ce n'en est pas une : alors creerPartie). Tatou reprend chez le marchand,
+// les rangées au-dessus de la fenêtre gardée sont vides, et le robot a travaillé pendant l'absence.
+export function chargerPartie(eq: EquilibrageTatou, brute: SauvegardeTatouBrute | undefined, maintenant: number): ChargementTatou | undefined {
+  if (brute === undefined || !estFini(brute.version) || brute.version < 1) return undefined;
+  // Les migrations s'ajoutent ici, dans l'ordre : if (version === 1) { ...vers la forme 2... }
+  const partie = creerPartie(eq, brute.graine ?? 0);
+  const pieces = brute.pieces;
+  if (estFini(pieces) && pieces >= 0) partie.etat.stock[eq.monnaie] = pieces;
+  for (const ressource of eq.ressources) {
+    const n = entierPositif(brute.sac?.[ressource.id]);
+    if (n !== undefined) partie.sac[ressource.id] = n;
+  }
+  for (const amelioration of eq.creusage.ameliorations) {
+    const n = entierPositif(brute.niveaux?.[amelioration.id]);
+    if (n !== undefined) partie.ameliorations[amelioration.id] = minimum(n, amelioration.niveauMax);
+  }
+  for (const objet of eq.objets) {
+    const n = entierPositif(brute.niveaux?.[objet.id]);
+    if (n !== undefined) partie.etat.niveaux[objet.id] = minimum(n, objet.niveauMax);
+  }
+  const couches = brute.couches ?? [];
+  for (const zone of eq.zones) {
+    if (couches.includes(zone.id) && !partie.etat.zones.includes(zone.id)) partie.etat.zones.push(zone.id);
+  }
+  const x = entierPositif(brute.x);
+  if (x !== undefined && x < eq.creusage.largeurPuits) partie.x = x;
+  const y = brute.y;
+  if (estFini(y) && y >= -1) partie.y = plancher(y);
+  partie.record = maximum(partie.y, entierPositif(brute.record) ?? partie.y);
+  partie.charges = entierPositif(brute.charges) ?? partie.charges;
+  const demi = demiFenetre(eq);
+  partie.videJusque = partie.y - demi;
+  for (let ligne = partie.y - demi; ligne <= partie.y + demi; ligne++) {
+    for (let colonne = 0; colonne < eq.creusage.largeurPuits; colonne++) {
+      const degats = brute.trous?.[cleCase(colonne, ligne)];
+      if (estFini(degats) && degats > 0) partie.trous[cleCase(colonne, ligne)] = degats;
+    }
+  }
+  const jour = brute.dernierJourCoffre;
+  if (estFini(jour)) partie.dernierJourCoffre = plancher(jour);
+  partie.serie = entierPositif(brute.serie) ?? 0;
+  partie.lieu = "surface";
+  let gainHorsLigne = 0;
+  const instant = brute.instant;
+  if (estFini(instant)) {
+    const gains = calculerHorsLigne(partie.etat, eq, maintenant - instant);
+    for (const gain of gains) if (gain.ressource === eq.monnaie) gainHorsLigne += gain.quantite;
+    encaisser(partie.etat.stock, gains);
+  }
+  return { partie, gainHorsLigne };
+}

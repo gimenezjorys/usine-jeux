@@ -1,0 +1,98 @@
+// Le sac (capacité, plein), le trajet vers la surface et retour, et la vente au marchand.
+import { quantite, ajouter, maximum } from "../../../commun/coeur/index.ts";
+import type { EquilibrageTatou } from "./equilibrage.ts";
+import { valeurEffet } from "./equilibrage.ts";
+import { filonDuJour } from "./quotidien.ts";
+import type { Partie } from "./partie.ts";
+
+export function capacite(partie: Partie, eq: EquilibrageTatou): number {
+  return valeurEffet(eq, partie.ameliorations, "capacite");
+}
+
+// Le nombre de minerais dans le sac.
+export function remplissageSac(partie: Partie, eq: EquilibrageTatou): number {
+  let n = 0;
+  for (const ressource of eq.ressources) n += quantite(partie.sac, ressource.id);
+  return n;
+}
+
+export function sacPlein(partie: Partie, eq: EquilibrageTatou): boolean {
+  return remplissageSac(partie, eq) >= capacite(partie, eq);
+}
+
+// Met un minerai dans le sac s'il reste une place ; dit si c'est fait.
+export function ajouterAuSac(partie: Partie, eq: EquilibrageTatou, ressource: string): boolean {
+  if (sacPlein(partie, eq)) return false;
+  ajouter(partie.sac, ressource, 1);
+  return true;
+}
+
+function partir(partie: Partie, eq: EquilibrageTatou, lieu: "montee" | "descente"): void {
+  partie.trajet = eq.creusage.trajetSecondes;
+  partie.lieu = lieu;
+  if (partie.trajet <= 0) arriver(partie);
+}
+
+function arriver(partie: Partie): void {
+  partie.lieu = partie.lieu === "montee" ? "surface" : "fond";
+  partie.trajet = 0;
+}
+
+// Tatou remonte en rappel (trajetSecondes). Il garde sa profondeur pour redescendre.
+export function remonter(partie: Partie, eq: EquilibrageTatou): boolean {
+  if (partie.lieu !== "fond") return false;
+  partir(partie, eq, "montee");
+  return true;
+}
+
+// D'un toucher, Tatou redescend à sa profondeur.
+export function redescendre(partie: Partie, eq: EquilibrageTatou): boolean {
+  if (partie.lieu !== "surface") return false;
+  partir(partie, eq, "descente");
+  return true;
+}
+
+// Le temps du trajet passe (appelé par avancerTemps).
+export function avancerTrajet(partie: Partie, secondes: number): void {
+  if (partie.lieu !== "montee" && partie.lieu !== "descente") return;
+  partie.trajet = maximum(0, partie.trajet - secondes);
+  if (partie.trajet <= 0) arriver(partie);
+}
+
+// Le prix d'une unité aujourd'hui : prix × filon du jour × vente double de la pub.
+export function prixDeVente(partie: Partie, eq: EquilibrageTatou, ressource: string, jour: number): number {
+  const fiche = eq.ressources.find((r) => r.id === ressource);
+  if (fiche === undefined) return 0;
+  let prix = fiche.prixVente;
+  if (filonDuJour(partie, eq, jour) === ressource) prix *= eq.creusage.quotidien.multiplicateurFilon;
+  if (partie.venteDouble) prix *= eq.creusage.pubs.multiplicateurVente;
+  return prix;
+}
+
+// Au marchand (à la surface) : vend tout le sac ; renvoie les pièces gagnées. Consomme la vente double.
+export function vendreSac(partie: Partie, eq: EquilibrageTatou, jour: number): number {
+  if (partie.lieu !== "surface") return 0;
+  let gagne = 0;
+  for (const ressource of eq.ressources) {
+    const n = quantite(partie.sac, ressource.id);
+    if (n > 0) gagne += n * prixDeVente(partie, eq, ressource.id, jour);
+    partie.sac[ressource.id] = 0;
+  }
+  if (gagne <= 0) return 0;
+  ajouter(partie.etat.stock, eq.monnaie, gagne);
+  partie.venteDouble = false;
+  return gagne;
+}
+
+// La pub récompensée « Vente × 2 » : proposée au plus toutes les attenteVenteSecondes.
+export function peutDoublerVente(partie: Partie): boolean {
+  return !partie.venteDouble && partie.attentePubVente <= 0;
+}
+
+// À appeler quand le portail confirme que la pub a été vue jusqu'au bout.
+export function doublerProchaineVente(partie: Partie, eq: EquilibrageTatou): boolean {
+  if (!peutDoublerVente(partie)) return false;
+  partie.venteDouble = true;
+  partie.attentePubVente = eq.creusage.pubs.attenteVenteSecondes;
+  return true;
+}
