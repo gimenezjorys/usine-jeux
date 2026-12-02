@@ -5,6 +5,7 @@
 // - idempotent : un même reçu (PurchaseId) n'est jamais donné deux fois, même si Roblox le renvoie ;
 // - le client ne dit jamais « j'ai acheté » : seul Roblox, côté serveur, le dit.
 
+import { reessayer } from "./reessayer";
 import { partie, sauverMaintenant } from "./sauvegarde";
 import type { DonneesJoueur } from "./sauvegarde";
 
@@ -12,6 +13,7 @@ const MarketplaceService = game.GetService("MarketplaceService");
 const Players = game.GetService("Players");
 
 const RECUS_GARDES = 100; // on garde les derniers reçus traités, ça suffit à reconnaître un renvoi
+const ATTENTE_PARTIE = 60; // secondes au plus pour que la partie du joueur se charge avant de traiter un reçu
 
 // Ce que donne un Developer Product (ajoute des pièces, un objet...). Modifie seulement `donnees`.
 export type EffetProduit = (joueur: Player, donnees: DonneesJoueur) => void;
@@ -24,10 +26,22 @@ export function definirProduit(idProduit: number, effet: EffetProduit) {
 	produits.set(idProduit, effet);
 }
 
+// Attend que la partie du joueur soit chargée. Un achat fait hors du jeu arrive justement pendant le
+// chargement, et Roblox ne redonne un reçu refusé qu'à la visite suivante : on patiente donc ici.
+function attendrePartie(joueur: Player): DonneesJoueur | undefined {
+	const debut = os.clock();
+	let donnees = partie(joueur);
+	while (donnees === undefined && joueur.IsDescendantOf(Players) && os.clock() - debut < ATTENTE_PARTIE) {
+		task.wait(1);
+		donnees = partie(joueur);
+	}
+	return donnees;
+}
+
 function traiterRecu(recu: ReceiptInfo): Enum.ProductPurchaseDecision {
 	const joueur = Players.GetPlayerByUserId(recu.PlayerId);
-	const donnees = joueur && partie(joueur);
-	// Joueur parti ou partie pas encore chargée : Roblox redonnera le reçu à sa prochaine venue.
+	const donnees = joueur && attendrePartie(joueur);
+	// Joueur parti ou partie pas chargée à temps : Roblox redonnera le reçu à sa prochaine venue.
 	if (joueur === undefined || donnees === undefined) return Enum.ProductPurchaseDecision.NotProcessedYet;
 	if (!donnees.recus.includes(recu.PurchaseId)) {
 		const effet = produits.get(recu.ProductId);
@@ -43,19 +57,27 @@ function traiterRecu(recu: ReceiptInfo): Enum.ProductPurchaseDecision {
 	return sauverMaintenant(joueur) ? Enum.ProductPurchaseDecision.PurchaseGranted : Enum.ProductPurchaseDecision.NotProcessedYet;
 }
 
-// Vrai si le joueur possède le Game Pass (vérifié par Roblox à son arrivée ou à l'achat).
+// Demande à Roblox si le joueur possède le pass (Roblox garde la réponse en cache), avec nouvelles tentatives.
+function demanderPass(joueur: Player, idPass: number): boolean {
+	const [ok, oui] = reessayer(() => MarketplaceService.UserOwnsGamePassAsync(joueur.UserId as unknown as User, idPass));
+	return ok && oui === true;
+}
+
+// Vrai si le joueur possède le Game Pass. Un pass déjà vu reste vu ; sinon on redemande à Roblox,
+// pour voir aussi un pass acheté hors du jeu pendant la partie. Peut attendre : appeler côté serveur.
 export function possedePass(joueur: Player, idPass: number): boolean {
-	return passes.get(joueur)?.has(idPass) ?? false;
+	const possedes = passes.get(joueur);
+	if (possedes === undefined) return false; // joueur parti
+	if (possedes.has(idPass)) return true;
+	if (!demanderPass(joueur, idPass)) return false;
+	possedes.add(idPass);
+	return true;
 }
 
 // Lit les passes du joueur auprès de Roblox. À appeler quand il arrive.
 export function verifierPasses(joueur: Player) {
-	const possedes = new Set<number>();
-	for (const idPass of passesSuivis) {
-		const [ok, oui] = pcall(() => MarketplaceService.UserOwnsGamePassAsync(joueur.UserId as unknown as User, idPass));
-		if (ok && oui) possedes.add(idPass);
-	}
-	passes.set(joueur, possedes);
+	passes.set(joueur, new Set<number>());
+	for (const idPass of passesSuivis) possedePass(joueur, idPass);
 }
 
 // À appeler une fois au démarrage, avec la liste des Game Passes du jeu.
