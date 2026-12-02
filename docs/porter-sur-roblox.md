@@ -47,4 +47,4 @@ Suis [installer-roblox.md](installer-roblox.md). Rojo est épinglé dans `commun
 4. Pour tester la sauvegarde dans Studio : « Game Settings », « Security », coche « Enable Studio Access to API Services » (la place doit être publiée une fois, en privé).
 5. « Play » pour essayer. Les messages `[usine]` dans la fenêtre « Output » signalent les problèmes de sauvegarde.
 
-Le contrôle GitHub compile `commun/roblox/` avec `rbxtsc` à chaque pull request : pas besoin de Studio pour savoir si le cœur passe.
+Le contrôle GitHub compile `commun/roblox/` et le cœur commun avec `rbxtsc` à chaque pull request : pas besoin de Studio pour savoir si le cœur commun passe. Le cœur d'un jeu (`jeux/<nom>/coeur/`) n'y est pas encore : `node docs/tests/audit-2/roblox-tatou.ts` le compile à part (audit A2).

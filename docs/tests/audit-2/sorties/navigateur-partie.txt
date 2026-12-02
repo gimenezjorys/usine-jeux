@@ -1,0 +1,11 @@
+## Scénario « partie »
+- Chargement (portail local, fichiers servis sans compression) : 496 ms jusqu'à « chargementFin », 1203 Kio téléchargés ; titre « Tatou creuse »
+- Première boutique (0.5 min) : 2 touchers sur « Fermer » pour la fermer ; l'étape du tutoriel passe de 4 à 5 (le premier toucher tombe sur la bulle)
+- Après 10 minutes (24 tours, 3 pubs « Vente × 2 ») : 54 pièces, record 65 m, couches ouvertes 2, niveaux {"griffes":13,"sac":8,"lampe":0,"dynamite":1,"robot":0}, tutoriel 5/5
+- Ce qui s'est passé : pub « Vente × 2 » à 0.3 min ; pub « Vente × 2 » à 3.8 min ; couche n° 2 ouverte vers 5.2 min ; pub « Vente × 2 » à 7.1 min
+- Pubs vues par le portail local : pub recompensee à 0.3 min, pub recompensee à 3.8 min, pub recompensee à 7.1 min
+- Son coupé (0) et remis (1) par Phaser : 1 à 0.00 min, 1 à 0.01 min, 0 à 0.34 min, 1 à 0.37 min, 0 à 3.82 min, 1 à 3.86 min, 0 à 7.15 min, 1 à 7.18 min
+- Console pendant les 10 minutes : 0 erreurs ou avertissements
+- Page rechargée : 54 pièces (avant 54), record 65 (avant 65), couches 2 (avant 2), mêmes niveaux : true
+- Bouton de langue : titre « Tatou Digs Deep », langue gardée « en », partie après la relance : 54 pièces, record 65
+- Console au total : 0 erreurs ou avertissements

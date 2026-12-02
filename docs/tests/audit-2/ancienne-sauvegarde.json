@@ -1,0 +1,41 @@
+{
+ "version": 1,
+ "donnees": {
+  "version": 1,
+  "graine": 42,
+  "hasard": 2399460328,
+  "pieces": 0,
+  "sac": [],
+  "niveaux": {
+   "griffes": 1,
+   "sac": 1,
+   "lampe": 0,
+   "dynamite": 1,
+   "robot": 0
+  },
+  "couches": 1,
+  "x": 5,
+  "y": 2,
+  "fond": {
+   "x": 5,
+   "y": -1
+  },
+  "record": 3,
+  "vide": 0,
+  "creusees": {
+   "5,0": true,
+   "5,1": true,
+   "5,2": true
+  },
+  "degats": {},
+  "charges": 1,
+  "recharge": 0,
+  "coffre": {
+   "jour": -1,
+   "serie": 0
+  },
+  "venteDouble": false,
+  "attentePubVente": 0,
+  "derniereSauvegarde": 1764669600
+ }
+}

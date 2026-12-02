@@ -1,0 +1,87 @@
+
+# Partie scriptée de Tatou (vrai cœur, vrai équilibrage) : 57 contrôles sur 63 réussis, 65800 gestes vérifiés
+
+OK     Partie neuve : 0 pièce, Tatou au milieu, à la surface du puits — x 5, y -1, lieu fond
+OK     Partie neuve : force 1, sac de 8, 1 dynamite, 1 % de pépite (fiche)
+OK     Prairie (solidité 2, force 1) : un toucher fissure, le deuxième casse — fissure, casse
+OK     Toucher sur le côté : la case se fissure, Tatou ne bouge pas — fissure
+OK     Le rappel dure 2 s (trajetSecondes), sans creuser ni vendre en route — toucher rien, vente 0, à 1,99 s en route, à 2,01 s surface
+OK     Redescendre ramène Tatou à sa profondeur — y 0 → 0
+OK     Dynamite sur la dalle (rien à casser) : la charge reste — 0 cases, charges 1
+OK     Une charge de dynamite revient toutes les 45 s, jusqu'au maximum — 0 → 0 à 44,9 s ; 3 après 1045 s
+OK     Acheter « griffes » donne son effet (fiche) — force 2, sac 8, pépite 0.010, charges max 1, robot 0/s
+OK     Acheter « sac » donne son effet (fiche) — force 2, sac 12, pépite 0.010, charges max 1, robot 0/s
+OK     Acheter « lampe » donne son effet (fiche) — force 14, sac 36, pépite 0.012, charges max 1, robot 1/s
+OK     Acheter « robot » donne son effet (fiche) — force 14, sac 36, pépite 0.012, charges max 1, robot 1.5/s
+OK     Acheter « dynamite » donne son effet (fiche) — force 14, sac 36, pépite 0.012, charges max 2, robot 1.5/s
+OK     Grande partie : « fissure » arrive au moins une fois
+OK     Grande partie : « casse » arrive au moins une fois
+OK     Grande partie : « deplace » arrive au moins une fois
+OK     Grande partie : « dalle » arrive au moins une fois
+OK     Grande partie : « minerai perdu, sac plein » arrive au moins une fois
+OK     Grande partie : « dynamite » arrive au moins une fois
+OK     Grande partie : « coffre » arrive au moins une fois
+OK     Grande partie : « pub vente x2 » arrive au moins une fois
+OK     Grande partie : « vente doublée » arrive au moins une fois
+OK     Grande partie : « pub +3 dynamites » arrive au moins une fois
+OK     Grande partie : « fond du monde » arrive au moins une fois
+OK     Grande partie : la couche argile s'ouvre — à 1.1 min de jeu
+OK     Grande partie : la couche roche s'ouvre — à 12.4 min de jeu
+OK     Grande partie : la couche cristal s'ouvre — à 44.8 min de jeu
+OK     Grande partie : la couche magma s'ouvre — à 203.6 min de jeu
+OK     Aucun nombre négatif ou faux, argent et sac cohérents, après chacun des 65800 gestes
+OK     Bilan : pièces = tout ce qui a été gagné - tout ce qui a été dépensé — pièces 4386.33, bilan 4386.33 (gagné 213681, dépensé 209295)
+OK     Sauvegarder puis recharger (41 fois) : rien de ce que la fiche dit de garder ne se perd
+ÉCHEC  Sauvegarder puis recharger : rien d'autre ne se perd — perdu : attentePubVente (3 min entre deux pubs), recharge de la dynamite en cours
+OK     Coffre du jour : 100 pièces avec 1 couche, une seule fois par jour — 100, puis 0
+OK     Coffre : +10 % par jour de série, plafonné à 7 jours, remis à 1 après un jour manqué — 110, 120, 130, 140, 150, 160, 160, 160, 160 ; après un trou : 100
+OK     Coffre : 100 × couches² (3 couches → 900)
+OK     Coffre : l'horloge qui recule ne donne rien
+OK     Filon du jour : le même pour deux joueurs qui ont les mêmes couches
+OK     Filon du jour : se vend 2 fois plus cher — cuivre
+ÉCHEC  Filon du jour : il ne change pas dans la journée quand on ouvre une couche — il change dans 267 jours sur 365 à l'ouverture de l'Argile ; deux joueurs n'ont donc pas le même filon s'ils n'ont pas les mêmes couches
+OK     Filon du jour : toujours un minerai d'une couche ouverte
+OK     Robot hors ligne, 2 h : 5/s × 7200 s × 0,5 = 18 000 pièces — 18000
+OK     Robot hors ligne, 24 h : plafonné à 2 h (18 000) — 18000
+OK     Robot hors ligne, horloge qui recule d'1 h : 0, rien de négatif — 0
+OK     Robot hors ligne, 10 min : 1 500 pièces — 1500
+OK     Robot hors ligne sans robot : 0
+OK     Sauvegarde « rien (undefined) » : pas de plantage ni de nombre faux — refusée → partie neuve
+OK     Sauvegarde « objet vide {} » : pas de plantage ni de nombre faux — refusée → partie neuve
+OK     Sauvegarde « version 0 » : pas de plantage ni de nombre faux — refusée → partie neuve
+OK     Sauvegarde « version écrite en texte "1" » : pas de plantage ni de nombre faux — refusée → partie neuve
+OK     Sauvegarde « version 2 (d'un jeu plus récent) » : pas de plantage ni de nombre faux — chargée : 50 pièces, griffes 1, charges 1/1, couches prairie+argile, y -1, puis un toucher : fissure
+OK     Sauvegarde « nombres négatifs partout » : pas de plantage ni de nombre faux — chargée : 0 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+OK     Sauvegarde « nombres faux (null, texte, infini écrit 1e999) » : pas de plantage ni de nombre faux — chargée : 0 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+ÉCHEC  Sauvegarde « nombres énormes » : pas de plantage ni de nombre faux — chargée : 1e+300 pièces, griffes 60, charges 9999/10, couches prairie, y 1000000000, puis un toucher : dalle ; charges au-dessus du maximum ; pièces acceptées telles quelles
+OK     Sauvegarde « couches pas dans l'ordre (Magma seule) » : pas de plantage ni de nombre faux — chargée : 0 pièces, griffes 1, charges 1/1, couches prairie+magma, y 3, puis un toucher : fissure
+ÉCHEC  Sauvegarde « couches écrites comme un nombre (forme de provisoire.ts) » : pas de plantage ni de nombre faux — PLANTE : TypeError « couches.includes is not a function »
+OK     Sauvegarde « sac, niveaux et trous écrits comme du texte » : pas de plantage ni de nombre faux — chargée : 10 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+ÉCHEC  Sauvegarde « la sauvegarde écrite aujourd'hui par le web (provisoire.ts), même clé « usine.tatou », même enveloppe version 1 » : pas de plantage ni de nombre faux — PLANTE : TypeError « couches.includes is not a function »
+ÉCHEC  Une sauvegarde d'une version plus récente (2) est refusée — acceptée comme une version 1
+OK     Niveau maximum : plus de prix, l'achat est refusé
+OK     Prix du dernier niveau : fini et raisonnable — griffes 261294, sac 150463, lampe 44919, dynamite 7688, robot 675431885
+OK     Fond du monde (rangée 279) : une dalle sans prix, rien ne se casse — {"type":"dalle","couche":4}
+OK     Magma avec des griffes niveau 1 : « trop dur », la dynamite ne casse rien et la charge reste — tropDur, 0 cases
+OK     Force minimale par couche (20 touchers au plus) — prairie 1, argile 1, roche 1, cristal 2, magma 4
+
+## Ouverture des couches (graine 3, joueur scripté : dynamite, pubs, coffre, recharge toutes les 5 min)
+- argile : 1.1 min de jeu
+- roche : 12.4 min de jeu
+- cristal : 44.8 min de jeu
+- magma : 203.6 min de jeu
+- fin de la partie à 217.6 min ; profondeur 278 ; pièces 4386 ; griffes 36, sac 24, lampe 12, dynamite 8, robot 24
+
+## Sauvegardes abîmées
+OK     rien (undefined) → refusée → partie neuve
+OK     objet vide {} → refusée → partie neuve
+OK     version 0 → refusée → partie neuve
+OK     version écrite en texte "1" → refusée → partie neuve
+OK     version 2 (d'un jeu plus récent) → chargée : 50 pièces, griffes 1, charges 1/1, couches prairie+argile, y -1, puis un toucher : fissure
+OK     nombres négatifs partout → chargée : 0 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+OK     nombres faux (null, texte, infini écrit 1e999) → chargée : 0 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+ÉCHEC  nombres énormes → chargée : 1e+300 pièces, griffes 60, charges 9999/10, couches prairie, y 1000000000, puis un toucher : dalle ; charges au-dessus du maximum ; pièces acceptées telles quelles
+OK     couches pas dans l'ordre (Magma seule) → chargée : 0 pièces, griffes 1, charges 1/1, couches prairie+magma, y 3, puis un toucher : fissure
+ÉCHEC  couches écrites comme un nombre (forme de provisoire.ts) → PLANTE : TypeError « couches.includes is not a function »
+OK     sac, niveaux et trous écrits comme du texte → chargée : 10 pièces, griffes 1, charges 1/1, couches prairie, y -1, puis un toucher : fissure
+ÉCHEC  la sauvegarde écrite aujourd'hui par le web (provisoire.ts), même clé « usine.tatou », même enveloppe version 1 → PLANTE : TypeError « couches.includes is not a function »

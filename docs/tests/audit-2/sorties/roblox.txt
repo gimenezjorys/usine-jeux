@@ -1,0 +1,20 @@
+$ node docs/tests/audit-2/roblox-tatou.ts   (après npm run roblox)
+1. roblox-ts sur le cœur de Tatou : code 0, 9 fichiers .luau (ameliorations.luau, creuser.luau, dynamite.luau, equilibrage.luau, init.luau, monde.luau, partie.luau, quotidien.luau, sac.luau)
+2. Rojo, à lancer à la main :
+   dans commun/roblox du dépôt : rojo build default.project.json -o /tmp/audit2-roblox/depot.rbxl
+   dans /tmp/audit2-roblox/commun/roblox : rojo build default.project.json -o /tmp/audit2-roblox/tatou.rbxl
+
+$ rojo --version
+Rojo 7.7.1
+
+$ (dans commun/roblox du dépôt) rojo build default.project.json -o /tmp/audit2-roblox/depot.rbxl   → code 1
+[ERROR rojo] Rojo project referred to a file using $path that could not be turned into a Roblox Instance by Rojo.
+        Check that the file exists and is a file type known by Rojo.
+        
+        Project path: commun/roblox/default.project.json
+        File $path: out/roblox/src/partage
+$ (même dossier) rojo serve default.project.json → code 1, même message
+
+$ (dans /tmp/audit2-roblox/commun/roblox, la copie faite par roblox-tatou.ts) rojo build default.project.json -o /tmp/audit2-roblox/tatou.rbxl   → code 0
+Building project 'usine-roblox'
+Built project to tatou.rbxl
