@@ -22,6 +22,7 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 | `docs/installer-roblox.md` | Installer Roblox Studio, roblox-ts, Rojo et Claude (Windows, puis Mac) |
 | `docs/pieges.md` | Les erreurs déjà faites, à ne pas refaire |
 | `docs/tests/` | Comment tester un jeu et le format d'un rapport |
+| `docs/apprendre/` | Le cours TypeScript et roblox-ts d'un week-end, avec 10 exercices corrigés |
 | `docs/recherche/` | Les résultats des missions de recherche (R1 à R3) |
 | `journal/` | Une ligne par session et par personne ; `demandes.md` pour ce qu'on attend des autres |
 | `commun/coeur/` | Le cœur partagé en TypeScript pur (horloge, hasard, boucle collecter, améliorer, débloquer) |
