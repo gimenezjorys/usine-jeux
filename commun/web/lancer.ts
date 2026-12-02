@@ -10,15 +10,17 @@ import { piloteCrazyGames } from "../portails/crazygames.ts";
 import { piloteItch } from "../portails/itch.ts";
 import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
-import { adresseSdkCrazyGames, dureePubLocale, intervallePubPause } from "../portails/reglages.json";
+import { adresseSdkCrazyGames, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
 import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
+import type { Debug } from "./debug.ts"; // le type seulement : debug.ts n'entre jamais dans un zip de portail
 
 export interface Contexte {
   portail: Portail;
   horloge: Horloge; // le temps du cœur : arrêté pendant une pub
   textes: Traducteur;
+  debug?: Debug; // seulement avec ?debug=1 sur le portail local : le jeu y branche sa partie (relier)
 }
 
 export interface OptionsLancement {
@@ -35,6 +37,30 @@ function piloteDuPortail(): Pilote {
   return piloteLocal(dureePubLocale);
 }
 
+// CrazyGames espace déjà ses pubs (erreur adCooldown) : pas de délai en plus de son côté.
+const intervalleDuPortail = (): number => (import.meta.env.MODE === "crazygames" ? intervallePubPauseCrazyGames : intervallePubPause);
+
+// Le panneau de test et window.__usine : seulement avec ?debug=1 sur le portail local.
+// Dans un zip de portail, ce test est faux à la construction : Vite retire le reste, debug.ts compris.
+async function brancherDebug(horloge: Horloge, portail: Portail): Promise<Debug | undefined> {
+  if (import.meta.env.MODE === "crazygames" || import.meta.env.MODE === "itch") return undefined;
+  if (new URLSearchParams(location.search).get("debug") !== "1") return undefined;
+  const { creerDebug, installer, monterPanneau } = await import("./debug.ts");
+  const debug = creerDebug(horloge, portail.nom);
+  installer(window, debug);
+  monterPanneau(debug, document, () => location.reload());
+  return debug;
+}
+
+// L'écran de chargement vient de index.html (chargement.css) : sa barre avance seule pendant que le
+// script se télécharge ; au premier affichage du jeu, elle se remplit et l'écran s'efface.
+function finirChargement(): void {
+  const ecran = document.getElementById("chargement");
+  if (!ecran) return;
+  ecran.classList.add("fini");
+  setTimeout(() => ecran.remove(), reglages.chargementFonduMs);
+}
+
 export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game> {
   const horloge = creerHorloge();
   const sonCoupe = { parPub: false, parPortail: false };
@@ -47,8 +73,9 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
     finPub: () => { horloge.enPause = false; sonCoupe.parPub = false; appliquerSon(); },
   };
   const portail = creerPortail(piloteDuPortail(), crochets, {
-    intervallePubPause,
+    intervallePubPause: intervalleDuPortail(),
     maintenant: () => performance.now() / 1000,
+    delaiPubMax,
   });
   await portail.init();
   portail.chargementDebut();
@@ -60,7 +87,8 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   const preferees = choisie ? [choisie, ...navigateur] : navigateur;
   const langue = choisirLangue(Object.keys(options.textes), preferees, reglages.langueParDefaut);
   document.documentElement.lang = langue;
-  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])) };
+  const debug = await brancherDebug(horloge, portail);
+  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])), debug };
 
   return new Phaser.Game({
     type: Phaser.AUTO,
@@ -80,6 +108,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
       preBoot: (game) => {
         jeu = game;
         game.registry.set("contexte", contexte);
+        game.events.once(Phaser.Core.Events.POST_RENDER, finirChargement);
       },
       postBoot: appliquerSon,
     },
