@@ -61,3 +61,32 @@ test("partieDebut deux fois n'envoie qu'un événement", () => {
   portail.partieDebut();
   assert.deepEqual(journal, ["partieDebut"]);
 });
+
+// Une pub qui commence puis ne répond jamais : après le délai, le temps et le son reviennent.
+test("une pub sans réponse compte comme finie après le délai, sans récompense", async () => {
+  const journal: string[] = [];
+  const { pilote } = faux(true);
+  pilote.montrerPub = (_type: TypePub, debut: () => void) => { journal.push("pub"); debut(); return new Promise<boolean>(() => {}); };
+  const portail = creerPortail(pilote, crochets(journal), { intervallePubPause: 0, maintenant: () => 0, delaiPubMax: 0.05 });
+  assert.equal(await portail.pubRecompensee(), false);
+  assert.deepEqual(journal, ["pub", "pause", "reprise"]);
+  assert.equal(await portail.pubRecompensee(), false); // plus de pub bloquée : une nouvelle peut partir
+  assert.equal(journal.filter((ligne) => ligne === "pub").length, 2);
+});
+
+test("une pub qui répond avant le délai donne sa récompense, et un début tardif est ignoré", async () => {
+  const journal: string[] = [];
+  const { pilote } = faux(true);
+  let debutTardif: (() => void) | undefined;
+  pilote.montrerPub = (type: TypePub, debut: () => void) => {
+    if (type === "pause") { debutTardif = debut; return new Promise<boolean>(() => {}); } // ne démarre jamais
+    debut();
+    return Promise.resolve(true);
+  };
+  const portail = creerPortail(pilote, crochets(journal), { intervallePubPause: 0, maintenant: () => 0, delaiPubMax: 0.05 });
+  assert.equal(await portail.pubRecompensee(), true);
+  assert.deepEqual(journal, ["pause", "reprise"]);
+  await portail.pubPause(); // le portail ne démarre rien : abandonnée au bout du délai
+  debutTardif?.(); // le portail se réveille trop tard : le temps du jeu ne doit pas s'arrêter
+  assert.deepEqual(journal, ["pause", "reprise"]);
+});

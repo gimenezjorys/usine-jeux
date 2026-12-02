@@ -44,6 +44,7 @@ export interface Portail {
 export interface OptionsPortail {
   intervallePubPause: number; // secondes minimum entre deux pubs (pause ou récompensée)
   maintenant: () => number; // en secondes
+  delaiPubMax?: number; // secondes : une pub sans réponse après ce délai compte comme finie (sans récompense)
 }
 
 export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: OptionsPortail): Portail {
@@ -62,17 +63,24 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
     enPub = true;
     const reprendre = enPartie;
     let commencee = false;
+    let abandonnee = false; // le délai est passé : une réponse tardive du portail est ignorée
     const debut = (): void => {
-      if (commencee) return;
+      if (commencee || abandonnee) return;
       commencee = true;
       partie(false);
       crochets.debutPub();
     };
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    const sansReponse = new Promise<boolean>((fin) => {
+      if (options.delaiPubMax === undefined) return;
+      minuteur = setTimeout(() => { abandonnee = true; fin(false); }, options.delaiPubMax * 1000);
+    });
     try {
-      return await pilote.montrerPub(type, debut);
+      return await Promise.race([pilote.montrerPub(type, debut), sansReponse]);
     } catch {
       return false;
     } finally {
+      clearTimeout(minuteur);
       if (commencee) {
         crochets.finPub();
         dernierePub = options.maintenant();
