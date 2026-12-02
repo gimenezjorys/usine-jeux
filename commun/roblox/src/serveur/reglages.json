@@ -3,5 +3,9 @@
 	"nomClassement": "record_v1",
 	"recompensesQuotidiennes": [50, 75, 100, 150, 200, 300, 500],
 	"produits": [],
-	"passes": []
+	"passes": [],
+	"messages": {
+		"verrouTenu": "Ta partie est encore ouverte sur un autre serveur. Reviens dans 3 minutes.",
+		"storeMuet": "Roblox ne répond pas pour l'instant. Reviens dans une minute."
+	}
 }

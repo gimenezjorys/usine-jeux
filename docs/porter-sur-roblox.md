@@ -29,7 +29,7 @@ Condition : le cœur respecte `docs/regles-coeur.md` (en particulier : pas de `M
 | `sauvegarde.ts` | Charge et sauve la partie (UpdateAsync, nouvelles tentatives, verrou de session, version et migrations, sauvegarde auto chaque minute et à la fermeture du serveur). |
 | `quotidien.ts` | Récompense du jour avec série, à l'heure du serveur. |
 | `classement.ts` | Record dans un OrderedDataStore, top 10 en cache. |
-| `achats.ts` | ProcessReceipt unique et idempotent (un reçu n'est jamais donné deux fois, PurchaseGranted seulement après sauvegarde), Game Passes vérifiés par Roblox. |
+| `achats.ts` | ProcessReceipt unique et idempotent (un reçu n'est jamais donné deux fois, PurchaseGranted seulement après sauvegarde, attend jusqu'à 60 s le chargement de la partie car un achat fait hors du jeu arrive à ce moment et Roblox ne redonne un reçu refusé qu'à la visite suivante), Game Passes redemandés à Roblox tant qu'ils ne sont pas vus. `MarketplaceService.BindReceiptHandler` est l'alternative récente à `ProcessReceipt` : on garde `ProcessReceipt` tant qu'un seul gestionnaire suffit. |
 | `reessayer.ts` | Réessaie un appel Roblox qui échoue, avec une attente qui double. |
 | `main.server.ts` | Branche le tout ; c'est le modèle que chaque jeu copie. |
 
