@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { prochaineZone, quantite, plancher } from "../../../../commun/coeur/index.ts";
 import {
+  fondDuMonde,
   creerPartie, avancerTemps, toucher, remonter, redescendre, vendreSac, sacPlein, devantDalle, briserDalle,
   ameliorerTatou, coutTatou, remplissageSac, peutDoublerVente, doublerProchaineVente, ouvrirCoffre,
   sauvegarderPartie, chargerPartie,
@@ -140,7 +141,8 @@ test("une partie d'affilée : le Cristal s'ouvre vers 30 minutes (entre 20 et 40
 
 // Une vie de joueur de portail : deux parties de 10 minutes par jour (midi et soir), le coffre du jour à la première ;
 // entre deux parties la sauvegarde est écrite puis relue 7 h (midi → soir) ou 17 h plus tard : le robot travaille hors ligne.
-// Renvoie, pour chaque couche, le numéro de la partie où elle s'ouvre (le jour = (partie + 1) / 2 arrondi vers le bas).
+// Renvoie, pour chaque couche, le numéro de la partie où elle s'ouvre, et « fond » celle du fond du monde
+// (le jour = (partie + 1) / 2 arrondi vers le bas).
 function vieDeJoueur(graine: number, parties: number, pubs: boolean): { [zone: string]: number } {
   const eq = equilibrage();
   let p = creerPartie(eq, graine);
@@ -150,6 +152,7 @@ function vieDeJoueur(graine: number, parties: number, pubs: boolean): { [zone: s
   for (let n = 1; n <= parties; n++) {
     if (n % 2 === 1) ouvrirCoffre(p, eq, 1000 + (n + 1) / 2);
     jouerSur(p, eq, joueur, 600, 0.12, 1000 + plancher((n + 1) / 2), pubs, (zone) => { if (ouvertes[zone] === undefined) ouvertes[zone] = n; });
+    if (ouvertes["fond"] === undefined && fondDuMonde(p, eq)) ouvertes["fond"] = n;
     instant += 600;
     const brute = JSON.parse(JSON.stringify(sauvegarderPartie(p, eq, instant))) as SauvegardeTatouBrute;
     instant += n % 2 === 1 ? 7 * 3600 : 17 * 3600;
@@ -163,7 +166,7 @@ function vieDeJoueur(graine: number, parties: number, pubs: boolean): { [zone: s
 // (le test des portails dure 7 jours), et pas après le 8e : la pub « Vente × 2 » prise à chaque fois va plus vite.
 test("vie de joueur : le Cristal dès les premiers jours, le Magma pas avant le 4e jour", () => {
   for (const pubs of [false, true]) {
-    const parties: { cristal: number[]; magma: number[] } = { cristal: [], magma: [] };
+    const parties: { cristal: number[]; magma: number[]; fond: (number | string)[] } = { cristal: [], magma: [], fond: [] };
     for (const graine of [1, 2, 3, 4, 5, 6]) {
       const ouvertes = vieDeJoueur(graine, 16, pubs);
       const cristal = ouvertes["cristal"];
@@ -173,7 +176,8 @@ test("vie de joueur : le Cristal dès les premiers jours, le Magma pas avant le 
       assert.ok(plancher((magma + 1) / 2) >= 4, `graine ${graine}, pubs ${pubs} : Magma dès le jour ${plancher((magma + 1) / 2)} (partie ${magma})`);
       parties.cristal.push(cristal);
       parties.magma.push(magma);
+      parties.fond.push(ouvertes["fond"] ?? "pas en 8 jours");
     }
-    console.log(`pubs ${pubs} : parties du Cristal ${parties.cristal.join(", ")} | du Magma ${parties.magma.join(", ")}`);
+    console.log(`pubs ${pubs} : parties du Cristal ${parties.cristal.join(", ")} | du Magma ${parties.magma.join(", ")} | du fond du monde ${parties.fond.join(", ")}`);
   }
 });
