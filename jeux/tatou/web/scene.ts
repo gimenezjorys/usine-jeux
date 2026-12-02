@@ -1,8 +1,8 @@
-// La scène de Tatou : le puits en coupe, la surface et son marchand, l'écran du jeu, les gestes (doigt, souris,
-// clavier), les pubs du portail, le tutoriel et la sauvegarde. Toutes les règles viennent de ../coeur/index.ts.
+// La scène de Tatou : le puits en coupe, la surface et son marchand, les gestes (doigt, souris, clavier),
+// les pubs du portail et la sauvegarde. Toutes les règles viennent de ../coeur/index.ts ;
+// l'écran du jeu est dans ecran.ts, le tutoriel dans tutoriel.ts, les dessins dans dessin.ts.
 import Phaser from "phaser";
 import { avancer, calculerHorsLigne, encaisser } from "../../../commun/coeur/index.ts";
-import type { Bouton } from "../../../commun/web/bouton.ts";
 import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
@@ -11,9 +11,8 @@ import { jouerSon } from "../../../commun/web/son.ts";
 import type { RecetteSon } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  ameliorerTatou, avancerTemps, briserDalle, capacite, chargerPartie, chargesMax, coffreDisponible, coucheDe,
-  couchesOuvertes, coutTatou, creerPartie, devantDalle, doublerProchaineVente, filonDuJour, lancerDynamite,
-  offrirDynamites, ouvrirCoffre, peutDoublerVente, pieces, prixDalle, redescendre, remonter, remplissageSac,
+  ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
+  doublerProchaineVente, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
   sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
@@ -21,35 +20,28 @@ import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
 import type { Boutique } from "./boutique.ts";
-import { couleur, creerBoutonRond, creerPlanche, dessinerHautParleur, dessinerPlanche, dessinerPleinEcran, styleTexte, texteBois } from "./bois.ts";
 import { LARGEUR_HUD, Puits, T, Tatou, centreX, centreY, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
+import { DROITE, Ecran, ICONE_PIECES, ICONE_SAC, RANGEES_BOUTONS, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
 import { chargerTextures } from "./textures.ts";
+import { Tutoriel } from "./tutoriel.ts";
 
 const eq = donnees as EquilibrageTatou;
 const CLE_SAUVEGARDE = "usine.tatou";
 const VERSION_ENVELOPPE = 2; // 1 : la forme de l'ancien provisoire.ts, qui repart sur une partie neuve
-const CLE_TUTORIEL = "usine.tatou.tutoriel";
 const maintenant = (): number => Date.now() / 1000;
-const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
 const graine = (): number => Math.floor(Math.random() * 2147483647);
-const B = apparence.bois;
 const TAILLES = apparence.tailles;
 
 type NomSon = keyof typeof apparence.sons;
 type Position = { x: number; y: number };
-type NomBouton = "remonter" | "dynamite" | "dalle" | "pubDynamites" | "vendre" | "pubVente" | "boutique" | "redescendre" | "coffre" | "langue";
 
 const DIRECTIONS: Record<string, Direction> = {
   ArrowLeft: "gauche", KeyA: "gauche", ArrowRight: "droite", KeyD: "droite", ArrowDown: "bas", KeyS: "bas",
 };
 
-// Les places de l'écran (le jeu fait 1280 x 720, mis à l'échelle de l'écran).
-const GAUCHE = LARGEUR_HUD / 2;
-const DROITE = reglages.largeur - LARGEUR_HUD / 2;
-const RANGEES_BOUTONS = [150, 262, 374, 486, 598];
-const ICONE_PIECES = { x: 36, y: 48 };
-const ICONE_SAC = { x: 36, y: 110 };
+// Les étapes du tutoriel (textes « tutoriel ») : creuser, ramasser, vendre, améliorer, briser une dalle.
+const ETAPE = { creuser: 0, ramasser: 1, vendre: 2, ameliorer: 3, dalle: 4 };
 
 export class SceneTatou extends Phaser.Scene {
   private ctx!: Contexte;
@@ -59,25 +51,13 @@ export class SceneTatou extends Phaser.Scene {
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Tatou;
   private boutique!: Boutique;
-  private hud: Record<string, Phaser.GameObjects.Text> = {};
-  private iconePieces!: Phaser.GameObjects.Image;
-  private iconeSac!: Phaser.GameObjects.Image;
-  private iconeFilon!: Phaser.GameObjects.Image;
-  private barreSac!: Phaser.GameObjects.Graphics;
-  private pastilleCouche!: Phaser.GameObjects.Graphics;
-  private boutons = {} as Record<NomBouton, Bouton>;
-  private message!: Phaser.GameObjects.Text;
-  private bulle!: Phaser.GameObjects.Container;
-  private texteBulle!: Phaser.GameObjects.Text;
-  private tutoriel = 0;
-  private etapesTutoriel = 0;
+  private ecran!: Ecran;
+  private tutoriel!: Tutoriel;
   private occupe = false; // l'animation de la dalle bloque les gestes
   private figee = false; // le panneau de test recule la sauvegarde : plus d'enregistrement avant le rechargement
   private depuisSauvegarde = 0;
   private dernierSacPlein = -10;
   private cacheDepuis: number | undefined; // l'heure où l'onglet a été caché
-  private remplissageAffiche = -1;
-  private coucheAffichee = -1;
 
   constructor() {
     super("tatou");
@@ -107,9 +87,20 @@ export class SceneTatou extends Phaser.Scene {
     this.cameras.main.scrollY = depart.y - reglages.hauteur * 0.36;
 
     this.creerCommandes();
-    this.creerEcran();
-    this.boutique = creerBoutique(this, textes, () => this.p, eq, (id) => this.ameliorer(id), (ouverte) => this.boutiqueChange(ouverte));
-    this.creerTutoriel(Number(portail.lire(CLE_TUTORIEL) ?? 0));
+    this.ecran = new Ecran(this, this.ctx, eq, {
+      remonter: () => this.remonter(), dynamite: () => this.dynamite(), dalle: () => this.briserDalle(),
+      pubDynamites: () => void this.regarderPubDynamites(), vendre: () => this.vendre(), pubVente: () => void this.regarderPubVente(),
+      boutique: () => this.boutique.ouvrir(), redescendre: () => this.redescendre(), coffre: () => this.ouvrirCoffre(),
+      langue: () => {
+        this.enregistrer();
+        changerLangue(portail, textes.langue === "fr" ? "en" : "fr");
+      },
+    }, () => this.son("clic"));
+    this.boutique = creerBoutique(this, textes, () => this.p, eq, (id) => this.ameliorer(id), (ouverte) => {
+      if (ouverte) this.ecran.cacherMessage();
+      this.tutoriel.cacher(ouverte);
+    });
+    this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
     lancerMusique(this);
 
     this.ctx.debug?.relier({
@@ -119,7 +110,7 @@ export class SceneTatou extends Phaser.Scene {
         this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
       },
     });
-    if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: this.nombre(chargee.gainHorsLigne) }));
+    if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
     this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
     this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
     portail.chargementFin();
@@ -140,7 +131,7 @@ export class SceneTatou extends Phaser.Scene {
     const secondes = avancer(this.ctx.horloge, delta / 1000);
     const lieu = this.p.lieu;
     avancerTemps(this.p, eq, secondes);
-    if (this.p.lieu !== lieu && this.p.lieu === "surface") this.arriverEnHaut();
+    if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
     const rappel = this.p.lieu === "montee" || this.p.lieu === "descente";
     if (rappel || lieu !== this.p.lieu) this.suivreLeRappel(rappel);
     this.tatou.animer(rappel, temps, delta);
@@ -150,7 +141,8 @@ export class SceneTatou extends Phaser.Scene {
     const vise = this.tatou.conteneur.y - reglages.hauteur * 0.36;
     camera.scrollY += (vise - camera.scrollY) * Math.min(1, delta / 150);
     this.puits.mettreAJour(camera.scrollY, temps);
-    this.afficher(temps);
+    this.ecran.afficher(this.p, this.occupe, temps);
+    if (this.boutique.ouverte()) this.boutique.rafraichir();
   }
 
   // Où Tatou doit être : dans sa case, chez le marchand, ou entre les deux pendant le rappel (le temps du cœur).
@@ -173,10 +165,6 @@ export class SceneTatou extends Phaser.Scene {
     this.tatou.conteneur.setPosition(pos.x, pos.y);
     this.corde.clear();
     if (rappel) this.corde.lineStyle(5, 0xd9c08c).lineBetween(pos.x, centreY(-1) - 150, pos.x, pos.y - 30);
-  }
-
-  private arriverEnHaut(): void {
-    this.enregistrer();
   }
 
   // ---- Commandes : toucher une case voisine, ou le clavier ----
@@ -222,13 +210,13 @@ export class SceneTatou extends Phaser.Scene {
       this.terreDe(r.x, r.y, 8);
       this.ramasser(r.butin, r.x, r.y, 0);
       if (r.sacPlein) this.sacPlein();
-      this.etapeFaite(0);
+      this.tutoriel.etapeFaite(ETAPE.creuser);
     } else if (r.type === "tropDur") {
       this.son("erreur");
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
       if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
-      else this.dire(t("messages.dalle", { couche: this.nomCouche(couchesOuvertes(p, eq)) }));
+      else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
     }
     this.puits.rafraichir();
     this.placerTatou(avant);
@@ -254,12 +242,11 @@ export class SceneTatou extends Phaser.Scene {
     if (!butin) return;
     const { t } = this.ctx.textes;
     const pepite = butin === eq.creusage.pepite.ressource;
-    const camera = this.cameras.main;
-    const depart = { x: centreX(eq, x), y: centreY(y) - camera.scrollY };
+    const depart = { x: centreX(eq, x), y: centreY(y) - this.cameras.main.scrollY };
     texteFlottant(this, centreX(eq, x), centreY(y) - 30, t(`ressources.${butin}`), pepite ? 40 : TAILLES.texte);
     this.time.delayedCall(retard, () => versLeSac(this, depart, ICONE_SAC, `minerai-${butin}`, () => {
       texteFlottant(this, LARGEUR_HUD - 34, ICONE_SAC.y - 6, "+1", TAILLES.flottant, true);
-      this.rebond(this.iconeSac);
+      this.ecran.rebond(this.ecran.iconeSac);
     }));
     this.son(pepite ? "pepite" : "minerai");
     if (pepite) {
@@ -267,19 +254,13 @@ export class SceneTatou extends Phaser.Scene {
       this.cameras.main.shake(250, 0.006);
       this.ctx.portail.momentFort();
     }
-    this.etapeFaite(1);
+    this.tutoriel.etapeFaite(ETAPE.ramasser);
   }
 
   private sacPlein(): void {
     if (this.time.now / 1000 - this.dernierSacPlein < 3) return;
     this.dernierSacPlein = this.time.now / 1000;
     this.dire(this.ctx.textes.t("messages.sacPlein"));
-  }
-
-  private rebond(objet: Phaser.GameObjects.Image): void {
-    this.tweens.killTweensOf(objet);
-    objet.setScale(1);
-    this.tweens.add({ targets: objet, scale: 1.3, duration: 90, yoyo: true });
   }
 
   // ---- Remonter, vendre, redescendre ----
@@ -299,28 +280,27 @@ export class SceneTatou extends Phaser.Scene {
     if (gain <= 0) return;
     this.son("vente");
     const echoppe = { x: centreX(eq, eq.creusage.largeurPuits - 2), y: -110 };
-    texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: this.nombre(gain) }), 44);
-    this.pleuvoirPieces(echoppe);
-    this.etapeFaite(2);
+    texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
+    this.pleuvoirPieces({ x: echoppe.x, y: echoppe.y - this.cameras.main.scrollY });
+    this.tutoriel.etapeFaite(ETAPE.vendre);
     this.enregistrer();
   }
 
-  // Quelques pièces volent de l'échoppe jusqu'au compteur.
-  private pleuvoirPieces(depuis: Position): void {
-    const depart = { x: depuis.x, y: depuis.y - this.cameras.main.scrollY };
+  // Quelques pièces volent d'une place de l'écran jusqu'au compteur.
+  private pleuvoirPieces(depart: Position): void {
     for (let i = 0; i < 5; i++) {
-      this.time.delayedCall(i * 70, () => versLeSac(this, depart, ICONE_PIECES, "icone-piece", () => this.rebond(this.iconePieces)));
+      this.time.delayedCall(i * 70, () => versLeSac(this, depart, ICONE_PIECES, "icone-piece", () => this.ecran.rebond(this.ecran.iconePieces)));
     }
   }
 
   private ameliorer(id: string): void {
     if (!ameliorerTatou(this.p, eq, id)) {
       this.son("erreur");
-      this.dire(this.ctx.textes.t("messages.pasAssez", { n: this.nombre(Math.ceil((coutTatou(this.p, eq, id) ?? 0) - pieces(this.p, eq))) }));
+      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil((coutTatou(this.p, eq, id) ?? 0) - pieces(this.p, eq)) }));
       return;
     }
     this.son("minerai");
-    this.etapeFaite(3);
+    this.tutoriel.etapeFaite(ETAPE.ameliorer);
     this.boutique.rafraichir();
     this.enregistrer();
   }
@@ -330,17 +310,9 @@ export class SceneTatou extends Phaser.Scene {
     if (montant <= 0) return;
     const { t } = this.ctx.textes;
     this.son("vente");
-    this.pleuvoirPieces({ x: DROITE - LARGEUR_HUD, y: RANGEES_BOUTONS[4]! + this.cameras.main.scrollY });
-    this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: this.nombre(montant) })} · ${t("quotidien.serie", { n: this.p.serie })}`);
+    this.pleuvoirPieces({ x: DROITE, y: RANGEES_BOUTONS[4]! });
+    this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.serie })}`);
     this.enregistrer();
-  }
-
-  private boutiqueChange(ouverte: boolean): void {
-    if (ouverte) {
-      this.tweens.killTweensOf(this.message);
-      this.message.setAlpha(0);
-    }
-    this.montrerTutoriel();
   }
 
   // ---- Dynamite et dalle ----
@@ -373,7 +345,7 @@ export class SceneTatou extends Phaser.Scene {
     const avant = { x: this.p.x, y: this.p.y };
     if (!briserDalle(this.p, eq)) {
       this.son("erreur");
-      this.dire(this.ctx.textes.t("messages.pasAssez", { n: this.nombre(Math.ceil(prix - pieces(this.p, eq))) }));
+      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil(prix - pieces(this.p, eq)) }));
       return;
     }
     this.occupe = true;
@@ -385,9 +357,9 @@ export class SceneTatou extends Phaser.Scene {
     for (let x = 0; x < eq.creusage.largeurPuits; x++) this.terreDe(x, rangee, 5);
     eclairerCouche(this, eq, rangee, nouvelle);
     this.puits.rafraichir();
-    this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.nomCouche(nouvelle) }));
+    this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.ecran.nomCouche(nouvelle) }));
     this.ctx.portail.momentFort();
-    this.etapeFaite(4);
+    this.tutoriel.etapeFaite(ETAPE.dalle);
     this.time.delayedCall(1200, () => {
       this.occupe = false;
       this.placerTatou(avant);
@@ -409,180 +381,13 @@ export class SceneTatou extends Phaser.Scene {
     if (offrirDynamites(this.p, eq)) this.dire(t("pubs.merci"));
   }
 
-  // ---- L'écran du jeu : deux panneaux de bois, les compteurs à gauche, les boutons à droite ----
-
-  private creerEcran(): void {
-    const { t } = this.ctx.textes;
-    const fond = this.add.graphics().setScrollFactor(0).setDepth(10);
-    dessinerPlanche(fond, -24, -24, LARGEUR_HUD + 24, reglages.hauteur + 48, 24);
-    dessinerPlanche(fond, reglages.largeur - LARGEUR_HUD, -24, LARGEUR_HUD + 24, reglages.hauteur + 48, 24);
-    const fixe = <O extends Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(objet: O): O => {
-      objet.setScrollFactor(0).setDepth(11);
-      return objet;
-    };
-    this.iconePieces = fixe(this.add.image(ICONE_PIECES.x, ICONE_PIECES.y, "icone-piece"));
-    this.hud.pieces = fixe(texteBois(this, 64, ICONE_PIECES.y, "", TAILLES.pieces, B.or).setOrigin(0, 0.5));
-    this.iconeSac = fixe(this.add.image(ICONE_SAC.x, ICONE_SAC.y, "icone-sac"));
-    this.hud.sac = fixe(texteBois(this, 64, ICONE_SAC.y, "", TAILLES.valeur).setOrigin(0, 0.5));
-    this.barreSac = fixe(this.add.graphics());
-    this.hud.profondeur = fixe(texteBois(this, GAUCHE, 172, "", 26).setOrigin(0.5, 0).setAlign("center").setLineSpacing(-4));
-    this.hud.record = fixe(texteBois(this, GAUCHE, 248, "", TAILLES.texte, B.texteDoux).setOrigin(0.5, 0));
-    this.pastilleCouche = fixe(this.add.graphics());
-    this.hud.couche = fixe(texteBois(this, GAUCHE, 318, "", 26).setOrigin(0.5));
-    this.hud.filonTitre = fixe(texteBois(this, GAUCHE, 380, t("quotidien.filonTitre"), TAILLES.texte, B.texteDoux).setOrigin(0.5));
-    this.iconeFilon = fixe(this.add.image(GAUCHE, 428, "minerai-galet"));
-    this.hud.filon = fixe(texteBois(this, GAUCHE, 474, "", TAILLES.texte, B.or).setOrigin(0.5));
-
-    const bouton = (nom: NomBouton, x: number, y: number, texte: string, rappel: () => void, icone?: string): void => {
-      this.boutons[nom] = creerPlanche(this, { x, y, largeur: 176, hauteur: 92, texte, icone, rappel: () => { this.son("clic"); rappel(); } });
-      fixe(this.boutons[nom].conteneur);
-    };
-    const [a, b, c, d, e] = RANGEES_BOUTONS as [number, number, number, number, number];
-    const n = eq.creusage.pubs;
-    bouton("remonter", DROITE, a, t("boutons.remonter"), () => this.remonter());
-    bouton("dynamite", DROITE, b, "", () => this.dynamite());
-    bouton("dalle", DROITE, c, "", () => this.briserDalle());
-    bouton("pubDynamites", DROITE, d, t("pubs.dynamites", { n: n.dynamitesOffertes }), () => void this.regarderPubDynamites(), "icone-pub");
-    bouton("vendre", DROITE, a, t("boutons.vendre"), () => this.vendre());
-    bouton("pubVente", DROITE, b, t("pubs.venteDouble", { n: n.multiplicateurVente }), () => void this.regarderPubVente(), "icone-pub");
-    bouton("boutique", DROITE, c, t("boutons.boutique"), () => this.boutique.ouvrir());
-    bouton("redescendre", DROITE, d, t("boutons.redescendre"), () => this.redescendre());
-    bouton("coffre", DROITE, e, t("boutons.ouvrirCoffre"), () => this.ouvrirCoffre());
-    bouton("langue", GAUCHE, 652, t("boutons.langue"), () => {
-      this.enregistrer();
-      changerLangue(this.ctx.portail, this.ctx.textes.langue === "fr" ? "en" : "fr");
-    });
-    this.boutons.langue.conteneur.setScale(0.9);
-    this.creerBoutonsRonds();
-
-    this.message = this.add.text(reglages.largeur / 2, 118, "", { ...styleTexte(TAILLES.message), align: "center", wordWrap: { width: 820 } })
-      .setStroke(apparence.contour, 7).setOrigin(0.5).setScrollFactor(0).setDepth(25).setAlpha(0);
-  }
-
-  // Le son (gardé par le portail) et le plein écran (absent si l'appareil ne sait pas faire, comme sur iPhone).
-  private creerBoutonsRonds(): void {
-    const pleinEcran = this.sys.game.device.fullscreen.available;
-    const xSon = pleinEcran ? DROITE - 44 : DROITE;
-    const son = this.ctx.son;
-    const boutonSon = creerBoutonRond(this, xSon, 52, (g) => dessinerHautParleur(g, son.coupe()), () => {
-      son.basculer();
-      dessinerHautParleur(boutonSon.conteneur.getData("icone") as Phaser.GameObjects.Graphics, son.coupe());
-    });
-    boutonSon.conteneur.setScrollFactor(0).setDepth(11);
-    if (!pleinEcran) return;
-    creerBoutonRond(this, DROITE + 44, 52, dessinerPleinEcran, () => {
-      if (this.scale.isFullscreen) this.scale.stopFullscreen();
-      else this.scale.startFullscreen();
-    }).conteneur.setScrollFactor(0).setDepth(11);
-  }
-
-  private afficher(temps: number): void {
-    const { t } = this.ctx.textes;
-    const p = this.p;
-    const rempli = remplissageSac(p, eq);
-    const max = capacite(p, eq);
-    const plein = rempli >= max;
-    const argent = this.nombre(pieces(p, eq));
-    this.hud.pieces!.setText(argent).setFontSize(argent.length > 7 ? 26 : TAILLES.pieces);
-    this.hud.sac!.setText(t("affichage.sac", { n: rempli, max })).setColor(plein ? B.rouge : B.texte);
-    if (rempli !== this.remplissageAffiche) this.dessinerBarreSac(rempli, max);
-    this.hud.profondeur!.setText(t("affichage.profondeur", { n: Math.max(0, p.y + 1) }));
-    this.hud.record!.setText(t("affichage.record", { n: Math.max(0, p.record + 1) }));
-    const couche = coucheDe(eq, Math.max(0, p.y)).couche;
-    if (couche !== this.coucheAffichee) this.dessinerPastille(couche);
-    const filon = filonDuJour(p, eq, aujourdhui());
-    this.iconeFilon.setVisible(filon !== undefined);
-    if (filon !== undefined) {
-      this.iconeFilon.setTexture(`minerai-${filon}`);
-      this.hud.filon!.setText(t("quotidien.filonCourt", { ressource: t(`ressources.${filon}`), n: eq.creusage.quotidien.multiplicateurFilon }));
-    }
-
-    const pubs = this.ctx.portail.pubsDisponibles();
-    const b = this.boutons;
-    const fond = p.lieu === "fond" && !this.occupe;
-    const surface = p.lieu === "surface" && !this.occupe;
-    b.remonter.conteneur.setVisible(fond && p.y >= 0).setScale(plein ? 1 + 0.05 * Math.sin(temps / 120) : 1);
-    b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.6);
-    b.dynamite.etiquette.setText(`${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`);
-    const dalle = devantDalle(p, eq) ? prixDalle(p, eq) : undefined;
-    b.dalle.conteneur.setVisible(fond && dalle !== undefined);
-    b.dalle.etiquette.setText(`${t("boutons.briserDalle")}\n${t("affichage.prix", { n: this.nombre(dalle ?? 0) })}`);
-    b.pubDynamites.conteneur.setVisible(fond && pubs && p.charges === 0);
-    b.vendre.conteneur.setVisible(surface);
-    b.vendre.activer(rempli > 0);
-    b.pubVente.conteneur.setVisible(surface && pubs && rempli > 0 && peutDoublerVente(p));
-    b.boutique.conteneur.setVisible(surface);
-    b.redescendre.conteneur.setVisible(surface);
-    b.coffre.conteneur.setVisible(surface && coffreDisponible(p, aujourdhui()));
-    b.langue.conteneur.setVisible(surface || (fond && p.y < 0));
-    if (this.boutique.ouverte()) this.boutique.rafraichir();
-  }
-
-  private dessinerBarreSac(rempli: number, max: number): void {
-    this.remplissageAffiche = rempli;
-    const g = this.barreSac.clear();
-    const l = LARGEUR_HUD - 44;
-    g.fillStyle(couleur(B.ombreTexte)).fillRoundedRect(22, 138, l, 16, 8);
-    const part = max > 0 ? Math.min(1, rempli / max) : 0;
-    if (part > 0) g.fillStyle(couleur(part >= 1 ? B.rouge : B.vert)).fillRoundedRect(22, 138, Math.max(16, l * part), 16, 8);
-    g.lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(22, 138, l, 16, 8);
-  }
-
-  // Le nom de la couche, sur une pastille de sa couleur.
-  private dessinerPastille(couche: number): void {
-    this.coucheAffichee = couche;
-    const teintes = apparence.couches[Math.min(couche, apparence.couches.length - 1)]!;
-    this.pastilleCouche.clear().fillStyle(couleur(teintes.moyen)).fillRoundedRect(GAUCHE - 78, 296, 156, 44, 14)
-      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(GAUCHE - 78, 296, 156, 44, 14);
-    this.hud.couche!.setText(this.nomCouche(couche));
-  }
-
-  private nombre(n: number): string {
-    return this.ctx.textes.nombre(Math.floor(n));
-  }
-
-  private nomCouche(index: number): string {
-    return this.ctx.textes.t(`couches.${eq.creusage.couches[Math.min(index, eq.creusage.couches.length - 1)]!.zone}`);
-  }
-
+  // La boutique couvre l'écran : un message attendrait derrière, il n'est pas montré.
   private dire(texte: string): void {
-    if (this.boutique?.ouverte()) return; // la boutique couvre l'écran : le message attendrait derrière
-    this.tweens.killTweensOf(this.message);
-    this.message.setText(texte).setAlpha(1);
-    this.tweens.add({ targets: this.message, alpha: 0, delay: apparence.dureeMessage * 1000, duration: 400 });
+    if (!this.boutique?.ouverte()) this.ecran.dire(texte);
   }
 
   private son(nom: NomSon): void {
     jouerSon(this.game, apparence.sons[nom] as RecetteSon);
-  }
-
-  // ---- Tutoriel : 5 phrases à la première partie, chacune passe quand le geste est fait (ou d'un toucher) ----
-
-  private creerTutoriel(etape: number): void {
-    const { t } = this.ctx.textes;
-    while (t(`tutoriel.${this.etapesTutoriel}`) !== `tutoriel.${this.etapesTutoriel}`) this.etapesTutoriel++;
-    this.tutoriel = etape;
-    const largeur = eq.creusage.largeurPuits * T - 80;
-    const fond = this.add.graphics().fillStyle(couleur(B.papier)).fillRoundedRect(-largeur / 2, -42, largeur, 84, 18)
-      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-largeur / 2, -42, largeur, 84, 18);
-    this.texteBulle = this.add.text(0, 0, "", { ...styleTexte(TAILLES.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 } }).setOrigin(0.5);
-    this.bulle = this.add.container(reglages.largeur / 2, 662, [fond, this.texteBulle]).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
-    this.bulle.setInteractive().on("pointerup", () => this.etapeFaite(this.tutoriel));
-    this.montrerTutoriel();
-  }
-
-  // La bulle se cache quand la boutique est ouverte (elle couvrait « Fermer ») et revient à sa fermeture.
-  private montrerTutoriel(): void {
-    const fini = this.tutoriel >= this.etapesTutoriel;
-    this.bulle.setVisible(!fini && !this.boutique?.ouverte());
-    if (!fini) this.texteBulle.setText(this.ctx.textes.t(`tutoriel.${this.tutoriel}`));
-  }
-
-  private etapeFaite(etape: number): void {
-    if (this.tutoriel !== etape) return;
-    this.tutoriel += 1;
-    this.ctx.portail.ecrire(CLE_TUTORIEL, String(this.tutoriel));
-    this.montrerTutoriel();
   }
 
   // ---- Onglet caché puis revenu : sauvegarde, puis le robot compte l'absence comme au chargement ----
@@ -601,7 +406,7 @@ export class SceneTatou extends Phaser.Scene {
     const gains = calculerHorsLigne(this.p.etat, eq, absence);
     for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
     encaisser(this.p.etat.stock, gains);
-    if (gain >= 1) this.dire(this.ctx.textes.t("messages.horsLigne", { n: this.nombre(gain) }));
+    if (gain >= 1) this.dire(this.ctx.textes.t("messages.horsLigne", { n: Math.floor(gain) }));
   }
 
   private enregistrer(): void {

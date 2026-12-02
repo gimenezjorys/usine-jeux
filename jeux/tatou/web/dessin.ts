@@ -202,9 +202,12 @@ export class Tatou {
       if (pose === "roule") this.image.setTexture("tatou-roule").setOrigin(CENTRE_BOULE.x, CENTRE_BOULE.y).setPosition(4, -6);
       else this.image.setOrigin(0.5).setPosition(0, -10).setAngle(0);
     }
-    if (pose === "roule") this.image.angle += (this.image.flipX ? -1 : 1) * delta * 0.6;
-    else if (pose === "creuse") this.image.setTexture("tatou-creuse");
-    else this.image.setTexture(this.marche && Math.floor(temps / 125) % 2 === 1 ? "tatou-1" : "tatou-0");
+    if (pose === "roule") {
+      this.image.angle += (this.image.flipX ? -1 : 1) * delta * 0.6;
+      return;
+    }
+    const cle = pose === "creuse" ? "tatou-creuse" : this.marche && Math.floor(temps / 125) % 2 === 1 ? "tatou-1" : "tatou-0";
+    if (this.image.texture.key !== cle) this.image.setTexture(cle);
   }
 }
 
