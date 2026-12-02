@@ -3,8 +3,8 @@
 import Phaser from "phaser";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
-import { etatCase } from "./provisoire.ts";
-import type { EquilibrageTatou, Partie } from "./provisoire.ts";
+import { etatCase } from "../coeur/index.ts";
+import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 
 export const T = apparence.case;
 export const couleur = (hex: string): number => parseInt(hex.slice(1), 16);

@@ -18,7 +18,6 @@
     "casque": "#ffd23f", "lampe": "#fff6b0", "griffes": "#fff4e6", "pattes": "#a8541a"
   },
   "marchand": { "bois": "#8b5a2b", "toile": "#d64545", "rayure": "#ffffff", "comptoir": "#5e3b1a" },
-  "trajetRedescente": 0.7,
   "dureeMessage": 2.2,
   "sons": {
     "creuser": { "frequence": 160, "fin": 90, "duree": 0.06, "forme": "square", "volume": 0.08 },

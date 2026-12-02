@@ -13,15 +13,20 @@ import type { RecetteSon } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
+import { gagnerPendantAbsence } from "./absence.ts";
+import { creerBoutonSon } from "./bouton-son.ts";
 import { creerBoutique } from "./boutique.ts";
 import type { Boutique } from "./boutique.ts";
+import * as regles from "../coeur/index.ts";
+import type { ChargementTatou, Direction, EquilibrageTatou, Lieu, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import { T, centreX, centreY, couleur, creerTatou, dessinerPuits, dessinerSurface, eclats, marge, texteFlottant } from "./dessin.ts";
-import * as regles from "./provisoire.ts";
-import type { Direction, EquilibrageTatou, IdAmelioration, Partie } from "./provisoire.ts";
 
 const eq = donnees as EquilibrageTatou;
 const CLE_SAUVEGARDE = "usine.tatou";
 const CLE_TUTORIEL = "usine.tatou.tutoriel";
+const CLE_SON = "usine.tatou.son";
+// Forme de l'enveloppe : 1 = celle du cœur provisoire (abandonnée, une partie neuve la remplace), 2 = le vrai cœur.
+const VERSION_ENVELOPPE = 2;
 const maintenant = (): number => Date.now() / 1000;
 const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
 const graine = (): number => Math.floor(Math.random() * 2147483647);
@@ -36,7 +41,7 @@ const DIRECTIONS: Record<string, Direction> = {
 export class SceneTatou extends Phaser.Scene {
   private ctx!: Contexte;
   private p!: Partie;
-  private sauvegarde!: Sauvegarde<Partie>;
+  private sauvegarde!: Sauvegarde<SauvegardeTatouBrute>;
   private puits!: Phaser.GameObjects.Graphics;
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Phaser.GameObjects.Container;
@@ -48,7 +53,10 @@ export class SceneTatou extends Phaser.Scene {
   private texteBulle!: Phaser.GameObjects.Text;
   private tutoriel = 0;
   private etapesTutoriel = 0;
-  private occupe = false; // une animation bloque les gestes (remontée, dalle)
+  private occupe = false; // l'animation de la dalle bloque les gestes
+  private lieuAffiche: Lieu = "fond";
+  private sonActif = true;
+  private masqueA = 0; // l'heure (en secondes) où l'onglet a été caché
   private depuisSauvegarde = 0;
   private dernierSacPlein = -10;
 
@@ -60,16 +68,19 @@ export class SceneTatou extends Phaser.Scene {
     this.ctx = contexte(this);
     const { portail, textes } = this.ctx;
     document.title = textes.t("titre");
-    this.sauvegarde = creerSauvegarde<Partie>(portail, { cle: CLE_SAUVEGARDE, version: 1, migrer: () => regles.creerPartie(eq, graine()) });
-    const lue = this.sauvegarde.charger();
-    const chargee = lue ? regles.chargerPartie(eq, lue, maintenant()) : undefined;
+    this.sauvegarde = creerSauvegarde<SauvegardeTatouBrute>(portail, { cle: CLE_SAUVEGARDE, version: VERSION_ENVELOPPE, migrer: () => ({}) });
+    const chargee = this.ouvrirSauvegarde();
     this.p = chargee?.partie ?? regles.creerPartie(eq, graine());
+    this.lieuAffiche = this.p.lieu;
+    this.sonActif = portail.lire(CLE_SON) !== "0";
+    const ecranPortrait = document.getElementById("tourner");
+    if (ecranPortrait) ecranPortrait.textContent = textes.t("tourner");
 
     this.cameras.main.setBackgroundColor(apparence.fond);
     dessinerSurface(this, eq);
     this.puits = this.add.graphics().setDepth(1);
     this.corde = this.add.graphics().setDepth(4);
-    this.tatou = creerTatou(this).setPosition(centreX(eq, this.p.x), centreY(this.p.y));
+    this.tatou = creerTatou(this).setPosition(centreX(eq, this.p.x), this.yAffichee());
     this.cameras.main.scrollY = this.tatou.y - reglages.hauteur * 0.36;
 
     this.creerCommandes();
@@ -78,7 +89,8 @@ export class SceneTatou extends Phaser.Scene {
     this.creerTutoriel(Number(portail.lire(CLE_TUTORIEL) ?? 0));
 
     if (chargee && chargee.gainHorsLigne > 0) this.dire(textes.t("messages.horsLigne", { n: chargee.gainHorsLigne }));
-    this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.enregistrer());
+    this.game.events.on(Phaser.Core.Events.HIDDEN, () => { this.masqueA = maintenant(); this.enregistrer(); });
+    this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.rattraperAbsence());
     portail.chargementFin();
     portail.partieDebut();
   }
@@ -86,6 +98,7 @@ export class SceneTatou extends Phaser.Scene {
   update(_temps: number, delta: number): void {
     const secondes = avancer(this.ctx.horloge, delta / 1000);
     regles.avancerTemps(this.p, eq, secondes);
+    this.suivreRappel();
     this.depuisSauvegarde += secondes;
     if (this.depuisSauvegarde >= reglages.intervalleSauvegarde) this.enregistrer();
     const camera = this.cameras.main;
@@ -109,6 +122,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // Indulgent pour les gros doigts : une case visée plus bas que Tatou creuse en dessous.
   private toucherEcran(pointeur: Phaser.Input.Pointer): void {
+    if (this.p.lieu === "surface") return this.redescendre(); // chez le marchand, p.y garde la profondeur : un toucher dans le puits redescend
     const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
     const dx = Math.floor((monde.x - marge(eq)) / T) - this.p.x;
     const dy = Math.floor(monde.y / T) - this.p.y;
@@ -118,7 +132,8 @@ export class SceneTatou extends Phaser.Scene {
 
   private creuser(direction: Direction): void {
     if (this.occupe || this.boutique.ouverte()) return;
-    if (this.p.y < 0 && this.p.fond.y >= 0) return this.redescendre();
+    if (this.p.lieu === "surface") return this.redescendre();
+    if (this.p.lieu !== "fond") return;
     if (direction !== "bas") this.tatou.scaleX = direction === "gauche" ? -1 : 1;
     const avant = { x: this.p.x, y: this.p.y };
     const r = regles.toucher(this.p, eq, direction);
@@ -136,7 +151,7 @@ export class SceneTatou extends Phaser.Scene {
       this.son("erreur");
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
-      this.dire(t("messages.dalle", { couche: this.nomCouche(r.couche) }));
+      this.dire(t("messages.dalle", { couche: this.nomCouche(regles.couchesOuvertes(this.p, eq)) }));
     }
     this.placerTatou(avant);
   }
@@ -178,27 +193,38 @@ export class SceneTatou extends Phaser.Scene {
 
   private remonter(): void {
     if (this.occupe || this.boutique.ouverte() || !regles.remonter(this.p, eq)) return;
-    this.occupe = true;
     this.tweens.killTweensOf(this.tatou);
-    this.tweens.add({
-      targets: this.tatou, x: centreX(eq, this.p.x), y: centreY(this.p.y),
-      duration: eq.creusage.trajetSecondes * 1000, ease: "Sine.InOut",
-      onUpdate: () => this.corde.clear().lineStyle(3, 0xd9c08c).lineBetween(this.tatou.x, -40, this.tatou.x, this.tatou.y - 20),
-      onComplete: () => {
-        this.corde.clear();
-        this.occupe = false;
-        this.enregistrer();
-      },
-    });
   }
 
   private redescendre(): void {
-    if (this.occupe || this.boutique.ouverte() || !regles.redescendre(this.p)) return;
-    this.occupe = true;
-    this.tweens.add({
-      targets: this.tatou, x: centreX(eq, this.p.x), y: centreY(this.p.y),
-      duration: apparence.trajetRedescente * 1000, ease: "Quad.In", onComplete: () => { this.occupe = false; },
-    });
+    if (this.occupe || this.boutique.ouverte()) return;
+    regles.redescendre(this.p, eq);
+  }
+
+  // Le rappel dure trajetSecondes dans le cœur (il s'arrête avec l'horloge pendant une pub) : Tatou est dessiné
+  // selon le temps qui reste, et à l'arrivée il se pose (la montée sauvegarde la partie, tout vendu ou non).
+  private suivreRappel(): void {
+    const { lieu } = this.p;
+    const enRappel = lieu === "montee" || lieu === "descente";
+    if (enRappel) {
+      const total = eq.creusage.trajetSecondes;
+      const fait = Phaser.Math.Easing.Sine.InOut(total > 0 ? 1 - this.p.trajet / total : 1);
+      const bas = centreY(this.p.y);
+      const haut = centreY(-1);
+      const part = lieu === "montee" ? fait : 1 - fait;
+      this.tatou.setPosition(centreX(eq, this.p.x), bas + (haut - bas) * part);
+      this.corde.clear().lineStyle(3, 0xd9c08c).lineBetween(this.tatou.x, -40, this.tatou.x, this.tatou.y - 20);
+    } else if (this.lieuAffiche !== lieu) {
+      this.corde.clear();
+      this.tatou.setPosition(centreX(eq, this.p.x), this.yAffichee());
+      if (lieu === "surface") this.enregistrer();
+    }
+    this.lieuAffiche = lieu;
+  }
+
+  // La hauteur de Tatou à l'écran : à la surface chez le marchand, sinon à sa profondeur.
+  private yAffichee(): number {
+    return centreY(this.p.lieu === "surface" ? -1 : this.p.y);
   }
 
   private vendre(): void {
@@ -210,10 +236,10 @@ export class SceneTatou extends Phaser.Scene {
     this.enregistrer();
   }
 
-  private ameliorer(id: IdAmelioration): void {
+  private ameliorer(id: string): void {
     if (!regles.ameliorerTatou(this.p, eq, id)) {
       this.son("erreur");
-      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil(regles.coutTatou(this.p, eq, id) - this.p.pieces) }));
+      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil((regles.coutTatou(this.p, eq, id) ?? 0) - regles.pieces(this.p, eq)) }));
       return;
     }
     this.son("minerai");
@@ -223,22 +249,23 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private ouvrirCoffre(): void {
+    if (this.boutique.ouverte()) return;
     const montant = regles.ouvrirCoffre(this.p, eq, aujourdhui());
     if (montant <= 0) return;
     const { t } = this.ctx.textes;
     this.son("vente");
     texteFlottant(this, 640, -120, t("messages.vente", { n: montant }), 48);
-    this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.coffre.serie })}`);
+    this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.serie })}`);
     this.enregistrer();
   }
 
   // ---- Dynamite et dalle ----
 
   private dynamite(): void {
-    if (this.occupe || this.boutique.ouverte() || this.p.y < 0) return;
+    if (this.occupe || this.boutique.ouverte() || this.p.lieu !== "fond" || this.p.y < 0) return;
     const avant = { x: this.p.x, y: this.p.y };
     const r = regles.lancerDynamite(this.p, eq);
-    if (!r) {
+    if (r.cassees.length === 0) {
       this.son("erreur");
       this.dire(this.ctx.textes.t("messages.plusDeDynamite", { n: Math.ceil(eq.creusage.dynamite.rechargeSecondes - this.p.recharge) }));
       return;
@@ -246,23 +273,22 @@ export class SceneTatou extends Phaser.Scene {
     this.son("boum");
     this.cameras.main.shake(300, 0.012);
     this.cameras.main.flash(150, 255, 200, 120);
-    for (const c of r.cassees) {
-      this.eclatsDe(c.x, c.y);
-      this.ramasser(c.butin, c.x, c.y);
-      if (c.sacPlein) this.sacPlein();
-    }
+    for (const c of r.cassees) this.eclatsDe(c.x, c.y);
+    // Le cœur donne les butins en liste : on les montre répartis sur les cases cassées.
+    r.butins.forEach((butin, i) => this.ramasser(butin, r.cassees[i % r.cassees.length].x, r.cassees[i % r.cassees.length].y));
+    if (r.sacPlein) this.sacPlein();
     this.placerTatou(avant);
   }
 
   private briserDalle(): void {
     if (this.occupe) return;
     const prix = regles.prixDalle(this.p, eq) ?? 0;
-    const couche = this.p.couches;
+    const couche = regles.couchesOuvertes(this.p, eq);
     const rangee = this.p.y + 1;
     const avant = { x: this.p.x, y: this.p.y };
     if (!regles.briserDalle(this.p, eq)) {
       this.son("erreur");
-      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil(prix - this.p.pieces) }));
+      this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil(prix - regles.pieces(this.p, eq)) }));
       return;
     }
     this.occupe = true;
@@ -286,16 +312,13 @@ export class SceneTatou extends Phaser.Scene {
   private async regarderPubVente(): Promise<void> {
     const { t } = this.ctx.textes;
     if (!(await this.ctx.portail.pubRecompensee())) return this.dire(t("pubs.indisponible"));
-    this.p.venteDouble = true;
-    this.p.attentePubVente = eq.creusage.pubs.attenteVenteSecondes;
-    this.dire(t("pubs.merci"));
+    if (regles.doublerProchaineVente(this.p, eq)) this.dire(t("pubs.merci"));
   }
 
   private async regarderPubDynamites(): Promise<void> {
     const { t } = this.ctx.textes;
     if (!(await this.ctx.portail.pubRecompensee())) return this.dire(t("pubs.indisponible"));
-    this.p.charges += eq.creusage.pubs.dynamitesOffertes;
-    this.dire(t("pubs.merci"));
+    if (regles.offrirDynamites(this.p, eq)) this.dire(t("pubs.merci"));
   }
 
   // ---- L'écran du jeu ----
@@ -329,14 +352,20 @@ export class SceneTatou extends Phaser.Scene {
     bouton("pubDynamites", x, 520, 0x8e2bb8, t("pubs.dynamites"), () => void this.regarderPubDynamites());
     bouton("vendre", x, 190, 0x2e9e6b, t("boutons.vendre"), () => this.vendre());
     bouton("pubVente", x, 300, 0x8e2bb8, t("pubs.venteDouble"), () => void this.regarderPubVente());
-    bouton("boutique", x, 410, 0x2369c4, t("boutons.boutique"), () => this.boutique.ouvrir());
+    bouton("boutique", x, 410, 0x2369c4, t("boutons.boutique"), () => this.ouvrirBoutique());
     bouton("redescendre", x, 520, 0x2e9e6b, t("boutons.redescendre"), () => this.redescendre());
     bouton("coffre", x, 630, 0xd4a017, t("boutons.ouvrirCoffre"), () => this.ouvrirCoffre());
     bouton("langue", m / 2, 650, 0x555e6b, t("boutons.langue"), () => {
       this.enregistrer();
       changerLangue(this.ctx.portail, this.ctx.textes.langue === "fr" ? "en" : "fr");
     });
-    creerBoutonPleinEcran(this, reglages.largeur - 56, 56)?.conteneur.setScrollFactor(0).setDepth(11);
+    const pleinEcran = creerBoutonPleinEcran(this, reglages.largeur - 56, 56);
+    pleinEcran?.conteneur.setScrollFactor(0).setDepth(11);
+    const son = creerBoutonSon(this, reglages.largeur - (pleinEcran ? 156 : 56), 56, this.sonActif, (actif) => {
+      this.sonActif = actif;
+      this.ctx.portail.ecrire(CLE_SON, actif ? "1" : "0");
+    });
+    son.conteneur.setScrollFactor(0).setDepth(11);
 
     this.message = this.add
       .text(640, 110, "", { fontFamily: reglages.police, fontSize: "30px", color: "#ffffff", fontStyle: "bold", stroke: "#000000", strokeThickness: 6, align: "center", wordWrap: { width: 660 } })
@@ -346,20 +375,21 @@ export class SceneTatou extends Phaser.Scene {
   private afficher(): void {
     const { t } = this.ctx.textes;
     const p = this.p;
-    const surface = p.y < 0 && !this.occupe;
-    const fond = p.y >= 0 && !this.occupe;
-    const plein = p.sac.length >= regles.capacite(p, eq);
-    this.hud.pieces.setText(t("affichage.pieces", { n: p.pieces }));
-    this.hud.sac.setText(t("affichage.sac", { n: p.sac.length, max: regles.capacite(p, eq) })).setColor(plein ? "#ff6b6b" : "#ffffff");
+    const surface = p.lieu === "surface" && !this.occupe;
+    const fond = p.lieu === "fond" && p.y >= 0 && !this.occupe;
+    const sac = regles.remplissageSac(p, eq);
+    const plein = regles.sacPlein(p, eq);
+    this.hud.pieces.setText(t("affichage.pieces", { n: regles.pieces(p, eq) }));
+    this.hud.sac.setText(t("affichage.sac", { n: sac, max: regles.capacite(p, eq) })).setColor(plein ? "#ff6b6b" : "#ffffff");
     this.hud.profondeur.setText(t("affichage.profondeur", { n: Math.max(0, p.y + 1) }));
-    this.hud.record.setText(t("affichage.record", { n: p.record }));
+    this.hud.record.setText(t("affichage.record", { n: Math.max(0, p.record + 1) }));
     this.hud.couche.setText(this.nomCouche(regles.coucheDe(eq, Math.max(0, p.y)).couche));
     this.hud.filon.setText(t("quotidien.filon", { ressource: t(`ressources.${regles.filonDuJour(p, eq, aujourdhui())}`) }));
 
     const pubs = this.ctx.portail.pubsDisponibles();
     const b = this.boutons;
     const prixDalle = regles.prixDalle(p, eq);
-    const devantDalle = fond && prixDalle !== undefined && regles.etatCase(p, eq, p.x, p.y + 1).type === "dalle";
+    const devantDalle = fond && prixDalle !== undefined && regles.devantDalle(p, eq);
     b.remonter.conteneur.setVisible(fond);
     b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.6);
     b.dynamite.etiquette.setText(`${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: regles.chargesMax(p, eq) })}`);
@@ -367,14 +397,22 @@ export class SceneTatou extends Phaser.Scene {
     b.dalle.etiquette.setText(t("boutons.briserDalle", { prix: prixDalle ?? 0 }));
     b.pubDynamites.conteneur.setVisible(fond && pubs && p.charges === 0);
     b.vendre.conteneur.setVisible(surface);
-    b.vendre.activer(p.sac.length > 0);
-    b.pubVente.conteneur.setVisible(surface && pubs && p.sac.length > 0 && !p.venteDouble && p.attentePubVente <= 0);
+    b.vendre.activer(sac > 0);
+    b.pubVente.conteneur.setVisible(surface && pubs && sac > 0 && regles.peutDoublerVente(p));
     b.boutique.conteneur.setVisible(surface);
-    b.redescendre.conteneur.setVisible(surface && p.fond.y >= 0);
+    b.redescendre.conteneur.setVisible(surface);
     b.coffre.conteneur.setVisible(surface && regles.coffreDisponible(p, aujourdhui()));
     b.langue.conteneur.setVisible(surface);
     b.remonter.conteneur.setAlpha(plein ? 1 : 0.85);
     if (this.boutique.ouverte()) this.boutique.rafraichir();
+    // La bulle du tutoriel laisse la place à la boutique (elle cachait « Fermer »).
+    this.bulle.setVisible(this.tutoriel < this.etapesTutoriel && !this.boutique.ouverte());
+  }
+
+  private ouvrirBoutique(): void {
+    this.tweens.killTweensOf(this.message);
+    this.message.setAlpha(0); // un message encore affiché (le coffre, par exemple) ne s'écrit pas sur le titre
+    this.boutique.ouvrir();
   }
 
   private nomCouche(index: number): string {
@@ -388,6 +426,7 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private son(nom: NomSon): void {
+    if (!this.sonActif) return;
     jouerSon(this.game, apparence.sons[nom] as RecetteSon);
   }
 
@@ -407,9 +446,7 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private montrerTutoriel(): void {
-    const fini = this.tutoriel >= this.etapesTutoriel;
-    this.bulle.setVisible(!fini);
-    if (!fini) this.texteBulle.setText(this.ctx.textes.t(`tutoriel.${this.tutoriel}`));
+    if (this.tutoriel < this.etapesTutoriel) this.texteBulle.setText(this.ctx.textes.t(`tutoriel.${this.tutoriel}`));
   }
 
   private etapeFaite(etape: number): void {
@@ -421,6 +458,24 @@ export class SceneTatou extends Phaser.Scene {
 
   private enregistrer(): void {
     this.depuisSauvegarde = 0;
-    this.sauvegarde.enregistrer(regles.sauvegarderPartie(this.p, maintenant()));
+    this.sauvegarde.enregistrer(regles.sauvegarderPartie(this.p, eq, maintenant()));
+  }
+
+  // Une ancienne sauvegarde (ou une sauvegarde abîmée) ne bloque jamais le jeu : on repart d'une partie neuve.
+  private ouvrirSauvegarde(): ChargementTatou | undefined {
+    try {
+      const lue = this.sauvegarde.charger();
+      return lue ? regles.chargerPartie(eq, lue, maintenant()) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  // Onglet caché : Phaser arrête la boucle, donc le robot n'a rien gagné. Au retour, l'absence compte comme au chargement.
+  private rattraperAbsence(): void {
+    if (this.masqueA <= 0) return;
+    const gain = gagnerPendantAbsence(this.p, eq, maintenant() - this.masqueA);
+    this.masqueA = 0;
+    if (gain > 0) this.dire(this.ctx.textes.t("messages.horsLigne", { n: gain }));
   }
 }

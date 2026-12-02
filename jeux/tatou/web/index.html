@@ -8,10 +8,17 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1410; }
       body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
       #jeu { width: 100vw; height: 100vh; height: 100dvh; }
+      /* Portrait sur un téléphone : le jeu serait minuscule, on demande de tourner l'appareil (texte rempli par la scène). */
+      #tourner { display: none; }
+      @media (orientation: portrait) and (max-width: 600px) {
+        #tourner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; position: fixed; inset: 0; z-index: 10; padding: 24px; background: #1a1410; color: #ffd45c; font: bold 28px system-ui, sans-serif; text-align: center; }
+        #tourner::before { content: "\21BB"; font-size: 72px; }
+      }
     </style>
   </head>
   <body>
     <div id="jeu"></div>
+    <div id="tourner" role="alert"></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

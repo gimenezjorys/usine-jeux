@@ -4,10 +4,10 @@ import { creerBouton } from "../../../commun/web/bouton.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { Traducteur } from "../../../commun/web/textes.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
-import { coutTatou, niveauMax } from "./provisoire.ts";
-import type { EquilibrageTatou, IdAmelioration, Partie } from "./provisoire.ts";
+import { coutTatou, niveauDe, niveauMax, pieces } from "../coeur/index.ts";
+import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 
-const IDS: IdAmelioration[] = ["griffes", "sac", "lampe", "dynamite", "robot"];
+const IDS: string[] = ["griffes", "sac", "lampe", "dynamite", "robot"];
 
 export interface Boutique {
   ouvrir(): void;
@@ -17,14 +17,14 @@ export interface Boutique {
 }
 
 export function creerBoutique(
-  scene: Phaser.Scene, textes: Traducteur, p: () => Partie, eq: EquilibrageTatou, acheter: (id: IdAmelioration) => void,
+  scene: Phaser.Scene, textes: Traducteur, p: () => Partie, eq: EquilibrageTatou, acheter: (id: string) => void,
 ): Boutique {
   const { t } = textes;
   const police = reglages.police;
   const fond = scene.add.rectangle(640, 360, 800, 640, 0x14181f, 0.97).setStrokeStyle(4, 0xffd45c).setInteractive();
   const titre = scene.add.text(640, 80, t("boutons.boutique"), { fontFamily: police, fontSize: "34px", color: "#ffd45c", fontStyle: "bold" }).setOrigin(0.5);
   const panneau = scene.add.container(0, 0, [fond, titre]).setScrollFactor(0).setDepth(20).setVisible(false);
-  const lignes: Array<{ id: IdAmelioration; niveau: Phaser.GameObjects.Text; bouton: Bouton }> = [];
+  const lignes: Array<{ id: string; niveau: Phaser.GameObjects.Text; bouton: Bouton }> = [];
 
   IDS.forEach((id, i) => {
     const y = 160 + i * 94;
@@ -43,12 +43,12 @@ export function creerBoutique(
   const rafraichir = (): void => {
     const partie = p();
     for (const ligne of lignes) {
-      const niveau = partie.niveaux[ligne.id];
-      const auMax = niveau >= niveauMax(eq, ligne.id);
-      const cout = coutTatou(partie, eq, ligne.id);
+      const niveau = niveauDe(partie, eq, ligne.id);
+      const cout = coutTatou(partie, eq, ligne.id); // undefined au niveau maximum
+      const auMax = cout === undefined || niveau >= niveauMax(eq, ligne.id);
       ligne.niveau.setText(t("affichage.niveau", { n: niveau }));
       ligne.bouton.etiquette.setText(auMax ? t("affichage.niveauMax") : `${t("boutons.ameliorer")}\n${t("affichage.prix", { n: cout })}`);
-      ligne.bouton.activer(!auMax && partie.pieces >= cout);
+      ligne.bouton.activer(!auMax && pieces(partie, eq) >= cout);
     }
   };
 
