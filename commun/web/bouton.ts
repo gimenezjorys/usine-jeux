@@ -26,7 +26,7 @@ export function creerBouton(scene: Phaser.Scene, options: OptionsBouton): Bouton
   fond.fillStyle(0x000000, 0.25).fillRoundedRect(-largeur / 2, -hauteur / 2 + 6, largeur, hauteur, 22);
   fond.fillStyle(options.couleur, 1).fillRoundedRect(-largeur / 2, -hauteur / 2, largeur, hauteur, 22);
   const etiquette = scene.add
-    .text(0, 0, options.texte, { fontFamily: reglages.police, fontSize: `${options.taille}px`, color: "#ffffff", fontStyle: "bold", align: "center" })
+    .text(0, 0, options.texte, { fontFamily: reglages.police, fontSize: `${options.taille}px`, color: "#ffffff", fontStyle: "bold", align: "center", wordWrap: { width: largeur - 24 } })
     .setOrigin(0.5);
   const conteneur = scene.add.container(options.x, options.y, [fond, etiquette]).setSize(largeur, hauteur);
   conteneur.setInteractive({ useHandCursor: true });
@@ -48,8 +48,8 @@ export function creerBouton(scene: Phaser.Scene, options: OptionsBouton): Bouton
 }
 
 // Bouton plein écran dessiné (quatre coins), absent si l'appareil ne sait pas faire (iPhone).
-export function creerBoutonPleinEcran(scene: Phaser.Scene, x: number, y: number): void {
-  if (!scene.sys.game.device.fullscreen.available) return;
+export function creerBoutonPleinEcran(scene: Phaser.Scene, x: number, y: number): Bouton | undefined {
+  if (!scene.sys.game.device.fullscreen.available) return undefined;
   const bouton = creerBouton(scene, { x, y, largeur: 84, hauteur: 84, couleur: 0x39424e, texte: "", taille: 1, rappel: () => {
     if (scene.scale.isFullscreen) scene.scale.stopFullscreen();
     else scene.scale.startFullscreen();
@@ -63,4 +63,5 @@ export function creerBoutonPleinEcran(scene: Phaser.Scene, x: number, y: number)
     coins.strokePath();
   }
   bouton.conteneur.add(coins);
+  return bouton;
 }

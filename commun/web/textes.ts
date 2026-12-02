@@ -3,6 +3,21 @@
 
 export type Dictionnaire = Record<string, string>;
 
+// Un fichier textes.<langue>.json peut ranger ses textes en groupes et en listes :
+// { "boutons": { "jouer": "Jouer" }, "tutoriel": ["…"] } se lit t("boutons.jouer"), t("tutoriel.0").
+export type Textes = { [cle: string]: string | string[] | Textes };
+
+export function aplatir(textes: Textes, prefixe = ""): Dictionnaire {
+  const plat: Dictionnaire = {};
+  for (const [cle, valeur] of Object.entries(textes)) {
+    const nom = `${prefixe}${cle}`;
+    if (typeof valeur === "string") plat[nom] = valeur;
+    else if (Array.isArray(valeur)) valeur.forEach((texte, i) => { plat[`${nom}.${i}`] = texte; });
+    else Object.assign(plat, aplatir(valeur, `${nom}.`));
+  }
+  return plat;
+}
+
 export interface Traducteur {
   langue: string;
   t(cle: string, valeurs?: Record<string, string | number>): string;

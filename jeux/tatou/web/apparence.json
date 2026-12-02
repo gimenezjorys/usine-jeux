@@ -1,0 +1,33 @@
+{
+  "case": 64,
+  "fond": "#1a1410",
+  "ciel": "#8fd3ff",
+  "herbe": "#5cb85c",
+  "or": "#ffd45c",
+  "panneau": "#000000",
+  "couches": [
+    { "terre": "#6fae4a", "tunnel": "#2e2417", "mur": "#4d7a33" },
+    { "terre": "#c98a3c", "tunnel": "#3a2612", "mur": "#8d5f28" },
+    { "terre": "#7d8590", "tunnel": "#25282d", "mur": "#565c64" },
+    { "terre": "#7b5cc4", "tunnel": "#221a36", "mur": "#543f88" },
+    { "terre": "#b8402a", "tunnel": "#2c0f0a", "mur": "#7e2b1c" }
+  ],
+  "dalle": { "pierre": "#4a4f5a", "joint": "#1f2228" },
+  "tatou": {
+    "carapace": "#e8862a", "bandes": "#b85f12", "tete": "#f2a65a", "oeil": "#2b1d0e",
+    "casque": "#ffd23f", "lampe": "#fff6b0", "griffes": "#fff4e6", "pattes": "#a8541a"
+  },
+  "marchand": { "bois": "#8b5a2b", "toile": "#d64545", "rayure": "#ffffff", "comptoir": "#5e3b1a" },
+  "trajetRedescente": 0.7,
+  "dureeMessage": 2.2,
+  "sons": {
+    "creuser": { "frequence": 160, "fin": 90, "duree": 0.06, "forme": "square", "volume": 0.08 },
+    "casser": { "frequence": 240, "fin": 70, "duree": 0.12, "forme": "square", "volume": 0.12 },
+    "minerai": { "frequence": 660, "fin": 990, "duree": 0.12, "forme": "triangle", "volume": 0.15 },
+    "pepite": { "frequence": 520, "fin": 1560, "duree": 0.5, "forme": "triangle", "volume": 0.2 },
+    "vente": { "frequence": 880, "fin": 1320, "duree": 0.18, "forme": "sine", "volume": 0.2 },
+    "boum": { "frequence": 90, "fin": 30, "duree": 0.6, "forme": "sawtooth", "volume": 0.3 },
+    "dalle": { "frequence": 140, "fin": 40, "duree": 0.9, "forme": "sawtooth", "volume": 0.25 },
+    "erreur": { "frequence": 200, "fin": 150, "duree": 0.15, "forme": "square", "volume": 0.1 }
+  }
+}
