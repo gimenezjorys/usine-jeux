@@ -22,7 +22,7 @@ La direction « coupe de terrain douillette » de l'audit (`docs/tests/audit-com
 `jeux/tatou/promo/style.md`.
 
 ## Fini quand
-Jorys a validé la planche (une capture des croquis dans la pull request).
+La planche est fusionnée, avec une capture des croquis dans la pull request. La session tranche seule le point 2 (SVG en code conseillé : rien à créditer) et ne pose aucune question ; Jorys regarde la capture après et demande une retouche s'il veut.
 
 ---
 
