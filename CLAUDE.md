@@ -89,6 +89,10 @@ Chacun fusionne son propre travail quand :
 
 Personne n'attend une relecture humaine : si ces quatre points passent, la session fusionne elle-même, y compris pour `CLAUDE.md`, `docs/regles-coeur.md` ou `commun/coeur/index.ts` (le contrôle attrape ce qui casse). Elle écrit dans la pull request ce qui change pour les autres voies. Seuls restent à l'humain : choisir un jeu (sa fiche), une nouvelle bibliothèque (une ligne d'accord dans `journal/demandes.md`), et cliquer « Envoyer » ou « Publier » sur un portail.
 
+La voie est celle de la mission, pas celle du compte qui lance la session : une mission de Romain faite sur le compte de Paulin se fusionne pareil.
+
+**Après la fusion, la session a fini.** Elle ne s'abonne pas à la pull request, ne la surveille pas et n'attend aucune relecture : la personne archive la conversation. Le seul temps d'attente permis : le contrôle GitHub de sa pull request (quelques minutes), une fois. Une action que seul un humain peut faire (activer un réglage GitHub, cliquer « Publier ») s'écrit clic par clic dans la pull request et dans `journal/demandes.md`, section « Pour Jorys B », puis la session s'arrête.
+
 main doit toujours rester vert. **« Publie »** (tout ce qui est fini dans main, vérifié, zippé, lien fixe à jour) : [docs/publier.md](docs/publier.md).
 
 ## Ce que tu ne fais jamais

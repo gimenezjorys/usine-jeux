@@ -22,13 +22,13 @@ La direction « coupe de terrain douillette » de l'audit (`docs/tests/audit-com
 `jeux/tatou/promo/style.md`.
 
 ## Fini quand
-Jorys a validé la planche (une capture des croquis dans la pull request).
+La planche est fusionnée, avec une capture des croquis dans la pull request. La session tranche seule le point 2 (SVG en code conseillé : rien à créditer) et ne pose aucune question ; Jorys regarde la capture après et demande une retouche s'il veut.
 
 ---
 
 # Tatou creuse : l'habillage
 
-Voie : Romain · Opus 5.5, moyen. Après M1 et la planche de style.
+Voie : Romain · Opus 5.5, moyen. Après T2 (`docs/missions/tatou/T2-web-corrections.md`) et la planche de style.
 
 ## But
 Tatou a l'air d'un vrai jeu de portail : cases en relief, Tatou grand et animé, effets, interface lisible au téléphone.

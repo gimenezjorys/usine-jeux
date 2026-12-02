@@ -60,8 +60,8 @@ Un jeu = 3 missions, une par voie, plus la sortie. Le modèle : [jeux/MODELE.md]
 |---|---|---|---|---|
 | [x] | Paulin | [Tatou creuse : le cœur](jeux/tatou-coeur.md) | Les règles du jeu n°1 (creuser, vendre, améliorer, dynamite, couches, robot, coffre du jour), testées. | Opus 5.5 · moyen |
 | [x] | Romain | [Tatou creuse : le web](jeux/tatou-web.md) | Tatou jouable au doigt en 844 x 390, avec les pubs du portail, en zip. | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [Tatou creuse : la sortie](jeux/tatou-sortie.md) | Tatou en ligne sur itch.io et envoyé à CrazyGames. | Sonnet 5.5 · moyen |
-| [ ] | Jorys A | Tatou creuse : Roblox | Seulement si Tatou passe le test des portails (7 jours) : la mission s'écrira alors. | Opus 5.5 · élevé |
+| [ ] | Jorys B | [Tatou creuse : la sortie](jeux/tatou-sortie.md) | Se fait à son tour dans « Tatou : du test à la sortie », plus bas. | Sonnet 5.5 · moyen |
+| [ ] | Jorys A | Tatou creuse : Roblox | Seulement si Tatou passe le test des portails (7 jours) : T7 l'écrit alors. | Opus 5.5 · élevé |
 
 ## Corrections de l'audit (2 décembre)
 
@@ -76,6 +76,22 @@ Les fichiers sont dans `docs/tests/audit-2/missions/`. À coller : `Je suis <voi
 | [ ] | Jorys B, puis Romain | [M5 : planche de style, puis habillage](../tests/audit-2/missions/M5-tatou-habillage.md) | Le nouveau look de Tatou (après M1). | Sonnet 5.5 · moyen, puis Opus 5.5 · moyen |
 | [x] | Romain | [M6 : un jeu qui se teste vite](../tests/audit-2/missions/M6-web-se-teste-vite.md) | 10 minutes de jeu vérifiées en une minute (après M1). | Sonnet 5.5 · moyen |
 | [x] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
+
+## Tatou : du test à la sortie (à partir du 2 décembre)
+
+L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une session neuve par ligne ; chacune fusionne seule et s'arrête.
+
+| Fait | Voie | Mission | Après | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Paulin | [T1 : cœur, corrections et fin de partie](tatou/T1-coeur-corrections.md) | le test de fin de jeu | Opus 5.5 · moyen |
+| [ ] | Romain | [T2 : web, corrections et premier lancement](tatou/T2-web-corrections.md) | M1 | Sonnet 5.5 · moyen |
+| [ ] | Romain | M5 : l'habillage (plus haut) | T2, la planche | Opus 5.5 · moyen |
+| [ ] | Jorys B | [T3 : le test à trois, préparé](tatou/T3-test-a-trois.md) | l'habillage | Sonnet 5.5 · moyen |
+| [ ] | Jorys B | [T4 : les retours deviennent des retouches](tatou/T4-retours.md) | vos trois tests | Opus 5.5 · moyen |
+| [ ] | Paulin | [T5 : le réglage final](tatou/T5-reglage-final.md) | T4 | Sonnet 5.5 · moyen |
+| [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5 | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [T6 : la couche de la semaine 2](tatou/T6-semaine-2.md) | la sortie | Sonnet 5.5 · faible |
+| [ ] | Jorys B | [T7 : 7 jours après, la décision Roblox](tatou/T7-decision-roblox.md) | 7 jours en ligne | Sonnet 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 
