@@ -69,15 +69,19 @@ function finirChargement(): void {
 
 export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game> {
   const horloge = creerHorloge();
-  const sonCoupe = { parPub: false, parPortail: false, parJoueur: false };
+  const sonCoupe = { parPub: false, parPortail: false, parJoueur: false, parOnglet: document.hidden };
   let jeu: Phaser.Game | undefined;
+  // Pendant une pub ou onglet caché : son coupé et horloge du cœur arrêtée.
   const appliquerSon = (): void => {
-    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur;
+    horloge.enPause = sonCoupe.parPub || sonCoupe.parOnglet;
+    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur || sonCoupe.parOnglet;
   };
   const crochets = {
-    debutPub: () => { horloge.enPause = true; sonCoupe.parPub = true; appliquerSon(); },
-    finPub: () => { horloge.enPause = false; sonCoupe.parPub = false; appliquerSon(); },
+    debutPub: () => { sonCoupe.parPub = true; appliquerSon(); },
+    finPub: () => { sonCoupe.parPub = false; appliquerSon(); },
   };
+  document.addEventListener("visibilitychange", () => { sonCoupe.parOnglet = document.hidden; appliquerSon(); });
+  bloquerGestesDuNavigateur();
   const portail = creerPortail(piloteDuPortail(), crochets, {
     intervallePubPause: intervalleDuPortail(),
     maintenant: () => performance.now() / 1000,
@@ -128,6 +132,15 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
       postBoot: appliquerSon,
     },
   });
+}
+
+// Sur téléphone : ni menu au toucher long, ni zoom à deux doigts (iOS ignore user-scalable=no).
+// Le défilement et le double toucher sont déjà bloqués par touch-action: none dans index.html.
+function bloquerGestesDuNavigateur(): void {
+  const empecher = (e: Event): void => e.preventDefault();
+  document.addEventListener("contextmenu", empecher);
+  document.addEventListener("gesturestart", empecher);
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 }
 
 const CLE_LANGUE = "usine.langue";

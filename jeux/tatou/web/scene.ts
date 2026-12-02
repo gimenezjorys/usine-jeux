@@ -24,7 +24,9 @@ import { LARGEUR_HUD, Puits, T, Tatou, centreX, centreY, dessinerSurface, eclair
 import { DROITE, Ecran, ICONE_PIECES, ICONE_SAC, RANGEES_BOUTONS, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
 import { chargerTextures } from "./textures.ts";
-import { Tutoriel } from "./tutoriel.ts";
+import { fondDuMonde } from "./provisoire.ts";
+import { Titre } from "./titre.ts";
+import { BULLES, Tutoriel } from "./tutoriel.ts";
 
 const eq = donnees as EquilibrageTatou;
 const CLE_SAUVEGARDE = "usine.tatou";
@@ -40,8 +42,6 @@ const DIRECTIONS: Record<string, Direction> = {
   ArrowLeft: "gauche", KeyA: "gauche", ArrowRight: "droite", KeyD: "droite", ArrowDown: "bas", KeyS: "bas",
 };
 
-// Les étapes du tutoriel (textes « tutoriel ») : creuser, ramasser, vendre, améliorer, briser une dalle.
-const ETAPE = { creuser: 0, ramasser: 1, vendre: 2, ameliorer: 3, dalle: 4 };
 
 export class SceneTatou extends Phaser.Scene {
   private ctx!: Contexte;
@@ -53,6 +53,7 @@ export class SceneTatou extends Phaser.Scene {
   private boutique!: Boutique;
   private ecran!: Ecran;
   private tutoriel!: Tutoriel;
+  private titre!: Titre;
   private occupe = false; // l'animation de la dalle bloque les gestes
   private figee = false; // le panneau de test recule la sauvegarde : plus d'enregistrement avant le rechargement
   private depuisSauvegarde = 0;
@@ -99,6 +100,7 @@ export class SceneTatou extends Phaser.Scene {
     this.boutique = creerBoutique(this, textes, () => this.p, eq, (id) => this.ameliorer(id), (ouverte) => {
       if (ouverte) this.ecran.cacherMessage();
       this.tutoriel.cacher(ouverte);
+      this.majPartie();
     });
     this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
     lancerMusique(this);
@@ -110,11 +112,22 @@ export class SceneTatou extends Phaser.Scene {
         this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
       },
     });
-    if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
     this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
     this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
+    this.titre = new Titre(this, textes, () => {
+      this.tutoriel.cacher(false);
+      this.majPartie();
+      if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
+    });
     portail.chargementFin();
-    portail.partieDebut();
+  }
+
+  // gameplayStart et gameplayStop du portail : en partie seulement après l'écran titre,
+  // boutique fermée et onglet visible (pendant une pub, le portail s'en charge).
+  private majPartie(): void {
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !document.hidden;
+    if (enJeu) this.ctx.portail.partieDebut();
+    else this.ctx.portail.partieFin();
   }
 
   // Une sauvegarde ancienne, abîmée ou d'une autre forme : jamais de plantage, une partie neuve à la place.
@@ -128,7 +141,7 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   update(temps: number, delta: number): void {
-    const secondes = avancer(this.ctx.horloge, delta / 1000);
+    const secondes = this.titre.visible() ? 0 : avancer(this.ctx.horloge, delta / 1000);
     const lieu = this.p.lieu;
     avancerTemps(this.p, eq, secondes);
     if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
@@ -174,7 +187,8 @@ export class SceneTatou extends Phaser.Scene {
     zone.setInteractive().on("pointerdown", (pointeur: Phaser.Input.Pointer) => this.toucherEcran(pointeur));
     this.input.keyboard?.addCapture("SPACE,UP,DOWN,LEFT,RIGHT");
     this.input.keyboard?.on("keydown", (e: KeyboardEvent) => {
-      if (DIRECTIONS[e.code]) this.creuser(DIRECTIONS[e.code]!);
+      if (this.titre.visible()) this.titre.fermer();
+      else if (DIRECTIONS[e.code]) this.creuser(DIRECTIONS[e.code]!);
       else if (e.code === "ArrowUp" || e.code === "KeyW") this.remonter();
       else if (e.code === "Space") this.dynamite();
     });
@@ -210,12 +224,12 @@ export class SceneTatou extends Phaser.Scene {
       this.terreDe(r.x, r.y, 8);
       this.ramasser(r.butin, r.x, r.y, 0);
       if (r.sacPlein) this.sacPlein();
-      this.tutoriel.etapeFaite(ETAPE.creuser);
+      this.tutoriel.etapeFaite(BULLES.creuser);
     } else if (r.type === "tropDur") {
       this.son("erreur");
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
-      if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
+      if (fondDuMonde(r.prix)) this.dire(t("messages.fondDuMonde"));
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
     }
     this.puits.rafraichir();
@@ -254,7 +268,6 @@ export class SceneTatou extends Phaser.Scene {
       this.cameras.main.shake(250, 0.006);
       this.ctx.portail.momentFort();
     }
-    this.tutoriel.etapeFaite(ETAPE.ramasser);
   }
 
   private sacPlein(): void {
@@ -282,7 +295,7 @@ export class SceneTatou extends Phaser.Scene {
     const echoppe = { x: centreX(eq, eq.creusage.largeurPuits - 2), y: -110 };
     texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
     this.pleuvoirPieces({ x: echoppe.x, y: echoppe.y - this.cameras.main.scrollY });
-    this.tutoriel.etapeFaite(ETAPE.vendre);
+    this.tutoriel.etapeFaite(BULLES.vendre);
     this.enregistrer();
   }
 
@@ -300,7 +313,7 @@ export class SceneTatou extends Phaser.Scene {
       return;
     }
     this.son("minerai");
-    this.tutoriel.etapeFaite(ETAPE.ameliorer);
+    this.tutoriel.etapeFaite(BULLES.ameliorer);
     this.boutique.rafraichir();
     this.enregistrer();
   }
@@ -359,7 +372,6 @@ export class SceneTatou extends Phaser.Scene {
     this.puits.rafraichir();
     this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.ecran.nomCouche(nouvelle) }));
     this.ctx.portail.momentFort();
-    this.tutoriel.etapeFaite(ETAPE.dalle);
     this.time.delayedCall(1200, () => {
       this.occupe = false;
       this.placerTatou(avant);
@@ -395,12 +407,14 @@ export class SceneTatou extends Phaser.Scene {
   private cacher(): void {
     this.enregistrer();
     this.cacheDepuis = maintenant();
+    this.majPartie();
   }
 
   private revenir(): void {
     if (this.cacheDepuis === undefined) return;
     const absence = maintenant() - this.cacheDepuis;
     this.cacheDepuis = undefined;
+    this.majPartie();
     if (!(absence > 0)) return;
     let gain = 0;
     const gains = calculerHorsLigne(this.p.etat, eq, absence);
