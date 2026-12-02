@@ -53,7 +53,7 @@ Un jeu = 3 missions, une par voie, plus la sortie. Le modèle : [jeux/MODELE.md]
 | Fait | Voie | Mission | En une phrase | Modèle · effort |
 |---|---|---|---|---|
 | [ ] | Paulin | [Tatou creuse : le cœur](jeux/tatou-coeur.md) | Les règles du jeu n°1 (creuser, vendre, améliorer, dynamite, couches, robot, coffre du jour), testées. | Opus 5.5 · moyen |
-| [ ] | Romain | [Tatou creuse : le web](jeux/tatou-web.md) | Tatou jouable au doigt en 844 x 390, avec les pubs du portail, en zip. | Sonnet 5.5 · moyen |
+| [x] | Romain | [Tatou creuse : le web](jeux/tatou-web.md) | Tatou jouable au doigt en 844 x 390, avec les pubs du portail, en zip. | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [Tatou creuse : la sortie](jeux/tatou-sortie.md) | Tatou en ligne sur itch.io et envoyé à CrazyGames. | Sonnet 5.5 · moyen |
 | [ ] | Jorys A | Tatou creuse : Roblox | Seulement si Tatou passe le test des portails (7 jours) : la mission s'écrira alors. | Opus 5.5 · élevé |
 
