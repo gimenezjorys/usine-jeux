@@ -13,9 +13,9 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
   doublerProchaineVente, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
-  fondDuMonde, sauvegarderPartie, toucher, vendreSac,
+  fondDuMonde, sauvegarderPartie, toucher, toucherCase, vendreSac,
 } from "../coeur/index.ts";
-import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
+import type { Case, ChargementTatou, Direction, ResultatToucher, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
@@ -196,30 +196,35 @@ export class SceneTatou extends Phaser.Scene {
     });
   }
 
-  // Indulgent pour les gros doigts : une case visée plus bas que Tatou creuse en dessous.
+  // Le doigt vise une case : Tatou la creuse, ou y va par les galeries (le cœur choisit, toucherCase).
   private toucherEcran(pointeur: Phaser.Input.Pointer): void {
     if (this.p.lieu === "surface") return this.redescendre();
     const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
-    const dx = Math.floor((monde.x - marge(eq)) / T) - this.p.x;
-    const dy = Math.floor(monde.y / T) - this.p.y;
-    if (dy > 0 && Math.abs(dx) <= dy) this.creuser("bas");
-    else if (dx !== 0) this.creuser(dx < 0 ? "gauche" : "droite");
+    const x = Math.floor((monde.x - marge(eq)) / T);
+    const y = Math.floor(monde.y / T);
+    if (x === this.p.x && y === this.p.y) return;
+    this.geste(() => toucherCase(this.p, eq, x, y));
   }
 
   private creuser(direction: Direction): void {
+    this.geste(() => ({ resultat: toucher(this.p, eq, direction), chemin: [] }));
+  }
+
+  private geste(faire: () => { resultat: ResultatToucher; chemin: Case[] }): void {
     if (this.occupe || this.boutique.ouverte()) return;
     const p = this.p;
     if (p.lieu === "surface") return this.redescendre();
     if (p.lieu !== "fond") return;
-    if (direction !== "bas") this.tatou.regarder(direction === "gauche");
     const avant = { x: p.x, y: p.y };
-    const vise = { x: p.x + (direction === "gauche" ? -1 : direction === "droite" ? 1 : 0), y: p.y + (direction === "bas" ? 1 : 0) };
-    const r = toucher(p, eq, direction);
+    const { resultat: r, chemin } = faire();
     const { t } = this.ctx.textes;
+    const dernier = chemin[chemin.length - 1] ?? avant;
+    const vise = r.type === "fissure" || r.type === "casse" ? { x: r.x, y: r.y } : { x: p.x, y: p.y };
+    if (vise.x !== dernier.x) this.tatou.regarder(vise.x < dernier.x);
     if (r.type === "fissure") {
       this.son("creuser");
       this.tatou.creuser();
-      this.terreDe(vise.x, vise.y, 3);
+      this.terreDe(r.x, r.y, 3);
     } else if (r.type === "casse") {
       this.son("casser");
       this.tatou.creuser();
@@ -235,18 +240,25 @@ export class SceneTatou extends Phaser.Scene {
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
     }
     this.puits.rafraichir();
-    this.placerTatou(avant);
+    this.placerTatou(avant, chemin);
   }
 
-  private placerTatou(avant: Position): void {
-    if (avant.x === this.p.x && avant.y === this.p.y) return;
-    const chute = Math.max(0, this.p.y - avant.y);
-    this.tatou.marche = chute === 0;
-    this.tweens.add({
-      targets: this.tatou.conteneur, x: centreX(eq, this.p.x), y: centreY(this.p.y),
-      duration: chute > 0 ? 90 + chute * 45 : 160, ease: chute > 0 ? "Quad.In" : "Sine.Out",
-      onComplete: () => { this.tatou.marche = false; },
-    });
+  // Tatou suit le chemin des galeries case par case (vite), puis entre dans la case cassée ou tombe.
+  private placerTatou(avant: Position, chemin: Case[] = []): void {
+    const pas = Math.max(45, Math.min(110, 600 / Math.max(1, chemin.length)));
+    const tweens = chemin.map((c) => ({ x: centreX(eq, c.x), y: centreY(c.y), duration: pas, ease: "Linear" }));
+    const depart = chemin[chemin.length - 1] ?? avant;
+    if (depart.x !== this.p.x || depart.y !== this.p.y) {
+      const chute = Math.max(0, this.p.y - depart.y);
+      tweens.push({
+        x: centreX(eq, this.p.x), y: centreY(this.p.y),
+        duration: chute > 0 ? 90 + chute * 45 : 160, ease: chute > 0 ? "Quad.In" : "Sine.Out",
+      });
+    }
+    if (tweens.length === 0) return;
+    this.tweens.killTweensOf(this.tatou.conteneur);
+    this.tatou.marche = true;
+    this.tweens.chain({ targets: this.tatou.conteneur, tweens, onComplete: () => { this.tatou.marche = false; } });
   }
 
   private terreDe(x: number, y: number, nombre: number): void {
