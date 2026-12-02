@@ -7,17 +7,17 @@
     "redescendre": "Redescendre",
     "vendre": "Tout vendre",
     "ameliorer": "Améliorer",
-    "boutique": "Améliorations",
+    "boutique": "Boutique",
     "fermer": "Fermer",
     "dynamite": "Dynamite",
-    "briserDalle": "Briser la dalle ({prix} pièces)",
+    "briserDalle": "Briser la dalle",
     "ouvrirCoffre": "Ouvrir le coffre",
     "langue": "English"
   },
   "affichage": {
     "pieces": "{n} pièces",
-    "sac": "Sac : {n}/{max}",
-    "profondeur": "Profondeur : {n} m",
+    "sac": "{n}/{max}",
+    "profondeur": "Profondeur\n{n} m",
     "record": "Record : {n} m",
     "niveau": "Niveau {n}",
     "niveauMax": "Niveau max",
@@ -46,11 +46,26 @@
     "pepite": "Pépite géante"
   },
   "ameliorations": {
-    "griffes": { "nom": "Griffes", "description": "Creuse plus fort : +1 de force." },
-    "sac": { "nom": "Sac", "description": "+4 places pour tes minerais." },
-    "lampe": { "nom": "Lampe frontale", "description": "Plus de chances de trouver une pépite géante." },
-    "dynamite": { "nom": "Dynamite", "description": "+1 charge. Casse un carré de 3 x 3." },
-    "robot": { "nom": "Robot fouisseur", "description": "Gagne des pièces tout seul, même quand tu n'es pas là." }
+    "griffes": {
+      "nom": "Griffes",
+      "description": "Creuse plus fort : +1 de force."
+    },
+    "sac": {
+      "nom": "Sac",
+      "description": "+4 places pour tes minerais."
+    },
+    "lampe": {
+      "nom": "Lampe frontale",
+      "description": "Plus de chances de trouver une pépite géante."
+    },
+    "dynamite": {
+      "nom": "Dynamite",
+      "description": "+1 charge. Casse un carré de 3 x 3."
+    },
+    "robot": {
+      "nom": "Robot fouisseur",
+      "description": "Gagne des pièces tout seul, même quand tu n'es pas là."
+    }
   },
   "messages": {
     "sacPlein": "Sac plein ! Remonte vendre.",
@@ -62,18 +77,22 @@
     "pasAssez": "Il te manque {n} pièces.",
     "plusDeDynamite": "Plus de dynamite. La prochaine arrive dans {n} s.",
     "horsLigne": "Pendant ton absence, le robot a gagné {n} pièces.",
-    "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil."
+    "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil.",
+    "tourner": "Tourne ton téléphone pour jouer",
+    "fondDuMonde": "Tu as atteint le fond du monde ! Bravo !"
   },
   "quotidien": {
     "titre": "Coffre du jour",
     "contenu": "{n} pièces",
     "serie": "Série : {n} jour(s)",
     "filon": "Filon du jour : le {ressource} se vend 2 fois plus cher !",
-    "revenir": "Reviens demain pour un nouveau coffre."
+    "revenir": "Reviens demain pour un nouveau coffre.",
+    "filonTitre": "Filon du jour",
+    "filonCourt": "{ressource} × {n}"
   },
   "pubs": {
-    "venteDouble": "Regarder une pub : vente x 2",
-    "dynamites": "Regarder une pub : +3 dynamites",
+    "venteDouble": "Vente × {n}\n(pub)",
+    "dynamites": "+{n} dynamites\n(pub)",
     "merci": "Merci ! Ta récompense est là.",
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard."
   },

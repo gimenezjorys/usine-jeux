@@ -432,8 +432,9 @@ controle("Sauvegarder puis recharger : rien d'autre ne se perd", horsFiche.size 
   const avecArgile = T.creerPartie(eq, 1); avecArgile.etat.zones.push("argile");
   for (let k = 0; k < 365; k++) { jours += 1; if (T.filonDuJour(a, eq, JOUR + k) !== T.filonDuJour(avecArgile, eq, JOUR + k)) change += 1; }
   controle("Filon du jour : il ne change pas dans la journée quand on ouvre une couche", change === 0, `il change dans ${change} jours sur ${jours} à l'ouverture de l'Argile ; deux joueurs n'ont donc pas le même filon s'ils n'ont pas les mêmes couches`);
-  const dansCouches = [...Array(100).keys()].every((k) => ["galet", "cuivre"].includes(T.filonDuJour(a, eq, JOUR + k)!));
-  controle("Filon du jour : toujours un minerai d'une couche ouverte", dansCouches);
+  const minerais = eq.creusage.couches.flatMap((c) => c.minerais.map((m) => m.ressource));
+  const duJeu = [...Array(100).keys()].every((k) => minerais.includes(T.filonDuJour(a, eq, JOUR + k)!));
+  controle("Filon du jour : toujours un minerai du jeu (le même pour tous, choix de M2)", duJeu);
 }
 
 // =====================================================================
@@ -448,8 +449,8 @@ controle("Sauvegarder puis recharger : rien d'autre ne se perd", horsFiche.size 
   const vingtQuatreH = T.chargerPartie(eq, s, 1000 + 86400)!;
   const recule = T.chargerPartie(eq, s, 1000 - 3600)!;
   const dixMin = T.chargerPartie(eq, s, 1000 + 600)!;
-  controle("Robot hors ligne, 2 h : 5/s × 7200 s × 0,5 = 18 000 pièces", deuxH.gainHorsLigne === 18000 && argent(deuxH.partie) === 18000, String(deuxH.gainHorsLigne));
-  controle("Robot hors ligne, 24 h : plafonné à 2 h (18 000)", vingtQuatreH.gainHorsLigne === 18000, String(vingtQuatreH.gainHorsLigne));
+  controle("Robot hors ligne, 2 h : plafonné à 1 h, 5/s × 3600 s × 0,5 = 9 000 pièces", deuxH.gainHorsLigne === 9000 && argent(deuxH.partie) === 9000, String(deuxH.gainHorsLigne));
+  controle("Robot hors ligne, 24 h : plafonné à 1 h (9 000)", vingtQuatreH.gainHorsLigne === 9000, String(vingtQuatreH.gainHorsLigne));
   controle("Robot hors ligne, horloge qui recule d'1 h : 0, rien de négatif", recule.gainHorsLigne === 0 && argent(recule.partie) === 0, String(recule.gainHorsLigne));
   controle("Robot hors ligne, 10 min : 1 500 pièces", dixMin.gainHorsLigne === 1500, String(dixMin.gainHorsLigne));
   const sansRobot = T.chargerPartie(eq, T.sauvegarderPartie(T.creerPartie(eq, 2), eq, 0), 7200)!;
@@ -466,7 +467,7 @@ const essais: { nom: string; brute: unknown }[] = [
   { nom: "objet vide {}", brute: {} },
   { nom: "version 0", brute: { version: 0, pieces: 50 } },
   { nom: "version écrite en texte \"1\"", brute: { version: "1", pieces: 50 } },
-  { nom: "version 2 (d'un jeu plus récent)", brute: { version: 2, pieces: 50, couches: ["prairie", "argile"] } },
+  { nom: "version 3 (d'un jeu plus récent)", brute: { version: 3, pieces: 50, couches: ["prairie", "argile"] } },
   { nom: "nombres négatifs partout", brute: { version: 1, pieces: -500, sac: { galet: -3 }, niveaux: { griffes: -2, robot: -1 }, x: -4, y: -9, record: -2, charges: -1, trous: { "5:0": -3 }, serie: -1, instant: 0 } },
   { nom: "nombres faux (null, texte, infini écrit 1e999)", brute: JSON.parse('{"version":1,"pieces":"1000","sac":{"galet":null},"niveaux":{"griffes":"9"},"x":1e999,"y":null,"charges":"3","instant":"x"}') },
   { nom: "nombres énormes", brute: { version: 1, pieces: 1e300, niveaux: { griffes: 1e9, sac: 1e9, robot: 1e9, dynamite: 1e9, lampe: 1e9 }, charges: 9999, y: 1e9, record: 1e9, x: 3, instant: 0 } },
@@ -508,7 +509,7 @@ for (const essai of essais) {
   controle(`Sauvegarde « ${essai.nom} » : pas de plantage ni de nombre faux`, ok, texte);
 }
 
-controle("Une sauvegarde d'une version plus récente (2) est refusée", T.chargerPartie(eq, { version: 2, pieces: 50 }, INSTANT) === undefined, "acceptée comme une version 1");
+controle("Une sauvegarde d'une version plus récente (3) est refusée", T.chargerPartie(eq, { version: 3, pieces: 50 }, INSTANT) === undefined, "acceptée comme une version 2");
 
 // =====================================================================
 // 6. Cas limites

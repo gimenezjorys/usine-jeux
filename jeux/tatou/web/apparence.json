@@ -1,25 +1,52 @@
 {
-  "case": 64,
-  "fond": "#1a1410",
-  "ciel": "#8fd3ff",
-  "herbe": "#5cb85c",
-  "or": "#ffd45c",
-  "panneau": "#000000",
-  "couches": [
-    { "terre": "#6fae4a", "tunnel": "#2e2417", "mur": "#4d7a33" },
-    { "terre": "#c98a3c", "tunnel": "#3a2612", "mur": "#8d5f28" },
-    { "terre": "#7d8590", "tunnel": "#25282d", "mur": "#565c64" },
-    { "terre": "#7b5cc4", "tunnel": "#221a36", "mur": "#543f88" },
-    { "terre": "#b8402a", "tunnel": "#2c0f0a", "mur": "#7e2b1c" }
+  "case": 80,
+  "fond": "#1a120c",
+  "contour": "#1a0f08",
+  "police": "Fredoka, 'Baloo 2', system-ui, sans-serif",
+  "polices": [
+    { "fichier": "polices/fredoka-500.woff2", "graisse": "500" },
+    { "fichier": "polices/fredoka-600.woff2", "graisse": "600" }
   ],
-  "dalle": { "pierre": "#4a4f5a", "joint": "#1f2228" },
+  "ciel": { "haut": "#5fb4ec", "bas": "#bfe6ff", "soleil": "#ffe27a", "nuage": "#ffffff", "colline": "#6fa84a", "collineLoin": "#8cbf66" },
+  "couches": [
+    { "clair": "#c7955a", "moyen": "#946538", "sombre": "#5c3c20", "herbe": "#7cc04a", "herbeSombre": "#4f8a2c" },
+    { "clair": "#eba26a", "moyen": "#c46c38", "sombre": "#7c3d1d" },
+    { "clair": "#a3a7ad", "moyen": "#71767e", "sombre": "#43474e" },
+    { "clair": "#b49ae6", "moyen": "#7658bb", "sombre": "#3f2c75", "lueur": "#e3d6ff" },
+    { "clair": "#ff9a4a", "moyen": "#c63d22", "sombre": "#5e1610", "lave": "#ffd25a" }
+  ],
+  "dalle": { "clair": "#7b818c", "moyen": "#4e535e", "sombre": "#272a31", "runes": "#9fe8ff" },
+  "minerais": {
+    "galet": { "forme": "rond", "couleur": "#9a9590" },
+    "cuivre": { "forme": "pepite", "couleur": "#d9743a" },
+    "ambre": { "forme": "goutte", "couleur": "#f3b23a" },
+    "quartz": { "forme": "prisme", "couleur": "#e8f4ff" },
+    "argent": { "forme": "pepite", "couleur": "#d7dde3" },
+    "fossile": { "forme": "spirale", "couleur": "#efe3c8" },
+    "amethyste": { "forme": "prisme", "couleur": "#a874e8" },
+    "jade": { "forme": "galet", "couleur": "#4fc48a" },
+    "obsidienne": { "forme": "eclat", "couleur": "#2a2236", "reflet": "#6b5a8a" },
+    "rubis": { "forme": "brillant", "couleur": "#e8354a" },
+    "geode": { "forme": "geode", "couleur": "#8a8f99", "reflet": "#c9a2ff" },
+    "pepite": { "forme": "geante", "couleur": "#ffcf4a" }
+  },
   "tatou": {
-    "carapace": "#e8862a", "bandes": "#b85f12", "tete": "#f2a65a", "oeil": "#2b1d0e",
+    "carapace": "#e8862a", "bandes": "#b85f12", "reflet": "#ffb067", "tete": "#f2a65a", "oeil": "#2b1d0e",
     "casque": "#ffd23f", "lampe": "#fff6b0", "griffes": "#fff4e6", "pattes": "#a8541a"
   },
-  "marchand": { "bois": "#8b5a2b", "toile": "#d64545", "rayure": "#ffffff", "comptoir": "#5e3b1a" },
-  "trajetRedescente": 0.7,
+  "bois": {
+    "planche": "#8b5a2b", "veine": "#74481f", "epaisseur": "#5e3b1a", "cuivre": "#c8783a", "rivet": "#e0a060",
+    "texte": "#fff4e0", "texteDoux": "#f0d2a8", "ombreTexte": "#3a2410", "or": "#ffcf4a", "ombreOr": "#8a5a10",
+    "rouge": "#ff7a6b", "vert": "#9be36b", "papier": "#fff4e0", "encre": "#3a2410"
+  },
+  "marchand": { "toile": "#d64545", "rayure": "#fff4e0", "comptoir": "#5e3b1a" },
+  "tailles": { "texte": 24, "valeur": 30, "pieces": 34, "message": 32, "titre": 38, "flottant": 32 },
   "dureeMessage": 2.2,
+  "musique": {
+    "volume": 0.035, "tempo": 92, "forme": "triangle",
+    "notes": [60, 0, 64, 67, 0, 69, 67, 64, 62, 0, 64, 0, 67, 64, 62, 0, 60, 0, 64, 67, 0, 72, 69, 67, 69, 0, 67, 64, 62, 0, 60, 0],
+    "basses": [48, 0, 0, 0, 55, 0, 0, 0, 45, 0, 0, 0, 52, 0, 0, 0, 48, 0, 0, 0, 55, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0]
+  },
   "sons": {
     "creuser": { "frequence": 160, "fin": 90, "duree": 0.06, "forme": "square", "volume": 0.08 },
     "casser": { "frequence": 240, "fin": 70, "duree": 0.12, "forme": "square", "volume": 0.12 },
@@ -28,6 +55,7 @@
     "vente": { "frequence": 880, "fin": 1320, "duree": 0.18, "forme": "sine", "volume": 0.2 },
     "boum": { "frequence": 90, "fin": 30, "duree": 0.6, "forme": "sawtooth", "volume": 0.3 },
     "dalle": { "frequence": 140, "fin": 40, "duree": 0.9, "forme": "sawtooth", "volume": 0.25 },
-    "erreur": { "frequence": 200, "fin": 150, "duree": 0.15, "forme": "square", "volume": 0.1 }
+    "erreur": { "frequence": 200, "fin": 150, "duree": 0.15, "forme": "square", "volume": 0.1 },
+    "clic": { "frequence": 520, "fin": 420, "duree": 0.05, "forme": "triangle", "volume": 0.08 }
   }
 }

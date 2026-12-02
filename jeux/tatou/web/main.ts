@@ -1,8 +1,21 @@
-// Point d'entrée de Tatou creuse : le socle (commun/web) démarre tout, le jeu donne sa scène et ses textes.
+// Point d'entrée de Tatou creuse : la police du jeu d'abord (servie avec le jeu, jamais depuis Google),
+// puis le socle (commun/web) démarre tout ; le jeu donne sa scène et ses textes.
 import { lancerJeu } from "../../../commun/web/lancer.ts";
 import { SceneTatou } from "./scene.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import fr from "../textes.fr.json" with { type: "json" };
 import en from "../textes.en.json" with { type: "json" };
 
-void lancerJeu({ scenes: [SceneTatou], textes: { fr, en }, fond: apparence.fond });
+// Une police qui manque n'arrête pas le jeu : il prend la police de secours de apparence.police.
+async function chargerPolices(): Promise<void> {
+  await Promise.all(apparence.polices.map(async ({ fichier, graisse }) => {
+    try {
+      const police = new FontFace("Fredoka", `url(${fichier})`, { weight: graisse });
+      document.fonts.add(await police.load());
+    } catch {
+      // police de secours
+    }
+  }));
+}
+
+void chargerPolices().then(() => lancerJeu({ scenes: [SceneTatou], textes: { fr, en }, fond: apparence.fond }));

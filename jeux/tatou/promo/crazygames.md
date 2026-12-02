@@ -14,7 +14,7 @@ Sources des règles (lues le 2 décembre 2026) : [exigences des couvertures et d
 | Couverture carrée | `images/crazygames-carre-800x800.png` | 800 x 800 (1:1) |
 | Vidéo | `images/crazygames-video-20s-1920x1080.mp4` | 20 s, 1,2 Mo (au plus 20 s et 50 Mo) ; vraie partie filmée |
 
-Couvertures : sans bordure, sans logo ni icône, le seul texte est le titre ; dessinées avec les couleurs et le dessin de Tatou du jeu (`couverture.cjs`).
+Couvertures : sans bordure, sans logo ni icône, le seul texte est le titre ; dessinées avec les dessins SVG du jeu (cases, minerais, Tatou) et la police Fredoka. Captures, vidéo et couvertures se refont en une commande : `node jeux/tatou/promo/images.ts`.
 
 ## Le formulaire, champ par champ
 

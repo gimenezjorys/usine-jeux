@@ -14,7 +14,7 @@ Les branches fusionnées disparaissent toutes seules : l'action « Nettoyer les 
 
 ## Activer le lien fixe (une fois, par Jorys)
 
-À faire **avant** la première fusion de l'action dans `main`, sinon l'action sera rouge une fois.
+À faire une fois. Avant, l'action reste verte (l'étape « Mettre en ligne » peut échouer sans rendre `main` rouge), mais le lien ne marche pas.
 
 1. Ouvre `https://github.com/gimenezjorys/usine-jeux/settings/pages`, connecté au compte propriétaire du dépôt.
 2. Sous « Build and deployment », à « Source », choisis **GitHub Actions**. Rien d'autre à remplir.
