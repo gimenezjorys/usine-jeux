@@ -11,10 +11,12 @@ const DataStoreService = game.GetService("DataStoreService");
 const Players = game.GetService("Players");
 const RunService = game.GetService("RunService");
 
-const VERROU_PERIME = 30 * 60; // secondes : un verrou plus vieux vient d'un serveur mort, on le reprend
+const SAUVEGARDE_AUTO = 60; // secondes entre deux sauvegardes automatiques
+// Un serveur vivant rafraîchit son verrou à chaque sauvegarde automatique : un verrou plus vieux que
+// trois sauvegardes vient d'un serveur mort, on le reprend.
+const VERROU_PERIME = 3 * SAUVEGARDE_AUTO; // secondes
 const ESSAIS_VERROU = 6; // tentatives pour prendre un verrou tenu par un autre serveur
 const ATTENTE_VERROU = 5; // secondes entre deux tentatives
-const SAUVEGARDE_AUTO = 60; // secondes entre deux sauvegardes automatiques
 
 // Ce que tout jeu sauvegarde. La partie propre au jeu (état du cœur) va dans `jeu`.
 export interface DonneesJoueur {
@@ -39,7 +41,11 @@ export interface ReglagesSauvegarde {
 	nomStore: string; // un nom par jeu, par exemple "joueurs_v1"
 	depart: () => DonneesJoueur; // une partie neuve, déjà à la dernière version
 	migrations: Array<Migration>; // migrations[0] : version 1 vers 2, migrations[1] : 2 vers 3...
+	messages: { verrouTenu: string; storeMuet: string }; // expulsion quand la partie ne se charge pas
 }
+
+// Pourquoi une partie n'a pas pu être chargée.
+type Echec = "verrouTenu" | "storeMuet";
 
 let reglages: ReglagesSauvegarde | undefined;
 let store: DataStore | undefined;
@@ -86,15 +92,15 @@ function tenterCharger(joueur: Player): [boolean, DonneesJoueur | undefined] {
 	return [ok, lue];
 }
 
-// Charge la partie au moment où le joueur arrive. Renvoie undefined si c'est impossible.
-function charger(joueur: Player): DonneesJoueur | undefined {
+// Charge la partie au moment où le joueur arrive. Renvoie la partie, ou la raison de l'échec.
+function charger(joueur: Player): DonneesJoueur | Echec {
 	for (let tentative = 1; tentative <= ESSAIS_VERROU; tentative++) {
 		const [ok, donnees] = tenterCharger(joueur);
-		if (!ok) return undefined; // le DataStore ne répond pas
+		if (!ok) return "storeMuet"; // le DataStore ne répond pas
 		if (donnees !== undefined) return donnees;
 		task.wait(ATTENTE_VERROU); // un autre serveur finit d'écrire : on attend
 	}
-	return undefined;
+	return "verrouTenu";
 }
 
 // Écrit la partie, seulement si ce serveur tient toujours le verrou. `liberer` rend le verrou (départ du joueur).
@@ -127,16 +133,24 @@ export function sauverMaintenant(joueur: Player): boolean {
 	return ecrire(joueur, donnees, false);
 }
 
-// À appeler une fois, au démarrage du serveur. `quandCharge` reçoit chaque joueur dont la partie est prête.
-export function demarrerSauvegarde(r: ReglagesSauvegarde, quandCharge: (joueur: Player) => void) {
+// Reçoit le joueur et sa partie au moment où il part (ou à la fermeture du serveur), pour envoyer son record par exemple.
+export type QuandPart = (joueur: Player, donnees: DonneesJoueur) => void;
+
+// À appeler une fois, au démarrage du serveur. `quandCharge` reçoit chaque joueur dont la partie est prête,
+// `quandPart` chaque joueur qui s'en va, toujours avant que sa partie quitte la mémoire.
+export function demarrerSauvegarde(
+	r: ReglagesSauvegarde,
+	quandCharge: (joueur: Player) => void,
+	quandPart: QuandPart = () => {},
+) {
 	reglages = r;
 	store = DataStoreService.GetDataStore(r.nomStore);
 
 	const arrivee = (joueur: Player) => {
 		const donnees = charger(joueur);
 		if (!joueur.IsDescendantOf(Players)) return; // parti pendant le chargement
-		if (donnees === undefined) {
-			joueur.Kick("Ta partie n'a pas pu être chargée. Reviens dans une minute.");
+		if (!typeIs(donnees, "table")) {
+			joueur.Kick(r.messages[donnees]);
 			return;
 		}
 		parties.set(joueur, donnees);
@@ -148,6 +162,7 @@ export function demarrerSauvegarde(r: ReglagesSauvegarde, quandCharge: (joueur: 
 	Players.PlayerRemoving.Connect((joueur) => {
 		const donnees = parties.get(joueur);
 		if (donnees === undefined) return;
+		task.spawn(quandPart, joueur, donnees); // en parallèle : un classement lent ne retarde pas la sauvegarde
 		parties.delete(joueur); // avant l'écriture : les sauvegardes automatiques en cours s'annulent
 		ecrire(joueur, donnees, true);
 	});
@@ -164,8 +179,12 @@ export function demarrerSauvegarde(r: ReglagesSauvegarde, quandCharge: (joueur: 
 	game.BindToClose(() => {
 		let restants = 0;
 		for (const [joueur, donnees] of parties) {
+			restants += 2;
+			task.spawn(() => {
+				quandPart(joueur, donnees);
+				restants -= 1;
+			});
 			parties.delete(joueur);
-			restants += 1;
 			task.spawn(() => {
 				ecrire(joueur, donnees, true);
 				restants -= 1;
