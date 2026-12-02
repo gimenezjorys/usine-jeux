@@ -20,7 +20,7 @@ Cette section du rapport ; `CLAUDE.md` ; `docs/publier-portails.md` ; `docs/miss
 6. `docs/missions/jeux/MODELE.md` : la mission de sortie crée `jeux/<nom>/promo/retours.md` (retours des joueurs et chiffres des portails, une ligne par jour).
 
 ## Fichiers touchés
-`docs/publier.md`, `CLAUDE.md` (une ligne, Jorys valide), `.github/workflows/**`, `docs/pieges.md`, `docs/missions/README.md`, `docs/missions/jeux/MODELE.md`, `README.md` (carte).
+`docs/publier.md`, `CLAUDE.md` (une ligne), `.github/workflows/**`, `docs/pieges.md`, `docs/missions/README.md`, `docs/missions/jeux/MODELE.md`, `README.md` (carte).
 
 ## Fini quand
 Le contrôle GitHub est vert ; l'action Pages tourne une fois sur la branche (ou ses étapes sont écrites pour Jorys).

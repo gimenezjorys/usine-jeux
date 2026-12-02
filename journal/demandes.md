@@ -22,6 +22,5 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Jorys B (idées, sortie)
 
 - DEMANDE (de Paulin, M2) : `docs/tests/audit-2/partie.ts` décrit l'ancien réglage ; avec la version 2 et le réglage I, quatre contrôles sont à changer : ligne 469 et 511, la « version plus récente » est écrite 2, elle devient 3 ; « Robot hors ligne, 2 h » et « 24 h » : 1 h et 9 000 pièces (5/s × 3 600 × 0,5) ; « Filon du jour : toujours un minerai d'une couche ouverte » : devient « un minerai du jeu » (choix : filon fixe pour tous). Avec ces changements, il ne reste que les deux « PLANTE » de l'ancienne forme `couches`, qui sont à M1.
-- DEMANDE (de Jorys B, audit A2, remplace celle de A1) : à Jorys en personne : protéger `main` (6 clics, `docs/tests/audit-complet-2026-12-02.md`, « Missions proposées »), (équilibrage tranché : réglage I, filon fixe), puis mettre au tableau les missions M1 à M7 (`docs/tests/audit-2/missions/`) à mettre au tableau.
 
 ## À trois

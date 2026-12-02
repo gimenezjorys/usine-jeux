@@ -18,4 +18,3 @@ Avant de fusionner (l'auteur vérifie, puis fusionne lui-même) :
 - [ ] « Fini quand » vérifié une fois
 - [ ] S'il y a une migration de sauvegarde : une ancienne partie s'ouvre
 - [ ] Case cochée, ligne du journal, journal/demandes.md à jour
-- [ ] Touche CLAUDE.md, regles-coeur.md, commun/coeur/index.ts, une bibliothèque ou un envoi à un portail : Jorys a validé
