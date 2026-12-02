@@ -85,7 +85,8 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 |---|---|---|---|---|
 | [ ] | Paulin | [T1 : cœur, corrections et fin de partie](tatou/T1-coeur-corrections.md) | le test de fin de jeu | Opus 5.5 · moyen |
 | [ ] | Romain | [T2 : web, corrections et premier lancement](tatou/T2-web-corrections.md) | M1 | Sonnet 5.5 · moyen |
-| [ ] | Romain | M5 : l'habillage (plus haut) | T2, la planche | Opus 5.5 · moyen |
+| [ ] | Romain | [G : les images ChatGPT dans le jeu](tatou/G-images.md) | T2, les 8 images | Opus 5.5 · moyen |
+| [ ] | Romain | M5 : l'habillage (plus haut) | G | Opus 5.5 · moyen |
 | [ ] | Jorys B | [T3 : le test à trois, préparé](tatou/T3-test-a-trois.md) | l'habillage | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [T4 : les retours deviennent des retouches](tatou/T4-retours.md) | vos trois tests | Opus 5.5 · moyen |
 | [ ] | Paulin | [T5 : le réglage final](tatou/T5-reglage-final.md) | T4 | Sonnet 5.5 · moyen |
