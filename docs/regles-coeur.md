@@ -7,6 +7,7 @@ Le cœur (`commun/coeur/` et `jeux/<nom>/coeur/`) contient les règles du jeu. I
 | `document`, `window`, `localStorage`, Phaser, services Roblox | Le cœur ne sait pas où il tourne | L'affichage appelle le cœur et lui passe ce qu'il faut |
 | `Date`, `performance`, `setTimeout`, `setInterval` | Le temps n'est pas le même partout, et les tests doivent pouvoir l'accélérer | Le temps écoulé est passé en paramètre (`horloge.ts`) |
 | `Math.random` | Hasard non rejouable, différent sur Roblox | `hasard.ts` (hasard avec graine) |
+| `Math` (tout : `Math.floor`, `Math.imul`...), `typeof` | Absents de roblox-ts | `nombres.ts` : `plancher`, `puissance`, `minimum`, `maximum`, `estFini` |
 | `null` | roblox-ts ne le gère pas (Luau n'a que `nil`) | `undefined` |
 | Expressions régulières | Absentes de roblox-ts | Des fonctions de chaînes simples |
 | `console` | Absent de Roblox | Rien : le cœur ne parle pas, il renvoie des valeurs |
@@ -19,7 +20,20 @@ Un doute : écris-le dans `docs/pieges.md` et teste avec la compilation roblox-t
 
 ## Ce que le cœur exporte
 
-Rempli par la mission U1 (une ligne par nom : ce qu'il fait).
+Rempli par la mission U1 (une ligne par nom : ce qu'il fait). Tout se prend dans `commun/coeur/index.ts`. Les fonctions modifient l'état qu'on leur passe et renvoient ce qui est utile à afficher.
 
-- `avancer(horloge, secondes)` : fait passer le temps du jeu.
+- `creerHorloge()`, `avancer(horloge, secondes)` : fait passer le temps du jeu, renvoie les secondes de jeu écoulées (0 en pause).
 - `creerHasard(graine)`, `tirer(hasard)`, `entre(hasard, min, max)` : hasard rejouable.
+- `plancher(x)`, `puissance(base, n)`, `minimum(a, b)`, `maximum(a, b)`, `estFini(x)` : les calculs de `Math`, sans `Math`.
+- `Stock`, `Gain` : un stock `{ bois: 12 }` et une quantité `{ ressource, quantite }`.
+- `creerStock()`, `quantite(stock, id)`, `ajouter(stock, id, n)`, `aAssez(stock, id, n)`, `retirer(stock, id, n)`, `encaisser(stock, gains)` : le stock (retirer refuse si on n'a pas assez).
+- `Equilibrage` (et `FormuleCout`, `RessourceEquilibrage`, `ObjetEquilibrage`, `ZoneEquilibrage`) : la forme de `equilibrage.json` ; exemple : `commun/coeur/equilibrage.exemple.json`.
+- `Etat`, `Niveaux`, `creerEtat(eq)` : une partie neuve (stock de départ, niveaux de départ, première zone ouverte).
+- `niveau(etat, idObjet)`, `zoneOuverte(etat, idZone)`, `gainsParSeconde(etat, eq)` : pour l'affichage.
+- `collecter(etat, eq, secondes)` : la production pendant `secondes`.
+- `geste(etat, eq, idObjet)` : le joueur touche un objet ; renvoie le gain.
+- `vendre(etat, eq, idRessource, combien)`, `vendreTout(etat, eq)` : ressources contre monnaie ; renvoie la monnaie gagnée.
+- `coutAmelioration(etat, eq, idObjet)`, `ameliorer(etat, eq, idObjet)` : prix du niveau suivant (`undefined` au maximum) et achat.
+- `prochaineZone(etat, eq)`, `peutDebloquer(etat, eq, idZone)`, `debloquer(etat, eq, idZone)` : les zones s'ouvrent dans l'ordre.
+- `calculerHorsLigne(etat, eq, secondesAbsence)` : les gains de l'absence, plafonnés ; à encaisser avec `encaisser(etat.stock, gains)`.
+- `VERSION_SAUVEGARDE`, `Sauvegarde`, `SauvegardeBrute`, `sauvegarder(etat, eq, instant)`, `migrer(ancien)`, `charger(sauvegarde, eq)` : état vers objet simple versionné et retour ; `migrer` renvoie `undefined` pour une partie neuve.

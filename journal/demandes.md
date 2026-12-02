@@ -5,7 +5,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Paulin (le cœur)
 
 - DEMANDE (de Romain, Tatou web) : le web tourne sur `jeux/tatou/web/provisoire.ts`. Garde si tu peux ces formes, sinon écris les tiennes ici : `toucher(p, eq, "gauche" | "droite" | "bas")` renvoie `{ type: "rien" | "deplace" | "fissure" | "casse" | "tropDur" | "dalle", … }` ; `remonter(p, eq)`, `redescendre(p)`, `vendreSac(p, eq, jour)`, `ameliorerTatou(p, eq, id)`, `briserDalle(p, eq)`, `lancerDynamite(p, eq)` (renvoie `{ cassees, chute }`), `avancerTemps(p, eq, secondes)`, `ouvrirCoffre(p, eq, jour)`, `filonDuJour(p, eq, jour)`, `sauvegarderPartie(p, maintenant)`, `chargerPartie(eq, brute, maintenant)` (renvoie `{ partie, gainHorsLigne }`). Le web lit aussi `etatCase`, `coucheDe`, `prixDalle`, `capacite`, `chargesMax`, `coutTatou`, `niveauMax`, `coffreDisponible`.
-- DEMANDE (de Jorys A, U3) : `commun/coeur/hasard.ts` ne compile pas en roblox-ts, `Math` n'y existe pas. Lignes 16 `t = Math.imul(t ^ (t >>> 15), t | 1);`, 17 `t ^= t + Math.imul(t ^ (t >>> 7), t | 61);` et 23 `return min + Math.floor(tirer(hasard) * (max - min + 1));`. Remplace le fichier par `commun/roblox/provisoire/hasard.ts` (mêmes tirages, testé), supprime ce provisoire, et n'utilise plus `Math` dans le cœur (ajoute-le à `outils/regles-coeur.ts` et à `docs/regles-coeur.md`).
 
 ## Pour Romain (le web)
 
