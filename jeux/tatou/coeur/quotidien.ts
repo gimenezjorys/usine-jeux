@@ -27,11 +27,12 @@ export function ouvrirCoffre(partie: Partie, eq: EquilibrageTatou, jour: number)
   return gain;
 }
 
-// Le minerai qui se vend plus cher aujourd'hui : tiré parmi ceux des couches ouvertes, avec le jour pour graine.
-export function filonDuJour(partie: Partie, eq: EquilibrageTatou, jour: number): string | undefined {
+// Le minerai qui se vend plus cher aujourd'hui : tiré parmi tous les minerais du jeu, avec le jour pour graine.
+// Le même toute la journée pour tout le monde (il ne dépend pas des couches ouvertes) ; si sa couche est encore
+// fermée, c'est un appât : le joueur sait quoi viser. `partie` reste en paramètre : le nom et la forme ne changent pas.
+export function filonDuJour(_partie: Partie, eq: EquilibrageTatou, jour: number): string | undefined {
   const liste: string[] = [];
   for (const couche of eq.creusage.couches) {
-    if (!zoneOuverte(partie.etat, couche.zone)) continue;
     for (const minerai of couche.minerais) if (!liste.includes(minerai.ressource)) liste.push(minerai.ressource);
   }
   let n = 0;

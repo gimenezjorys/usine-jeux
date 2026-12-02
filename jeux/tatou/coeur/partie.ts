@@ -1,4 +1,4 @@
-// L'état complet d'une partie de Tatou, le temps qui passe, et la sauvegarde version 1 (contenu : la fiche).
+// L'état complet d'une partie de Tatou, le temps qui passe, et la sauvegarde version 2 (contenu : la fiche).
 import {
   creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
 } from "../../../commun/coeur/index.ts";
@@ -58,7 +58,7 @@ export function avancerTemps(partie: Partie, eq: EquilibrageTatou, secondes: num
   partie.attentePubVente = maximum(0, partie.attentePubVente - secondes);
 }
 
-export const VERSION_TATOU = 1;
+export const VERSION_TATOU = 2;
 
 export interface SauvegardeTatou {
   version: number;
@@ -74,6 +74,9 @@ export interface SauvegardeTatou {
   graine: number;
   dernierJourCoffre: number;
   serie: number;
+  recharge: number; // version 2 : secondes vers la prochaine charge de dynamite
+  venteDouble: boolean; // version 2 : la prochaine vente compte double (pub vue)
+  attentePubVente: number; // version 2 : secondes avant de pouvoir reproposer « Vente × 2 »
   instant: number; // secondes, donné par l'affichage : sert au robot hors ligne
 }
 
@@ -92,6 +95,9 @@ export interface SauvegardeTatouBrute {
   graine?: number;
   dernierJourCoffre?: number;
   serie?: number;
+  recharge?: number;
+  venteDouble?: boolean;
+  attentePubVente?: number;
   instant?: number;
 }
 
@@ -127,15 +133,27 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintena
     version: VERSION_TATOU, pieces: quantite(partie.etat.stock, eq.monnaie), sac, niveaux,
     couches: partie.etat.zones.filter(() => true), x: partie.x, y: partie.y, record: partie.record,
     charges: partie.charges, trous, graine: partie.graine, dernierJourCoffre: partie.dernierJourCoffre,
-    serie: partie.serie, instant: estFini(maintenant) ? maintenant : 0,
+    serie: partie.serie, recharge: partie.recharge, venteDouble: partie.venteDouble,
+    attentePubVente: partie.attentePubVente, instant: estFini(maintenant) ? maintenant : 0,
   };
 }
 
-// Relit une sauvegarde (undefined si ce n'en est pas une : alors creerPartie). Tatou reprend chez le marchand,
-// les rangées au-dessus de la fenêtre gardée sont vides, et le robot a travaillé pendant l'absence.
-export function chargerPartie(eq: EquilibrageTatou, brute: SauvegardeTatouBrute | undefined, maintenant: number): ChargementTatou | undefined {
-  if (brute === undefined || !estFini(brute.version) || brute.version < 1) return undefined;
-  // Les migrations s'ajoutent ici, dans l'ordre : if (version === 1) { ...vers la forme 2... }
+// Amène une sauvegarde ancienne à la version actuelle, une étape par version. La version 1 ne gardait ni la
+// recharge de la dynamite, ni la vente doublée, ni l'attente avant la pub : elle repart sans (comme avant).
+function migrerTatou(brute: SauvegardeTatouBrute): SauvegardeTatouBrute {
+  let sauvegarde = brute;
+  if ((sauvegarde.version ?? 1) < 2) {
+    sauvegarde = { ...sauvegarde, version: 2, recharge: 0, venteDouble: false, attentePubVente: 0 };
+  }
+  return sauvegarde;
+}
+
+// Relit une sauvegarde (undefined si ce n'en est pas une, ou si elle vient d'une version plus récente que celle
+// de ce jeu : alors creerPartie). Tatou reprend chez le marchand, les rangées au-dessus de la fenêtre gardée sont
+// vides, et le robot a travaillé pendant l'absence.
+export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBrute | undefined, maintenant: number): ChargementTatou | undefined {
+  if (ancienne === undefined || !estFini(ancienne.version) || ancienne.version < 1 || ancienne.version > VERSION_TATOU) return undefined;
+  const brute = migrerTatou(ancienne);
   const partie = creerPartie(eq, brute.graine ?? 0);
   const pieces = brute.pieces;
   if (estFini(pieces) && pieces >= 0) partie.etat.stock[eq.monnaie] = pieces;
@@ -160,7 +178,16 @@ export function chargerPartie(eq: EquilibrageTatou, brute: SauvegardeTatouBrute 
   const y = brute.y;
   if (estFini(y) && y >= -1) partie.y = plancher(y);
   partie.record = maximum(partie.y, entierPositif(brute.record) ?? partie.y);
-  partie.charges = entierPositif(brute.charges) ?? partie.charges;
+  // Au plus ce que le jeu peut donner : le maximum des griffes de dynamite, ou les charges d'une pub (3, même si le maximum est 1).
+  const chargesPossibles = maximum(chargesMax(partie, eq), eq.creusage.pubs.dynamitesOffertes);
+  partie.charges = minimum(entierPositif(brute.charges) ?? partie.charges, chargesPossibles);
+  const recharge = brute.recharge;
+  if (partie.charges < chargesMax(partie, eq) && estFini(recharge) && recharge >= 0) {
+    partie.recharge = minimum(recharge, eq.creusage.dynamite.rechargeSecondes);
+  }
+  partie.venteDouble = brute.venteDouble === true;
+  const attente = brute.attentePubVente;
+  if (estFini(attente) && attente >= 0) partie.attentePubVente = minimum(attente, eq.creusage.pubs.attenteVenteSecondes);
   const demi = demiFenetre(eq);
   partie.videJusque = partie.y - demi;
   for (let ligne = partie.y - demi; ligne <= partie.y + demi; ligne++) {

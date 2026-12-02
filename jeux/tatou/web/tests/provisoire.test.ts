@@ -59,5 +59,5 @@ test("dynamite, coffre du jour et robot hors ligne", () => {
   assert.equal(ouvrirCoffre(p, eq, 11), 110);
   p.niveaux.robot = 2;
   const relue = chargerPartie(eq, JSON.parse(JSON.stringify(sauvegarderPartie(p, 1000))), 1000 + 10000);
-  assert.equal(relue?.gainHorsLigne, 3600); // 1 pièce/s, 2 h au plus, à moitié
+  assert.equal(relue?.gainHorsLigne, 1800); // 1 pièce/s, 1 h au plus, à moitié
 });
