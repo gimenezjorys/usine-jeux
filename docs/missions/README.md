@@ -73,7 +73,7 @@ Les fichiers sont dans `docs/tests/audit-2/missions/`. À coller : `Je suis <voi
 | [x] | Paulin | [M2 : équilibrage et sauvegarde v2](../tests/audit-2/missions/M2-tatou-equilibrage-sauvegarde.md) | Réglage I appliqué, sauvegarde version 2 avec migration. | Sonnet 5.5 · moyen |
 | [x] | Jorys B | [M3 : un contrôle qui attrape tout](../tests/audit-2/missions/M3-controle.md) | `verifier` lit le cœur avec TypeScript, compile pour Roblox, construit et zippe chaque jeu. | Opus 5.5 · moyen |
 | [x] | Jorys A | [M4 : Roblox fiable](../tests/audit-2/missions/M4-roblox-fiable.md) | Rojo, classement, verrou de 3 min, achats. | Opus 5.5 · moyen |
-| [ ] | Jorys B, puis Romain | [M5 : planche de style, puis habillage](../tests/audit-2/missions/M5-tatou-habillage.md) | Le nouveau look de Tatou (après M1). | Sonnet 5.5 · moyen, puis Opus 5.5 · moyen |
+| [ ] | Jorys B, puis Romain | [M5 : planche de style, puis habillage](../tests/audit-2/missions/M5-tatou-habillage.md) | Le nouveau look de Tatou (après M1). Planche de style faite ; reste l'habillage (Romain). | Sonnet 5.5 · moyen, puis Opus 5.5 · moyen |
 | [x] | Romain | [M6 : un jeu qui se teste vite](../tests/audit-2/missions/M6-web-se-teste-vite.md) | 10 minutes de jeu vérifiées en une minute (après M1). | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
 
