@@ -8,7 +8,8 @@
     "zip": "node commun/web/zip.ts",
     "test": "node --test \"commun/**/tests/*.test.ts\" \"jeux/**/tests/*.test.ts\"",
     "types": "tsc --noEmit",
-    "verifier": "npm run types && npm test && node outils/regles-coeur.ts && npm run build"
+    "verifier": "npm run types && npm test && node outils/regles-coeur.ts && npm run build && npm run roblox",
+    "roblox": "npm ci --prefix commun/roblox && npm run compiler --prefix commun/roblox"
   },
   "devDependencies": {
     "@types/node": "22.19.1",
