@@ -12,7 +12,7 @@ Tatou, un petit tatou mineur, creuse un puits de plus en plus profond, remonte v
 
 ## La boucle en 3 lignes
 
-1. **Creuser** : on tient une direction ; Tatou avance, et devant une case pleine il la creuse coup après coup puis y entre (il s'accroche aux parois, grimpe vers le haut, ne tombe que sans appui) ; chaque coup retire autant de solidité que la force des griffes ; une case cassée lâche parfois un minerai, qui va dans le sac.
+1. **Creuser** : on tient une direction ; Tatou avance, et devant une case pleine il la creuse coup après coup puis y entre (un trou sous lui, et il tombe jusqu'en bas ; vers le haut il grimpe en s'accrochant aux parois) ; chaque coup retire autant de solidité que la force des griffes ; une case cassée lâche parfois un minerai, qui va dans le sac.
 2. **Vendre** : sac plein (ou bouton « Remonter »), Tatou remonte en rappel en 2 secondes, vend tout au marchand, puis redescend d'un toucher à sa profondeur.
 3. **Améliorer et débloquer** : les pièces achètent les améliorations ; au fond de chaque couche, une dalle impossible à creuser se brise en payant : la couche suivante est plus dure et plus riche.
 

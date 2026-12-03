@@ -23,14 +23,28 @@ test("on ne creuse pas hors du puits, ni pendant le trajet", () => {
   assert.equal(toucher(p, eq, "bas").type, "rien");
 });
 
-test("Tatou marche à la surface et s'accroche aux parois d'un puits au lieu d'y tomber", () => {
+test("un trou sous Tatou : il tombe jusqu'en bas, même entre deux parois", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   for (let y = 0; y < 5; y++) p.trous[`4:${y}`] = 2;
-  assert.equal(toucher(p, eq, "gauche").type, "deplace");
-  assert.deepEqual([p.x, p.y], [4, 0]);
-  assert.equal(toucher(p, eq, "bas").type, "deplace");
-  assert.deepEqual([p.x, p.y], [4, 1]);
+  const r = toucher(p, eq, "gauche");
+  assert.equal(r.type, "deplace");
+  assert.equal(r.type === "deplace" && r.chute, 5);
+  assert.deepEqual([p.x, p.y], [4, 4]);
+});
+
+test("grimper accroché aux parois ne fait pas tomber, et creuser vers le haut non plus", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  for (let y = 1; y < 6; y++) p.trous[`5:${y}`] = 2;
+  p.x = 5;
+  p.y = 5;
+  assert.equal(toucher(p, eq, "haut").type, "deplace");
+  assert.deepEqual([p.x, p.y], [5, 4]);
+  p.y = 1;
+  assert.equal(toucher(p, eq, "haut").type, "fissure");
+  assert.equal(toucher(p, eq, "haut").type, "casse");
+  assert.deepEqual([p.x, p.y], [5, 0]);
 });
 
 test("à côté d'un puits déjà creusé, Tatou creuse sur le côté sans tomber", () => {
@@ -55,8 +69,7 @@ test("toucher une case loin : Tatou y va par les galeries et la creuse", () => {
   assert.deepEqual([p.x, p.y], [5, 8]);
   assert.equal(r.chemin.length, 6);
   assert.equal(toucherCase(p, eq, 5, 1).resultat.type, "deplace");
-  assert.deepEqual([p.x, p.y], [5, 1]);
-  assert.equal(toucherCase(p, eq, 5, 1).resultat.type, "deplace");
+  assert.deepEqual([p.x, p.y], [5, 9]); // arrivé en (5, 1), le trou est dessous : il tombe jusqu'en bas
   assert.equal(toucherCase(p, eq, -1, 1).resultat.type, "rien");
 });
 

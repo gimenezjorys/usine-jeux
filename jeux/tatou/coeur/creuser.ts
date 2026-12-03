@@ -68,12 +68,13 @@ function plein(partie: Partie, eq: EquilibrageTatou, x: number, y: number): bool
   return !estPassable(etatCase(partie, eq, x, y).type);
 }
 
-// Tatou tient s'il a un appui : une case pleine à gauche, à droite ou dessous (ses griffes dans la paroi).
+// Tatou tient s'il a un sol : une case pleine dessous. Un trou sous lui, et il tombe jusqu'en bas.
+// (Seule la grimpe le garde accroché : un pas vers le haut ne fait pas tomber.)
 export function soutenu(partie: Partie, eq: EquilibrageTatou, x: number, y: number): boolean {
-  return plein(partie, eq, x - 1, y) || plein(partie, eq, x + 1, y) || plein(partie, eq, x, y + 1);
+  return plein(partie, eq, x, y + 1);
 }
 
-// Tatou tombe tant qu'il n'a aucun appui ; renvoie le nombre de rangées. Met le record à jour.
+// Tatou tombe tant qu'il n'a pas de sol ; renvoie le nombre de rangées. Met le record à jour.
 export function tomber(partie: Partie, eq: EquilibrageTatou): number {
   let chute = 0;
   while (!soutenu(partie, eq, partie.x, partie.y)) {
@@ -111,7 +112,8 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
     partie.x = x;
     partie.y = y;
   }
-  return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: tomber(partie, eq) };
+  const chute = direction === "haut" ? 0 : tomber(partie, eq); // creuser vers le haut, c'est grimper : pas de chute
+  return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute };
 }
 
 // Le prix de la couche suivante (la dalle à briser), ou undefined s'il n'y en a plus.
