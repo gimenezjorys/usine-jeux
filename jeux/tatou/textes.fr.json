@@ -97,13 +97,62 @@
     "venteDouble": "Vente × {n}\n(pub)",
     "dynamites": "+{n} dynamites\n(pub)",
     "merci": "Merci ! Ta récompense est là.",
-    "indisponible": "Aucune pub pour l'instant, réessaie plus tard."
+    "indisponible": "Aucune pub pour l'instant, réessaie plus tard.",
+    "robotDouble": "Robot × 2",
+    "coffreDouble": "Coffre × 2",
+    "regarder": "Regarde une vidéo",
+    "bloquee": "Vidéo indisponible pour l'instant",
+    "acheterCharge": "1 dynamite : {n}"
+  },
+  "album": {
+    "titre": "Album des minerais",
+    "bouton": "Album",
+    "inconnu": "???",
+    "trouves": "Trouvé {n} fois",
+    "etoile": "{nom} : {n} étoile(s) !",
+    "bonus": "+{n} % au prix",
+    "coucheComplete": "Couche {nom} complète ! +{n}",
+    "nouveau": "Nouveau minerai !",
+    "pepite": "La pépite géante : la carte la plus rare de l'album. Bravo, chercheur d'or !"
+  },
+  "defis": {
+    "titre": "Défis du jour",
+    "bouton": "Défis",
+    "casser": "Casse {n} cases",
+    "rare": "Trouve {n} {nom}",
+    "plusProfond": "Descends à {m} m",
+    "vendre": "Vends pour {n} pièces d'un coup",
+    "dynamites": "Lance {n} dynamites",
+    "fait": "Défi réussi !",
+    "reclamer": "Récupérer",
+    "coffreDore": "Les 3 défis : coffre doré !",
+    "demain": "De nouveaux défis demain"
+  },
+  "coffre": {
+    "trouve": "Un coffre enterré !",
+    "pieces": "+{n} pièces",
+    "dynamite": "Dynamite rechargée !",
+    "venteDouble": "Ta prochaine vente compte double !"
+  },
+  "record": {
+    "ligne": "Record : {m} m",
+    "nouveau": "Nouveau record !",
+    "palier": "{m} m ! +{n}"
+  },
+  "combo": {
+    "texte": "×{n}"
+  },
+  "effets": {
+    "pepite": "PÉPITE GÉANTE !",
+    "niveau": "Niveau {n} !"
   },
   "tutoriel": [
     "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il creuse ou monte à la corde.",
     "Les minerais vont dans ton sac.",
     "Sac plein ? Touche « Remonter » et vends tout au marchand.",
     "Améliore tes griffes pour creuser plus vite.",
-    "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas."
+    "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas.",
+    "Chaque nouveau minerai rejoint ton album : trouve-les tous pour gagner des étoiles et des pièces.",
+    "Chaque jour, 3 défis t'attendent : réussis-les tous pour ouvrir le coffre doré !"
   ]
 }

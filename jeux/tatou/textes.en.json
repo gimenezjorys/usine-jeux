@@ -11,8 +11,8 @@
     "boutique": "Shop",
     "fermer": "Close",
     "dynamite": "Dynamite",
-    "briserDalle": "Break the slab",
-    "ouvrirCoffre": "Open the chest",
+    "briserDalle": "Break slab",
+    "ouvrirCoffre": "Open chest",
     "langue": "Français",
     "langueCourt": "FR"
   },
@@ -97,13 +97,62 @@
     "venteDouble": "Sell × {n}\n(ad)",
     "dynamites": "+{n} dynamite\n(ad)",
     "merci": "Thanks! Here's your reward.",
-    "indisponible": "No ad right now, try again later."
+    "indisponible": "No ad right now, try again later.",
+    "robotDouble": "Bot × 2",
+    "coffreDouble": "Chest × 2",
+    "regarder": "Watch video",
+    "bloquee": "No video right now",
+    "acheterCharge": "1 dynamite: {n}"
+  },
+  "album": {
+    "titre": "Ore album",
+    "bouton": "Album",
+    "inconnu": "???",
+    "trouves": "Found {n} times",
+    "etoile": "{nom}: {n} star(s)!",
+    "bonus": "+{n}% sell price",
+    "coucheComplete": "{nom} layer complete! +{n}",
+    "nouveau": "New ore!",
+    "pepite": "The giant nugget: the rarest card in the album. Gold-digger pro!"
+  },
+  "defis": {
+    "titre": "Daily challenges",
+    "bouton": "Challenges",
+    "casser": "Break {n} blocks",
+    "rare": "Find {n} {nom}",
+    "plusProfond": "Reach {m} m",
+    "vendre": "Sell {n} coins' worth at once",
+    "dynamites": "Throw {n} dynamite",
+    "fait": "Challenge done!",
+    "reclamer": "Claim",
+    "coffreDore": "All 3 done: golden chest!",
+    "demain": "New challenges tomorrow"
+  },
+  "coffre": {
+    "trouve": "A buried chest!",
+    "pieces": "+{n} coins",
+    "dynamite": "Dynamite refilled!",
+    "venteDouble": "Your next sale counts double!"
+  },
+  "record": {
+    "ligne": "Best: {m} m",
+    "nouveau": "New record!",
+    "palier": "{m} m! +{n}"
+  },
+  "combo": {
+    "texte": "×{n}"
+  },
+  "effets": {
+    "pepite": "GIANT NUGGET!",
+    "niveau": "Level {n}!"
   },
   "tutoriel": [
     "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
     "Ores go into your bag.",
     "Bag full? Tap \"Go up\" and sell everything to the trader.",
     "Upgrade your claws to dig faster.",
-    "At the bottom of each layer, a slab: break it to dig deeper."
+    "At the bottom of each layer, a slab: break it to dig deeper.",
+    "Every new ore goes into your album: collect them all for stars and coins.",
+    "3 new challenges every day: beat them all to open the golden chest!"
   ]
 }
