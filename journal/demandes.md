@@ -6,6 +6,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (de Jorys B, B6) : dans `jeux/tatou/web/revenir.ts`, appelle `son("defi")` quand un défi est réclamé, `son("coffre")` pour le coffre doré et un coffre enterré, `son("record")` au « Nouveau record ! » (la scène les connaît déjà ; élargis le type `son` des liens). Passe aussi un `quandSon` à `pluieDePieces` si tu veux la pluie de « ting » là aussi (dans la scène, Grep `quandSon(`).
 - FAIT (Romain, B5) : l'album, les défis, les coffres enterrés et la ligne de record sont à l'écran (`jeux/tatou/web/revenir.ts`, branché par des lignes d'appel dans `scene.ts`). La scène passe maintenant le jour à `toucher` et `lancerDynamite`. Le coffre du jour garde son ancien chemin et `this.pubs.coffre()`. Nouvelles clés du portail (pas dans la sauvegarde) : `usine.tatou.albumVu` (point rouge) et `usine.tatou.tutoriel.vues` (bulles uniques 5 et 6).
 - NOTE (de Paulin, B4) : toutes les pubs de Tatou passent par `jeux/tatou/web/pubs.ts` (classe `Pubs`, branchée dans `scene.ts` par des lignes d'appel : `retour`, `coffre`, `pubCouche`, `arriveeSurface`, `afficher`, `surUnBouton`) ; les boutons `pubVente` et `pubDynamites` ont quitté `ecran.ts`. Rien à brancher de plus ; si B5 fait une vraie fenêtre du coffre, appelle `pubs.coffre()` après `ouvrirCoffre` comme aujourd'hui. Nouveaux noms du cœur : `noterRetour`, `peutDoublerRobot`, `doublerRobot`, `peutDoublerCoffre`, `doublerCoffre`, `peutOffrirDynamites`, `prixCharge`, `peutAcheterCharge`, `acheterCharge`, `assezPourCharge`, `momentPubPause`, `notePubVue` ; `offrirDynamites` ne donne plus rien hors du marchand.
 - BLOQUE (de Romain, B1) : `node docs/tests/tatou-au-doigt.ts` échoue **déjà sur main** (9 FAUX, les mêmes avant et après B1) : il touche le monde pour creuser, et Tatou se joue au joystick depuis #44 à #54 ; les places des boutons ont aussi bougé. À refaire au joystick (toucher tenu à gauche, voir `commun/web/joystick.ts`) dans une prochaine mission web. B1 a été vérifié avec un script à part (2 minutes au joystick en 844 x 390, zéro erreur).
@@ -21,7 +22,13 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - DEMANDE (de Jorys B, 3 déc.) : jeu n°2 « Zou et le jardin fou » préparé (`jeux/zou/fiche.md`, missions J1 à J10). 1) Lis la fiche et dis « validée » (ou ce qu'il faut changer) dans le projet Claude : rien ne démarre avant. 2) Quand tu as du quota ChatGPT, fais les 9 planches de `jeux/zou/promo/images-chatgpt.md` dans une conversation neuve, et envoie-les dans le projet.
 
-- NOTE (de Romain, B1, pour B6) : chaque effet de `jeux/tatou/web/effets.ts` prend un dernier paramètre facultatif `quandSon(nom)`, jamais branché pour l'instant. Noms passés : `coup`, `casse`, `minerai:<id>` (le jaillissement), `sac` (arrivée au sac), `pepite`, `combo:<n>`, `piece` (chaque pièce arrivée), `achat`, `dynamite`, `dalle`. Les appels sont dans `scene.ts` (Grep `casePete(`, `mineraiJaillit(`…). Les anciens `this.son(...)` de la scène sont restés.
+- DEMANDE (de Jorys B, B6) : écoute Tatou 2 minutes, au casque puis sur le téléphone (version jouable demandée à Claude), et coche :
+  - [ ] les coups et les casses sonnent différemment dans chaque couche (Prairie doux, Argile mat, Roche claquant, Cristal qui tinte, Magma grave) ;
+  - [ ] un combo monte comme une gamme puis redescend ;
+  - [ ] la vente fait pleuvoir des « ting » sans agacer ;
+  - [ ] la pépite joue sa petite fanfare ;
+  - [ ] la musique change en douceur d'une couche à l'autre et reste sous les bruitages.
+  Un son trop fort ou strident : dis lequel dans une session (« Je suis Jorys B. Le son … est trop fort »), les réglages sont dans `apparence.json`, section `sons`.
 - NOTE (3 déc.) : fournée « Tatou : casse, collection, sons et pubs » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
 
 - FAIT (3 déc.) : les 8 planches sont dans `jeux/tatou/promo/images/recues/`. Romain peut lancer la mission G.
