@@ -28,7 +28,7 @@ export function ajouterAuSac(partie: Partie, eq: EquilibrageTatou, ressource: st
 }
 
 function partir(partie: Partie, eq: EquilibrageTatou, lieu: "montee" | "descente"): void {
-  partie.trajet = eq.creusage.trajetSecondes;
+  partie.trajet = partie.y < 0 ? 0 : eq.creusage.trajetSecondes; // déjà en haut : pas de trajet
   partie.lieu = lieu;
   if (partie.trajet <= 0) arriver(partie);
 }
@@ -42,6 +42,14 @@ function arriver(partie: Partie): void {
 export function remonter(partie: Partie, eq: EquilibrageTatou): boolean {
   if (partie.lieu !== "fond") return false;
   partir(partie, eq, "montee");
+  return true;
+}
+
+// Devant le marchand, Tatou repart à pied : il est sur la rangée du haut, à sa colonne (sa profondeur est oubliée).
+export function partirAPied(partie: Partie): boolean {
+  if (partie.lieu !== "surface") return false;
+  partie.lieu = "fond";
+  partie.y = -1;
   return true;
 }
 

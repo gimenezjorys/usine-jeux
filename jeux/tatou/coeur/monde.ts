@@ -90,8 +90,8 @@ export function etatCase(partie: Partie, eq: EquilibrageTatou, x: number, y: num
     const brisee = suivante !== undefined && zoneOuverte(partie.etat, suivante.zone);
     return { ...base, type: brisee ? "vide" : "dalle" };
   }
-  if (y < partie.videJusque) return { ...base, type: "vide" };
-  const degats = partie.trous[cleCase(x, y)] ?? 0;
+  // Au-dessus de la fenêtre gardée par la sauvegarde, la terre s'est tassée : de la terre neuve, à recreuser.
+  const degats = y < partie.videJusque ? 0 : partie.trous[cleCase(x, y)] ?? 0;
   if (degats >= place.couche.solidite) return { ...base, type: "vide", degats };
   return { ...base, type: "terre", degats, minerai: butinDeCase(eq, partie.graine, x, y, place.couche, 0) };
 }

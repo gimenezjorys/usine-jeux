@@ -12,13 +12,13 @@ Tatou, un petit tatou mineur, creuse un puits de plus en plus profond, remonte v
 
 ## La boucle en 3 lignes
 
-1. **Creuser** : on tient une direction ; Tatou avance, et devant une case pleine il la creuse coup après coup puis y entre (un trou sous lui, et il tombe jusqu'en bas ; vers le haut il grimpe en s'accrochant aux parois) ; chaque coup retire autant de solidité que la force des griffes ; une case cassée lâche parfois un minerai, qui va dans le sac.
+1. **Creuser** : on tient une direction ; Tatou avance, et devant une case pleine il la creuse coup après coup puis y entre (un trou sous lui, et il tombe jusqu'en bas en accélérant ; vers le haut, il creuse le bloc du dessus, ou s'il n'y en a pas, monte à la corde jusqu'au prochain bloc ou jusqu'en haut ; en haut, il marche librement) ; chaque coup retire autant de solidité que la force des griffes ; une case cassée lâche parfois un minerai, qui va dans le sac.
 2. **Vendre** : sac plein (ou bouton « Remonter »), Tatou remonte en rappel en 2 secondes, vend tout au marchand, puis redescend d'un toucher à sa profondeur.
 3. **Améliorer et débloquer** : les pièces achètent les améliorations ; au fond de chaque couche, une dalle impossible à creuser se brise en payant : la couche suivante est plus dure et plus riche.
 
 ## Commandes
 
-Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou avance et creuse en continu ; vers le haut il grimpe (sans prise, un message le dit ; la corde, c'est seulement le bouton « Remonter ») ; devant le marchand, pousser à gauche, à droite ou en bas le fait redescendre à sa profondeur. Doigt ou souris tenus sur le monde : Tatou va et creuse vers eux. Espace : dynamite. Boutons d'action en bas à droite, compteurs dans une barre en haut. Paysage, jouable dès 844 x 390.
+Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou avance et creuse en continu ; vers le haut il creuse, ou monte à la corde s'il n'y a pas de bloc ; le bouton « Remonter » le ramène au marchand d'où qu'il soit ; devant le marchand, pousser à gauche, à droite ou en bas le fait repartir à pied (« Redescendre » le renvoie à sa profondeur). Doigt ou souris tenus sur le monde : Tatou va et creuse vers eux. Espace : dynamite. Boutons d'action en bas à droite, compteurs dans une barre en haut. Paysage, jouable dès 844 x 390.
 
 ## Les 10 objets et zones
 

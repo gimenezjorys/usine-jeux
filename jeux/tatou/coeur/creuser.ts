@@ -13,11 +13,13 @@ export type Direction = "gauche" | "droite" | "bas" | "haut";
 // rien : pas possible (bord, trajet) ; deplace : Tatou est allé dans une case vide ; fissure : la case a perdu
 // de la solidité ; casse : la case (x, y) est cassée, butin = ce qui est entré dans le sac, sacPlein = un minerai
 // perdu ; tropDur : il faut de meilleures griffes ; dalle : il faut payer prix pour ouvrir la couche suivante.
-// chute : rangées descendues en tombant.
+// chute : rangées descendues en tombant ; corde : vers le haut sans bloc, Tatou monte à la corde de rangees,
+// jusqu'au prochain plafond ou jusqu'en haut.
 // toucherCase renvoie aussi le chemin : les cases où Tatou est passé, dans les galeries, avant de creuser.
 export type ResultatToucher =
   | { type: "rien" }
   | { type: "deplace"; chute: number }
+  | { type: "corde"; rangees: number }
   | { type: "fissure"; x: number; y: number }
   | { type: "casse"; x: number; y: number; butin: string | undefined; sacPlein: boolean; chute: number }
   | { type: "tropDur" }
@@ -85,6 +87,18 @@ export function tomber(partie: Partie, eq: EquilibrageTatou): number {
   return chute;
 }
 
+// Vers le haut sans bloc : Tatou monte à la corde dans le vide, jusqu'au prochain bloc ou jusqu'en haut (rangée -1).
+// Il y reste suspendu tant qu'il ne bouge pas ; un pas de côté ou vers le bas, et la gravité reprend.
+function monterALaCorde(partie: Partie, eq: EquilibrageTatou): ResultatToucher {
+  let y = partie.y;
+  while (y - 1 >= -1 && estPassable(etatCase(partie, eq, partie.x, y - 1).type)) y -= 1;
+  const rangees = partie.y - y;
+  partie.y = y;
+  return rangees > 0 ? { type: "corde", rangees } : { type: "rien" };
+}
+
+// Les règles, comme dans un jeu de plateforme : un trou dessous, Tatou tombe ; un bloc devant, il le creuse ;
+// vers le haut, il creuse le bloc du dessus, ou monte à la corde s'il n'y en a pas.
 export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Direction): ResultatToucher {
   if (partie.lieu !== "fond") return { type: "rien" };
   const x = direction === "gauche" ? partie.x - 1 : direction === "droite" ? partie.x + 1 : partie.x;
@@ -92,14 +106,12 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
   if (y < -1) return { type: "rien" };
   const visee = etatCase(partie, eq, x, y);
   if (visee.type === "bord") return { type: "rien" };
-  // Vers le haut, Tatou grimpe s'il trouve une prise (une paroi à côté de la case du dessus).
-  const prise = direction !== "haut" || y < 0 || plein(partie, eq, x - 1, y) || plein(partie, eq, x + 1, y);
   if (visee.type === "dalle" || visee.type === "fermee") return { type: "dalle", couche: visee.couche, prix: prixDalle(partie, eq) };
   if (visee.type !== "terre") {
-    if (!prise) return { type: "rien" };
+    if (direction === "haut") return monterALaCorde(partie, eq);
     partie.x = x;
     partie.y = y;
-    return { type: "deplace", chute: direction === "haut" ? 0 : tomber(partie, eq) };
+    return { type: "deplace", chute: tomber(partie, eq) };
   }
   const force = forceGriffes(partie, eq);
   if (force <= 0 || touchersNecessaires(visee.solidite, force) > eq.creusage.touchersMaxParCase) return { type: "tropDur" };
@@ -108,12 +120,10 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
     return { type: "fissure", x, y };
   }
   const casse = casserCase(partie, eq, x, y, 1);
-  if (prise) {
-    partie.x = x;
-    partie.y = y;
-  }
-  const chute = direction === "haut" ? 0 : tomber(partie, eq); // creuser vers le haut, c'est grimper : pas de chute
-  return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute };
+  if (direction === "haut") return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: 0 }; // le trou s'ouvre, la corde suivra
+  partie.x = x;
+  partie.y = y;
+  return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: tomber(partie, eq) };
 }
 
 // Le prix de la couche suivante (la dalle à briser), ou undefined s'il n'y en a plus.
