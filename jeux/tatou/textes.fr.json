@@ -72,7 +72,6 @@
   },
   "messages": {
     "sacPlein": "Sac plein ! Remonte vendre.",
-    "sansPrise": "Rien à quoi s'accrocher ici. Pour remonter, touche « Remonter ».",
     "tropDur": "Trop dur ! Améliore tes griffes.",
     "dalle": "Une dalle bloque le passage. Brise-la pour ouvrir la couche {couche}.",
     "coucheOuverte": "Couche {couche} ouverte !",
@@ -101,7 +100,7 @@
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard."
   },
   "tutoriel": [
-    "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il grimpe.",
+    "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il creuse ou monte à la corde.",
     "Les minerais vont dans ton sac.",
     "Sac plein ? Touche « Remonter » et vends tout au marchand.",
     "Améliore tes griffes pour creuser plus vite.",

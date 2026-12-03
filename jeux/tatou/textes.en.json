@@ -72,7 +72,6 @@
   },
   "messages": {
     "sacPlein": "Bag full! Go up and sell.",
-    "sansPrise": "Nothing to grab here. To go up, tap \"Go up\".",
     "tropDur": "Too hard! Upgrade your claws.",
     "dalle": "A slab blocks the way. Break it to open the {couche} layer.",
     "coucheOuverte": "{couche} layer open!",
@@ -101,7 +100,7 @@
     "indisponible": "No ad right now, try again later."
   },
   "tutoriel": [
-    "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to climb.",
+    "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
     "Ores go into your bag.",
     "Bag full? Tap \"Go up\" and sell everything to the trader.",
     "Upgrade your claws to dig faster.",

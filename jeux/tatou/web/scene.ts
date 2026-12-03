@@ -14,7 +14,7 @@ import type { RecetteSon } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
-  doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
+  doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
@@ -67,7 +67,7 @@ export class SceneTatou extends Phaser.Scene {
   private rangees = new WeakSet<Phaser.GameObjects.GameObject>(); // les objets déjà confiés à une caméra
   private libreA = 0; // l'heure où Tatou peut faire son prochain geste
   private doigt: Phaser.Input.Pointer | undefined; // un doigt (ou la souris) tenu sur le monde
-  private sansPriseDit = -1e9; // l'heure du dernier « pas de prise » (pas de message à chaque image)
+  private cordeFinA = 0; // jusqu'à quand la corde de la montée est dessinée
   private elan = { direction: undefined as Direction | undefined, pas: 0, finA: 0 }; // les pas d'affilée accélèrent
 
   constructor() {
@@ -161,6 +161,7 @@ export class SceneTatou extends Phaser.Scene {
     if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
     const rappel = this.p.lieu === "montee" || this.p.lieu === "descente";
     if (rappel || lieu !== this.p.lieu) this.suivreLeRappel(rappel);
+    else this.dessinerCorde(temps);
     this.tatou.animer(rappel, temps, delta);
     this.depuisSauvegarde += secondes;
     if (this.depuisSauvegarde >= reglages.intervalleSauvegarde) this.enregistrer();
@@ -293,13 +294,8 @@ export class SceneTatou extends Phaser.Scene {
     if (this.occupe) return;
     const p = this.p;
     const { t } = this.ctx.textes;
-    // Devant le marchand, pousser (sauf vers le haut) renvoie Tatou au travail : il redescend à sa profondeur.
-    if (p.lieu === "surface") {
-      if (direction === "gauche" || direction === "droite") this.tatou.regarder(direction === "gauche");
-      if (direction !== "haut") this.redescendre();
-      this.libreA = temps + 400;
-      return;
-    }
+    // Devant le marchand, pousser (sauf vers le haut) : Tatou repart à pied, sur la rangée du haut.
+    if (p.lieu === "surface" && direction !== "haut") partirAPied(p);
     if (p.lieu !== "fond") return;
     const avant = { x: p.x, y: p.y };
     const dx = direction === "gauche" ? -1 : direction === "droite" ? 1 : 0;
@@ -308,6 +304,13 @@ export class SceneTatou extends Phaser.Scene {
     const r = toucher(p, eq, direction);
     if (r.type === "deplace") {
       this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy }, this.dureePas(direction, temps));
+    } else if (r.type === "corde") {
+      // Pas de bloc au-dessus : Tatou monte à la corde jusqu'au plafond (ou jusqu'en haut), la corde tombe du ciel.
+      this.elan.pas = 0;
+      const duree = M.cordeBaseMs + M.cordeRangeeMs * r.rangees;
+      this.tatou.aller(centreX(eq, p.x), centreY(p.y), duree, false);
+      this.cordeFinA = temps + duree;
+      this.libreA = temps + duree;
     } else if (r.type === "fissure" || r.type === "casse") {
       this.elan.pas = 0;
       this.tatou.creuser(dy > 0);
@@ -340,16 +343,16 @@ export class SceneTatou extends Phaser.Scene {
       if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
       this.libreA = temps + 900;
-    } else if (direction === "haut" && p.y >= 0) {
-      // Vers le haut sans prise : Tatou ne grimpe pas, et le dit. La corde, c'est seulement le bouton « Remonter ».
-      this.tatou.coup(0, -1, M.elan * 0.5);
-      this.libreA = temps + M.sansPriseMs;
-      if (temps - this.sansPriseDit >= M.sansPriseMessageMs) {
-        this.sansPriseDit = temps;
-        this.dire(t("messages.sansPrise"));
-      }
     }
     this.puits.rafraichir();
+  }
+
+  // La corde d'une montée sans bloc : du haut de l'écran jusqu'à Tatou, le temps qu'il monte.
+  private dessinerCorde(temps: number): void {
+    this.corde.clear();
+    if (temps >= this.cordeFinA) return;
+    const c = this.tatou.conteneur;
+    this.corde.lineStyle(5, 0xd9c08c).lineBetween(c.x, centreY(-1) - M.cordeHaut, c.x, c.y - 30);
   }
 
   // Les pas d'affilée dans la même direction raccourcissent (grimper un long puits, filer dans une galerie) ;
@@ -415,7 +418,7 @@ export class SceneTatou extends Phaser.Scene {
   // ---- Remonter, vendre, redescendre ----
 
   private remonter(): void {
-    if (this.occupe || this.boutique.ouverte() || this.p.y < 0) return;
+    if (this.occupe || this.boutique.ouverte()) return;
     remonter(this.p, eq);
   }
 

@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-03 | Déplacements logiques (hors liste, retour de Paulin) | Règles de plateforme : trou dessous, il tombe ; bloc au-dessus, il le creuse ; rien au-dessus, il monte à la corde jusqu'au plafond ou en haut ; « Remonter » ramène au marchand d'où qu'il soit ; en haut et au marchand, il marche librement. Terre neuve au-dessus de la fenêtre gardée (plus de vide invisible). | rien |
 | 2026-12-03 | Chute (hors liste, retour de Paulin) | Un trou sous Tatou : il tombe jusqu'en bas, même entre deux parois (`soutenu` = un sol dessous). Grimper et creuser vers le haut ne font pas tomber. Chute plus courte pour les grandes hauteurs. Tests et fiche à jour. | rien |
 | 2026-12-03 | Marché et montée (hors liste, retour de Paulin) | Devant le marchand, pousser le joystick (gauche, droite, bas) fait redescendre (avant : seul « bas » marchait, sans le dire). Tenir vers le haut ne lance plus jamais la corde : sans prise, un message dit de toucher « Remonter ». Fiche et textes à jour. | rien |
 | 2026-12-03 | Contrôle du joystick et décor du haut (hors liste) | Joystick contrôlé en 21 cas sur écran tactile simulé, tous bons (directions, bord, un seul geste droite-gauche, arrêt au lâcher, 2e doigt sur un bouton, clavier, écran tourné, console). Nouveau texte de la planche 7 : prairie sans puits ni poulie ; la corde du rappel descend du ciel. | Jorys B : refaire `7-surface.png` dans ChatGPT avec le nouveau texte, puis mission G pour la poser. |
