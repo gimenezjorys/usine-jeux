@@ -67,13 +67,24 @@ export function decalagePouce(dx: number, dy: number, rayon: number): Point {
 }
 
 // Le rond dessiné reste entier dans le cadre sûr, même quand le pouce se pose contre le bord ou l'encoche.
-// Seul le dessin bouge : la commande se calcule toujours depuis l'endroit où le pouce s'est posé.
 export function borner(point: Point, marge: number, cadre: Cadre): Point {
   const dans = (v: number, min: number, max: number): number => (min > max ? (min + max) / 2 : borne(v, min, max));
   return {
     x: dans(point.x, cadre.gauche + marge, cadre.droite - marge),
     y: dans(point.y, cadre.haut + marge, cadre.bas - marge),
   };
+}
+
+// Le centre de la commande quand le pouce se pose contre un bord : il glisse vers le rond dessiné, d'au plus
+// distanceMax. Sans cela, un pouce posé à 20 px du bord gauche devait glisser jusqu'au bord pour aller à gauche
+// (et le geste « retour » du téléphone avalait le doigt). distanceMax reste sous le seuil d'une direction :
+// poser le pouce ne fait jamais bouger, un petit glissé vers le bord suffit.
+export function centreDeDepart(pouce: Point, dessine: Point, distanceMax: number): Point {
+  const dx = dessine.x - pouce.x;
+  const dy = dessine.y - pouce.y;
+  const distance = Math.hypot(dx, dy);
+  if (distance <= distanceMax) return dessine;
+  return { x: pouce.x + (dx / distance) * distanceMax, y: pouce.y + (dy / distance) * distanceMax };
 }
 
 // ---- Quatre directions, pour les jeux en cases ----

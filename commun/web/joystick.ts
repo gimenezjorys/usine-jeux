@@ -2,7 +2,7 @@
 // Repris de Fort Boutique (Jeu du Royaume, src/socle/rendu/joystick.js) et refait sur le joystick dynamique de Roblox :
 // - un pouce posé dans sa zone (bandes noires du côté compris) fait apparaître le rond sous lui, tout de suite ;
 // - glisser donne la direction et la force ; au-delà du rond, le rond suit le pouce ; lâcher arrête, le pouce revient ;
-// - le rond dessiné reste entier à l'écran (encoche comprise) ; une flèche lumineuse montre où l'on va ;
+// - le rond dessiné reste entier à l'écran (encoche comprise), et un pouce posé contre le bord va quand même vers ce bord ; une flèche lumineuse montre où l'on va ;
 // - avant le premier toucher, un rond fantôme respire à sa place de repos pour montrer où poser le pouce ;
 // - un seul doigt le tient : les autres doigts jouent ailleurs (les boutons de droite) ;
 // - aussi : flèches et ZQSD/WASD, stick gauche et croix d'une manette, petite vibration sur Android.
@@ -16,7 +16,7 @@
 import "./joystick.css";
 import reglages from "./reglages.json" with { type: "json" };
 import {
-  REPOS, TOUCHES, angleDe, borner, dansLaZone, decalagePouce, direction4, positionDeRepos, rayonPourEcran, suivre,
+  REPOS, TOUCHES, angleDe, borner, centreDeDepart, dansLaZone, decalagePouce, direction4, positionDeRepos, rayonPourEcran, suivre,
   vecteurDeLaManette, vecteurDesTouches, vecteurDuPouce,
 } from "./joystick-calcul.ts";
 import type { Cadre, Direction4, Point, Vecteur } from "./joystick-calcul.ts";
@@ -179,7 +179,7 @@ export function creerJoystick(options: OptionsJoystick = {}): Joystick {
   const surAppui = (e: PointerEvent): void => {
     const p = { x: e.clientX, y: e.clientY };
     if (!actif || doigt || !accepte(e) || !dansSaZone(p)) return;
-    doigt = { id: e.pointerId, centre: p };
+    doigt = { id: e.pointerId, centre: centreDeDepart(p, borner(p, rayon, cadre), rayon * R.departBord) };
     commande = REPOS;
     direction = undefined;
     fantomeVu = true;
