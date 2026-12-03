@@ -9,7 +9,11 @@ export { toucher, toucherCase, briserDalle, devantDalle, prixDalle, fondDuMonde,
 export { capacite, remplissageSac, sacPlein, remonter, redescendre, peutRedescendre, allerAuMarchand, partirAPied, vendreSac, prixDeVente, peutDoublerVente, doublerProchaineVente } from "./sac.ts";
 export { ameliorerTatou, coutTatou, niveauDe, niveauMax } from "./ameliorations.ts";
 export type { ResultatDynamite } from "./dynamite.ts";
-export { lancerDynamite, chargesMax, offrirDynamites } from "./dynamite.ts";
+export { lancerDynamite, chargesMax } from "./dynamite.ts";
+export {
+  noterRetour, peutDoublerRobot, doublerRobot, peutDoublerCoffre, doublerCoffre, peutOffrirDynamites, offrirDynamites,
+  prixCharge, peutAcheterCharge, acheterCharge, assezPourCharge, momentPubPause, notePubVue,
+} from "./pubs.ts";
 export { ouvrirCoffre, coffreDisponible, filonDuJour, couchesOuvertes } from "./quotidien.ts";
 export type { Partie, Lieu, SauvegardeTatou, SauvegardeTatouBrute, ChargementTatou } from "./partie.ts";
 export { creerPartie, pieces, avancerTemps, sauvegarderPartie, chargerPartie, VERSION_TATOU } from "./partie.ts";

@@ -58,7 +58,11 @@
     ],
     "dynamite": { "rayon": 1, "rechargeSecondes": 45, "soliditeMaxFoisForce": 10, "multiplicateurPepite": 3 },
     "quotidien": { "coffreBase": 100, "bonusSerieParJour": 0.1, "serieMax": 7, "multiplicateurFilon": 2 },
-    "pubs": { "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3 },
+    "pubs": {
+      "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3,
+      "multiplicateurRobot": 2, "robotMinimum": 50, "multiplicateurCoffre": 2, "prixChargeParCouche": 50,
+      "pauseIntervalleSecondes": 300, "pauseDebutSecondes": 180, "ecartPropositionsSecondes": 60
+    },
     "revenir": {
       "album": { "etoiles": [10, 50, 200], "bonusParEtoile": 0.05, "coucheComplete": 10 },
       "defis": {

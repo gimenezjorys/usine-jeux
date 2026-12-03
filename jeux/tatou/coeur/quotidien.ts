@@ -24,6 +24,7 @@ export function ouvrirCoffre(partie: Partie, eq: EquilibrageTatou, jour: number)
   const n = couchesOuvertes(partie, eq);
   const gain = plancher(reglage.coffreBase * n * n * (1 + reglage.bonusSerieParJour * (partie.serie - 1)));
   ajouter(partie.etat.stock, eq.monnaie, gain);
+  partie.gainCoffre = gain; // pour « Coffre × 2 » (pubs.ts)
   return gain;
 }
 
