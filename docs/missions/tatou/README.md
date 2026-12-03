@@ -20,12 +20,15 @@ La suite après le test de fin de jeu (2 décembre). Le but : un Tatou **beau, a
 | 2 | **Jorys fait les 8 images** dans ChatGPT ([les textes](../../../jeux/tatou/promo/images-chatgpt.md)) | humain | — (dès maintenant) |
 | 2 | [G : les images ChatGPT dans le jeu](G-images.md) | Romain | T2, les images |
 | 2 | M5 : l'habillage | Romain | G |
+| 3 | [B1 ça pète](B1-ca-pete.md), [B2 cœur revenir](B2-coeur-revenir.md), [B3 les mots](B3-textes.md) | Romain, Paulin, Jorys B | — (vague 1, 3 décembre) |
+| 3 | [B5 écran revenir](B5-ecran-revenir.md), [B4 pubs](B4-pubs.md), [B6 sons](B6-sons.md) | Romain, Paulin, Jorys B | vague 1 |
 | 3 | [T3 : le test à trois, préparé](T3-test-a-trois.md) | Jorys B | l'habillage |
-| 3 | **Vous trois jouez** (15 min chacun, puis 5 min le lendemain) | humains | T3 |
+| 3 | **Vous trois jouez** (15 min chacun, puis 5 min le lendemain) | humains | T3, vague 2 |
 | 4 | [T4 : les retours deviennent des retouches](T4-retours.md) | Jorys B | vos retours |
 | 5 | Les retouches écrites par T4 | chacun | T4 |
 | 5 | [T5 : le réglage final](T5-reglage-final.md) | Paulin | T4 |
-| 6 | [Tatou sortie](../jeux/tatou-sortie.md) (mise à jour pour cette phase) | Jorys B | toute l'étape 5 |
+| 6 | [B7 : prêt pour CrazyGames](B7-crazygames.md) | Romain | T5 |
+| 6 | [Tatou sortie](../jeux/tatou-sortie.md) (mise à jour pour cette phase) | Jorys B | toute l'étape 5, B7 |
 | 6 | **Le parent clique « Publier »** | humain | la sortie |
 | 7 | [T6 : la couche de la semaine 2](T6-semaine-2.md) | Paulin | la sortie |
 | 8 | [T7 : 7 jours après, la décision Roblox](T7-decision-roblox.md) | Jorys B | 7 jours en ligne |

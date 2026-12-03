@@ -60,8 +60,8 @@ Un jeu = 3 missions, une par voie, plus la sortie. Le modèle : [jeux/MODELE.md]
 |---|---|---|---|---|
 | [x] | Paulin | [Tatou creuse : le cœur](jeux/tatou-coeur.md) | Les règles du jeu n°1 (creuser, vendre, améliorer, dynamite, couches, robot, coffre du jour), testées. | Opus 5.5 · moyen |
 | [x] | Romain | [Tatou creuse : le web](jeux/tatou-web.md) | Tatou jouable au doigt en 844 x 390, avec les pubs du portail, en zip. | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [Tatou creuse : la sortie](jeux/tatou-sortie.md) | Se fait à son tour dans « Tatou : du test à la sortie », plus bas. | Sonnet 5.5 · moyen |
-| [ ] | Jorys A | Tatou creuse : Roblox | Seulement si Tatou passe le test des portails (7 jours) : T7 l'écrit alors. | Opus 5.5 · élevé |
+| — | Jorys B | [Tatou creuse : la sortie](jeux/tatou-sortie.md) | Pas ici : se fait à son tour dans « Tatou : du test à la sortie », plus bas. | Sonnet 5.5 · moyen |
+| — | Jorys A | Tatou creuse : Roblox (compte Max : en pause) | Seulement si Tatou passe le test des portails (7 jours) : T7 l'écrit alors. | Opus 5.5 · élevé |
 
 ## Corrections de l'audit (2 décembre)
 
@@ -77,6 +77,21 @@ Les fichiers sont dans `docs/tests/audit-2/missions/`. À coller : `Je suis <voi
 | [x] | Romain | [M6 : un jeu qui se teste vite](../tests/audit-2/missions/M6-web-se-teste-vite.md) | 10 minutes de jeu vérifiées en une minute (après M1). | Sonnet 5.5 · moyen |
 | [x] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
 
+## Tatou : ça pète (à partir du 3 décembre)
+
+Validé par Jorys le 3 décembre. Trois comptes seulement : **Paulin**, **Romain** et **Jorys B** (compte Pro ; le compte Max, Jorys A, est en pause). Chacun colle comme d'habitude `Je suis <prénom>. Fais ma prochaine mission.` : la première case vide de sa voie, ci-dessous puis dans « Tatou : du test à la sortie ». Les trois missions d'une même vague se font en même temps ; si un nom attendu n'est pas encore dans main, `provisoire.ts`. Les déplacements de Tatou ne se touchent pas (réglés par Jorys, PR #44 à #49).
+
+| Fait | Voie | Mission | Vague, après | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Romain | [B1 : ça pète](tatou/B1-ca-pete.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
+| [ ] | Paulin | [B2 : le cœur de l'envie de revenir](tatou/B2-coeur-revenir.md) : album des minerais, 3 défis du jour, coffres enterrés, paliers de record, sauvegarde v3 | 1, tout de suite | Opus 5.5 · élevé |
+| [ ] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
+| [ ] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |
+| [ ] | Paulin | [B4 : des pubs qui rapportent sans gêner](tatou/B4-pubs.md) : Robot × 2, Coffre × 2, dynamite en pièces, pub de pause à la surface, sauvegarde v4 | 2, après B2 | Opus 5.5 · moyen |
+| [ ] | Jorys B | [B6 : des sons qu'on a envie d'entendre](tatou/B6-sons.md) : sons par matière, combo qui monte, musique par couche | 2, après B1 | Opus 5.5 · moyen |
+
+Ensuite : le test à trois (vous jouez, voir « Pour Jorys B » dans `journal/demandes.md`), puis la suite du tableau plus bas : T4 (Jorys B), T5 (Paulin), B7 CrazyGames (Romain), la sortie (Jorys B).
+
 ## Tatou : du test à la sortie (à partir du 2 décembre)
 
 L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une session neuve par ligne ; chacune fusionne seule et s'arrête.
@@ -90,7 +105,8 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 | [x] | Jorys B | [T3 : le test à trois, préparé](tatou/T3-test-a-trois.md) | l'habillage | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [T4 : les retours deviennent des retouches](tatou/T4-retours.md) | vos trois tests | Opus 5.5 · moyen |
 | [ ] | Paulin | [T5 : le réglage final](tatou/T5-reglage-final.md) | T4 | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5 | Sonnet 5.5 · moyen |
+| [ ] | Romain | [B7 : prêt pour CrazyGames](tatou/B7-crazygames.md) | T5 | Opus 5.5 · moyen |
+| [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5, B7 | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [T6 : la couche de la semaine 2](tatou/T6-semaine-2.md) | la sortie | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [T7 : 7 jours après, la décision Roblox](tatou/T7-decision-roblox.md) | 7 jours en ligne | Sonnet 5.5 · moyen |
 
