@@ -26,7 +26,7 @@ import type { Boutique } from "./boutique.ts";
 import { LARGEUR_HUD, Puits, T, Tatou, centreX, centreY, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
 import { DROITE, Ecran, ICONE_PIECES, ICONE_SAC, RANGEES_BOUTONS, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
-import { chargerTextures } from "./textures.ts";
+import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
 import { Titre } from "./titre.ts";
 import { BULLES, Tutoriel } from "./tutoriel.ts";
 
@@ -72,9 +72,11 @@ export class SceneTatou extends Phaser.Scene {
 
   preload(): void {
     chargerTextures(this);
+    chargerImages(this);
   }
 
   create(): void {
+    poserImages(this);
     this.ctx = contexte(this);
     const { portail, textes } = this.ctx;
     document.title = textes.t("titre");
@@ -279,17 +281,18 @@ export class SceneTatou extends Phaser.Scene {
     if (vise.x !== dernier.x) this.tatou.regarder(vise.x < dernier.x);
     if (r.type === "fissure") {
       this.son("creuser");
-      this.tatou.creuser();
+      this.tatou.creuser(r.y > dernier.y);
       this.terreDe(r.x, r.y, 3);
     } else if (r.type === "casse") {
       this.son("casser");
-      this.tatou.creuser();
+      this.tatou.creuser(r.y > dernier.y);
       this.terreDe(r.x, r.y, 8);
       this.ramasser(r.butin, r.x, r.y, 0);
       if (r.sacPlein) this.sacPlein();
       this.tutoriel.etapeFaite(BULLES.creuser);
     } else if (r.type === "tropDur") {
       this.son("erreur");
+      this.tatou.montrer("fatigue", 700);
       this.dire(t("messages.tropDur"));
     } else if (r.type === "dalle") {
       if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
@@ -335,6 +338,7 @@ export class SceneTatou extends Phaser.Scene {
     this.son(pepite ? "pepite" : "minerai");
     if (pepite) {
       this.dire(t("messages.pepite"));
+      this.tatou.montrer("content", 1200);
       this.cameras.main.shake(250, 0.006);
       this.ctx.portail.momentFort();
     }
@@ -412,6 +416,7 @@ export class SceneTatou extends Phaser.Scene {
       return;
     }
     this.son("boum");
+    this.tatou.montrer("dynamite", 450);
     this.cameras.main.flash(80, 255, 255, 255);
     this.cameras.main.shake(250, 0.006);
     for (const c of r.cassees) this.terreDe(c.x, c.y, 6);
