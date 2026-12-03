@@ -30,7 +30,7 @@ export class Tutoriel {
     const fond = scene.add.graphics().fillStyle(couleur(B.papier)).fillRoundedRect(-largeur / 2, -42, largeur, 84, 18)
       .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-largeur / 2, -42, largeur, 84, 18);
     this.texte = scene.add.text(0, 0, "", { ...styleTexte(apparence.tailles.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 } }).setOrigin(0.5);
-    this.bulle = scene.add.container(reglages.largeur / 2, 662, [fond, this.texte]).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
+    this.bulle = scene.add.container(reglages.largeur / 2, 150, [fond, this.texte]).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
     this.bulle.setInteractive().on("pointerup", () => this.etapeFaite(this.etape));
     this.cachee = true; // montrée après l'écran titre (cacher(false))
     this.montrer();

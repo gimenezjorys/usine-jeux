@@ -9,7 +9,6 @@ import { couleur, styleTexte } from "./bois.ts";
 import { CENTRE_BOULE, TAILLE_MINERAI, VARIANTES, cleCase, enImage } from "./textures.ts";
 
 export const T = apparence.case;
-export const LARGEUR_HUD = 200; // les panneaux de bois de chaque côté du puits
 
 export function marge(eq: EquilibrageTatou): number {
   return (reglages.largeur - eq.creusage.largeurPuits * T) / 2;
@@ -59,6 +58,43 @@ export class Puits {
         });
       }
       this.rangees.push({ y: Number.NaN, cases });
+    }
+  }
+
+  private caseEn(x: number, y: number): CaseDessinee | undefined {
+    return this.rangees.find((r) => r.y === y)?.cases[x];
+  }
+
+  // Un coup de griffe : la case tremble et se tasse un instant.
+  secouer(scene: Phaser.Scene, x: number, y: number): void {
+    const c = this.caseEn(x, y);
+    if (!c) return;
+    const cx = centreX(this.eq, x);
+    scene.tweens.killTweensOf(c.fond);
+    c.fond.setX(cx).setScale(1);
+    scene.tweens.add({ targets: [c.fond, c.minerai, c.niche, c.fissure], x: { from: cx + 6, to: cx }, duration: 120, ease: "Elastic.Out" });
+    scene.tweens.add({ targets: c.fond, scale: 0.93, duration: 50, yoyo: true, ease: "Quad.Out" });
+  }
+
+  // La case cède : une copie de son image gonfle et s'efface, et quatre morceaux en sautent.
+  eclater(scene: Phaser.Scene, x: number, y: number): void {
+    const c = this.caseEn(x, y);
+    if (!c || !c.fond.visible) return;
+    const cx = centreX(this.eq, x);
+    const cy = centreY(y);
+    const copie = scene.add.image(cx, cy, c.fond.texture.key).setDepth(3);
+    scene.tweens.add({ targets: copie, scale: 1.25, alpha: 0, duration: 160, ease: "Quad.Out", onComplete: () => copie.destroy() });
+    for (let i = 0; i < 4; i++) {
+      const morceau = scene.add.image(cx, cy, c.fond.texture.key).setDepth(6).setScale(0.55).setCrop(i % 2 ? 40 : 0, i < 2 ? 0 : 40, 40, 40);
+      const dx = (i % 2 ? 1 : -1) * (30 + Math.random() * 40);
+      scene.tweens.addCounter({
+        from: 0, to: 1, duration: 420, ease: "Linear",
+        onUpdate: (tw) => {
+          const k = tw.getValue() ?? 0;
+          morceau.setPosition(cx + dx * k, cy - 70 * 4 * k * (1 - k) + 60 * k * k).setAngle(dx * 4 * k).setAlpha(1 - k * k);
+        },
+        onComplete: () => morceau.destroy(),
+      });
     }
   }
 
@@ -201,6 +237,36 @@ export class Tatou {
 
   regarder(gauche: boolean): void {
     this.image.setFlipX(gauche);
+  }
+
+  // Glisse jusqu'au point (x, y) : un pas souple, ou une chute qui accélère puis un petit écrasement à l'arrivée.
+  aller(x: number, y: number, ms: number, chute: boolean, arrive?: () => void): void {
+    const scene = this.scene;
+    scene.tweens.killTweensOf(this.conteneur);
+    this.marche = !chute;
+    scene.tweens.add({
+      targets: this.conteneur, x, y, duration: ms, ease: chute ? "Quad.In" : "Sine.InOut",
+      onComplete: () => {
+        this.marche = false;
+        if (chute) this.atterrir();
+        arrive?.();
+      },
+    });
+  }
+
+  // Un coup de griffe vers (dx, dy) : Tatou se jette sur la case puis revient.
+  coup(dx: number, dy: number, elan: number): void {
+    const image = this.image;
+    const y0 = enImage(CLES[this.pose]) || enImage("tatou-0") ? apparence.images.tatouY : -10;
+    this.scene.tweens.killTweensOf(image);
+    image.setPosition(0, y0);
+    this.scene.tweens.add({ targets: image, x: dx * elan, y: y0 + dy * elan * 0.7, duration: 55, yoyo: true, ease: "Quad.Out" });
+  }
+
+  atterrir(): void {
+    this.scene.tweens.killTweensOf(this.image);
+    this.image.setScale(1);
+    this.scene.tweens.add({ targets: this.image, scaleX: 1.18, scaleY: 0.84, duration: 70, yoyo: true, ease: "Quad.Out" });
   }
 
   creuser(bas = false): void {

@@ -5,7 +5,7 @@
     "jouer": "Jouer",
     "toucherPourJouer": "Touche pour jouer",
     "remonter": "Remonter",
-    "redescendre": "Redescendre",
+    "redescendre": "Creuser !",
     "vendre": "Tout vendre",
     "ameliorer": "Améliorer",
     "boutique": "Boutique",
@@ -13,7 +13,8 @@
     "dynamite": "Dynamite",
     "briserDalle": "Briser la dalle",
     "ouvrirCoffre": "Ouvrir le coffre",
-    "langue": "English"
+    "langue": "English",
+    "langueCourt": "EN"
   },
   "affichage": {
     "pieces": "{n} pièces",
@@ -23,7 +24,8 @@
     "niveau": "Niveau {n}",
     "niveauMax": "Niveau max",
     "prix": "{n} pièces",
-    "charges": "{n}/{max}"
+    "charges": "{n}/{max}",
+    "metres": "{n} m"
   },
   "couches": {
     "prairie": "Prairie",
@@ -98,7 +100,7 @@
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard."
   },
   "tutoriel": [
-    "Touche une case pour la creuser. Tatou grimpe dans ses galeries.",
+    "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il grimpe.",
     "Les minerais vont dans ton sac.",
     "Sac plein ? Touche « Remonter » et vends tout au marchand.",
     "Améliore tes griffes pour creuser plus vite.",

@@ -3,7 +3,6 @@
 // l'écran du jeu est dans ecran.ts, le tutoriel dans tutoriel.ts, les dessins dans dessin.ts.
 import Phaser from "phaser";
 import { avancer, calculerHorsLigne, encaisser } from "../../../commun/coeur/index.ts";
-import { creerRepeteur } from "../../../commun/web/joystick-calcul.ts";
 import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
@@ -16,15 +15,15 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
   doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
-  fondDuMonde, sauvegarderPartie, toucher, toucherCase, vendreSac,
+  fondDuMonde, sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
-import type { Case, ChargementTatou, Direction, ResultatToucher, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
+import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
 import type { Boutique } from "./boutique.ts";
-import { LARGEUR_HUD, Puits, T, Tatou, centreX, centreY, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
-import { DROITE, Ecran, ICONE_PIECES, ICONE_SAC, RANGEES_BOUTONS, aujourdhui } from "./ecran.ts";
+import { Puits, T, Tatou, centreX, centreY, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
+import { Ecran, ICONE_PIECES, ICONE_SAC, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
 import { Titre } from "./titre.ts";
@@ -40,9 +39,9 @@ const TAILLES = apparence.tailles;
 type NomSon = keyof typeof apparence.sons;
 type Position = { x: number; y: number };
 
-const DIRECTIONS: Record<string, Direction> = {
-  ArrowLeft: "gauche", KeyA: "gauche", ArrowRight: "droite", KeyD: "droite", ArrowDown: "bas", KeyS: "bas",
-};
+const M = apparence.mouvement;
+const L = reglages.largeur;
+const H = reglages.hauteur;
 
 
 export class SceneTatou extends Phaser.Scene {
@@ -63,8 +62,13 @@ export class SceneTatou extends Phaser.Scene {
   private dernierSacPlein = -10;
   private cacheDepuis: number | undefined; // l'heure où l'onglet a été caché
   private joystick!: Joystick;
-  private repeteur = creerRepeteur(reglages.joystick.repetition);
   private remonteeDemandee = false; // une remontée par poussée vers le haut
+  private zoom = 1; // le puits remplit toute la largeur de l'écran
+  private ui!: Phaser.Cameras.Scene2D.Camera; // la caméra de l'interface (sans zoom)
+  private rangees = new WeakSet<Phaser.GameObjects.GameObject>(); // les objets déjà confiés à une caméra
+  private libreA = 0; // l'heure où Tatou peut faire son prochain geste
+  private doigt: Phaser.Input.Pointer | undefined; // un doigt (ou la souris) tenu sur le monde
+  private tenuHaut: number | undefined; // depuis quand on pousse vers le haut
 
   constructor() {
     super("tatou");
@@ -87,14 +91,14 @@ export class SceneTatou extends Phaser.Scene {
     this.p = chargee?.partie ?? creerPartie(eq, graine());
     this.finAnnoncee = fondDuMonde(this.p, eq);
 
-    this.cameras.main.setBackgroundColor(apparence.fond);
+    this.preparerCameras();
     dessinerSurface(this, eq);
     this.puits = new Puits(this, eq, () => this.p);
     this.corde = this.add.graphics().setDepth(4);
     this.tatou = new Tatou(this);
     const depart = this.positionVoulue();
     this.tatou.conteneur.setPosition(depart.x, depart.y);
-    this.cameras.main.scrollY = depart.y - reglages.hauteur * 0.36;
+    this.cameras.main.scrollY = this.scrollVoulu();
 
     this.creerCommandes();
     this.ecran = new Ecran(this, this.ctx, eq, {
@@ -161,13 +165,47 @@ export class SceneTatou extends Phaser.Scene {
     this.depuisSauvegarde += secondes;
     if (this.depuisSauvegarde >= reglages.intervalleSauvegarde) this.enregistrer();
     const camera = this.cameras.main;
-    const vise = this.tatou.conteneur.y - reglages.hauteur * 0.36;
-    camera.scrollY += (vise - camera.scrollY) * Math.min(1, delta / 150);
-    this.puits.mettreAJour(camera.scrollY, temps);
+    camera.scrollY += (this.scrollVoulu() - camera.scrollY) * Math.min(1, delta / 110);
+    this.puits.mettreAJour(camera.scrollY + (H - H / this.zoom) / 2, temps);
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
     if (this.boutique.ouverte()) this.boutique.rafraichir();
-    this.piloterAuJoystick(temps);
+    this.piloter(temps);
+  }
+
+  // ---- Les caméras : le monde zoomé pour remplir l'écran, l'interface par-dessus à sa taille ----
+
+  private preparerCameras(): void {
+    this.zoom = L / (eq.creusage.largeurPuits * T);
+    const monde = this.cameras.main.setBackgroundColor(apparence.fond).setZoom(this.zoom);
+    monde.scrollX = marge(eq) - (L - L / this.zoom) / 2;
+    this.ui = this.cameras.add(0, 0, L, H);
+    // Chaque objet nouveau va à une seule caméra : fixe à l'écran (interface) ou dans le monde.
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => this.repartir());
+  }
+
+  private repartir(): void {
+    for (const objet of this.children.list) {
+      if (this.rangees.has(objet)) continue;
+      this.rangees.add(objet);
+      const fixe = (objet as unknown as { scrollFactorX?: number }).scrollFactorX === 0;
+      (fixe ? this.cameras.main : this.ui).ignore(objet);
+    }
+  }
+
+  // La caméra suit Tatou : il se tient un peu au-dessus du milieu, on voit ce qu'il y a sous ses pieds.
+  private scrollVoulu(): number {
+    const visible = H / this.zoom;
+    const part = this.tatou.conteneur.y < 0 ? 0.66 : 0.42; // à la surface, plus de ciel
+    return this.tatou.conteneur.y - visible * part - (H - visible) / 2;
+  }
+
+  // Un point du monde, en coordonnées de l'écran (pour faire voler un minerai vers le sac).
+  private ecranDe(x: number, y: number): Position {
+    const c = this.cameras.main;
+    const gauche = c.scrollX + (L - L / this.zoom) / 2;
+    const haut = c.scrollY + (H - H / this.zoom) / 2;
+    return { x: (x - gauche) * this.zoom, y: (y - haut) * this.zoom };
   }
 
   // Où Tatou doit être : dans sa case, chez le marchand, ou entre les deux pendant le rappel (le temps du cœur).
@@ -192,132 +230,142 @@ export class SceneTatou extends Phaser.Scene {
     if (rappel) this.corde.lineStyle(5, 0xd9c08c).lineBetween(pos.x, centreY(-1) - 150, pos.x, pos.y - 30);
   }
 
-  // ---- Commandes : toucher une case voisine, ou le clavier ----
+  // ---- Commandes : on tient une direction (joystick, flèches, doigt ou souris tenus sur le monde) ----
+  // Tatou avance tant qu'on tient ; devant une case pleine il la creuse coup après coup, puis il y entre.
 
   private creerCommandes(): void {
-    const zone = this.add.zone(marge(eq), 0, eq.creusage.largeurPuits * T, reglages.hauteur).setOrigin(0).setScrollFactor(0).setDepth(2);
-    zone.setInteractive().on("pointerdown", (pointeur: Phaser.Input.Pointer) => this.toucherEcran(pointeur));
+    this.input.on("pointerdown", (pointeur: Phaser.Input.Pointer, dessus: Phaser.GameObjects.GameObject[]) => {
+      if (dessus.length > 0 || this.titre?.visible()) return;
+      if (this.p.lieu === "surface") return;
+      if (pointeur.wasTouch && pointeur.x < L * M.zoneJoystick) return; // le pouce gauche est au joystick
+      this.doigt = pointeur;
+    });
+    const lacher = (pointeur: Phaser.Input.Pointer): void => {
+      if (this.doigt === pointeur) this.doigt = undefined;
+    };
+    this.input.on("pointerup", lacher);
+    this.input.on("pointerupoutside", lacher);
     this.input.keyboard?.addCapture("SPACE,UP,DOWN,LEFT,RIGHT");
     this.input.keyboard?.on("keydown", (e: KeyboardEvent) => {
       if (this.titre.visible()) this.titre.fermer();
-      else if (DIRECTIONS[e.code]) this.creuser(DIRECTIONS[e.code]!);
-      else if (e.code === "ArrowUp" || e.code === "KeyW") this.remonter();
       else if (e.code === "Space") this.dynamite();
     });
   }
 
-  // Le doigt vise une case : Tatou la creuse, ou y va par les galeries (le cœur choisit, toucherCase).
-  private toucherEcran(pointeur: Phaser.Input.Pointer): void {
-    if (this.p.lieu === "surface") return this.redescendre();
+  // Le doigt tenu sur le monde : la direction de Tatou vers lui (l'axe le plus marqué).
+  private directionVers(pointeur: Phaser.Input.Pointer): Direction | undefined {
     const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
-    const x = Math.floor((monde.x - marge(eq)) / T);
-    const y = Math.floor(monde.y / T);
-    if (x === this.p.x && y === this.p.y) return;
-    this.geste(() => toucherCase(this.p, eq, x, y));
+    const dx = monde.x - centreX(eq, this.p.x);
+    const dy = monde.y - centreY(this.p.y);
+    if (Math.abs(dx) < T * 0.4 && Math.abs(dy) < T * 0.4) return undefined;
+    if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "gauche" : "droite";
+    return dy < 0 ? "haut" : "bas";
   }
 
-  private creuser(direction: Direction): void {
-    this.geste(() => ({ resultat: toucher(this.p, eq, direction), chemin: [] }));
-  }
-
-  // ---- Le joystick : le pouce gauche guide Tatou (commun/web/joystick.ts) ----
-
-  // Il s'ouvre sous un pouce posé à gauche du puits, sur le panneau de bois ou la bande noire à côté, jamais sur un bouton :
-  // le puits garde ses touchers. Son fantôme montre la place du pouce jusqu'au premier toucher.
+  // Le joystick s'ouvre sous le pouce, dans la partie gauche de l'écran, jamais sur un bouton ni sur la barre du haut.
   private creerJoystick(): void {
     const toile = this.game.canvas;
-    const { largeur, hauteur } = reglages;
     this.joystick = creerJoystick({
       peutDemarrer: (point) => {
-        const p = versLeJeu(toile, largeur, hauteur, point);
-        return p.x < LARGEUR_HUD && !this.ecran.surUnBouton(p.x, p.y);
+        const p = versLeJeu(toile, L, H, point);
+        return p.x < L * M.zoneJoystick && !this.ecran.surUnBouton(p.x, p.y);
       },
-      repos: () => versLaFenetre(toile, largeur, hauteur, { x: LARGEUR_HUD / 2, y: apparence.joystick.reposY }),
+      repos: () => versLaFenetre(toile, L, H, { x: 170, y: H - 150 }),
       quatreDirections: true,
-      clavier: false, // les flèches ont déjà leurs gestes (creerCommandes)
+      clavier: true,
       couleurs: apparence.joystick.couleurs,
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.joystick.fermer());
   }
 
-  // Tenir le joystick creuse comme les flèches : un coup tout de suite, puis en continu, plus vite à fond.
-  // Vers le haut, Tatou grimpe dans ses galeries ; tenu vers le haut sans pouvoir grimper, il remonte en rappel.
-  private piloterAuJoystick(temps: number): void {
-    this.joystick.activer(!this.titre.visible() && !this.boutique.ouverte() && !this.ctx.horloge.enPause);
-    const { direction, force } = this.joystick.lire();
-    const coup = this.repeteur.avancer(direction, force, temps);
-    if (direction !== "haut") this.remonteeDemandee = false;
-    if (coup === "haut") this.grimper();
-    else if (coup) this.creuser(coup);
-    const longtemps = this.repeteur.dureeTenue(temps) >= apparence.joystick.maintienRemonterMs;
-    if (direction === "haut" && longtemps && !this.remonteeDemandee && !this.peutGrimper()) {
-      this.remonteeDemandee = true;
-      this.remonter();
+  // À chaque image : la direction tenue, et un geste dès que Tatou a fini le précédent.
+  private piloter(temps: number): void {
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ctx.horloge.enPause;
+    this.joystick.activer(enJeu);
+    if (!enJeu) return;
+    let direction = this.joystick.lire().direction as Direction | undefined;
+    if (!direction && this.doigt?.isDown) direction = this.directionVers(this.doigt);
+    if (direction === "haut") this.tenuHaut ??= temps;
+    else {
+      this.tenuHaut = undefined;
+      this.remonteeDemandee = false;
     }
+    if (direction && temps >= this.libreA) this.pas(direction, temps);
   }
 
-  // La case du dessus est une galerie où Tatou tient (une paroi à gauche ou à droite, comme tomber() dans le cœur).
-  private peutGrimper(): boolean {
+  private pas(direction: Direction, temps: number): void {
+    if (this.occupe) return;
     const p = this.p;
-    const libre = (x: number, y: number): boolean => ["air", "vide"].includes(etatCase(p, eq, x, y).type);
-    const y = p.y - 1;
-    return p.lieu === "fond" && y >= -1 && libre(p.x, y) && (!libre(p.x - 1, y) || !libre(p.x + 1, y));
-  }
-
-  private grimper(): void {
-    if (this.peutGrimper()) this.geste(() => toucherCase(this.p, eq, this.p.x, this.p.y - 1));
-  }
-
-  private geste(faire: () => { resultat: ResultatToucher; chemin: Case[] }): void {
-    if (this.occupe || this.boutique.ouverte()) return;
-    const p = this.p;
-    if (p.lieu === "surface") return this.redescendre();
+    const { t } = this.ctx.textes;
+    if (p.lieu === "surface") {
+      if (direction === "bas") this.redescendre();
+      this.libreA = temps + 400;
+      return;
+    }
     if (p.lieu !== "fond") return;
     const avant = { x: p.x, y: p.y };
-    const { resultat: r, chemin } = faire();
-    const { t } = this.ctx.textes;
-    const dernier = chemin[chemin.length - 1] ?? avant;
-    const vise = r.type === "fissure" || r.type === "casse" ? { x: r.x, y: r.y } : { x: p.x, y: p.y };
-    if (vise.x !== dernier.x) this.tatou.regarder(vise.x < dernier.x);
-    if (r.type === "fissure") {
-      this.son("creuser");
-      this.tatou.creuser(r.y > dernier.y);
-      this.terreDe(r.x, r.y, 3);
-    } else if (r.type === "casse") {
-      this.son("casser");
-      this.tatou.creuser(r.y > dernier.y);
-      this.terreDe(r.x, r.y, 8);
-      this.ramasser(r.butin, r.x, r.y, 0);
-      if (r.sacPlein) this.sacPlein();
-      this.tutoriel.etapeFaite(BULLES.creuser);
+    const dx = direction === "gauche" ? -1 : direction === "droite" ? 1 : 0;
+    const dy = direction === "bas" ? 1 : direction === "haut" ? -1 : 0;
+    if (dx !== 0) this.tatou.regarder(dx < 0);
+    const r = toucher(p, eq, direction);
+    if (r.type === "deplace") {
+      this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy });
+    } else if (r.type === "fissure" || r.type === "casse") {
+      this.tatou.creuser(dy > 0);
+      this.tatou.coup(dx, dy, M.elan);
+      this.libreA = temps + M.coupMs;
+      if (r.type === "fissure") {
+        this.son("creuser");
+        this.puits.secouer(this, r.x, r.y);
+        this.terreDe(r.x, r.y, 3);
+      } else {
+        this.son("casser");
+        this.puits.eclater(this, r.x, r.y);
+        this.terreDe(r.x, r.y, 8);
+        this.cameras.main.shake(70, 0.003);
+        this.ramasser(r.butin, r.x, r.y, 0);
+        if (r.sacPlein) this.sacPlein();
+        this.tutoriel.etapeFaite(BULLES.creuser);
+        this.time.delayedCall(M.coupMs * 0.4, () => {
+          this.libreA = this.time.now + this.glisser(avant, { x: r.x, y: r.y });
+        });
+        this.libreA = temps + M.coupMs * 0.4 + M.pasMs;
+      }
     } else if (r.type === "tropDur") {
       this.son("erreur");
+      this.tatou.coup(dx, dy, M.elan * 0.5);
       this.tatou.montrer("fatigue", 700);
       this.dire(t("messages.tropDur"));
+      this.libreA = temps + 700;
     } else if (r.type === "dalle") {
       if (r.prix === undefined) this.dire(t("messages.fondDuMonde"));
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
+      this.libreA = temps + 900;
+    } else if (direction === "haut" && p.y >= 0 && !this.remonteeDemandee
+      && this.tenuHaut !== undefined && temps - this.tenuHaut >= apparence.joystick.maintienRemonterMs) {
+      this.remonteeDemandee = true; // tenu vers le haut sans prise : Tatou remonte en rappel
+      this.remonter();
     }
     this.puits.rafraichir();
-    this.placerTatou(avant, chemin);
   }
 
-  // Tatou suit le chemin des galeries case par case (vite), puis entre dans la case cassée ou tombe.
-  private placerTatou(avant: Position, chemin: Case[] = []): void {
-    const pas = Math.max(45, Math.min(110, 600 / Math.max(1, chemin.length)));
-    const tweens = chemin.map((c) => ({ x: centreX(eq, c.x), y: centreY(c.y), duration: pas, ease: "Linear" }));
-    const depart = chemin[chemin.length - 1] ?? avant;
-    if (depart.x !== this.p.x || depart.y !== this.p.y) {
-      const chute = Math.max(0, this.p.y - depart.y);
-      tweens.push({
-        x: centreX(eq, this.p.x), y: centreY(this.p.y),
-        duration: chute > 0 ? 90 + chute * 45 : 160, ease: chute > 0 ? "Quad.In" : "Sine.Out",
-      });
+  // Tatou glisse de sa case jusqu'au premier pas, puis tombe s'il n'a plus d'appui (le cœur a déjà placé p).
+  // Renvoie la durée totale en millisecondes.
+  private glisser(avant: Position, premier: Position): number {
+    const p = this.p;
+    if (p.x === avant.x && p.y === avant.y) return 0;
+    const pasFait = premier.x !== avant.x || premier.y !== avant.y;
+    const rangees = Math.max(0, p.y - (pasFait ? premier.y : avant.y));
+    const chute = rangees > 0 ? 80 + rangees * M.chuteRangeeMs : 0;
+    const tomber = (): void => {
+      if (rangees > 0) this.tatou.aller(centreX(eq, p.x), centreY(p.y), chute, true);
+    };
+    if (pasFait) {
+      this.tatou.aller(centreX(eq, premier.x), centreY(premier.y), M.pasMs, false, tomber);
+      return M.pasMs + chute;
     }
-    if (tweens.length === 0) return;
-    this.tweens.killTweensOf(this.tatou.conteneur);
-    this.tatou.marche = true;
-    this.tweens.chain({ targets: this.tatou.conteneur, tweens, onComplete: () => { this.tatou.marche = false; } });
+    tomber();
+    return chute;
   }
 
   private terreDe(x: number, y: number, nombre: number): void {
@@ -329,10 +377,10 @@ export class SceneTatou extends Phaser.Scene {
     if (!butin) return;
     const { t } = this.ctx.textes;
     const pepite = butin === eq.creusage.pepite.ressource;
-    const depart = { x: centreX(eq, x), y: centreY(y) - this.cameras.main.scrollY };
+    const depart = this.ecranDe(centreX(eq, x), centreY(y));
     texteFlottant(this, centreX(eq, x), centreY(y) - 30, t(`ressources.${butin}`), pepite ? 40 : TAILLES.texte);
     this.time.delayedCall(retard, () => versLeSac(this, depart, ICONE_SAC, `minerai-${butin}`, () => {
-      texteFlottant(this, LARGEUR_HUD - 34, ICONE_SAC.y - 6, "+1", TAILLES.flottant, true);
+      texteFlottant(this, ICONE_SAC.x + 150, ICONE_SAC.y, "+1", TAILLES.flottant, true);
       this.ecran.rebond(this.ecran.iconeSac);
     }));
     this.son(pepite ? "pepite" : "minerai");
@@ -366,9 +414,9 @@ export class SceneTatou extends Phaser.Scene {
     const gain = vendreSac(this.p, eq, aujourdhui());
     if (gain <= 0) return;
     this.son("vente");
-    const echoppe = { x: centreX(eq, eq.creusage.largeurPuits - 2), y: -110 };
+    const echoppe = { x: apparence.images.marchandX, y: -120 };
     texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
-    this.pleuvoirPieces({ x: echoppe.x, y: echoppe.y - this.cameras.main.scrollY });
+    this.pleuvoirPieces(this.ecranDe(echoppe.x, echoppe.y));
     this.tutoriel.etapeFaite(BULLES.vendre);
     this.enregistrer();
   }
@@ -397,7 +445,7 @@ export class SceneTatou extends Phaser.Scene {
     if (montant <= 0) return;
     const { t } = this.ctx.textes;
     this.son("vente");
-    this.pleuvoirPieces({ x: DROITE, y: RANGEES_BOUTONS[4]! });
+    this.pleuvoirPieces(PLACE_COFFRE);
     this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.serie })}`);
     this.enregistrer();
   }
@@ -423,7 +471,7 @@ export class SceneTatou extends Phaser.Scene {
     r.butins.forEach((butin, i) => this.ramasser(butin, avant.x, avant.y + 1, i * 90));
     if (r.sacPlein) this.sacPlein();
     this.puits.rafraichir();
-    this.placerTatou(avant);
+    this.glisser(avant, avant);
   }
 
   private briserDalle(): void {
@@ -449,7 +497,7 @@ export class SceneTatou extends Phaser.Scene {
     this.ctx.portail.momentFort();
     this.time.delayedCall(1200, () => {
       this.occupe = false;
-      this.placerTatou(avant);
+      this.glisser(avant, avant);
       this.enregistrer();
     });
   }

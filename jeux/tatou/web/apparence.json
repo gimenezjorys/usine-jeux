@@ -59,9 +59,16 @@
       "icone-piece": "icone-piece",
       "icone-sac": "icone-sac",
       "marchand": "marchand",
-      "surface": "surface"
+      "surface": "surface",
+      "achat-griffes": "achat-griffes", "achat-sac": "achat-sac", "achat-lampe": "achat-lampe",
+      "achat-dynamite": "achat-dynamite", "achat-robot": "achat-robot"
     }
   },
+  "interface": {
+    "pastille": "#120a05", "pastilleOpacite": 0.62, "panneau": "#2b1d14", "barreHaut": 44,
+    "boutons": { "vert": "#4cc93a", "bleu": "#3a9bff", "orange": "#ff8c1a", "violet": "#9b5cf0", "or": "#ffc22e", "rose": "#ff4f8b", "sombre": "#3b2a20", "bois": "#c8783a" }
+  },
+  "mouvement": { "pasMs": 150, "coupMs": 165, "chuteRangeeMs": 75, "elan": 14, "zoneJoystick": 0.42 },
   "ciel": { "haut": "#5fb4ec", "bas": "#bfe6ff", "soleil": "#ffe27a", "nuage": "#ffffff", "colline": "#6fa84a", "collineLoin": "#8cbf66" },
   "couches": [
     { "clair": "#c7955a", "moyen": "#946538", "sombre": "#5c3c20", "herbe": "#7cc04a", "herbeSombre": "#4f8a2c" },
