@@ -1,6 +1,6 @@
 # Tatou creuse : la planche de style
 
-Direction : **« coupe de terrain douillette »**. C'est une 2D vue de côté, comme dans un livre d'images : de gros contours, des formes rondes, une mine chaude sur un fond brun-noir. Cette planche décide de tout. Romain l'applique (M5, l'habillage).
+Direction : **style Roblox** (décision de Jorys, 3 déc. 2026) : une 2D vue de côté faite de blocs, comme des jouets en plastique (cubes aux arêtes un peu arrondies), des couleurs vives et franches, un fin contour sombre, une mine chaude sur un fond brun-noir. Pas de réalisme comme dans le Jeu du Royaume. Les images viennent de ChatGPT (`images-chatgpt.md`, mission G) ; les dessins en SVG ci-dessous ne servent plus que de repli quand une image manque, et la planche de croquis (ancien style arrondi) ne se joint plus à ChatGPT. La palette reste la même.
 
 ![Les croquis](images/planche-style.png)
 

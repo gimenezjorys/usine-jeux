@@ -1,46 +1,54 @@
-# Tatou : les images à faire avec ChatGPT
+# Tatou : les images à faire avec ChatGPT (style Roblox)
 
-La technique du Jeu du Royaume : on colle un texte complet dans **ChatGPT** (chatgpt.com, gratuit), on joint une image de référence, on télécharge l'image obtenue **sans la retoucher**. Claude la découpe, retire le fond blanc, accorde les couleurs et la range dans le jeu (`outils/images/`, mission G). Toutes les images ont l'air faites par la même main parce que chaque texte commence par le même bloc de style et joint la même référence.
+On colle un texte complet dans **ChatGPT** (chatgpt.com, gratuit), on télécharge l'image obtenue **sans la retoucher**. Claude la découpe, retire le fond blanc, accorde les couleurs et la range dans le jeu (`outils/images/`, mission G).
 
-Direction : la planche de style (`style.md`) : 2D vue de côté, gros contours bruns, formes rondes, mine chaude sur fond brun-noir.
+**Le style voulu : celui des jeux Roblox**, pas le réalisme du Jeu du Royaume. Des formes en blocs, comme des jouets en plastique (cubes, briques, cylindres aux arêtes un peu arrondies), des couleurs vives et franches, une lumière simple, un fin contour sombre pour bien lire sur un téléphone. Chaque texte commence par le même bloc de style : c'est ce qui fait que les 8 images ont l'air faites par la même main.
 
 ## Comment faire (environ 1 minute par planche)
 
-1. Ouvre **une seule conversation** ChatGPT pour les 8 planches, dans l'ordre (elle garde le même Tatou et le même style).
-2. **Planche 1** : joins la planche de style. Sur GitHub, ouvre `jeux/tatou/promo/images/planche-style.png`, clique sur l'icône « Download raw file », puis glisse le fichier dans ChatGPT. Colle le texte.
-3. **Planches 2 à 8** : joins le résultat de la planche 1 (le Tatou validé), et colle le texte de la planche.
-4. Si le résultat est pâle, plat ou mal découpé, réponds dans la même conversation : « More saturated, more contrast, thicker dark brown outlines, exactly the same style as the reference, wide pure white gaps between panels. » Une planche ratée se refait, jamais à la main.
-5. Télécharge chaque image (bouton de téléchargement, pas une capture d'écran) et renomme-la `1-tatou.png`, `2-terre.png`… comme dans le titre de chaque planche.
-6. Envoie les 8 images dans le projet Claude : Claude les met sur GitHub dans `jeux/tatou/promo/images/recues/`, puis tu lances la mission G.
+1. Ouvre **une seule conversation** ChatGPT pour les 8 planches, dans l'ordre : elle garde le même Tatou et le même style.
+2. **Planche 1** : ne joins **aucune image** (l'ancienne planche de style est en dessin plat arrondi, elle tirerait ChatGPT vers le mauvais style). Colle seulement le texte.
+3. Regarde le Tatou obtenu. S'il n'a pas l'air « Roblox » (trop rond, trop dessiné, trop réaliste), réponds dans la même conversation : « More blocky, like a Roblox toy figure made of cubes, simpler shapes, brighter colors. Same layout. » Recommence jusqu'à un Tatou qui te plaît : c'est lui qui donne le style à tout le reste.
+4. **Planches 2 à 8** : joins l'image de la planche indiquée en « Référence » (télécharge-la d'abord), puis colle le texte.
+5. Si un résultat est pâle, mal découpé ou que les cases se touchent, réponds : « Brighter and more saturated colors, exactly the same blocky toy style as the reference, pure white background, wider white gaps between panels, nothing touching. » Une planche ratée se refait, jamais à la main.
+6. Si ChatGPT refuse à cause du mot « Roblox », retire juste les mots « in the style of Roblox games » : la suite du texte décrit déjà tout le style.
+7. Télécharge chaque image (bouton de téléchargement, pas une capture d'écran) et renomme-la comme dans le titre de la planche : `1-tatou.png`, `2-terre.png`…
+8. Envoie les 8 images dans le projet Claude : Claude les met sur GitHub dans `jeux/tatou/promo/images/recues/`, puis la mission G les met dans le jeu.
 
-Si ChatGPT dit que la limite d'images du jour est atteinte : continue le lendemain, ou prends Gemini (gemini.google.com) avec les mêmes textes (image refusée si le petit logo de Gemini est visible).
+Limite d'images du jour atteinte : continue le lendemain, dans la même conversation. Ou prends Gemini (gemini.google.com) avec les mêmes textes et la même référence (image refusée si le petit logo de Gemini est visible).
 
 ## Le bloc de style (déjà inclus dans chaque texte plus bas)
 
-> Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+> Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
+
+Pour les planches à découper, il est suivi de ce bloc (déjà inclus aussi), qui permet la découpe automatique :
+
+> Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
 ---
 
 ## Planche 1 : `1-tatou.png` (Tatou en 8 poses)
 
-Référence : `planche-style.png`.
+Référence : **aucune** (texte seul).
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single square image, a grid of 4 columns x 2 rows of equal panels separated by wide empty pure white gaps, one pose per panel, same character, same size and same position in every panel, nothing crossing between panels, perfectly flat pure white background.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-The character: Tatou, a small, round, cute armadillo miner (original character). Orange shell (#e8862a) with darker orange bands (#b85f12), light orange head (#f2a65a), big friendly dark eyes, small pointy snout, short legs, big cream-white digging claws, a yellow miner helmet (#ffd23f) with a glowing headlamp. Seen from the side, facing right, full body, no ground, no shadow.
+Layout: one single square image, a grid of 4 columns x 2 rows of equal panels, one pose per panel. Same character, same size, feet at the same height in every panel.
+
+The character: Tatou, a small cute armadillo miner (original character), built like a blocky toy figure. A big cube-shaped head (#f2a65a) with a short square snout and a tiny dark nose, two big simple black eyes with a white shine dot, a friendly smile. A boxy rounded body covered by a shell made of 4 thick stacked orange plastic bands (#e8862a) with darker grooves between them (#b85f12). Four short block legs (#a8541a). Oversized chunky cream-white claws made of little blocks (#fff4e6). A yellow block-shaped miner helmet (#ffd23f) with a round glowing headlamp (#fff6b0). A short cone-shaped tail. Chibi proportions: the head is about 40% of the total height. Seen from the side, facing right, full body.
 
 Panels, left to right, top row then bottom row:
 1. standing idle, smiling;
-2. digging to the right, both claws thrust forward, small dirt bits flying;
-3. digging straight down, claws down, body tilted;
+2. digging to the right, both claws thrust forward, a few small cube-shaped dirt bits flying;
+3. digging straight down, claws down, body tilted forward;
 4. rolled into a tight ball, shell bands visible, eyes closed (jumping);
-5. climbing up a rope with both claws;
-6. very happy, holding a huge glowing golden nugget above his head;
-7. tired and sweating, claws hanging (the rock is too hard);
-8. throwing a lit red dynamite stick, fuse sparkling.
+5. climbing up a vertical rope with both claws;
+6. very happy, holding a huge glowing golden nugget above the head;
+7. tired, a sweat drop on the head, claws hanging (the rock is too hard);
+8. throwing a lit red dynamite stick, the fuse sparkling.
 ```
 
 ## Planche 2 : `2-terre.png` (les 5 couches, 3 cases chacune)
@@ -48,16 +56,18 @@ Panels, left to right, top row then bottom row:
 Référence : `1-tatou.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single image, a grid of 3 columns x 5 rows of equal square panels separated by wide empty pure white gaps. Each panel is one square ground block for a 2D digging game, filling its whole panel, with rounded corners, a dark brown outline, a light highlight on the upper left edge and a dark shade on the lower right edge, two or three small pebbles and a few cracks. The three blocks of a row are the same material with small differences (pebbles placed differently). No ore, no character.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
+
+Layout: one single image, a grid of 3 columns x 5 rows of equal square panels. Each panel is one ground block for a 2D digging game: a perfectly square cube seen straight from the front (only the front face visible, no top or side face), filling its whole panel, with a slight bevel on its four edges (lighter bevel on the top and left edges, darker bevel on the bottom and right edges). Simple chunky details only: two or three small square pebbles and one or two straight cracks. It must tile well next to copies of itself. The three blocks of a row are the same material with small differences (pebbles placed differently). Same style as the attached reference. No ore, no character.
 
 Rows, top to bottom:
-1. Meadow soil: soft brown earth (#946538, highlight #c7955a, shade #5c3c20);
-2. Clay: orange terracotta clay (#c46c38, highlight #eba26a, shade #7c3d1d);
-3. Rock: grey stone (#71767e, highlight #a3a7ad, shade #43474e);
-4. Crystal: purple crystalline rock with tiny glints (#7658bb, highlight #b49ae6, shade #3f2c75, glints #e3d6ff);
-5. Magma: dark red hot rock with thin glowing yellow-orange veins (#c63d22, highlight #ff9a4a, shade #5e1610, veins #ffd25a).
+1. Meadow soil: brown earth (#946538, light bevel #c7955a, dark bevel #5c3c20);
+2. Clay: orange terracotta (#c46c38, light bevel #eba26a, dark bevel #7c3d1d);
+3. Rock: grey stone (#71767e, light bevel #a3a7ad, dark bevel #43474e);
+4. Crystal: purple crystal rock with a few small shiny square glints (#7658bb, light bevel #b49ae6, dark bevel #3f2c75, glints #e3d6ff);
+5. Magma: dark red hot rock with a few thin glowing yellow-orange lava lines (#c63d22, light bevel #ff9a4a, dark bevel #5e1610, lava #ffd25a).
 ```
 
 ## Planche 3 : `3-cases.png` (dalles et cases spéciales)
@@ -65,17 +75,19 @@ Rows, top to bottom:
 Référence : `2-terre.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single image, a grid of 3 columns x 2 rows of equal square panels separated by wide empty pure white gaps. Each panel is one square block for a 2D digging game, same size and same rounded corners as the blocks of the reference image, filling its whole panel.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
+
+Layout: one single image, a grid of 3 columns x 2 rows of equal square panels. Each panel is one square block seen straight from the front, exactly like the blocks of the attached reference (same size, same bevel, same style), filling its whole panel.
 
 Panels, left to right, top row then bottom row:
-1. a sealed stone slab: smooth dark blue-grey stone (#4e535e) carved with glowing cyan runes (#9fe8ff), heavy and solid;
-2. the same slab cracked open: a big glowing crack in the middle, light leaking out;
-3. the final slab at the bottom of the world: black obsidian with glowing golden runes and a small golden padlock shape;
-4. the top surface block: meadow soil with a thick strip of bright green grass and little tufts on top (#7cc04a, shade #4f8a2c);
-5. an empty dug tunnel: very dark warm brown back wall (#1a120c) with subtle darker pebbles, no outline on the outer edge;
-6. a locked block: dark stone wrapped with a rusty chain, a small closed padlock in the center.
+1. a sealed stone slab: smooth dark blue-grey stone (#4e535e) with simple glowing cyan square runes (#9fe8ff), heavy and solid;
+2. the same slab cracked open: a big glowing zigzag crack in the middle, light coming out;
+3. the final slab at the bottom of the world: black obsidian block with glowing golden runes and a small golden padlock;
+4. the top surface block: meadow soil (#946538) with a thick layer of bright green grass on top (#7cc04a, darker #4f8a2c), the grass made of small square tufts;
+5. an empty dug tunnel: a very dark warm brown back wall (#1a120c) with a few slightly darker square pebbles, flat, no bevel, no outline;
+6. a locked block: dark stone wrapped in a chunky rusty chain, a small closed padlock in the center.
 ```
 
 ## Planche 4 : `4-minerais.png` (les 12 minerais)
@@ -83,23 +95,25 @@ Panels, left to right, top row then bottom row:
 Référence : `1-tatou.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single image, a grid of 4 columns x 3 rows of equal panels separated by wide empty pure white gaps, one object per panel, centered, about the same size in every panel, perfectly flat pure white background, no ground, no shadow, no glow around the object.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Game items, each with its own clear shape and color, readable at very small size. Left to right, top row first:
+Layout: one single image, a grid of 4 columns x 3 rows of equal panels, one item per panel, centered, about the same size in every panel.
+
+Game items, like chunky low-poly gems and nuggets, each with its own clear shape and color, readable at very small size. Left to right, top row first:
 1. a round grey pebble (#9a9590);
-2. a copper nugget (#d9743a);
+2. a blocky copper nugget (#d9743a);
 3. a drop of golden amber (#f3b23a) with a tiny bubble inside;
-4. a clear quartz prism (#e8f4ff);
-5. a silver nugget (#d7dde3);
+4. a clear quartz prism, slightly blue-white (#e8f4ff);
+5. a blocky silver nugget (#d7dde3);
 6. a cream spiral fossil shell (#efe3c8);
-7. a purple amethyst crystal cluster (#a874e8);
+7. a purple amethyst crystal cluster of 3 prisms (#a874e8);
 8. a smooth green jade stone (#4fc48a);
 9. a sharp black obsidian shard with a violet reflection (#2a2236, #6b5a8a);
-10. a brilliant-cut red ruby (#e8354a);
+10. a faceted red ruby (#e8354a);
 11. a geode split open, grey outside, purple crystals inside (#8a8f99, #c9a2ff);
-12. a huge golden nugget (#ffcf4a) with two white shine spots, the most precious.
+12. a huge golden nugget (#ffcf4a) with two white shine spots, clearly the most precious.
 ```
 
 ## Planche 5 : `5-icones.png` (améliorations et icônes)
@@ -107,19 +121,21 @@ Game items, each with its own clear shape and color, readable at very small size
 Référence : `4-minerais.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single image, a grid of 4 columns x 2 rows of equal panels separated by wide empty pure white gaps, one game icon per panel, centered, filling most of its panel, perfectly flat pure white background, no ground, no shadow, no glow.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
+
+Layout: one single image, a grid of 4 columns x 2 rows of equal panels, one game icon per panel, centered, filling most of its panel.
 
 Icons, left to right, top row first:
-1. three big cream-white digging claws (strength upgrade);
-2. a brown leather backpack full of stones (bag upgrade);
-3. a yellow miner helmet with a bright headlamp (lamp upgrade);
+1. three big chunky cream-white digging claws (#fff4e6) (strength upgrade);
+2. a blocky brown backpack full of grey stones (bag upgrade);
+3. a yellow block-shaped miner helmet (#ffd23f) with a bright headlamp (lamp upgrade);
 4. two red dynamite sticks tied together, fuse lit;
-5. a small round copper drilling robot with a drill nose and two little treads (robot upgrade);
-6. a thick shiny gold coin with an embossed paw print;
-7. a small wooden treasure chest with gold trim, slightly open, light inside (daily chest);
-8. a golden star sparkling above a glowing ore vein in a rock (vein of the day).
+5. a small boxy copper drilling robot with a drill nose and two little treads (robot upgrade);
+6. a thick shiny gold coin (#ffcf4a) with an embossed paw print;
+7. a small blocky wooden treasure chest with gold trim, slightly open, light coming out (daily chest);
+8. a golden star sparkling above a grey rock block with a glowing ore vein (vein of the day).
 ```
 
 ## Planche 6 : `6-personnages.png` (le marchand et le robot)
@@ -127,12 +143,14 @@ Icons, left to right, top row first:
 Référence : `1-tatou.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Sprite sheet: one single image, a grid of 2 columns x 1 row of equal panels separated by a wide empty pure white gap, one character per panel, full body, side view facing left, same scale as the armadillo of the reference image, perfectly flat pure white background, no ground, no shadow.
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-1. The merchant: an old, kind, plump mole shopkeeper (original character), small round glasses, green apron, holding a little brass scale, welcoming smile.
-2. The digging robot: a small round copper robot with a spinning drill nose, two little treads, one big friendly round glass eye glowing yellow, a few rivets.
+Layout: one single image, a grid of 2 columns x 1 row of equal panels, one character per panel, full body, seen from the side facing left, same scale and same blocky toy style as the armadillo of the attached reference.
+
+1. The merchant: an old, kind, plump mole shopkeeper (original character) built like a blocky toy figure: cube head with a pink square nose, small round glasses, a green apron, holding a little brass scale, welcoming smile.
+2. The digging robot: a small boxy copper robot with a spinning drill nose, two little treads, one big friendly round glass eye glowing yellow, a few rivets.
 ```
 
 ## Planche 7 : `7-surface.png` (le décor du haut)
@@ -140,9 +158,9 @@ Sprite sheet: one single image, a grid of 2 columns x 1 row of equal panels sepa
 Référence : `3-cases.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Game background, wide landscape format 16:9, filling the whole image (no white background). A sunny meadow seen from the side: light blue sky with two round soft clouds and distant green hills, a strip of bright green grass along the bottom quarter of the image. On the right, a small wooden merchant stall with a striped red and cream awning, a counter and a few crates of stones (nobody behind it). In the middle, on the grass, a wooden pulley frame with a rope going down into the ground. The left half of the sky stays calm and simple (room for the game interface). No characters.
+Game background, wide landscape format 16:9, filling the whole image (no white background, no grid). A sunny blocky meadow seen from the side: bright light blue sky with two chunky blocky clouds and distant green hills made of big blocks, a strip of bright green grass blocks along the bottom quarter of the image. On the right, a small blocky wooden merchant stall with a striped red and cream awning, a counter and a few crates of stones (nobody behind it). In the middle, on the grass, a wooden pulley frame made of beams, with a rope going down into the ground. A couple of cube-shaped trees far away. The left half of the sky stays calm and simple (room for the game interface). No characters.
 ```
 
 ## Planche 8 : `8-couverture.png` (la miniature des portails)
@@ -150,7 +168,7 @@ Game background, wide landscape format 16:9, filling the whole image (no white b
 Référence : `1-tatou.png`.
 
 ```
-Cozy, polished 2D mobile game art for a casual digging game, storybook look. Chunky rounded shapes, bold dark brown outlines of even thickness, soft painted shading: a light highlight on the upper left of every shape and a darker shade on the lower right. Warm, saturated, luminous colors, the darkest tone is a warm dark brown, never pure black. Light from the upper left. Flat side view, like a cross-section of the ground in a picture book. Exactly the same style, outline thickness, palette and lighting as the attached reference image. No text, no letters, no numbers, no frame, no watermark.
+Game art in the style of Roblox games: a clean 3D cartoon render of chunky, blocky, toy-like shapes, as if built from smooth plastic bricks and cubes with slightly rounded (beveled) edges. Only simple geometric forms (cubes, boxes, cylinders, wedges), big and readable, no fine details, no realistic textures, no fur, no painterly brushstrokes, no gritty or realistic look. Bright, saturated, cheerful colors, smooth plastic material with a soft glossy highlight. Simple bright lighting from the upper left, soft shading, no dramatic shadows. A thin clean dark brown outline (#1a0f08) around every object so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Game cover art, wide landscape format 16:9, filling the whole image. A cross-section of the ground in five clear horizontal bands from top to bottom: green meadow, orange clay, grey rock, purple crystal, red glowing magma. In the center, Tatou the armadillo miner from the reference image, big, joyful, claws raised, holding a huge glowing golden nugget with sparkles around it. A few colorful ores visible in the bands. The upper right quarter stays simple and calm (the title will be added later). Exciting, bright, inviting, readable as a small thumbnail.
+Game cover art, wide landscape format 16:9, filling the whole image (no white background, no grid). A cross-section of the ground made of square blocks, in five clear horizontal bands from top to bottom: green grass meadow, orange clay, grey rock, purple crystal, red glowing magma. In the center, Tatou the blocky armadillo miner from the attached reference, big, joyful, claws raised, holding a huge glowing golden nugget with sparkles around it. A few colorful gems and nuggets visible in the bands. The upper right quarter stays simple and calm (the title will be added later). Exciting, bright, inviting, readable as a small thumbnail.
 ```
