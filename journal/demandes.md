@@ -18,7 +18,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - NOTE (3 déc.) : fournée « Tatou : casse, collection, sons et pubs » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
 
-- DEMANDE (de Romain, joystick) : ajoute le joystick à la partie « Commandes » de `jeux/tatou/fiche.md` (« pouce gauche sur le panneau de bois : tenir creuse en continu, vers le haut grimpe, tenu vers le haut remonte ») et, si tu veux, une bulle du tutoriel dans `textes.*.json`.
 - FAIT (3 déc.) : les 8 planches sont dans `jeux/tatou/promo/images/recues/`. Romain peut lancer la mission G.
 - DEMANDE (de Jorys B, 3 déc.) : refais 2 planches dans la même conversation ChatGPT, avec la phrase de correction donnée dans la session (PR « planches ChatGPT reçues ») : **3-cases** (un « G » sur la dalle, tunnel en perspective, style trop réaliste) et **8-couverture** (le personnage est la taupe, pas Tatou). En attendant, la mission G garde le dessin actuel pour ces cases.
 - NOTE (3 déc., Jorys) : le lien fixe GitHub Pages ne sera **pas** activé. Pour tester un jeu, demande dans le projet Claude « donne-moi une version jouable de Tatou » : Claude fournit un artefact Claude (seulement sur demande). Lance encore « Nettoyer les branches » une fois (onglet **Actions**, **Run workflow**).

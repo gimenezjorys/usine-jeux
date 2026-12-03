@@ -85,7 +85,7 @@ Validé par Jorys le 3 décembre. Trois comptes seulement : **Paulin**, **Romain
 |---|---|---|---|---|
 | [ ] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
 | [x] | Paulin | [B2 : le cœur de l'envie de revenir](tatou/B2-coeur-revenir.md) : album des minerais, 3 défis du jour, coffres enterrés, paliers de record, sauvegarde v3 | 1, tout de suite | Opus 5.5 · élevé |
-| [ ] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
+| [x] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
 | [ ] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |
 | [ ] | Paulin | [B4 : des pubs qui rapportent sans gêner](tatou/B4-pubs.md) : Robot × 2, Coffre × 2, dynamite en pièces, pub de pause à la surface, sauvegarde v4 | 2, après B2 | Opus 5.5 · moyen |
 | [ ] | Jorys B | [B6 : des sons qu'on a envie d'entendre](tatou/B6-sons.md) : sons par matière, combo qui monte, musique par couche | 2, après B1 | Opus 5.5 · moyen |
