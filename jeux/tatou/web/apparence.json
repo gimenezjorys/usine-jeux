@@ -161,5 +161,17 @@
     "dalle": { "frequence": 140, "fin": 40, "duree": 0.9, "forme": "sawtooth", "volume": 0.25 },
     "erreur": { "frequence": 200, "fin": 150, "duree": 0.15, "forme": "square", "volume": 0.1 },
     "clic": { "frequence": 520, "fin": 420, "duree": 0.05, "forme": "triangle", "volume": 0.08 }
+  },
+  "revenir": {
+    "pastilles": { "x": 1170, "album": 116, "defis": 180, "largeur": 190, "hauteur": 56, "taille": 21, "pointRouge": "#ff3b30", "pulse": 0.08, "pulseMs": 110, "defisApres": 2 },
+    "fenetre": { "largeur": 860, "haut": 16, "hauteur": 688, "titreY": 62, "vueHaut": 104, "vueBas": 604, "fermerY": 646, "profondeur": 20 },
+    "album": { "rangee": 128, "etiquette": 190, "carteL": 196, "carteH": 112, "ecart": 8, "taille": 17, "silhouette": "#6b5d52", "carte": "#3b2a20", "doree": "#c9952a", "ruban": "#ffcf4a", "image": 0.9 },
+    "defis": { "premiereY": 168, "rangee": 112, "barreL": 380, "barreH": 18, "taille": 24, "coffreY": 520 },
+    "coffreDore": { "echelle": 3, "rayonsTaille": [0.6, 1.8], "ms": 1600 },
+    "moments": { "carteMs": 1200, "carteY": 150, "carteL": 380, "carteH": 84, "banniereY": 300, "banniereTaille": 44, "banniereMs": 1300, "ecartMs": 700, "etoileTaille": 44, "profondeur": 25 },
+    "coffres": { "scintillementMs": 2000, "eclatTaille": [0.25, 0.9], "eclatMs": 700, "eclats": 2, "sautPx": 110, "sautMs": 380, "ouvertMs": 900, "echelle": 1.3 },
+    "record": { "couleur": "#ffcf4a", "epaisseur": 4, "tiret": 18, "vide": 12, "taille": 16, "rangeeMin": 3, "opacite": 0.85, "profondeur": 3.5 },
+    "badgeVente": { "dx": 62, "dy": -38, "taille": 30, "volMs": 700 },
+    "tutorielMs": 6000
   }
 }

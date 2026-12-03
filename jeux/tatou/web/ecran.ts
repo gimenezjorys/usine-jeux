@@ -23,6 +23,8 @@ export const ICONE_SAC = { x: 268, y: Y };
 const COL = L - 130;
 const RANG = [H - 66, H - 172, H - 278, H - 384];
 export const PLACE_COFFRE = { x: L - 100 - 3 * 182, y: H - 150 };
+export const PLACE_DYNAMITE = { x: COL, y: H - 66 }; // la dynamite d'un coffre enterré vole jusque-là (revenir.ts)
+export const PLACE_VENDRE = { x: L - 100 - 2 * 182, y: H - 58 }; // le « × 2 » d'un coffre s'y pose (revenir.ts)
 
 export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "langue";
 export type Actions = Record<NomBouton, () => void>;

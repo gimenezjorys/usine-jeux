@@ -13,6 +13,7 @@ const CLE_TUTORIEL = "usine.tatou.tutoriel";
 // Les phrases montrées (numéros dans « tutoriel ») : creuser, remonter et vendre, améliorer.
 export const BULLES = { creuser: 0, vendre: 1, ameliorer: 2 };
 const PHRASES = [0, 2, 3];
+const CLE_VUES = "usine.tatou.tutoriel.vues"; // les bulles uniques déjà montrées (uneFois)
 
 export class Tutoriel {
   private textes: Traducteur;
@@ -21,17 +22,26 @@ export class Tutoriel {
   private texte: Phaser.GameObjects.Text;
   private etape: number;
   private cachee = false;
+  private scene: Phaser.Scene;
+  private vues: string[];
+  private unique: number | undefined; // une bulle montrée une seule fois (une pastille qui apparaît), avant l'étape en cours
+  private minuteur: Phaser.Time.TimerEvent | undefined;
 
   constructor(scene: Phaser.Scene, textes: Traducteur, portail: Portail, largeur: number) {
     this.textes = textes;
     this.portail = portail;
+    this.scene = scene;
+    this.vues = (portail.lire(CLE_VUES) ?? "").split(",").filter((v) => v !== "");
     this.etape = Number(portail.lire(CLE_TUTORIEL) ?? 0) || 0;
     const B = apparence.bois;
     const fond = scene.add.graphics().fillStyle(couleur(B.papier)).fillRoundedRect(-largeur / 2, -42, largeur, 84, 18)
       .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-largeur / 2, -42, largeur, 84, 18);
     this.texte = scene.add.text(0, 0, "", { ...styleTexte(apparence.tailles.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 } }).setOrigin(0.5);
     this.bulle = scene.add.container(reglages.largeur / 2, 150, [fond, this.texte]).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
-    this.bulle.setInteractive().on("pointerup", () => this.etapeFaite(this.etape));
+    this.bulle.setInteractive().on("pointerup", () => {
+      if (this.unique !== undefined) this.finUnique();
+      else this.etapeFaite(this.etape);
+    });
     this.cachee = true; // montrée après l'écran titre (cacher(false))
     this.montrer();
   }
@@ -50,7 +60,32 @@ export class Tutoriel {
     this.montrer();
   }
 
+  // La phrase n, une seule fois dans la vie du joueur (gardée par le portail) ; elle passe d'un toucher ou seule.
+  uneFois(n: number): void {
+    if (this.vues.includes(String(n))) return;
+    this.vues.push(String(n));
+    this.portail.ecrire(CLE_VUES, this.vues.join(","));
+    this.unique = n;
+    this.minuteur?.remove();
+    this.minuteur = undefined;
+    this.montrer();
+  }
+
+  private finUnique(): void {
+    this.unique = undefined;
+    this.minuteur?.remove();
+    this.minuteur = undefined;
+    this.montrer();
+  }
+
   private montrer(): void {
+    if (this.unique !== undefined) {
+      this.bulle.setVisible(!this.cachee);
+      this.texte.setText(this.textes.t(`tutoriel.${this.unique}`));
+      // Le temps ne court que bulle visible : cachée par l'écran titre, elle attend.
+      if (!this.cachee && !this.minuteur) this.minuteur = this.scene.time.delayedCall(apparence.revenir.tutorielMs, () => this.finUnique());
+      return;
+    }
     const fini = this.etape >= PHRASES.length;
     this.bulle.setVisible(!fini && !this.cachee);
     if (!fini) this.texte.setText(this.textes.t(`tutoriel.${PHRASES[this.etape]}`));
