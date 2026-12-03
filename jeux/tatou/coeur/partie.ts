@@ -1,4 +1,4 @@
-// L'état complet d'une partie de Tatou, le temps qui passe, et la sauvegarde version 2 (contenu : la fiche).
+// L'état complet d'une partie de Tatou, le temps qui passe, et la sauvegarde version 3 (contenu : la fiche).
 import {
   creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
 } from "../../../commun/coeur/index.ts";
@@ -7,6 +7,8 @@ import type { EquilibrageTatou } from "./equilibrage.ts";
 import { cleCase } from "./monde.ts";
 import { avancerTrajet } from "./sac.ts";
 import { chargesMax, rechargerDynamite } from "./dynamite.ts";
+import { defisVierges, lireDefis, palierAtteint } from "./revenir.ts";
+import type { EtatDefis } from "./revenir.ts";
 
 // fond : Tatou creuse ; montee et descente : le rappel ; surface : chez le marchand.
 export type Lieu = "fond" | "montee" | "surface" | "descente";
@@ -29,6 +31,11 @@ export interface Partie {
   serie: number;
   venteDouble: boolean; // la prochaine vente compte double (pub vue)
   attentePubVente: number; // secondes avant de pouvoir reproposer « Vente × 2 »
+  album: Stock; // combien de fois chaque minerai a été trouvé
+  couchesCompletes: string[]; // les couches (zones) dont la récompense d'album est payée
+  defis: EtatDefis; // les défis du jour
+  recordPaye: number; // le dernier palier de record payé, en mètres
+  recordVu: number; // le record au début de la descente (pas sauvegardé : sert à « Nouveau record ! »)
 }
 
 // Une partie neuve : Tatou au milieu, en haut du puits, chaque amélioration à son niveau de départ.
@@ -39,6 +46,7 @@ export function creerPartie(eq: EquilibrageTatou, graine: number): Partie {
     etat: creerEtat(eq), sac: creerStock(), ameliorations, graine: estFini(graine) ? graine >>> 0 : 0,
     x: plancher(eq.creusage.largeurPuits / 2), y: -1, record: -1, lieu: "fond", trajet: 0, trous: {}, videJusque: 0,
     charges: 0, recharge: 0, dernierJourCoffre: -1, serie: 0, venteDouble: false, attentePubVente: 0,
+    album: {}, couchesCompletes: [], defis: defisVierges(), recordPaye: 0, recordVu: -1,
   };
   partie.charges = chargesMax(partie, eq);
   return partie;
@@ -58,7 +66,7 @@ export function avancerTemps(partie: Partie, eq: EquilibrageTatou, secondes: num
   partie.attentePubVente = maximum(0, partie.attentePubVente - secondes);
 }
 
-export const VERSION_TATOU = 2;
+export const VERSION_TATOU = 3;
 
 export interface SauvegardeTatou {
   version: number;
@@ -77,6 +85,10 @@ export interface SauvegardeTatou {
   recharge: number; // version 2 : secondes vers la prochaine charge de dynamite
   venteDouble: boolean; // version 2 : la prochaine vente compte double (pub vue)
   attentePubVente: number; // version 2 : secondes avant de pouvoir reproposer « Vente × 2 »
+  album: Stock; // version 3 : trouvés par minerai
+  couchesCompletes: string[]; // version 3
+  defis: EtatDefis; // version 3
+  recordPaye: number; // version 3 : en mètres
   instant: number; // secondes, donné par l'affichage : sert au robot hors ligne
 }
 
@@ -98,6 +110,10 @@ export interface SauvegardeTatouBrute {
   recharge?: number;
   venteDouble?: boolean;
   attentePubVente?: number;
+  album?: Stock;
+  couchesCompletes?: string[];
+  defis?: EtatDefis;
+  recordPaye?: number;
   instant?: number;
 }
 
@@ -134,16 +150,39 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintena
     couches: partie.etat.zones.filter(() => true), x: partie.x, y: partie.y, record: partie.record,
     charges: partie.charges, trous, graine: partie.graine, dernierJourCoffre: partie.dernierJourCoffre,
     serie: partie.serie, recharge: partie.recharge, venteDouble: partie.venteDouble,
-    attentePubVente: partie.attentePubVente, instant: estFini(maintenant) ? maintenant : 0,
+    attentePubVente: partie.attentePubVente, album: copierAlbum(partie.album, eq),
+    couchesCompletes: partie.couchesCompletes.filter(() => true), defis: copierDefis(partie.defis),
+    recordPaye: partie.recordPaye, instant: estFini(maintenant) ? maintenant : 0,
   };
+}
+
+function copierAlbum(album: Stock | undefined, eq: EquilibrageTatou): Stock {
+  const copie: Stock = {};
+  for (const ressource of eq.ressources) {
+    const n = entierPositif(album?.[ressource.id]);
+    if (n !== undefined && n > 0) copie[ressource.id] = n;
+  }
+  return copie;
+}
+
+function copierDefis(defis: EtatDefis): EtatDefis {
+  return { ...defis, liste: defis.liste.map((d) => ({ ...d })) };
 }
 
 // Amène une sauvegarde ancienne à la version actuelle, une étape par version. La version 1 ne gardait ni la
 // recharge de la dynamite, ni la vente doublée, ni l'attente avant la pub : elle repart sans (comme avant).
-function migrerTatou(brute: SauvegardeTatouBrute): SauvegardeTatouBrute {
+// La version 2 n'avait ni album ni défis : un album vide, aucun défi en cours, et les paliers de record déjà
+// atteints comptent comme payés (pas de pluie de pièces non méritées).
+function migrerTatou(brute: SauvegardeTatouBrute, eq: EquilibrageTatou): SauvegardeTatouBrute {
   let sauvegarde = brute;
   if ((sauvegarde.version ?? 1) < 2) {
     sauvegarde = { ...sauvegarde, version: 2, recharge: 0, venteDouble: false, attentePubVente: 0 };
+  }
+  if ((sauvegarde.version ?? 1) < 3) {
+    const record = maximum(entierPositif(sauvegarde.record) ?? -1, estFini(sauvegarde.y) ? plancher(sauvegarde.y) : -1);
+    sauvegarde = {
+      ...sauvegarde, version: 3, album: {}, couchesCompletes: [], defis: defisVierges(), recordPaye: palierAtteint(eq, record),
+    };
   }
   return sauvegarde;
 }
@@ -153,7 +192,7 @@ function migrerTatou(brute: SauvegardeTatouBrute): SauvegardeTatouBrute {
 // vides, et le robot a travaillé pendant l'absence.
 export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBrute | undefined, maintenant: number): ChargementTatou | undefined {
   if (ancienne === undefined || !estFini(ancienne.version) || ancienne.version < 1 || ancienne.version > VERSION_TATOU) return undefined;
-  const brute = migrerTatou(ancienne);
+  const brute = migrerTatou(ancienne, eq);
   const partie = creerPartie(eq, brute.graine ?? 0);
   const pieces = brute.pieces;
   if (estFini(pieces) && pieces >= 0) partie.etat.stock[eq.monnaie] = pieces;
@@ -199,6 +238,12 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
   const jour = brute.dernierJourCoffre;
   if (estFini(jour)) partie.dernierJourCoffre = plancher(jour);
   partie.serie = entierPositif(brute.serie) ?? 0;
+  partie.album = copierAlbum(brute.album, eq);
+  const zones = eq.creusage.couches.map((c) => c.zone);
+  partie.couchesCompletes = (brute.couchesCompletes ?? []).filter((z) => zones.includes(z));
+  partie.defis = lireDefis(eq, brute.defis);
+  partie.recordPaye = maximum(entierPositif(brute.recordPaye) ?? 0, 0);
+  partie.recordVu = partie.record;
   partie.lieu = "surface";
   let gainHorsLigne = 0;
   const instant = brute.instant;

@@ -3,7 +3,7 @@
 export type { EquilibrageTatou, CoucheTatou, MineraiTatou, AmeliorationTatou, CreusageTatou } from "./equilibrage.ts";
 export { valeurEffet } from "./equilibrage.ts";
 export type { TypeCase, EtatCase } from "./monde.ts";
-export { etatCase, coucheDe } from "./monde.ts";
+export { etatCase, coucheDe, coffreEnterre } from "./monde.ts";
 export type { Direction, ResultatToucher, ResultatToucherCase, Case } from "./creuser.ts";
 export { toucher, toucherCase, briserDalle, devantDalle, prixDalle, fondDuMonde, forceGriffes, chancePepite } from "./creuser.ts";
 export { capacite, remplissageSac, sacPlein, remonter, redescendre, partirAPied, vendreSac, prixDeVente, peutDoublerVente, doublerProchaineVente } from "./sac.ts";
@@ -13,3 +13,6 @@ export { lancerDynamite, chargesMax, offrirDynamites } from "./dynamite.ts";
 export { ouvrirCoffre, coffreDisponible, filonDuJour, couchesOuvertes } from "./quotidien.ts";
 export type { Partie, Lieu, SauvegardeTatou, SauvegardeTatouBrute, ChargementTatou } from "./partie.ts";
 export { creerPartie, pieces, avancerTemps, sauvegarderPartie, chargerPartie, VERSION_TATOU } from "./partie.ts";
+export type { CarteAlbum, Defi, RecompenseCoffre, Evenements, EtatDefis } from "./revenir.ts";
+export type { GenreCoffre, RevenirTatou } from "./equilibrage.ts";
+export { albumDe, bonusAlbum, defisDuJour, reclamerDefi, reclamerCoffreDore, etatCoffreDore } from "./revenir.ts";

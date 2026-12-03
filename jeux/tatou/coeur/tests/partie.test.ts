@@ -93,7 +93,7 @@ test("version 2 : la recharge de la dynamite, la vente doublée et l'attente de 
   p.venteDouble = true;
   p.attentePubVente = 90;
   const s = sauvegarderPartie(p, eq, 0);
-  assert.deepEqual([s.version, s.recharge, s.venteDouble, s.attentePubVente], [2, 20, true, 90]);
+  assert.deepEqual([s.version, s.recharge, s.venteDouble, s.attentePubVente], [VERSION_TATOU, 20, true, 90]);
   const q = chargerPartie(eq, JSON.parse(JSON.stringify(s)) as SauvegardeTatouBrute, 0)!.partie;
   assert.deepEqual([q.charges, q.recharge, q.venteDouble, q.attentePubVente], [0, 20, true, 90]);
   assert.deepEqual(sauvegarderPartie(q, eq, 0), s);
@@ -108,7 +108,7 @@ test("migration 1 → 2 : une partie de version 1 s'ouvre, sans recharge ni pub 
   assert.deepEqual([quantite(q.etat.stock, "pieces"), q.ameliorations["griffes"], q.etat.niveaux["robot"], q.etat.zones.length], [321, 4, 3, 2]);
   assert.deepEqual([q.x, q.y, q.record, q.graine, q.serie, q.charges], [2, 7, 9, 42, 3, 0]);
   assert.deepEqual([q.recharge, q.venteDouble, q.attentePubVente], [0, false, 0]);
-  assert.equal(sauvegarderPartie(q, eq, 500).version, 2);
+  assert.equal(sauvegarderPartie(q, eq, 500).version, VERSION_TATOU);
 });
 
 test("une sauvegarde d'une version plus récente que celle du jeu est refusée", () => {

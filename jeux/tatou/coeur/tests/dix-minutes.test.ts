@@ -8,7 +8,7 @@ import {
   fondDuMonde,
   creerPartie, avancerTemps, toucher, remonter, redescendre, vendreSac, sacPlein, devantDalle, briserDalle,
   ameliorerTatou, coutTatou, remplissageSac, peutDoublerVente, doublerProchaineVente, ouvrirCoffre,
-  sauvegarderPartie, chargerPartie,
+  sauvegarderPartie, chargerPartie, defisDuJour, reclamerDefi, reclamerCoffreDore,
 } from "../index.ts";
 import type { SauvegardeTatouBrute } from "../index.ts";
 import type { Partie, EquilibrageTatou, Direction } from "../index.ts";
@@ -54,7 +54,7 @@ export function nouveauJoueur(): Joueur {
   return { sens: "gauche", besoinGriffes: false, auFond: false };
 }
 
-// Joue `secondes` de plus sur une partie en cours. jour : le jour du filon ; pubs : il prend « Vente × 2 » dès qu'elle
+// Joue `secondes` de plus sur une partie en cours. jour : le jour du filon et des défis (il réclame ce qui est rempli) ; pubs : il prend « Vente × 2 » dès qu'elle
 // est proposée ; ouvrir : appelé quand une couche s'ouvre (seconde comptée depuis le début de cette séance).
 export function jouerSur(
   p: Partie, eq: EquilibrageTatou, joueur: Joueur, secondes: number, part: number, jour: number, pubs: boolean,
@@ -66,6 +66,8 @@ export function jouerSur(
     if (p.lieu === "surface") {
       if (pubs && remplissageSac(p, eq) > 0 && peutDoublerVente(p)) doublerProchaineVente(p, eq);
       vendreSac(p, eq, jour);
+      for (const defi of defisDuJour(p, eq, jour)) reclamerDefi(p, eq, jour, defi.id);
+      reclamerCoffreDore(p, eq, jour);
       acheter(p, eq, joueur.besoinGriffes, part, joueur.auFond);
       joueur.besoinGriffes = false;
       redescendre(p, eq);
@@ -83,10 +85,10 @@ export function jouerSur(
     if (sacPlein(p, eq)) { remonter(p, eq); continue; }
     const zone = prochaineZone(p.etat, eq);
     const presse = zone !== undefined && pieces(p, eq) >= zone.cout; // il a l'argent : il fonce vers la dalle
-    let r = toucher(p, eq, presse ? "bas" : joueur.sens);
+    let r = toucher(p, eq, presse ? "bas" : joueur.sens, jour);
     if (r.type === "rien" || r.type === "tropDur") {
       joueur.sens = joueur.sens === "gauche" ? "droite" : "gauche";
-      r = toucher(p, eq, "bas");
+      r = toucher(p, eq, "bas", jour);
     }
     if (r.type === "tropDur") { joueur.besoinGriffes = true; remonter(p, eq); }
     else if (r.type === "dalle") {
@@ -163,8 +165,9 @@ function vieDeJoueur(graine: number, parties: number, pubs: boolean): { [zone: s
 }
 
 // Le réglage choisi : le Cristal dès le 1er ou le 2e jour (2e ou 3e partie), le Magma au 4e ou 5e jour, pas avant
+// (au 3e jour au plus tôt pour qui prend la pub à chaque vente, depuis les récompenses de B2)
 // (le test des portails dure 7 jours), et pas après le 8e : la pub « Vente × 2 » prise à chaque fois va plus vite.
-test("vie de joueur : le Cristal dès les premiers jours, le Magma pas avant le 4e jour", () => {
+test("vie de joueur : le Cristal dès les premiers jours, le Magma pas avant le 4e jour (3e avec la pub à chaque vente)", () => {
   for (const pubs of [false, true]) {
     const parties: { cristal: number[]; magma: number[]; fond: (number | string)[] } = { cristal: [], magma: [], fond: [] };
     for (const graine of [1, 2, 3, 4, 5, 6]) {
@@ -173,7 +176,8 @@ test("vie de joueur : le Cristal dès les premiers jours, le Magma pas avant le 
       const magma = ouvertes["magma"];
       assert.ok(cristal !== undefined && cristal <= 3, `graine ${graine}, pubs ${pubs} : Cristal à la partie ${cristal} (attendu : 2 ou 3)`);
       assert.ok(magma !== undefined, `graine ${graine}, pubs ${pubs} : pas de Magma en 8 jours`);
-      assert.ok(plancher((magma + 1) / 2) >= 4, `graine ${graine}, pubs ${pubs} : Magma dès le jour ${plancher((magma + 1) / 2)} (partie ${magma})`);
+      const jourMin = pubs ? 3 : 4; // B2 : les récompenses de revenir et la pub prise à chaque vente avancent d'un jour au plus
+      assert.ok(plancher((magma + 1) / 2) >= jourMin, `graine ${graine}, pubs ${pubs} : Magma dès le jour ${plancher((magma + 1) / 2)} (partie ${magma})`);
       parties.cristal.push(cristal);
       parties.magma.push(magma);
       parties.fond.push(ouvertes["fond"] ?? "pas en 8 jours");
