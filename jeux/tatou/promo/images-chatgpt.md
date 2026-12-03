@@ -9,11 +9,12 @@ On colle un texte complet dans **ChatGPT** (chatgpt.com, gratuit), on téléchar
 1. Ouvre **une seule conversation** ChatGPT pour les 8 planches, dans l'ordre : elle garde le même Tatou et le même style.
 2. **Planche 1** : ne joins **aucune image** (l'ancienne planche de style est en dessin plat arrondi, elle tirerait ChatGPT vers le mauvais style). Colle seulement le texte.
 3. Regarde le Tatou obtenu. S'il est trop réaliste ou trop détaillé, réponds dans la même conversation : « Simpler and cuter, chunkier blocky shapes like a Roblox toy, clean cartoon look of a CrazyGames browser game, brighter colors, bold outline. Same layout. » S'il est trop carré et raide, réponds : « A bit softer and rounder, more like a polished cartoon mobile game, keep it chunky. Same layout. » Recommence jusqu'à un Tatou qui te plaît : c'est lui qui donne le style à tout le reste.
-4. **Planches 2 à 8** : joins l'image de la planche indiquée en « Référence » (télécharge-la d'abord), puis colle le texte.
-5. Si un résultat est pâle, mal découpé ou que les cases se touchent, réponds : « Brighter and more saturated colors, exactly the same cartoon toy style as the reference, pure white background, wider white gaps between panels, nothing touching. » Une planche ratée se refait, jamais à la main.
-6. Si ChatGPT refuse à cause du mot « Roblox », remplace « Roblox games » par « blocky toy games » : la suite du texte décrit déjà tout le style.
-7. Télécharge chaque image (bouton de téléchargement, pas une capture d'écran) et renomme-la comme dans le titre de la planche : `1-tatou.png`, `2-terre.png`…
-8. Envoie les 8 images dans le projet Claude : Claude les met sur GitHub dans `jeux/tatou/promo/images/recues/`, puis la mission G les met dans le jeu.
+4. **Planches 2 à 8** : joins l'image (ou les images) de la planche indiquée en « Référence » (télécharge-la d'abord), puis colle le texte. Ne joins jamais `planche-style.png` (ancien style).
+5. Compte les cases : s'il en manque ou s'il y en a trop, réponds « Exactly the grid asked: same layout, same count of panels. »
+6. Si un résultat est pâle, mal découpé ou que les cases se touchent, réponds : « Brighter and more saturated colors, exactly the same cartoon toy style as the reference, pure white background, wider white gaps between panels, nothing touching. » Une planche ratée se refait, jamais à la main.
+7. Si ChatGPT refuse à cause du mot « Roblox », remplace « Roblox games » par « blocky toy games » : la suite du texte décrit déjà tout le style.
+8. Télécharge chaque image (bouton de téléchargement, pas une capture d'écran) et renomme-la comme dans le titre de la planche : `1-tatou.png`, `2-terre.png`…
+9. Envoie les 8 images dans le projet Claude : Claude les met sur GitHub dans `jeux/tatou/promo/images/recues/`, puis la mission G les met dans le jeu.
 
 Limite d'images du jour atteinte : continue le lendemain, dans la même conversation. Ou prends Gemini (gemini.google.com) avec les mêmes textes et la même référence (image refusée si le petit logo de Gemini est visible).
 
@@ -36,7 +37,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single square image, a grid of 4 columns x 2 rows of equal panels, one pose per panel. Same character, same size, feet at the same height in every panel.
+Layout: one single wide landscape image (3:2), a grid of exactly 4 columns x 2 rows of equal panels (8 panels, no more, no less), one pose per panel. Same character, same size, feet at the same height in every panel.
 
 The character: Tatou, a small cute armadillo miner (original character), built like a blocky toy figure. A big cube-shaped head (#f2a65a) with a short square snout and a tiny dark nose, two big simple black eyes with a white shine dot, a friendly smile. A boxy rounded body covered by a shell made of 4 thick stacked orange plastic bands (#e8862a) with darker grooves between them (#b85f12). Four short block legs (#a8541a). Oversized chunky cream-white claws made of little blocks (#fff4e6). A yellow block-shaped miner helmet (#ffd23f) with a round glowing headlamp (#fff6b0). A short cone-shaped tail. Chibi proportions: the head is about 40% of the total height. Seen from the side, facing right, full body.
 
@@ -60,7 +61,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single image, a grid of 3 columns x 5 rows of equal square panels. Each panel is one ground block for a 2D digging game: a perfectly square cube seen straight from the front (only the front face visible, no top or side face), filling its whole panel, with a slight bevel on its four edges (lighter bevel on the top and left edges, darker bevel on the bottom and right edges). Simple chunky details only: two or three small square pebbles and one or two straight cracks. It must tile well next to copies of itself. The three blocks of a row are the same material with small differences (pebbles placed differently). Same style as the attached reference. No ore, no character.
+Layout: one single tall portrait image (2:3), a grid of exactly 3 columns x 5 rows of equal square panels (15 panels, no more, no less). Each panel is one ground block for a 2D digging game: a perfectly square cube seen straight from the front (only the front face visible, no top or side face), filling its whole panel, with a slight bevel on its four edges (lighter bevel on the top and left edges, darker bevel on the bottom and right edges). Simple chunky details only: two or three small square pebbles and one or two straight cracks. It must tile well next to copies of itself. The three blocks of a row are the same material with small differences (pebbles placed differently). Same style as the attached reference. No ore, no character.
 
 Rows, top to bottom:
 1. Meadow soil: brown earth (#946538, light bevel #c7955a, dark bevel #5c3c20);
@@ -79,7 +80,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single image, a grid of 3 columns x 2 rows of equal square panels. Each panel is one square block seen straight from the front, exactly like the blocks of the attached reference (same size, same bevel, same style), filling its whole panel.
+Layout: one single wide landscape image (3:2), a grid of exactly 3 columns x 2 rows of equal square panels (6 panels, no more, no less). Each panel is one square block seen straight from the front, exactly like the blocks of the attached reference (same size, same bevel, same style), filling its whole panel.
 
 Panels, left to right, top row then bottom row:
 1. a sealed stone slab: smooth dark blue-grey stone (#4e535e) with simple glowing cyan square runes (#9fe8ff), heavy and solid;
@@ -99,7 +100,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single image, a grid of 4 columns x 3 rows of equal panels, one item per panel, centered, about the same size in every panel.
+Layout: one single wide landscape image (3:2), a grid of exactly 4 columns x 3 rows of equal panels (12 panels, no more, no less), one item per panel, centered, about the same size in every panel.
 
 Game items, like chunky low-poly gems and nuggets, each with its own clear shape and color, readable at very small size. Left to right, top row first:
 1. a round grey pebble (#9a9590);
@@ -125,7 +126,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single image, a grid of 4 columns x 2 rows of equal panels, one game icon per panel, centered, filling most of its panel.
+Layout: one single wide landscape image (3:2), a grid of exactly 4 columns x 2 rows of equal panels (8 panels, no more, no less), one game icon per panel, centered, filling most of its panel.
 
 Icons, left to right, top row first:
 1. three big chunky cream-white digging claws (#fff4e6) (strength upgrade);
@@ -147,7 +148,7 @@ Kid-friendly casual mobile game art, halfway between the blocky toy look of Robl
 
 Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere: no gradient, no floor, no shadow under the objects, no glow. The panels are separated by wide empty pure white gaps (at least one tenth of the image width). Every subject stays fully inside its own panel, nothing touches or crosses a gap.
 
-Layout: one single image, a grid of 2 columns x 1 row of equal panels, one character per panel, full body, seen from the side facing left, same scale and same blocky toy style as the armadillo of the attached reference.
+Layout: one single wide landscape image (3:2), a grid of exactly 2 columns x 1 row of equal panels (2 panels), one character per panel, full body, seen from the side facing left, same scale and same blocky toy style as the armadillo of the attached reference.
 
 1. The merchant: an old, kind, plump mole shopkeeper (original character) built like a blocky toy figure: cube head with a pink square nose, small round glasses, a green apron, holding a little brass scale, welcoming smile.
 2. The digging robot: a small boxy copper robot with a spinning drill nose, two little treads, one big friendly round glass eye glowing yellow, a few rivets.
@@ -160,15 +161,15 @@ Référence : `3-cases.png`.
 ```
 Kid-friendly casual mobile game art, halfway between the blocky toy look of Roblox games and the polished cartoon style of popular browser games on CrazyGames or Poki. Chunky, simple shapes built from slightly rounded blocks and cubes (soft bevels, never sharp, never perfectly round blobs either), big and readable, cute and cheerful. Clean cartoon rendering: flat bright colors with simple soft shading (one light tone on the upper left, one darker tone on the lower right) and a small glossy highlight, like smooth plastic toys. No realistic textures, no fur, no painterly brushstrokes, no gritty, dark or realistic look. Bright, saturated, cheerful colors. Simple bright lighting from the upper left, no dramatic shadows. A bold clean dark brown outline (#1a0f08) around every object, like a sticker, so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Game background, wide landscape format 16:9, filling the whole image (no white background, no grid). A sunny blocky meadow seen from the side: bright light blue sky with two chunky blocky clouds and distant green hills made of big blocks, a strip of bright green grass blocks along the bottom quarter of the image. On the right, a small blocky wooden merchant stall with a striped red and cream awning, a counter and a few crates of stones (nobody behind it). In the middle, on the grass, a wooden pulley frame made of beams, with a rope going down into the ground. A couple of cube-shaped trees far away. The left half of the sky stays calm and simple (room for the game interface). No characters.
+Game background, wide landscape image (3:2), filling the whole image (no white background, no grid). It will be cropped to a very wide strip (about 2.2:1): keep everything important (grass line, stall, pulley) inside the middle horizontal band, only sky at the very top and grass at the very bottom. A sunny blocky meadow seen from the side: bright light blue sky with two chunky blocky clouds and distant green hills made of big blocks, a strip of bright green grass blocks along the bottom quarter of the image. On the right, a small blocky wooden merchant stall with a striped red and cream awning, a counter and a few crates of stones (nobody behind it). In the middle, on the grass, a wooden pulley frame made of beams, with a rope going down into the ground. A couple of cube-shaped trees far away. The left half of the sky stays calm and simple (room for the game interface). No characters.
 ```
 
 ## Planche 8 : `8-couverture.png` (la miniature des portails)
 
-Référence : `1-tatou.png`.
+Référence : `1-tatou.png`, `2-terre.png` et `4-minerais.png` (les trois, dans cet ordre).
 
 ```
 Kid-friendly casual mobile game art, halfway between the blocky toy look of Roblox games and the polished cartoon style of popular browser games on CrazyGames or Poki. Chunky, simple shapes built from slightly rounded blocks and cubes (soft bevels, never sharp, never perfectly round blobs either), big and readable, cute and cheerful. Clean cartoon rendering: flat bright colors with simple soft shading (one light tone on the upper left, one darker tone on the lower right) and a small glossy highlight, like smooth plastic toys. No realistic textures, no fur, no painterly brushstrokes, no gritty, dark or realistic look. Bright, saturated, cheerful colors. Simple bright lighting from the upper left, no dramatic shadows. A bold clean dark brown outline (#1a0f08) around every object, like a sticker, so it reads clearly at small size on a phone screen. Orthographic side view, no perspective, for a 2D side-view mobile digging game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
-Game cover art, wide landscape format 16:9, filling the whole image (no white background, no grid). A cross-section of the ground made of square blocks, in five clear horizontal bands from top to bottom: green grass meadow, orange clay, grey rock, purple crystal, red glowing magma. In the center, Tatou the blocky armadillo miner from the attached reference, big, joyful, claws raised, holding a huge glowing golden nugget with sparkles around it. A few colorful gems and nuggets visible in the bands. The upper right quarter stays simple and calm (the title will be added later). Exciting, bright, inviting, readable as a small thumbnail.
+Game cover art, wide landscape image (3:2), filling the whole image (no white background, no grid). Tatou exactly in the center, so the image can also be cropped to a square or a tall portrait without cutting him. A cross-section of the ground made of square blocks, in five clear horizontal bands from top to bottom: green grass meadow, orange clay, grey rock, purple crystal, red glowing magma. In the center, Tatou the blocky armadillo miner from the first attached image (ground blocks like the second, gems like the third), big, joyful, claws raised, holding a huge glowing golden nugget with sparkles around it. A few colorful gems and nuggets visible in the bands. The upper right quarter stays simple and calm (the title will be added later). Exciting, bright, inviting, readable as a small thumbnail.
 ```
