@@ -83,7 +83,7 @@ export function soutenu(partie: Partie, eq: EquilibrageTatou, x: number, y: numb
   return surPonton(eq, x, y) || plein(partie, eq, x, y + 1);
 }
 
-// La passerelle sous le marchand : on y marche sans tomber, on la traverse en montant, jamais en descendant.
+// La passerelle sous le marchand : on y marche sans tomber ; vers le bas, Tatou creuse ou passe au travers, comme ailleurs.
 export function surPonton(eq: EquilibrageTatou, x: number, y: number): boolean {
   const { debut, largeur } = eq.creusage.ponton;
   return y === -1 && x >= debut && x < debut + largeur;
@@ -125,7 +125,6 @@ function toucherSimple(partie: Partie, eq: EquilibrageTatou, direction: Directio
   const x = direction === "gauche" ? partie.x - 1 : direction === "droite" ? partie.x + 1 : partie.x;
   const y = direction === "bas" ? partie.y + 1 : direction === "haut" ? partie.y - 1 : partie.y;
   if (y < -1) return { type: "rien" };
-  if (direction === "bas" && surPonton(eq, partie.x, partie.y)) return { type: "rien" };
   const visee = etatCase(partie, eq, x, y);
   if (visee.type === "bord") return { type: "rien" };
   if (visee.type === "dalle" || visee.type === "fermee") return { type: "dalle", couche: visee.couche, prix: prixDalle(partie, eq) };
@@ -206,7 +205,6 @@ function galeries(partie: Partie, eq: EquilibrageTatou): Galeries {
       const x = ici.x + d.x;
       const y = ici.y + d.y;
       if (y < -1 || g.venue[cleCase(x, y)] !== undefined || plein(partie, eq, x, y)) continue;
-      if (d.y === 1 && surPonton(eq, ici.x, ici.y)) continue; // on ne descend pas à travers la passerelle
       g.venue[cleCase(x, y)] = ici;
       g.distance[cleCase(x, y)] = pas;
       file.push({ x, y });
@@ -278,7 +276,6 @@ function toucherCaseSimple(partie: Partie, eq: EquilibrageTatou, x: number, y: n
   }
   let meilleur: { poste: Case; direction: Direction; distance: number } | undefined;
   for (const { poste, direction } of postes(x, cible)) {
-    if (direction === "bas" && surPonton(eq, poste.x, poste.y)) continue;
     const distance = g.distance[cleCase(poste.x, poste.y)];
     if (distance === undefined) continue;
     if (meilleur === undefined || distance < meilleur.distance) meilleur = { poste, direction, distance };
