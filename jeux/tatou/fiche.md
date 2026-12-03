@@ -68,11 +68,23 @@ Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (
 - **Le filon du jour** : chaque jour, un minerai du jeu se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même toute la journée et pour tout le monde). Si sa couche est encore fermée, il dit au joueur quoi viser en l'ouvrant.
 - Les couches sont faites pour plusieurs jours : le Cristal dès le 1er jour, le Magma vers le 4e, le fond du monde vers le 5e.
 
+## Collection, défis, coffres et record (validés le 3 décembre)
+
+Chiffres de départ dans `equilibrage.json` (section `revenir`) ; le réglage fin se fait à T5 et avec les chiffres du portail.
+- **L'album des minerais** : chaque minerai est une carte, en silhouette tant qu'il n'a jamais été trouvé. Trouvé 10, 50 puis 200 fois : 1, 2 puis 3 étoiles, et chaque étoile ajoute 5 % à son prix de vente (15 % au plus). Tous les minerais d'une couche trouvés : une récompense de 50 × (numéro de la couche)² pièces, une seule fois. La pépite géante a sa carte dorée.
+- **Les 3 défis du jour** : tirés chaque jour avec le numéro du jour comme graine (les mêmes pour tout le monde, comme le filon), parmi : casser 60 cases ; trouver 5 fois le minerai le plus rare de la couche la plus profonde ouverte ; descendre 10 mètres plus bas que son record (seulement s'il reste une couche ouverte où le faire) ; vendre pour 30 × (couches ouvertes)² pièces en une fois ; lancer 3 dynamites (seulement si la dynamite est achetée). Chaque défi rempli : 40 × (couches ouvertes)² pièces ; les trois : le **coffre doré**, 150 × (couches ouvertes)² pièces. Le compte repart à zéro chaque jour.
+- **Les coffres enterrés** : une case sur 170 environ, à partir de la 8e rangée et jamais sur une dalle, cache un coffre (placé avec la graine du monde, comme les minerais : il est au même endroit si on recharge). On le voit briller un peu dans la terre. Cassé : 60 % des pièces (25 × couche² × 1 à 3), 25 % la dynamite rechargée à fond, 15 % la prochaine vente × 2 (sans pub).
+- **Le record** : la profondeur record se voit dans le puits (une ligne et « Record : 142 m »). Le battre affiche « Nouveau record ! » ; chaque nouveau palier de 25 mètres donne 10 × (couches ouvertes)² pièces.
+
 ## Les pubs sur les portails
 
-Par le SDK du portail (`commun/portails/`), jamais ailleurs. itch.io : aucune pub.
-- **Récompensée** (choisie par le joueur) : « Vente × 2 » sur la prochaine vente (au plus toutes les 3 minutes) ; « +3 dynamites » quand il n'en reste plus.
-- **De pause** : quand une couche s'ouvre (le joueur regarde la dalle se briser), jamais pendant qu'il creuse.
+Par le SDK du portail (`commun/portails/`), jamais ailleurs. itch.io : aucune pub, et aucun bouton de pub. Règles de CrazyGames (Full launch) respectées : une pub récompensée est toujours choisie, son bouton porte une icône vidéo, il n'apparaît **jamais pendant que Tatou creuse** (seulement à la surface, dans une fenêtre ou chez le marchand), jamais deux propositions de suite, aucune récompense si la pub échoue ou est bloquée (le bouton disparaît, une ligne discrète le dit).
+- **Récompensées** (validées le 3 décembre) :
+  - « Vente × 2 » : la prochaine vente compte double (au plus toutes les 3 minutes).
+  - « +3 dynamites » : quand il n'en reste plus et que Tatou est à la surface. Sans pub : une charge s'achète aussi en pièces chez le marchand (50 × numéro de la couche la plus profonde ouverte).
+  - « Robot × 2 » : dans la fenêtre du retour, double ce que le robot a gagné hors ligne (une fois par retour, seulement si le gain dépasse 50 pièces).
+  - « Coffre × 2 » : dans la fenêtre du coffre du jour, double son contenu (une fois par jour).
+- **De pause** : quand une couche s'ouvre (le joueur regarde la dalle se briser) ; et à l'arrivée à la surface, au plus toutes les 5 minutes et jamais dans les 3 premières minutes de la partie. Jamais pendant qu'il creuse, jamais sur un bouton (boutique, réglages). Le portail limite de toute façon à une toutes les 3 minutes.
 
 ## Sur Roblox : ce qu'on vendrait
 
@@ -104,6 +116,9 @@ Seulement si le jeu passe le test des portails. Achats honnêtes : prix affiché
 Pas de multijoueur, pas de chat, pas de compte, pas de carburant ni de vie, pas d'achat avec de l'argent réel sur le web. Toute idée en plus : une IDÉE dans `journal/demandes.md`.
 
 ## Sauvegarde (version 2)
+
+Version 3 (mission B2) : en plus, l'album (nombre trouvé de chaque minerai, couches complètes déjà payées), les défis du jour (jour, compteurs, défis payés, coffre doré payé), le dernier palier de record payé. Version 4 (mission B4) : les attentes et les « déjà vu » des nouvelles pubs. Les coffres enterrés déjà ouverts sont des cases vides : rien à ajouter.
+
 
 Pièces, contenu du sac, niveaux des améliorations et du robot, couches ouvertes, profondeur actuelle et record, charges de dynamite et temps avant la prochaine, vente doublée en attente et attente avant la pub « Vente × 2 » (ajoutés en version 2 : une sauvegarde de version 1 s'ouvre sans eux), état des 15 rangées autour de Tatou (au-dessus, le puits est vidé), graine du monde, dernier jour du coffre et série, heure de la dernière sauvegarde (pour le robot hors ligne).
 
