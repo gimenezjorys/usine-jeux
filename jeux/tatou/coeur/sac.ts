@@ -34,8 +34,14 @@ function partir(partie: Partie, eq: EquilibrageTatou, lieu: "montee" | "descente
   if (partie.trajet <= 0) arriver(partie);
 }
 
+// En haut, Tatou arrive sur la rangée du haut, libre de marcher jusqu'au marchand ; il retient d'où il vient.
 function arriver(partie: Partie): void {
-  partie.lieu = partie.lieu === "montee" ? "surface" : "fond";
+  if (partie.lieu === "montee" && partie.y >= 0) {
+    partie.retour = partie.y;
+    partie.retourX = partie.x;
+    partie.y = -1;
+  }
+  partie.lieu = "fond";
   partie.trajet = 0;
 }
 
@@ -46,19 +52,32 @@ export function remonter(partie: Partie, eq: EquilibrageTatou): boolean {
   return true;
 }
 
-// Devant le marchand, Tatou repart à pied : il est sur la rangée du haut, à sa colonne (sa profondeur est oubliée).
+// Sur la rangée du haut, Tatou entre chez le marchand (l'affichage sait où est l'échoppe).
+export function allerAuMarchand(partie: Partie): boolean {
+  if (partie.lieu !== "fond" || partie.y !== -1) return false;
+  partie.lieu = "surface";
+  return true;
+}
+
+// Devant le marchand, Tatou repart à pied sur la rangée du haut (il garde sa profondeur pour « Redescendre »).
 export function partirAPied(partie: Partie): boolean {
   if (partie.lieu !== "surface") return false;
   partie.lieu = "fond";
-  partie.y = -1;
   partie.recordVu = partie.record;
   return true;
 }
 
-// D'un toucher, Tatou redescend à sa profondeur.
+// Chez le marchand, d'un toucher, Tatou redescend où il était remonté.
+export function peutRedescendre(partie: Partie): boolean {
+  return partie.lieu === "surface" && partie.retour >= 0;
+}
+
 export function redescendre(partie: Partie, eq: EquilibrageTatou): boolean {
-  if (partie.lieu !== "surface") return false;
+  if (!peutRedescendre(partie)) return false;
   partie.recordVu = partie.record;
+  partie.x = partie.retourX;
+  partie.y = partie.retour;
+  partie.retour = -1;
   partir(partie, eq, "descente");
   return true;
 }

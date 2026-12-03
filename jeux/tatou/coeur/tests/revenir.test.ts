@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
 import {
   creerPartie, sauvegarderPartie, chargerPartie, etatCase, coucheDe, coffreEnterre, prixDeVente, albumDe, bonusAlbum,
-  defisDuJour, reclamerDefi, reclamerCoffreDore, toucher, avancerTemps, remonter, redescendre, vendreSac, sacPlein,
+  defisDuJour, reclamerDefi, reclamerCoffreDore, toucher, avancerTemps, remonter, redescendre, allerAuMarchand, vendreSac, sacPlein,
   VERSION_TATOU,
 } from "../index.ts";
 import type { SauvegardeTatouBrute, Partie, EquilibrageTatou } from "../index.ts";
@@ -19,6 +19,7 @@ function pieces(p: Partie, eq: EquilibrageTatou): number {
 function cinqMinutes(p: Partie, eq: EquilibrageTatou, jour: number): void {
   for (let i = 0; i < 900; i++) {
     avancerTemps(p, eq, 1 / 3);
+    if (p.lieu === "fond" && p.y < 0 && p.retour >= 0) allerAuMarchand(p); // en haut : il marche au marchand
     if (p.lieu === "surface") {
       vendreSac(p, eq, jour);
       for (const d of defisDuJour(p, eq, jour)) reclamerDefi(p, eq, jour, d.id);

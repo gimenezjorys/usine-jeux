@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
 import {
-  creerPartie, capacite, remonter, redescendre, partirAPied, avancerTemps, vendreSac, prixDeVente, filonDuJour,
+  creerPartie, capacite, remonter, redescendre, allerAuMarchand, partirAPied, avancerTemps, vendreSac, prixDeVente, filonDuJour,
   peutDoublerVente, doublerProchaineVente,
 } from "../index.ts";
 import { equilibrage } from "./outils.ts";
@@ -24,21 +24,27 @@ test("remonter prend trajetSecondes, puis redescendre", () => {
   avancerTemps(p, eq, 1);
   assert.equal(p.lieu, "montee");
   avancerTemps(p, eq, 1);
+  assert.deepEqual([p.lieu, p.y, p.retour], ["fond", -1, 5]); // en haut, libre : pas encore chez le marchand
+  assert.equal(redescendre(p, eq), false);
+  p.x = 2;
+  assert.ok(allerAuMarchand(p));
   assert.equal(p.lieu, "surface");
   assert.ok(redescendre(p, eq));
   avancerTemps(p, eq, 2);
-  assert.equal(p.lieu, "fond");
+  assert.deepEqual([p.lieu, p.x, p.y, p.retour], ["fond", 5, 5, -1]);
 });
 
 test("déjà en haut, remonter est immédiat ; devant le marchand, Tatou repart à pied sur la rangée du haut", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   assert.ok(remonter(p, eq));
-  assert.equal(p.lieu, "surface");
-  p.y = 12; // la profondeur gardée pour « Redescendre »
+  assert.deepEqual([p.lieu, p.y], ["fond", -1]);
+  assert.ok(allerAuMarchand(p));
   assert.ok(partirAPied(p));
   assert.deepEqual([p.lieu, p.y], ["fond", -1]);
   assert.equal(partirAPied(p), false);
+  p.y = 0;
+  assert.equal(allerAuMarchand(p), false); // seulement sur la rangée du haut
 });
 
 test("vendre à la surface : prix × filon du jour × vente double", () => {

@@ -10,7 +10,7 @@ import { chargesMax, rechargerDynamite } from "./dynamite.ts";
 import { defisVierges, lireDefis, palierAtteint } from "./revenir.ts";
 import type { EtatDefis } from "./revenir.ts";
 
-// fond : Tatou creuse ; montee et descente : le rappel ; surface : chez le marchand.
+// fond : Tatou creuse ou marche (la rangée du haut comprise) ; montee et descente : le rappel ; surface : chez le marchand.
 export type Lieu = "fond" | "montee" | "surface" | "descente";
 
 export interface Partie {
@@ -22,6 +22,8 @@ export interface Partie {
   y: number; // rangée de Tatou : -1 à la surface du puits, puis 0, 1, 2... en descendant
   record: number; // la rangée la plus profonde atteinte
   lieu: Lieu;
+  retour: number; // la rangée où « Redescendre » ramène Tatou (-1 : aucune) ; sauvegardée comme y
+  retourX: number; // et sa colonne
   trajet: number; // secondes qui restent au rappel en cours
   trous: { [cle: string]: number }; // dégâts des cases touchées, clé « x:y »
   videJusque: number; // les rangées au-dessus sont vides (le puits vidé d'une sauvegarde)
@@ -44,7 +46,7 @@ export function creerPartie(eq: EquilibrageTatou, graine: number): Partie {
   for (const amelioration of eq.creusage.ameliorations) ameliorations[amelioration.id] = amelioration.niveauDepart;
   const partie: Partie = {
     etat: creerEtat(eq), sac: creerStock(), ameliorations, graine: estFini(graine) ? graine >>> 0 : 0,
-    x: plancher(eq.creusage.largeurPuits / 2), y: -1, record: -1, lieu: "fond", trajet: 0, trous: {}, videJusque: 0,
+    x: plancher(eq.creusage.largeurPuits / 2), y: -1, record: -1, lieu: "fond", retour: -1, retourX: 0, trajet: 0, trous: {}, videJusque: 0,
     charges: 0, recharge: 0, dernierJourCoffre: -1, serie: 0, venteDouble: false, attentePubVente: 0,
     album: {}, couchesCompletes: [], defis: defisVierges(), recordPaye: 0, recordVu: -1,
   };
@@ -139,7 +141,9 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintena
   for (const objet of eq.objets) niveaux[objet.id] = partie.etat.niveaux[objet.id] ?? 0;
   const trous: { [cle: string]: number } = {};
   const demi = demiFenetre(eq);
-  for (let y = partie.y - demi; y <= partie.y + demi; y++) {
+  const profond = partie.y < 0 && partie.retour >= 0; // en haut, avec une profondeur où redescendre
+  const centre = profond ? partie.retour : partie.y;
+  for (let y = centre - demi; y <= centre + demi; y++) {
     for (let x = 0; x < eq.creusage.largeurPuits; x++) {
       const degats = partie.trous[cleCase(x, y)];
       if (degats !== undefined) trous[cleCase(x, y)] = degats;
@@ -147,7 +151,7 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintena
   }
   return {
     version: VERSION_TATOU, pieces: quantite(partie.etat.stock, eq.monnaie), sac, niveaux,
-    couches: partie.etat.zones.filter(() => true), x: partie.x, y: partie.y, record: partie.record,
+    couches: partie.etat.zones.filter(() => true), x: profond ? partie.retourX : partie.x, y: centre, record: partie.record,
     charges: partie.charges, trous, graine: partie.graine, dernierJourCoffre: partie.dernierJourCoffre,
     serie: partie.serie, recharge: partie.recharge, venteDouble: partie.venteDouble,
     attentePubVente: partie.attentePubVente, album: copierAlbum(partie.album, eq),
@@ -188,7 +192,7 @@ function migrerTatou(brute: SauvegardeTatouBrute, eq: EquilibrageTatou): Sauvega
 }
 
 // Relit une sauvegarde (undefined si ce n'en est pas une, ou si elle vient d'une version plus récente que celle
-// de ce jeu : alors creerPartie). Tatou reprend chez le marchand, les rangées au-dessus de la fenêtre gardée sont
+// de ce jeu : alors creerPartie). Tatou reprend en haut du puits, les rangées au-dessus de la fenêtre gardée sont
 // vides, et le robot a travaillé pendant l'absence.
 export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBrute | undefined, maintenant: number): ChargementTatou | undefined {
   if (ancienne === undefined || !estFini(ancienne.version) || ancienne.version < 1 || ancienne.version > VERSION_TATOU) return undefined;
@@ -244,7 +248,13 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
   partie.defis = lireDefis(eq, brute.defis);
   partie.recordPaye = maximum(entierPositif(brute.recordPaye) ?? 0, 0);
   partie.recordVu = partie.record;
-  partie.lieu = "surface";
+  // Tatou reprend sur la rangée du haut, libre d'aller au marchand ; « Redescendre » le ramène où il était.
+  if (partie.y >= 0) {
+    partie.retour = partie.y;
+    partie.retourX = partie.x;
+    partie.y = -1;
+  }
+  partie.lieu = "fond";
   let gainHorsLigne = 0;
   const instant = brute.instant;
   if (estFini(instant)) {

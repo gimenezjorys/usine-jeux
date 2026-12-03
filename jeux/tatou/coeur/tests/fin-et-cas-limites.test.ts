@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
 import {
   creerPartie, toucher, fondDuMonde, prixDalle, briserDalle, lancerDynamite, etatCase, sauvegarderPartie, chargerPartie,
-  ouvrirCoffre, coffreDisponible, vendreSac, ameliorerTatou, remonter, avancerTemps, capacite,
+  ouvrirCoffre, coffreDisponible, vendreSac, ameliorerTatou, remonter, allerAuMarchand, avancerTemps, capacite,
 } from "../index.ts";
 import type { EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../index.ts";
 import { equilibrage } from "./outils.ts";
@@ -57,6 +57,7 @@ test("fond du monde : la partie continue (vendre, améliorer, coffre, robot) et 
   p.sac["rubis"] = 2;
   assert.equal(remonter(p, eq), true);
   avancerTemps(p, eq, eq.creusage.trajetSecondes + 1);
+  assert.ok(allerAuMarchand(p));
   assert.ok(vendreSac(p, eq, 20000) > 0);
   p.etat.stock[eq.monnaie] = 1e6;
   assert.equal(ameliorerTatou(p, eq, "griffes"), true);

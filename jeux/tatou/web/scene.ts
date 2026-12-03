@@ -14,7 +14,7 @@ import type { RecetteSon } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
-  doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
+  allerAuMarchand, doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
@@ -22,7 +22,7 @@ import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
 import type { Boutique } from "./boutique.ts";
-import { Puits, T, Tatou, centreX, centreY, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
+import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
 import { Ecran, ICONE_PIECES, ICONE_SAC, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
@@ -52,6 +52,7 @@ export class SceneTatou extends Phaser.Scene {
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Tatou;
   private boutique!: Boutique;
+  private attendLacher = false; // vrai juste après être entré chez le marchand, jusqu'à ce qu'on lâche la direction
   private ecran!: Ecran;
   private tutoriel!: Tutoriel;
   private titre!: Titre;
@@ -287,6 +288,8 @@ export class SceneTatou extends Phaser.Scene {
     if (!enJeu) return;
     let direction = this.joystick.lire().direction as Direction | undefined;
     if (!direction && this.doigt?.isDown) direction = this.directionVers(this.doigt);
+    if (!direction) this.attendLacher = false;
+    if (this.attendLacher) return; // entré chez le marchand : il y reste tant que la direction est tenue
     if (direction && temps >= this.libreA) this.pas(direction, temps);
   }
 
@@ -297,6 +300,10 @@ export class SceneTatou extends Phaser.Scene {
     // Devant le marchand, pousser (sauf vers le haut) : Tatou repart à pied, sur la rangée du haut.
     if (p.lieu === "surface" && direction !== "haut") partirAPied(p);
     if (p.lieu !== "fond") return;
+    if (direction === "haut" && this.devantEchoppe()) { // déjà devant l'échoppe : pousser vers le haut y entre
+      this.entrerChezMarchand();
+      return;
+    }
     const avant = { x: p.x, y: p.y };
     const dx = direction === "gauche" ? -1 : direction === "droite" ? 1 : 0;
     const dy = direction === "bas" ? 1 : direction === "haut" ? -1 : 0;
@@ -304,6 +311,7 @@ export class SceneTatou extends Phaser.Scene {
     const r = toucher(p, eq, direction);
     if (r.type === "deplace") {
       this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy }, this.dureePas(direction, temps));
+      if (dx !== 0 && this.devantEchoppe()) this.entrerChezMarchand(); // en marchant jusqu'au marchand
     } else if (r.type === "corde") {
       // Pas de bloc au-dessus : Tatou monte à la corde jusqu'au plafond (ou jusqu'en haut), la corde tombe du ciel.
       this.elan.pas = 0;
@@ -416,6 +424,18 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   // ---- Remonter, vendre, redescendre ----
+
+  // Sur la rangée du haut, à la colonne du marchand.
+  private devantEchoppe(): boolean {
+    return this.p.lieu === "fond" && this.p.y === -1 && this.p.x === colonneMarchand(eq);
+  }
+
+  private entrerChezMarchand(): void {
+    if (!allerAuMarchand(this.p)) return;
+    this.elan.pas = 0;
+    this.attendLacher = true;
+    this.enregistrer();
+  }
 
   private remonter(): void {
     if (this.occupe || this.boutique.ouverte()) return;

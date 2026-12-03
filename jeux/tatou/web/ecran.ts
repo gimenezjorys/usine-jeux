@@ -5,7 +5,7 @@ import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutDoublerVente, pieces, prixDalle, remplissageSac,
+  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutDoublerVente, peutRedescendre, pieces, prixDalle, remplissageSac,
 } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
@@ -150,7 +150,7 @@ export class Ecran {
     const b = this.boutons;
     const fond = p.lieu === "fond" && !occupe;
     const surface = p.lieu === "surface" && !occupe;
-    b.remonter.conteneur.setVisible(fond).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
+    b.remonter.conteneur.setVisible(fond && p.y >= 0).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
     b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.55);
     const charges = `${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`;
     if (b.dynamite.etiquette.text !== charges) b.dynamite.etiquette.setText(charges);
@@ -163,7 +163,7 @@ export class Ecran {
     b.vendre.activer(rempli > 0);
     b.pubVente.conteneur.setVisible(surface && pubs && rempli > 0 && peutDoublerVente(p));
     b.boutique.conteneur.setVisible(surface);
-    b.redescendre.conteneur.setVisible(surface);
+    b.redescendre.conteneur.setVisible(surface && peutRedescendre(p));
     b.coffre.conteneur.setVisible(surface && coffreDisponible(p, aujourdhui()));
     b.langue.conteneur.setVisible(surface || (fond && p.y < 0));
   }
