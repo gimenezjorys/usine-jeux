@@ -42,6 +42,11 @@
   "marchand": { "toile": "#d64545", "rayure": "#fff4e0", "comptoir": "#5e3b1a" },
   "tailles": { "texte": 24, "valeur": 30, "pieces": 34, "message": 32, "titre": 38, "flottant": 32 },
   "dureeMessage": 2.2,
+  "joystick": {
+    "couleurs": { "fond": "rgba(58, 36, 16, 0.42)", "bord": "#fff4e0", "pouce": "#e8862a", "accent": "#ffd23f" },
+    "reposY": 545,
+    "maintienRemonterMs": 600
+  },
   "musique": {
     "volume": 0.035, "tempo": 92, "forme": "triangle",
     "notes": [60, 0, 64, 67, 0, 69, 67, 64, 62, 0, 64, 0, 67, 64, 62, 0, 60, 0, 64, 67, 0, 72, 69, 67, 69, 0, 67, 64, 62, 0, 60, 0],
