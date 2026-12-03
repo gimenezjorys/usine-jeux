@@ -114,3 +114,27 @@ test("la dalle : rien sans payer, elle se brise en payant la couche suivante", (
   assert.equal(p.y, 29);
   assert.equal(etatCase(p, eq, 5, 30).type, "terre");
 });
+
+test("vers le haut : Tatou grimpe dans son puits, creuse au-dessus de lui, et ne s'envole pas dans une salle", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  p.x = 4;
+  p.y = 3;
+  for (let y = 0; y <= 3; y++) p.trous[`4:${y}`] = 2;
+  assert.equal(toucher(p, eq, "haut").type, "deplace");
+  assert.equal(p.y, 2);
+  p.trous["4:0"] = 0;
+  p.trous["4:1"] = 0;
+  assert.equal(toucher(p, eq, "haut").type, "fissure");
+  assert.equal(toucher(p, eq, "haut").type, "casse");
+  assert.equal(p.y, 1);
+  for (let x = 3; x <= 5; x++) for (let y = 4; y <= 6; y++) p.trous[`${x}:${y}`] = 2;
+  p.x = 4;
+  p.y = 5;
+  assert.equal(toucher(p, eq, "haut").type, "rien");
+  p.y = 0;
+  p.trous["4:0"] = 2;
+  assert.equal(toucher(p, eq, "haut").type, "deplace");
+  assert.equal(p.y, -1);
+  assert.equal(toucher(p, eq, "haut").type, "rien");
+});

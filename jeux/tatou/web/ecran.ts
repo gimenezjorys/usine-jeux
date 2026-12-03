@@ -1,5 +1,5 @@
-// L'écran du jeu : deux panneaux de bois, les compteurs à gauche (pièces, sac, profondeur, couche, filon),
-// les boutons à droite (un jeu pour le fond, un pour la surface), le son, le plein écran et les messages.
+// L'écran du jeu, façon jeu mobile : une barre de pastilles en haut (pièces, sac, profondeur et couche, filon, son,
+// plein écran), les boutons d'action en bas à droite (le pouce droit), le bas gauche libre pour le joystick.
 import Phaser from "phaser";
 import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
@@ -9,16 +9,20 @@ import {
 } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
-import { couleur, creerBoutonRond, creerPlanche, dessinerHautParleur, dessinerPlanche, dessinerPleinEcran, styleTexte, texteBois } from "./bois.ts";
-import { LARGEUR_HUD } from "./dessin.ts";
+import { couleur, creerBoutonRond, creerPlanche, dessinerHautParleur, dessinerPastille, dessinerPleinEcran, texteBois } from "./bois.ts";
 
 const B = apparence.bois;
-const TAILLES = apparence.tailles;
-const GAUCHE = LARGEUR_HUD / 2;
-export const DROITE = reglages.largeur - LARGEUR_HUD / 2;
-export const RANGEES_BOUTONS = [150, 262, 374, 486, 598];
-export const ICONE_PIECES = { x: 36, y: 48 };
-export const ICONE_SAC = { x: 36, y: 110 };
+const U = apparence.interface;
+const C = U.boutons;
+const L = reglages.largeur;
+const H = reglages.hauteur;
+const Y = U.barreHaut; // le milieu de la barre du haut
+export const ICONE_PIECES = { x: 48, y: Y };
+export const ICONE_SAC = { x: 268, y: Y };
+// Les boutons d'action : une colonne en bas à droite, et une seconde à sa gauche (surface).
+const COL = L - 130;
+const RANG = [H - 66, H - 172, H - 278, H - 384];
+export const PLACE_COFFRE = { x: L - 100 - 3 * 182, y: H - 150 };
 
 export type NomBouton = "remonter" | "dynamite" | "dalle" | "pubDynamites" | "vendre" | "pubVente" | "boutique" | "redescendre" | "coffre" | "langue";
 export type Actions = Record<NomBouton, () => void>;
@@ -43,51 +47,60 @@ export class Ecran {
     this.ctx = ctx;
     this.eq = eq;
     const { t } = ctx.textes;
-    const fond = scene.add.graphics().setScrollFactor(0).setDepth(10);
-    dessinerPlanche(fond, -24, -24, LARGEUR_HUD + 24, reglages.hauteur + 48, 24);
-    dessinerPlanche(fond, reglages.largeur - LARGEUR_HUD, -24, LARGEUR_HUD + 24, reglages.hauteur + 48, 24);
     const fixe = <O extends Phaser.GameObjects.Components.ScrollFactor & Phaser.GameObjects.Components.Depth>(objet: O): O => {
       objet.setScrollFactor(0).setDepth(11);
       return objet;
     };
-    this.iconePieces = fixe(scene.add.image(ICONE_PIECES.x, ICONE_PIECES.y, "icone-piece"));
-    this.hud.pieces = fixe(texteBois(scene, 64, ICONE_PIECES.y, "", TAILLES.pieces, B.or).setOrigin(0, 0.5));
-    this.iconeSac = fixe(scene.add.image(ICONE_SAC.x, ICONE_SAC.y, "icone-sac"));
-    this.hud.sac = fixe(texteBois(scene, 64, ICONE_SAC.y, "", TAILLES.valeur).setOrigin(0, 0.5));
+    // La barre du haut : quatre pastilles.
+    const fond = fixe(scene.add.graphics()).setDepth(10);
+    dessinerPastille(fond, 14, Y - 30, 200, 60);
+    dessinerPastille(fond, 230, Y - 30, 210, 60);
+    dessinerPastille(fond, 456, Y - 30, 270, 60);
+    this.iconePieces = fixe(scene.add.image(ICONE_PIECES.x, ICONE_PIECES.y, "icone-piece").setScale(1.1));
+    this.hud.pieces = fixe(texteBois(scene, 78, Y, "", 32, B.or).setOrigin(0, 0.5));
+    this.iconeSac = fixe(scene.add.image(ICONE_SAC.x, ICONE_SAC.y - 4, "icone-sac").setScale(1.1));
+    this.hud.sac = fixe(texteBois(scene, 298, Y - 8, "", 26).setOrigin(0, 0.5));
     this.barreSac = fixe(scene.add.graphics());
-    this.hud.profondeur = fixe(texteBois(scene, GAUCHE, 172, "", 26).setOrigin(0.5, 0).setAlign("center").setLineSpacing(-4));
-    this.hud.record = fixe(texteBois(scene, GAUCHE, 248, "", TAILLES.texte, B.texteDoux).setOrigin(0.5, 0));
     this.pastilleCouche = fixe(scene.add.graphics());
-    this.hud.couche = fixe(texteBois(scene, GAUCHE, 318, "", 26).setOrigin(0.5));
-    fixe(texteBois(scene, GAUCHE, 380, t("quotidien.filonTitre"), TAILLES.texte, B.texteDoux).setOrigin(0.5));
-    this.iconeFilon = fixe(scene.add.image(GAUCHE, 428, "minerai-galet"));
-    this.hud.filon = fixe(texteBois(scene, GAUCHE, 474, "", TAILLES.texte, B.or).setOrigin(0.5));
+    this.hud.profondeur = fixe(texteBois(scene, 476, Y - 1, "", 30).setOrigin(0, 0.5));
+    this.hud.couche = fixe(texteBois(scene, 652, Y - 1, "", 20).setOrigin(0.5));
+    this.hud.record = fixe(texteBois(scene, 476, Y + 42, "", 18, B.texteDoux).setOrigin(0, 0.5));
+    this.iconeFilon = fixe(scene.add.image(760, Y, "minerai-galet").setScale(0.8));
+    this.hud.filon = fixe(texteBois(scene, 790, Y, "", 20, B.or).setOrigin(0, 0.5));
 
-    const bouton = (nom: NomBouton, x: number, y: number, texte: string, icone?: string): void => {
-      this.boutons[nom] = creerPlanche(scene, { x, y, largeur: 176, hauteur: 92, texte, icone, rappel: () => { clic(); actions[nom](); } });
+    const bouton = (nom: NomBouton, x: number, y: number, texte: string, teinte: string, l = 220, h = 88, icone?: string): void => {
+      this.boutons[nom] = creerPlanche(scene, { x, y, largeur: l, hauteur: h, texte, teinte, icone, taille: 26, rappel: () => { clic(); actions[nom](); } });
       fixe(this.boutons[nom].conteneur);
     };
-    const [a, b, c, d, e] = RANGEES_BOUTONS as [number, number, number, number, number];
     const pubs = eq.creusage.pubs;
-    bouton("remonter", DROITE, a, t("boutons.remonter"));
-    bouton("dynamite", DROITE, b, "");
-    bouton("dalle", DROITE, c, "");
-    bouton("pubDynamites", DROITE, d, t("pubs.dynamites", { n: pubs.dynamitesOffertes }), "icone-pub");
-    bouton("vendre", DROITE, a, t("boutons.vendre"));
-    bouton("pubVente", DROITE, b, t("pubs.venteDouble", { n: pubs.multiplicateurVente }), "icone-pub");
-    bouton("boutique", DROITE, c, t("boutons.boutique"));
-    bouton("redescendre", DROITE, d, t("boutons.redescendre"));
-    bouton("coffre", DROITE, e, t("boutons.ouvrirCoffre"));
-    bouton("langue", GAUCHE, 652, t("boutons.langue"));
-    this.boutons.langue.conteneur.setScale(0.9);
+    const [a, b, c, d] = RANG as [number, number, number, number];
+    // Au fond.
+    bouton("dynamite", COL, a, "", C.orange, 220, 96);
+    bouton("remonter", COL, b, t("boutons.remonter"), C.bleu);
+    bouton("dalle", COL, c, "", C.or);
+    bouton("pubDynamites", COL, d, t("pubs.dynamites", { n: pubs.dynamitesOffertes }), C.rose, 220, 80, "icone-pub");
+    // À la surface : une rangée en bas, de droite à gauche (le ciel et le marchand restent dégagés).
+    const bas = H - 58;
+    const ligne = (i: number): number => L - 100 - i * 182;
+    bouton("redescendre", ligne(0), bas, t("boutons.redescendre"), C.vert, 170, 82);
+    bouton("boutique", ligne(1), bas, t("boutons.boutique"), C.violet, 170, 82);
+    bouton("vendre", ligne(2), bas, t("boutons.vendre"), C.or, 170, 82);
+    bouton("pubVente", ligne(3), bas, t("pubs.venteDouble", { n: pubs.multiplicateurVente }), C.rose, 170, 82, "icone-pub");
+    bouton("coffre", PLACE_COFFRE.x, PLACE_COFFRE.y, t("boutons.ouvrirCoffre"), C.or, 170, 82);
+    bouton("langue", L - 250, Y, t("boutons.langueCourt"), C.sombre, 84, 52);
     this.creerBoutonsRonds();
 
-    this.message = scene.add.text(reglages.largeur / 2, 118, "", { ...styleTexte(TAILLES.message), align: "center", wordWrap: { width: 820 } })
-      .setStroke(apparence.contour, 7).setOrigin(0.5).setScrollFactor(0).setDepth(25).setAlpha(0);
+    this.message = scene.add.text(L / 2, 210, "", { ...this.styleMessage(), align: "center", wordWrap: { width: 820 } })
+      .setStroke(apparence.contour, 8).setOrigin(0.5).setScrollFactor(0).setDepth(25).setAlpha(0);
   }
 
-  // Un point du jeu tombe-t-il sur un bouton affiché ? Le joystick ne s'ouvre pas dessus.
+  private styleMessage(): Phaser.Types.GameObjects.Text.TextStyle {
+    return { fontFamily: apparence.police, fontSize: `${apparence.tailles.message}px`, color: B.texte, fontStyle: "700" };
+  }
+
+  // Un point de l'écran tombe-t-il sur un bouton affiché, ou sur la barre du haut ? Le joystick ne s'ouvre pas dessus.
   surUnBouton(x: number, y: number): boolean {
+    if (y < Y + 36) return true;
     return Object.values(this.boutons).some(({ conteneur: c }) =>
       c.visible && Math.abs(x - c.x) <= c.displayWidth / 2 && Math.abs(y - c.y) <= c.displayHeight / 2);
   }
@@ -97,13 +110,14 @@ export class Ecran {
     const scene = this.scene;
     const pleinEcran = scene.sys.game.device.fullscreen.available;
     const son = this.ctx.son;
-    const boutonSon = creerBoutonRond(scene, pleinEcran ? DROITE - 44 : DROITE, 52, (g) => dessinerHautParleur(g, son.coupe()), () => {
+    const boutonSon = creerBoutonRond(scene, pleinEcran ? L - 118 : L - 44, Y, (g) => dessinerHautParleur(g, son.coupe()), () => {
       son.basculer();
       dessinerHautParleur(boutonSon.conteneur.getData("icone") as Phaser.GameObjects.Graphics, son.coupe());
     });
     boutonSon.conteneur.setScrollFactor(0).setDepth(11);
+    this.boutons.langue.conteneur.setX(pleinEcran ? L - 230 : L - 156);
     if (!pleinEcran) return;
-    creerBoutonRond(scene, DROITE + 44, 52, dessinerPleinEcran, () => {
+    creerBoutonRond(scene, L - 44, Y, dessinerPleinEcran, () => {
       if (scene.scale.isFullscreen) scene.scale.stopFullscreen();
       else scene.scale.startFullscreen();
     }).conteneur.setScrollFactor(0).setDepth(11);
@@ -117,31 +131,35 @@ export class Ecran {
     const max = capacite(p, eq);
     const plein = rempli >= max;
     const argent = this.ctx.textes.nombre(Math.floor(pieces(p, eq)));
-    if (argent !== this.hud.pieces!.text) this.hud.pieces!.setFontSize(argent.length > 7 ? 26 : TAILLES.pieces).setText(argent);
+    if (argent !== this.hud.pieces!.text) this.hud.pieces!.setFontSize(argent.length > 7 ? 24 : 32).setText(argent);
     if (`${rempli}/${max}` !== this.sacAffiche) this.dessinerSac(rempli, max, plein);
-    this.hud.profondeur!.setText(t("affichage.profondeur", { n: Math.max(0, p.y + 1) }));
-    this.hud.record!.setText(t("affichage.record", { n: Math.max(0, p.record + 1) }));
+    this.iconeSac.setAngle(plein ? 8 * Math.sin(temps / 90) : 0);
+    this.ecrire("profondeur", t("affichage.metres", { n: Math.max(0, p.y + 1) }));
+    this.ecrire("record", t("affichage.record", { n: Math.max(0, p.record + 1) }));
     const couche = coucheDe(eq, Math.max(0, p.y)).couche;
-    if (couche !== this.coucheAffichee) this.dessinerPastille(couche);
+    if (couche !== this.coucheAffichee) this.dessinerCouche(couche);
     const filon = filonDuJour(p, eq, aujourdhui());
     this.iconeFilon.setVisible(filon !== undefined);
     if (filon !== undefined && this.iconeFilon.texture.key !== `minerai-${filon}`) {
       this.iconeFilon.setTexture(`minerai-${filon}`);
       this.hud.filon!.setText(t("quotidien.filonCourt", { ressource: t(`ressources.${filon}`), n: eq.creusage.quotidien.multiplicateurFilon }));
     }
+    this.hud.filon!.setVisible(filon !== undefined);
 
     const pubs = this.ctx.portail.pubsDisponibles();
     const b = this.boutons;
     const fond = p.lieu === "fond" && !occupe;
     const surface = p.lieu === "surface" && !occupe;
-    b.remonter.conteneur.setVisible(fond && p.y >= 0).setScale(plein ? 1 + 0.05 * Math.sin(temps / 120) : 1);
-    b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.6);
-    b.dynamite.etiquette.setText(`${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`);
+    b.remonter.conteneur.setVisible(fond && p.y >= 0).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
+    b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.55);
+    const charges = `${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`;
+    if (b.dynamite.etiquette.text !== charges) b.dynamite.etiquette.setText(charges);
     const dalle = devantDalle(p, eq) ? prixDalle(p, eq) : undefined;
-    b.dalle.conteneur.setVisible(fond && dalle !== undefined);
-    b.dalle.etiquette.setText(`${t("boutons.briserDalle")}\n${t("affichage.prix", { n: Math.floor(dalle ?? 0) })}`);
+    b.dalle.conteneur.setVisible(fond && dalle !== undefined).setScale(dalle !== undefined ? 1 + 0.04 * Math.sin(temps / 150) : 1);
+    const texteDalle = `${t("boutons.briserDalle")}\n${t("affichage.prix", { n: Math.floor(dalle ?? 0) })}`;
+    if (b.dalle.etiquette.text !== texteDalle) b.dalle.etiquette.setText(texteDalle);
     b.pubDynamites.conteneur.setVisible(fond && pubs && p.charges === 0);
-    b.vendre.conteneur.setVisible(surface);
+    b.vendre.conteneur.setVisible(surface).setScale(surface && rempli > 0 ? 1 + 0.05 * Math.sin(temps / 130) : 1);
     b.vendre.activer(rempli > 0);
     b.pubVente.conteneur.setVisible(surface && pubs && rempli > 0 && peutDoublerVente(p));
     b.boutique.conteneur.setVisible(surface);
@@ -150,23 +168,28 @@ export class Ecran {
     b.langue.conteneur.setVisible(surface || (fond && p.y < 0));
   }
 
+  private ecrire(cle: string, texte: string): void {
+    if (this.hud[cle]!.text !== texte) this.hud[cle]!.setText(texte);
+  }
+
+  // Le sac : « 5/8 » et une jauge sous le nombre (rouge quand il est plein).
   private dessinerSac(rempli: number, max: number, plein: boolean): void {
     this.sacAffiche = `${rempli}/${max}`;
     this.hud.sac!.setText(this.ctx.textes.t("affichage.sac", { n: rempli, max })).setColor(plein ? B.rouge : B.texte);
     const g = this.barreSac.clear();
-    const l = LARGEUR_HUD - 44;
-    g.fillStyle(couleur(B.ombreTexte)).fillRoundedRect(22, 138, l, 16, 8);
+    const x = 298;
+    const l = 126;
+    g.fillStyle(0x000000, 0.55).fillRoundedRect(x, Y + 12, l, 12, 6);
     const part = max > 0 ? Math.min(1, rempli / max) : 0;
-    if (part > 0) g.fillStyle(couleur(plein ? B.rouge : B.vert)).fillRoundedRect(22, 138, Math.max(16, l * part), 16, 8);
-    g.lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(22, 138, l, 16, 8);
+    if (part > 0) g.fillStyle(couleur(plein ? B.rouge : B.vert)).fillRoundedRect(x, Y + 12, Math.max(12, l * part), 12, 6);
   }
 
-  // Le nom de la couche, sur une pastille de sa couleur.
-  private dessinerPastille(couche: number): void {
+  // Le nom de la couche, sur une petite pastille de sa couleur, au bout de la profondeur.
+  private dessinerCouche(couche: number): void {
     this.coucheAffichee = couche;
     const teintes = apparence.couches[Math.min(couche, apparence.couches.length - 1)]!;
-    this.pastilleCouche.clear().fillStyle(couleur(teintes.moyen)).fillRoundedRect(GAUCHE - 78, 296, 156, 44, 14)
-      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(GAUCHE - 78, 296, 156, 44, 14);
+    this.pastilleCouche.clear().fillStyle(couleur(teintes.moyen)).fillRoundedRect(590, Y - 18, 124, 36, 18)
+      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(590, Y - 18, 124, 36, 18);
     this.hud.couche!.setText(this.nomCouche(couche));
   }
 
@@ -177,7 +200,8 @@ export class Ecran {
 
   dire(texte: string): void {
     this.scene.tweens.killTweensOf(this.message);
-    this.message.setText(texte).setAlpha(1);
+    this.message.setText(texte).setAlpha(1).setScale(0.6);
+    this.scene.tweens.add({ targets: this.message, scale: 1, duration: 260, ease: "Back.Out" });
     this.scene.tweens.add({ targets: this.message, alpha: 0, delay: apparence.dureeMessage * 1000, duration: 400 });
   }
 
@@ -188,8 +212,8 @@ export class Ecran {
 
   rebond(objet: Phaser.GameObjects.Image): void {
     this.scene.tweens.killTweensOf(objet);
-    objet.setScale(1);
-    this.scene.tweens.add({ targets: objet, scale: 1.3, duration: 90, yoyo: true });
+    objet.setScale(1.1);
+    this.scene.tweens.add({ targets: objet, scale: 1.45, duration: 90, yoyo: true });
   }
 }
 

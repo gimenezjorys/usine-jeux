@@ -7,7 +7,7 @@ import { etatCase, cleCase, butinDeCase, placeDe, estPassable } from "./monde.ts
 import { ajouterAuSac } from "./sac.ts";
 import type { Partie } from "./partie.ts";
 
-export type Direction = "gauche" | "droite" | "bas";
+export type Direction = "gauche" | "droite" | "bas" | "haut";
 
 // Ce que donne un toucher (les formes attendues par le web) :
 // rien : pas possible (bord, trajet) ; deplace : Tatou est allé dans une case vide ; fissure : la case a perdu
@@ -87,14 +87,18 @@ export function tomber(partie: Partie, eq: EquilibrageTatou): number {
 export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Direction): ResultatToucher {
   if (partie.lieu !== "fond") return { type: "rien" };
   const x = direction === "gauche" ? partie.x - 1 : direction === "droite" ? partie.x + 1 : partie.x;
-  const y = direction === "bas" ? partie.y + 1 : partie.y;
+  const y = direction === "bas" ? partie.y + 1 : direction === "haut" ? partie.y - 1 : partie.y;
+  if (y < -1) return { type: "rien" };
   const visee = etatCase(partie, eq, x, y);
   if (visee.type === "bord") return { type: "rien" };
+  // Vers le haut, Tatou grimpe s'il trouve une prise (une paroi à côté de la case du dessus).
+  const prise = direction !== "haut" || y < 0 || plein(partie, eq, x - 1, y) || plein(partie, eq, x + 1, y);
   if (visee.type === "dalle" || visee.type === "fermee") return { type: "dalle", couche: visee.couche, prix: prixDalle(partie, eq) };
   if (visee.type !== "terre") {
+    if (!prise) return { type: "rien" };
     partie.x = x;
     partie.y = y;
-    return { type: "deplace", chute: tomber(partie, eq) };
+    return { type: "deplace", chute: direction === "haut" ? 0 : tomber(partie, eq) };
   }
   const force = forceGriffes(partie, eq);
   if (force <= 0 || touchersNecessaires(visee.solidite, force) > eq.creusage.touchersMaxParCase) return { type: "tropDur" };
@@ -103,8 +107,10 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
     return { type: "fissure", x, y };
   }
   const casse = casserCase(partie, eq, x, y, 1);
-  partie.x = x;
-  partie.y = y;
+  if (prise) {
+    partie.x = x;
+    partie.y = y;
+  }
   return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: tomber(partie, eq) };
 }
 

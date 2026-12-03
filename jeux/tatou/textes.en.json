@@ -5,7 +5,7 @@
     "jouer": "Play",
     "toucherPourJouer": "Tap to play",
     "remonter": "Go up",
-    "redescendre": "Go back down",
+    "redescendre": "Dig!",
     "vendre": "Sell all",
     "ameliorer": "Upgrade",
     "boutique": "Shop",
@@ -13,7 +13,8 @@
     "dynamite": "Dynamite",
     "briserDalle": "Break the slab",
     "ouvrirCoffre": "Open the chest",
-    "langue": "Français"
+    "langue": "Français",
+    "langueCourt": "FR"
   },
   "affichage": {
     "pieces": "{n} coins",
@@ -23,7 +24,8 @@
     "niveau": "Level {n}",
     "niveauMax": "Max level",
     "prix": "{n} coins",
-    "charges": "{n}/{max}"
+    "charges": "{n}/{max}",
+    "metres": "{n} m"
   },
   "couches": {
     "prairie": "Meadow",
@@ -98,7 +100,7 @@
     "indisponible": "No ad right now, try again later."
   },
   "tutoriel": [
-    "Tap a tile to dig it. Tatou climbs through his tunnels.",
+    "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to climb.",
     "Ores go into your bag.",
     "Bag full? Tap \"Go up\" and sell everything to the trader.",
     "Upgrade your claws to dig faster.",

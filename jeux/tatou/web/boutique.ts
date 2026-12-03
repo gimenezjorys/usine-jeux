@@ -7,6 +7,7 @@ import { coutTatou, niveauDe, niveauMax, pieces } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { creerPlanche, dessinerPlanche, texteBois } from "./bois.ts";
+import { enImage } from "./textures.ts";
 
 export interface Boutique {
   ouvrir(): void;
@@ -36,11 +37,15 @@ export function creerBoutique(
 
   identifiants(eq).forEach((id, i) => {
     const y = 148 + i * 98;
-    const nom = texteBois(scene, cx - 390, y - 30, t(`ameliorations.${id}.nom`), 28);
-    const description = texteBois(scene, cx - 390, y + 2, t(`ameliorations.${id}.description`), tailles.texte, apparence.bois.texteDoux)
-      .setWordWrapWidth(420).setLineSpacing(-6);
+    // L'image de l'objet (planche ChatGPT), s'il y en a une ; sinon le texte prend toute la place.
+    const image = enImage(`achat-${id}`);
+    const gauche = image ? cx - 310 : cx - 390;
+    if (image) panneau.add(scene.add.image(cx - 360, y, `achat-${id}`));
+    const nom = texteBois(scene, gauche, y - 30, t(`ameliorations.${id}.nom`), 28);
+    const description = texteBois(scene, gauche, y + 2, t(`ameliorations.${id}.description`), tailles.texte, apparence.bois.texteDoux)
+      .setWordWrapWidth(image ? 360 : 420).setLineSpacing(-6);
     const niveau = texteBois(scene, cx + 90, y, "", tailles.texte, apparence.bois.texteDoux).setOrigin(0.5);
-    const bouton = creerPlanche(scene, { x: cx + 285, y, largeur: 230, hauteur: 82, texte: "", rappel: () => acheter(id) });
+    const bouton = creerPlanche(scene, { x: cx + 285, y, largeur: 230, hauteur: 82, texte: "", teinte: apparence.interface.boutons.vert, rappel: () => acheter(id) });
     panneau.add([nom, description, niveau, bouton.conteneur]);
     lignes.push({ id, niveau, bouton });
   });
@@ -48,7 +53,7 @@ export function creerBoutique(
     panneau.setVisible(false);
     quandChange(false);
   };
-  const boutonFermer = creerPlanche(scene, { x: cx, y: 646, largeur: 240, hauteur: 64, texte: t("boutons.fermer"), rappel: fermer });
+  const boutonFermer = creerPlanche(scene, { x: cx, y: 646, largeur: 240, hauteur: 64, texte: t("boutons.fermer"), teinte: apparence.interface.boutons.rose, rappel: fermer });
   panneau.add(boutonFermer.conteneur);
   // Tous les enfants fixés à l'écran : sinon leur zone de toucher suit la caméra et ne répond plus.
   panneau.setScrollFactor(0, 0, true);
