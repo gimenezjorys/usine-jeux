@@ -113,6 +113,27 @@
     "notes": [60, 0, 64, 67, 0, 69, 67, 64, 62, 0, 64, 0, 67, 64, 62, 0, 60, 0, 64, 67, 0, 72, 69, 67, 69, 0, 67, 64, 62, 0, 60, 0],
     "basses": [48, 0, 0, 0, 55, 0, 0, 0, 45, 0, 0, 0, 52, 0, 0, 0, 48, 0, 0, 0, 55, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0]
   },
+  "effets": {
+    "maxParticules": 80, "reserveImportants": 12, "gravite": 2200,
+    "coup": { "grains": [2, 3], "grainVitesse": [90, 220], "grainSaut": [260, 460], "grainVieMs": 420,
+      "stades": [0.33, 0.66, 0.9], "traits": [3, 5, 7], "longueur": [24, 36, 50], "largeurTrait": 3, "clair": "#fff4e0", "sombre": "#1a0f08" },
+    "casse": { "arretMs": 45, "flashMs": 60, "gonfle": 1.15, "gonfleMs": 110, "eclats": 8, "eclatVitesse": [140, 340],
+      "eclatSaut": [380, 640], "rotation": 900, "eclatVieMs": 650, "rebond": 0.35, "poussiere": 5, "poussiereMs": 520,
+      "ondeMs": 200, "ondeRayon": 70, "cameraMs": 60, "cameraForce": 0.0008, "vibration": 8 },
+    "minerai": { "arcMs": 360, "saut": 520, "ecart": 90, "rebond": 0.4, "scintilleMs": 160, "volMs": 430, "hauteurVol": 120,
+      "traineeMs": 28, "traineeVieMs": 180, "sac": 1.25, "grandParRarete": 0.15, "texte": 28 },
+    "rarete": { "couleurs": ["#e8e2d8", "#7fe07a", "#58b6ff", "#c784ff", "#ffcf4a"],
+      "minerais": { "galet": 0, "cuivre": 0, "ambre": 1, "quartz": 1, "argent": 1, "fossile": 2, "amethyste": 2,
+        "jade": 2, "obsidienne": 3, "rubis": 3, "geode": 3, "pepite": 4 } },
+    "pepite": { "ralentiMs": 350, "vitesse": 0.3, "rayonsMs": 1200, "rayonsTour": 180, "confettis": 26, "trembleMs": 150,
+      "trembleForce": 0.006, "vibration": 40, "taille": 64, "couleurs": ["#ffcf4a", "#ffe27a", "#fff4e0", "#ffb02e"] },
+    "combo": { "ecartMs": 800, "effaceMs": 1000, "chaud": 10, "palier": 5, "taille": 24, "grandit": 2, "tailleMax": 44,
+      "couleur": "#fff4e0", "couleurChaude": "#ff8c1a", "etoiles": 8, "dessus": 70 },
+    "vente": { "maxPieces": 12, "ecartMs": 55, "jaillitMs": 260, "volMs": 480, "rouleMs": 600 },
+    "achat": { "saut": 14, "sautMs": 120, "anneauMs": 450, "anneau": 1.8, "texte": 34 },
+    "dynamite": { "flashMs": 140, "flash": [255, 150, 40], "eclats": 20, "fumee": 10, "fumeeVitesse": 260, "fumeeMs": 700, "vibration": 40 },
+    "dalle": { "fissuresMs": 500, "traits": 9, "largeurTrait": 3 }
+  },
   "sons": {
     "creuser": { "frequence": 160, "fin": 90, "duree": 0.06, "forme": "square", "volume": 0.08 },
     "casser": { "frequence": 240, "fin": 70, "duree": 0.12, "forme": "square", "volume": 0.12 },

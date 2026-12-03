@@ -85,7 +85,7 @@ function creerRond(classe: string): Rond {
 }
 
 // Une vibration très courte, seulement après un premier toucher (sinon le navigateur proteste) et là où elle existe.
-function vibrer(ms: number): void {
+export function vibrer(ms: number): void {
   if (!R.vibration.actif || ms <= 0 || typeof navigator.vibrate !== "function") return;
   if (navigator.userActivation?.hasBeenActive !== true) return;
   try {

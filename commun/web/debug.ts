@@ -9,6 +9,7 @@ import reglages from "./reglages.json" with { type: "json" };
 export interface LiensDebug {
   lirePartie(): unknown; // l'état de la partie, tel que le jeu le tient
   reculerSauvegarde(secondes: number): void; // réécrit la sauvegarde comme si elle datait d'il y a `secondes`
+  actions?: Record<string, () => void>; // des boutons du jeu dans le panneau (data-action = le nom), ex. forcer une pépite
 }
 
 // Ce que les scripts lisent : window.__usine.
@@ -21,6 +22,7 @@ export interface Usine {
 
 export interface Debug {
   relier(liens: LiensDebug): void;
+  quandRelie(rappel: (liens: LiensDebug) => void): void; // le panneau y ajoute les boutons du jeu
   vitesse(facteur: number): void;
   absence(secondes: number): boolean; // vrai si la sauvegarde a été reculée : il reste à recharger la page
   usine: Usine;
@@ -28,6 +30,7 @@ export interface Debug {
 
 export function creerDebug(horloge: Horloge, portail: string): Debug {
   let liens: LiensDebug | undefined;
+  const ecouteurs: Array<(liens: LiensDebug) => void> = [];
   const usine: Usine = {
     portail,
     get relie() { return liens !== undefined; },
@@ -35,7 +38,14 @@ export function creerDebug(horloge: Horloge, portail: string): Debug {
     get partie() { return liens ? JSON.parse(JSON.stringify(liens.lirePartie())) as unknown : undefined; },
   };
   return {
-    relier: (nouveaux) => { liens = nouveaux; },
+    relier: (nouveaux) => {
+      liens = nouveaux;
+      for (const rappel of ecouteurs) rappel(nouveaux);
+    },
+    quandRelie: (rappel) => {
+      ecouteurs.push(rappel);
+      if (liens) rappel(liens);
+    },
     vitesse: (facteur) => { if (facteur > 0 && Number.isFinite(facteur)) horloge.vitesse = facteur; },
     absence: (secondes) => {
       if (!liens || !(secondes > 0)) return false;
@@ -87,6 +97,13 @@ export function monterPanneau(debug: Debug, doc: Document, recharger: () => void
     b.dataset.absenceHeures = String(heures);
     contenu.appendChild(b);
   }
+  debug.quandRelie((liens) => {
+    for (const [nom, agir] of Object.entries(liens.actions ?? {})) {
+      const b = bouton(doc, nom, agir);
+      b.dataset.action = nom;
+      contenu.appendChild(b);
+    }
+  });
   racine.append(ouvrir, contenu);
   doc.body.appendChild(racine);
   return racine;

@@ -1,11 +1,12 @@
 // Ce qui se dessine dans le monde : le puits en coupe (cases en images, mises à jour seulement quand une case
-// change), la surface et son marchand, Tatou et ses poses, et les effets (terre, minerais, « +n », lueur).
+// change), la surface et son marchand, Tatou et ses poses, et quelques effets (« +n », lueur) ; les effets de casse sont dans effets.ts.
 import Phaser from "phaser";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { coucheDe, etatCase } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
+import { cleFissure, stadeFissure } from "./effets.ts";
 import { CENTRE_BOULE, TAILLE_MINERAI, VARIANTES, cleCase, enImage } from "./textures.ts";
 
 export const T = apparence.case;
@@ -46,6 +47,7 @@ export class Puits {
   private toutRevoir = true;
   private eq: EquilibrageTatou;
   private partie: () => Partie;
+  private origines: Record<string, number> = {}; // le bord par où chaque case a été touchée (d'où partent ses fissures)
 
   constructor(scene: Phaser.Scene, eq: EquilibrageTatou, partie: () => Partie) {
     this.eq = eq;
@@ -72,8 +74,9 @@ export class Puits {
     return this.rangees.find((r) => r.y === y)?.cases[x];
   }
 
-  // Un coup de griffe : la case tremble et se tasse un instant.
-  secouer(scene: Phaser.Scene, x: number, y: number): void {
+  // Un coup de griffe : la case tremble et se tasse un instant ; origine : le bord touché (origineDuCoup d'effets.ts).
+  secouer(scene: Phaser.Scene, x: number, y: number, origine: number): void {
+    this.origines[`${x},${y}`] = origine;
     const c = this.caseEn(x, y);
     if (!c) return;
     const cx = centreX(this.eq, x);
@@ -83,26 +86,10 @@ export class Puits {
     scene.tweens.add({ targets: c.fond, scale: 0.93, duration: 50, yoyo: true, ease: "Quad.Out" });
   }
 
-  // La case cède : une copie de son image gonfle et s'efface, et quatre morceaux en sautent.
-  eclater(scene: Phaser.Scene, x: number, y: number): void {
+  // L'image d'une case visible (pour la faire éclater dans effets.ts), sinon undefined.
+  cleDe(x: number, y: number): string | undefined {
     const c = this.caseEn(x, y);
-    if (!c || !c.fond.visible) return;
-    const cx = centreX(this.eq, x);
-    const cy = centreY(y);
-    const copie = scene.add.image(cx, cy, c.fond.texture.key).setDepth(3);
-    scene.tweens.add({ targets: copie, scale: 1.25, alpha: 0, duration: 160, ease: "Quad.Out", onComplete: () => copie.destroy() });
-    for (let i = 0; i < 4; i++) {
-      const morceau = scene.add.image(cx, cy, c.fond.texture.key).setDepth(6).setScale(0.55).setCrop(i % 2 ? 40 : 0, i < 2 ? 0 : 40, 40, 40);
-      const dx = (i % 2 ? 1 : -1) * (30 + Math.random() * 40);
-      scene.tweens.addCounter({
-        from: 0, to: 1, duration: 420, ease: "Linear",
-        onUpdate: (tw) => {
-          const k = tw.getValue() ?? 0;
-          morceau.setPosition(cx + dx * k, cy - 70 * 4 * k * (1 - k) + 60 * k * k).setAngle(dx * 4 * k).setAlpha(1 - k * k);
-        },
-        onComplete: () => morceau.destroy(),
-      });
-    }
+    return c?.fond.visible ? c.fond.texture.key : undefined;
   }
 
   // À appeler quand la partie a changé (geste, chargement) : les cases visibles seront comparées.
@@ -136,11 +123,12 @@ export class Puits {
     const p = this.partie();
     const etat = etatCase(p, this.eq, x, y);
     const ratio = etat.solidite > 0 ? etat.degats / etat.solidite : 0;
-    const fissure = etat.type === "terre" && etat.degats > 0 ? (ratio >= 0.5 ? 2 : 1) : 0;
+    const fissure = etat.type === "terre" ? stadeFissure(ratio) : 0;
+    const origine = this.origines[`${x},${y}`] ?? bruit(p.graine, x, y) % 4;
     // Au-dessus de la fenêtre gardée par la sauvegarde, le cœur ne sait plus ce qui a été creusé (tout est vide).
     // Tatou n'y revient qu'en rappel : on y dessine de la terre tassée, avec un seul puits au-dessus de lui.
     const tassee = etat.type === "vide" && y < p.videJusque && x !== p.x && !coucheDe(this.eq, y).dalle;
-    const signature = `${y}|${etat.type}|${etat.couche}|${etat.minerai ?? ""}|${fissure}|${tassee}`;
+    const signature = `${y}|${etat.type}|${etat.couche}|${etat.minerai ?? ""}|${fissure}|${origine}|${tassee}`;
     if (signature === c.signature) return;
     c.signature = signature;
     const cy = centreY(y);
@@ -167,7 +155,7 @@ export class Puits {
         c.niche.setTexture(`niche-${couche}`).setVisible(true);
         c.minerai.setTexture(`minerai-${etat.minerai}`).setVisible(true);
       }
-      if (fissure > 0) c.fissure.setTexture(`fissure-${couche}-${fissure}`).setVisible(true);
+      if (fissure > 0) c.fissure.setTexture(cleFissure(origine, h % 2, fissure)).setVisible(true);
     }
   }
 }
@@ -314,25 +302,6 @@ export class Tatou {
   }
 }
 
-// Des grains de terre aux tons de la couche, qui sautent puis retombent (0,4 s).
-export function terre(scene: Phaser.Scene, x: number, y: number, couche: number, nombre: number): void {
-  const t = apparence.couches[Math.min(couche, apparence.couches.length - 1)]!;
-  const contour = couleur(apparence.contour);
-  for (let i = 0; i < nombre; i++) {
-    const grain = scene.add.circle(x, y, 4 + Math.random() * 4, couleur(i % 2 ? t.moyen : t.sombre)).setStrokeStyle(2, contour).setDepth(6);
-    const dx = (Math.random() - 0.5) * 110;
-    const saut = 30 + Math.random() * 40;
-    scene.tweens.addCounter({
-      from: 0, to: 1, duration: 400,
-      onUpdate: (tween) => {
-        const k = tween.getValue() ?? 0;
-        grain.setPosition(x + dx * k, y - saut * 4 * k * (1 - k) + 50 * k * k);
-      },
-      onComplete: () => grain.destroy(),
-    });
-  }
-}
-
 // Un texte doré qui monte et s'efface (« +n », nom d'un minerai). fixe : attaché à l'écran (pas au monde).
 export function texteFlottant(scene: Phaser.Scene, x: number, y: number, texte: string, taille: number, fixe = false): void {
   const b = apparence.bois;
@@ -340,23 +309,6 @@ export function texteFlottant(scene: Phaser.Scene, x: number, y: number, texte: 
     .setStroke(b.ombreOr, 6).setShadow(0, 3, b.ombreTexte, 0, true, true);
   if (fixe) objet.setScrollFactor(0);
   scene.tweens.add({ targets: objet, y: y - 70, alpha: 0, delay: 250, duration: 900, onComplete: () => objet.destroy() });
-}
-
-// Une image (minerai, pièce) part de l'écran en depart et saute en arc jusqu'à une icône (0,5 s), puis arrive().
-export function versLeSac(scene: Phaser.Scene, depart: { x: number; y: number }, arrivee: { x: number; y: number }, texture: string, arrive: () => void): void {
-  const image = scene.add.image(depart.x, depart.y, texture).setScrollFactor(0).setDepth(30);
-  scene.tweens.addCounter({
-    from: 0, to: 1, duration: 500, ease: "Sine.In",
-    onUpdate: (tween) => {
-      const k = tween.getValue() ?? 0;
-      image.setPosition(depart.x + (arrivee.x - depart.x) * k, depart.y + (arrivee.y - depart.y) * k - 140 * Math.sin(Math.PI * k));
-      image.setScale(1 - 0.4 * k);
-    },
-    onComplete: () => {
-      image.destroy();
-      arrive();
-    },
-  });
 }
 
 // Une couche vient d'ouvrir : elle s'éclaire depuis le bas, de son ton clair, en 1 s.

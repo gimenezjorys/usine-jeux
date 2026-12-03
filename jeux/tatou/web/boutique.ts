@@ -14,6 +14,7 @@ export interface Boutique {
   fermer(): void;
   ouverte(): boolean;
   rafraichir(): void;
+  carte(id: string): { objets: Phaser.GameObjects.Components.Transform[]; x: number; y: number } | undefined; // pour effetAchat
 }
 
 // Les améliorations de Tatou, puis les objets du cœur commun (le robot), dans l'ordre de l'équilibrage.
@@ -33,21 +34,22 @@ export function creerBoutique(
   dessinerPlanche(planche, cx - 430, 16, 860, 688, 24);
   const titre = texteBois(scene, cx, 62, t("boutons.boutique"), tailles.titre, apparence.bois.or).setOrigin(0.5);
   const panneau = scene.add.container(0, 0, [voile, planche, titre]).setScrollFactor(0).setDepth(20).setVisible(false);
-  const lignes: Array<{ id: string; niveau: Phaser.GameObjects.Text; bouton: Bouton }> = [];
+  const lignes: Array<{ id: string; niveau: Phaser.GameObjects.Text; bouton: Bouton; objets: Phaser.GameObjects.Components.Transform[]; y: number }> = [];
 
   identifiants(eq).forEach((id, i) => {
     const y = 148 + i * 98;
     // L'image de l'objet (planche ChatGPT), s'il y en a une ; sinon le texte prend toute la place.
     const image = enImage(`achat-${id}`);
     const gauche = image ? cx - 310 : cx - 390;
-    if (image) panneau.add(scene.add.image(cx - 360, y, `achat-${id}`));
+    const dessin = image ? scene.add.image(cx - 360, y, `achat-${id}`) : undefined;
+    if (dessin) panneau.add(dessin);
     const nom = texteBois(scene, gauche, y - 30, t(`ameliorations.${id}.nom`), 28);
     const description = texteBois(scene, gauche, y + 2, t(`ameliorations.${id}.description`), tailles.texte, apparence.bois.texteDoux)
       .setWordWrapWidth(image ? 360 : 420).setLineSpacing(-6);
     const niveau = texteBois(scene, cx + 90, y, "", tailles.texte, apparence.bois.texteDoux).setOrigin(0.5);
     const bouton = creerPlanche(scene, { x: cx + 285, y, largeur: 230, hauteur: 82, texte: "", teinte: apparence.interface.boutons.vert, rappel: () => acheter(id) });
     panneau.add([nom, description, niveau, bouton.conteneur]);
-    lignes.push({ id, niveau, bouton });
+    lignes.push({ id, niveau, bouton, objets: [nom, description, niveau, bouton.conteneur, ...(dessin ? [dessin] : [])], y });
   });
   const fermer = (): void => {
     panneau.setVisible(false);
@@ -80,6 +82,10 @@ export function creerBoutique(
     fermer,
     ouverte: () => panneau.visible,
     rafraichir,
+    carte: (id) => {
+      const ligne = lignes.find((l) => l.id === id);
+      return ligne ? { objets: ligne.objets, x: cx + 285, y: ligne.y } : undefined;
+    },
   };
 }
 

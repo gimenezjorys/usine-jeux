@@ -41,6 +41,7 @@ export class Ecran {
   private message: Phaser.GameObjects.Text;
   private sacAffiche = "";
   private coucheAffichee = -1;
+  private roule: { depuis: number; debut: number; duree: number } | undefined; // le compteur de pièces qui roule
 
   constructor(scene: Phaser.Scene, ctx: Contexte, eq: EquilibrageTatou, actions: Actions, clic: () => void) {
     this.scene = scene;
@@ -130,7 +131,7 @@ export class Ecran {
     const rempli = remplissageSac(p, eq);
     const max = capacite(p, eq);
     const plein = rempli >= max;
-    const argent = this.ctx.textes.nombre(Math.floor(pieces(p, eq)));
+    const argent = this.ctx.textes.nombre(Math.floor(this.piecesMontrees(pieces(p, eq), temps)));
     if (argent !== this.hud.pieces!.text) this.hud.pieces!.setFontSize(argent.length > 7 ? 24 : 32).setText(argent);
     if (`${rempli}/${max}` !== this.sacAffiche) this.dessinerSac(rempli, max, plein);
     this.iconeSac.setAngle(plein ? 8 * Math.sin(temps / 90) : 0);
@@ -210,10 +211,24 @@ export class Ecran {
     this.message.setAlpha(0);
   }
 
-  rebond(objet: Phaser.GameObjects.Image): void {
+  rebond(objet: Phaser.GameObjects.Image, gonfle = 1.32): void {
     this.scene.tweens.killTweensOf(objet);
     objet.setScale(1.1);
-    this.scene.tweens.add({ targets: objet, scale: 1.45, duration: 90, yoyo: true });
+    this.scene.tweens.add({ targets: objet, scale: 1.1 * gonfle, duration: 90, yoyo: true });
+  }
+
+  // Le compteur de pièces part de depuis et roule jusqu'au vrai total, de debut (heure de la scène) à debut + duree.
+  rouler(depuis: number, debut: number, duree: number): void {
+    this.roule = { depuis: this.roule ? Math.min(this.roule.depuis, depuis) : depuis, debut, duree };
+  }
+
+  private piecesMontrees(vrai: number, temps: number): number {
+    const r = this.roule;
+    if (!r) return vrai;
+    const k = (temps - r.debut) / r.duree;
+    if (k >= 1 || vrai < r.depuis) this.roule = undefined;
+    else return r.depuis + (vrai - r.depuis) * Math.max(0, k);
+    return vrai;
   }
 }
 
