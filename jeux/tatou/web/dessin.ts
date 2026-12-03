@@ -14,6 +14,13 @@ export function marge(eq: EquilibrageTatou): number {
   return (reglages.largeur - eq.creusage.largeurPuits * T) / 2;
 }
 export const centreX = (eq: EquilibrageTatou, x: number): number => marge(eq) + x * T + T / 2;
+
+// La colonne de la rangée du haut où se tient le marchand : Tatou y entre dans la boutique.
+export function colonneMarchand(eq: EquilibrageTatou): number {
+  const n = eq.creusage.largeurPuits;
+  if (!enImage("surface")) return n - 2;
+  return Math.min(n - 1, Math.max(0, Math.floor((apparence.images.marchandX - marge(eq)) / T)));
+}
 export const centreY = (y: number): number => y * T + T / 2;
 
 // Un petit nombre tiré de la graine pour la case (x, y) : le dessin varie sans rien garder.

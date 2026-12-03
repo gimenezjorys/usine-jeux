@@ -37,8 +37,8 @@ test("sauvegarder puis relire (par du texte) : tout revient, Tatou chez le march
   const r = chargerPartie(eq, JSON.parse(JSON.stringify(s)) as SauvegardeTatouBrute, 1000);
   assert.ok(r !== undefined);
   const q = r.partie;
-  assert.deepEqual([q.x, q.y, q.record, q.graine, q.serie, q.dernierJourCoffre], [p.x, p.y, p.record, 42, 3, 20000]);
-  assert.equal(q.lieu, "surface");
+  assert.deepEqual([q.retourX, q.retour, q.record, q.graine, q.serie, q.dernierJourCoffre], [p.x, p.y, p.record, 42, 3, 20000]);
+  assert.deepEqual([q.lieu, q.y], ["fond", -1]); // en haut, libre d'aller au marchand
   assert.equal(quantite(q.sac, "cuivre"), 2);
   assert.equal(r.gainHorsLigne, 0);
   assert.deepEqual(sauvegarderPartie(q, eq, 1000), s);
@@ -106,7 +106,7 @@ test("migration 1 → 2 : une partie de version 1 s'ouvre, sans recharge ni pub 
   assert.ok(r !== undefined);
   const q = r.partie;
   assert.deepEqual([quantite(q.etat.stock, "pieces"), q.ameliorations["griffes"], q.etat.niveaux["robot"], q.etat.zones.length], [321, 4, 3, 2]);
-  assert.deepEqual([q.x, q.y, q.record, q.graine, q.serie, q.charges], [2, 7, 9, 42, 3, 0]);
+  assert.deepEqual([q.retourX, q.retour, q.y, q.record, q.graine, q.serie, q.charges], [2, 7, -1, 9, 42, 3, 0]);
   assert.deepEqual([q.recharge, q.venteDouble, q.attentePubVente], [0, false, 0]);
   assert.equal(sauvegarderPartie(q, eq, 500).version, VERSION_TATOU);
 });

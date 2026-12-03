@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { prochaineZone, quantite, plancher } from "../../../../commun/coeur/index.ts";
 import {
   fondDuMonde,
-  creerPartie, avancerTemps, toucher, remonter, redescendre, vendreSac, sacPlein, devantDalle, briserDalle,
+  creerPartie, avancerTemps, toucher, remonter, redescendre, allerAuMarchand, vendreSac, sacPlein, devantDalle, briserDalle,
   ameliorerTatou, coutTatou, remplissageSac, peutDoublerVente, doublerProchaineVente, ouvrirCoffre,
   sauvegarderPartie, chargerPartie, defisDuJour, reclamerDefi, reclamerCoffreDore,
 } from "../index.ts";
@@ -63,6 +63,7 @@ export function jouerSur(
   const pas = 1 / 3;
   for (let t = pas; t <= secondes + 1e-9; t += pas) {
     avancerTemps(p, eq, pas);
+    if (p.lieu === "fond" && p.y < 0 && p.retour >= 0) allerAuMarchand(p); // en haut : il marche au marchand
     if (p.lieu === "surface") {
       if (pubs && remplissageSac(p, eq) > 0 && peutDoublerVente(p)) doublerProchaineVente(p, eq);
       vendreSac(p, eq, jour);
