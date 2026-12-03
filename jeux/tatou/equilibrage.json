@@ -22,7 +22,7 @@
   "zones": [
     { "id": "prairie", "cout": 0 },
     { "id": "argile", "cout": 150 },
-    { "id": "roche", "cout": 1200 },
+    { "id": "roche", "cout": 1250 },
     { "id": "cristal", "cout": 4500 },
     { "id": "magma", "cout": 40000 }
   ],
@@ -31,6 +31,7 @@
     "largeurPuits": 11,
     "rangeesGardees": 15,
     "trajetSecondes": 2,
+    "corde": { "baseSecondes": 0.09, "rangeeSecondes": 0.045 },
     "ponton": { "debut": 7, "largeur": 4 },
     "chanceMinerai": 0.4,
     "touchersMaxParCase": 20,
