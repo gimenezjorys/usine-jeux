@@ -6,6 +6,16 @@
   "intervalleSauvegarde": 10,
   "chargementFonduMs": 400,
   "police": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  "joystick": {
+    "zone": { "largeur": 0.4, "hauteur": 0.6667 },
+    "taille": { "partEcran": 0.15, "minPx": 46, "maxPx": 84, "partPouce": 0.44 },
+    "vecteur": { "zoneMorte": 0.12, "saturation": 0.8, "courbe": 1 },
+    "direction": { "entree": 0.3, "sortie": 0.18, "hysteresisDeg": 12 },
+    "suivre": true,
+    "repetition": { "premierDelaiMs": 260, "intervalleLentMs": 240, "intervalleRapideMs": 125 },
+    "manette": { "zoneMorte": 0.2 },
+    "vibration": { "actif": true, "appuiMs": 8, "directionMs": 5 }
+  },
   "debug": {
     "vitesses": [1, 10, 60],
     "absencesHeures": [2, 24],
