@@ -20,7 +20,7 @@ La suite après le test de fin de jeu (2 décembre). Le but : un Tatou **beau, a
 | 2 | **Jorys fait les 8 images** dans ChatGPT ([les textes](../../../jeux/tatou/promo/images-chatgpt.md)) | humain | — (dès maintenant) |
 | 2 | [G : les images ChatGPT dans le jeu](G-images.md) | Romain | T2, les images |
 | 2 | M5 : l'habillage | Romain | G |
-| 3 | [B1 ça pète](B1-ca-pete.md), [B2 cœur revenir](B2-coeur-revenir.md), [B3 les mots](B3-textes.md) | Romain, Paulin, Jorys B | — (vague 1, 3 décembre) |
+| 3 | [B1 animation de casse](B1-animation-casse.md), [B2 cœur revenir](B2-coeur-revenir.md), [B3 les mots](B3-textes.md) | Romain, Paulin, Jorys B | — (vague 1, 3 décembre) |
 | 3 | [B5 écran revenir](B5-ecran-revenir.md), [B4 pubs](B4-pubs.md), [B6 sons](B6-sons.md) | Romain, Paulin, Jorys B | vague 1 |
 | 3 | [T3 : le test à trois, préparé](T3-test-a-trois.md) | Jorys B | l'habillage |
 | 3 | **Vous trois jouez** (15 min chacun, puis 5 min le lendemain) | humains | T3, vague 2 |

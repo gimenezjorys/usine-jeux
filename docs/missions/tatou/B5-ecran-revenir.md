@@ -3,7 +3,7 @@
 Voie : Romain · Opus 5.5, moyen. Vague 2 : après B1 (tes effets), B2 (le cœur) et B3 (les mots). Si B2 ou B3 n'est pas encore dans main : `provisoire.ts` comme d'habitude, retiré dès qu'ils arrivent.
 
 ## But
-Le joueur **voit** pourquoi revenir : un album qui se remplit, trois défis du jour toujours sous les yeux, des coffres qui brillent dans la terre et qui pètent en pièces, une ligne de record à battre. Chaque récompense a son petit moment de fête, fait avec les effets de B1.
+Le joueur **voit** pourquoi revenir : un album qui se remplit, trois défis du jour toujours sous les yeux, des coffres qui brillent dans la terre et qui éclatent en pièces, une ligne de record à battre. Chaque récompense a son petit moment de fête, fait avec les effets de B1.
 
 ## À lire
 `docs/pieges.md` ; dans `jeux/tatou/fiche.md` : « Collection, défis, coffres et record » ; dans `jeux/tatou/coeur/index.ts` : les noms de B2 (`albumDe`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `coffreEnterre`, les champs ajoutés aux résultats) ; `jeux/tatou/web/effets.ts` (B1, seulement les noms exportés) ; `jeux/tatou/web/boutique.ts` (comment une fenêtre s'ouvre et se ferme, à imiter) ; les clés `album`, `defis`, `coffre`, `record` de `textes.fr.json`.
