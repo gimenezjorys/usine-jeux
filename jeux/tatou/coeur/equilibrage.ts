@@ -29,6 +29,7 @@ export interface CreusageTatou {
   largeurPuits: number;
   rangeesGardees: number; // rangées autour de Tatou gardées dans la sauvegarde
   trajetSecondes: number; // remonter ou redescendre
+  ponton: { debut: number; largeur: number }; // la passerelle sous le marchand, sur la rangée du haut (colonnes)
   chanceMinerai: number;
   touchersMaxParCase: number; // au-delà : « trop dur »
   pepite: { ressource: string; chance: number };

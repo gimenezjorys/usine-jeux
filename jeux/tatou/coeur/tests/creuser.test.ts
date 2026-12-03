@@ -145,3 +145,19 @@ test("en haut, Tatou marche librement et creuse vers le bas", () => {
   assert.deepEqual([p.x, p.y], [6, -1]);
   assert.equal(toucher(p, eq, "bas").type, "fissure");
 });
+
+test("la passerelle du marchand : Tatou y marche sans tomber, la traverse en montant, jamais en descendant", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  const { debut } = eq.creusage.ponton;
+  for (let y = 0; y < 5; y++) p.trous[`${debut}:${y}`] = 2;
+  p.x = debut + 1;
+  assert.equal(toucher(p, eq, "gauche").type, "deplace");
+  assert.deepEqual([p.x, p.y], [debut, -1]);
+  assert.equal(toucher(p, eq, "bas").type, "rien");
+  assert.equal(toucherCase(p, eq, debut, 3).resultat.type, "rien");
+  assert.equal(p.y, -1);
+  p.y = 4;
+  assert.equal(toucher(p, eq, "haut").type, "corde");
+  assert.equal(p.y, -1);
+});

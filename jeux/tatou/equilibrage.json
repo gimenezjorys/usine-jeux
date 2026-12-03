@@ -31,6 +31,7 @@
     "largeurPuits": 11,
     "rangeesGardees": 15,
     "trajetSecondes": 2,
+    "ponton": { "debut": 7, "largeur": 4 },
     "chanceMinerai": 0.4,
     "touchersMaxParCase": 20,
     "pepite": { "ressource": "pepite", "chance": 0.01 },
