@@ -77,13 +77,13 @@ Les fichiers sont dans `docs/tests/audit-2/missions/`. À coller : `Je suis <voi
 | [x] | Romain | [M6 : un jeu qui se teste vite](../tests/audit-2/missions/M6-web-se-teste-vite.md) | 10 minutes de jeu vérifiées en une minute (après M1). | Sonnet 5.5 · moyen |
 | [x] | Jorys B | [M7 : publier et ranger](../tests/audit-2/missions/M7-publier-et-ranger.md) | « Publie », lien fixe par jeu, branches nettoyées, pièges du Royaume. | Sonnet 5.5 · moyen |
 
-## Tatou : ça pète (à partir du 3 décembre)
+## Tatou : casse, collection, sons et pubs (à partir du 3 décembre)
 
 Validé par Jorys le 3 décembre. Trois comptes seulement : **Paulin**, **Romain** et **Jorys B** (compte Pro ; le compte Max, Jorys A, est en pause). Chacun colle comme d'habitude `Je suis <prénom>. Fais ma prochaine mission.` : la première case vide de sa voie, ci-dessous puis dans « Tatou : du test à la sortie ». Les trois missions d'une même vague se font en même temps ; si un nom attendu n'est pas encore dans main, `provisoire.ts`. Les déplacements de Tatou ne se touchent pas (réglés par Jorys, PR #44 à #49).
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Romain | [B1 : ça pète](tatou/B1-ca-pete.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
+| [ ] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
 | [ ] | Paulin | [B2 : le cœur de l'envie de revenir](tatou/B2-coeur-revenir.md) : album des minerais, 3 défis du jour, coffres enterrés, paliers de record, sauvegarde v3 | 1, tout de suite | Opus 5.5 · élevé |
 | [ ] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
 | [ ] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |

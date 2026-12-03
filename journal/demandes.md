@@ -15,7 +15,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- NOTE (3 déc.) : fournée « Tatou : ça pète » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
+- NOTE (3 déc.) : fournée « Tatou : casse, collection, sons et pubs » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
 
 - DEMANDE (de Romain, joystick) : ajoute le joystick à la partie « Commandes » de `jeux/tatou/fiche.md` (« pouce gauche sur le panneau de bois : tenir creuse en continu, vers le haut grimpe, tenu vers le haut remonte ») et, si tu veux, une bulle du tutoriel dans `textes.*.json`.
 - FAIT (3 déc.) : les 8 planches sont dans `jeux/tatou/promo/images/recues/`. Romain peut lancer la mission G.
