@@ -5,7 +5,7 @@ import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutDoublerVente, peutRedescendre, pieces, prixDalle, remplissageSac,
+  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutRedescendre, pieces, prixDalle, remplissageSac,
 } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
@@ -24,7 +24,7 @@ const COL = L - 130;
 const RANG = [H - 66, H - 172, H - 278, H - 384];
 export const PLACE_COFFRE = { x: L - 100 - 3 * 182, y: H - 150 };
 
-export type NomBouton = "remonter" | "dynamite" | "dalle" | "pubDynamites" | "vendre" | "pubVente" | "boutique" | "redescendre" | "coffre" | "langue";
+export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "langue";
 export type Actions = Record<NomBouton, () => void>;
 
 export class Ecran {
@@ -73,20 +73,17 @@ export class Ecran {
       this.boutons[nom] = creerPlanche(scene, { x, y, largeur: l, hauteur: h, texte, teinte, icone, taille: 26, rappel: () => { clic(); actions[nom](); } });
       fixe(this.boutons[nom].conteneur);
     };
-    const pubs = eq.creusage.pubs;
-    const [a, b, c, d] = RANG as [number, number, number, number];
+    const [a, b, c] = RANG as [number, number, number, number]; // les boutons de pub : pubs.ts
     // Au fond.
     bouton("dynamite", COL, a, "", C.orange, 220, 96);
     bouton("remonter", COL, b, t("boutons.remonter"), C.bleu);
     bouton("dalle", COL, c, "", C.or);
-    bouton("pubDynamites", COL, d, t("pubs.dynamites", { n: pubs.dynamitesOffertes }), C.rose, 220, 80, "icone-pub");
     // À la surface : une rangée en bas, de droite à gauche (le ciel et le marchand restent dégagés).
     const bas = H - 58;
     const ligne = (i: number): number => L - 100 - i * 182;
     bouton("redescendre", ligne(0), bas, t("boutons.redescendre"), C.vert, 170, 82);
     bouton("boutique", ligne(1), bas, t("boutons.boutique"), C.violet, 170, 82);
     bouton("vendre", ligne(2), bas, t("boutons.vendre"), C.or, 170, 82);
-    bouton("pubVente", ligne(3), bas, t("pubs.venteDouble", { n: pubs.multiplicateurVente }), C.rose, 170, 82, "icone-pub");
     bouton("coffre", PLACE_COFFRE.x, PLACE_COFFRE.y, t("boutons.ouvrirCoffre"), C.or, 170, 82);
     bouton("langue", L - 250, Y, t("boutons.langueCourt"), C.sombre, 84, 52);
     this.creerBoutonsRonds();
@@ -147,7 +144,6 @@ export class Ecran {
     }
     this.hud.filon!.setVisible(filon !== undefined);
 
-    const pubs = this.ctx.portail.pubsDisponibles();
     const b = this.boutons;
     const fond = p.lieu === "fond" && !occupe;
     const surface = p.lieu === "surface" && !occupe;
@@ -159,10 +155,8 @@ export class Ecran {
     b.dalle.conteneur.setVisible(fond && dalle !== undefined).setScale(dalle !== undefined ? 1 + 0.04 * Math.sin(temps / 150) : 1);
     const texteDalle = `${t("boutons.briserDalle")}\n${t("affichage.prix", { n: Math.floor(dalle ?? 0) })}`;
     if (b.dalle.etiquette.text !== texteDalle) b.dalle.etiquette.setText(texteDalle);
-    b.pubDynamites.conteneur.setVisible(fond && pubs && p.charges === 0);
     b.vendre.conteneur.setVisible(surface).setScale(surface && rempli > 0 ? 1 + 0.05 * Math.sin(temps / 130) : 1);
     b.vendre.activer(rempli > 0);
-    b.pubVente.conteneur.setVisible(surface && pubs && rempli > 0 && peutDoublerVente(p));
     b.boutique.conteneur.setVisible(surface);
     b.redescendre.conteneur.setVisible(surface && peutRedescendre(p));
     b.coffre.conteneur.setVisible(surface && coffreDisponible(p, aujourdhui()));
