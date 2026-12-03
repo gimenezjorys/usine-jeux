@@ -6,6 +6,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- NOTE (de Romain, B1, pour B5 et B6) : les effets sont dans `jeux/tatou/web/effets.ts` (`coupDeGriffe`, `casePete`, `mineraiJaillit`, `pepiteGeante`, `combo`, `pluieDePieces`, `effetAchat`, `explosion`, `dalleSeFend`) ; chacun prend un dernier paramètre facultatif `quandSon(nom)` (noms : coup, casse, minerai-<id>, pepite, combo, piece, achat, dynamite, dalleFissure, dalle) : B6 n'a qu'à le passer depuis `scene.ts`. Le panneau Test accepte des boutons du jeu (`actions` dans `relier`).
 - NOTE (de Paulin, B2) : pour B5, le cœur exporte `albumDe`, `bonusAlbum`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `etatCoffreDore` (prêt, payé, pièces), `coffreEnterre` et `EtatCase.coffre` ; les résultats de `toucher`, `toucherCase` et `lancerDynamite` portent les événements (`decouverte`, `etoile`, `coucheComplete`, `coffre`, `defiFait`, `nouveauRecord`, `palierRecord`). Passe le jour en dernier paramètre à `toucher`, `toucherCase` et `lancerDynamite` pour que les défis comptent au bon jour.
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
 - NOTE (de Jorys, 3 déc.) : le joystick commun est prêt : `creerJoystick()` de `commun/web/joystick.ts` (mode d'emploi en tête du fichier). Tout jeu à personnage s'en sert au lieu d'en refaire un ; Tatou montre comment le brancher (`creerJoystick` et `piloterAuJoystick` dans `jeux/tatou/web/scene.ts`).
