@@ -83,7 +83,7 @@ Validé par Jorys le 3 décembre. Trois comptes seulement : **Paulin**, **Romain
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
+| [x] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
 | [x] | Paulin | [B2 : le cœur de l'envie de revenir](tatou/B2-coeur-revenir.md) : album des minerais, 3 défis du jour, coffres enterrés, paliers de record, sauvegarde v3 | 1, tout de suite | Opus 5.5 · élevé |
 | [x] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
 | [ ] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |
