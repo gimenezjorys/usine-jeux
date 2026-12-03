@@ -4,7 +4,11 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
+- DEMANDE (vérification globale, 3 déc.) : `chargerPartie` plante (TypeError « couches.includes is not a function », `jeux/tatou/coeur/partie.ts` vers la ligne 233) sur une sauvegarde version 1 dont `couches` est un nombre (forme de l'ancien `provisoire.ts`). Le web s'en sort en repartant d'une partie neuve, mais le cœur devrait ignorer un champ de mauvaise forme au lieu de planter. Reproduire : `node docs/tests/audit-2/partie.ts`, lignes « PLANTE ». À glisser dans T5.
+
 ## Pour Romain (le web)
+
+- DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.
 
 - FAIT (Romain, B5) : l'album, les défis, les coffres enterrés et la ligne de record sont à l'écran (`jeux/tatou/web/revenir.ts`, branché par des lignes d'appel dans `scene.ts`). La scène passe maintenant le jour à `toucher` et `lancerDynamite`. Le coffre du jour garde son ancien chemin et `this.pubs.coffre()`. Nouvelles clés du portail (pas dans la sauvegarde) : `usine.tatou.albumVu` (point rouge) et `usine.tatou.tutoriel.vues` (bulles uniques 5 et 6).
 - NOTE (de Paulin, B4) : toutes les pubs de Tatou passent par `jeux/tatou/web/pubs.ts` (classe `Pubs`, branchée dans `scene.ts` par des lignes d'appel : `retour`, `coffre`, `pubCouche`, `arriveeSurface`, `afficher`, `surUnBouton`) ; les boutons `pubVente` et `pubDynamites` ont quitté `ecran.ts`. Rien à brancher de plus ; si B5 fait une vraie fenêtre du coffre, appelle `pubs.coffre()` après `ouvrirCoffre` comme aujourd'hui. Nouveaux noms du cœur : `noterRetour`, `peutDoublerRobot`, `doublerRobot`, `peutDoublerCoffre`, `doublerCoffre`, `peutOffrirDynamites`, `prixCharge`, `peutAcheterCharge`, `acheterCharge`, `assezPourCharge`, `momentPubPause`, `notePubVue` ; `offrirDynamites` ne donne plus rien hors du marchand.
@@ -17,6 +21,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 
 ## Pour Jorys B (idées, sortie)
+
+- NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 19 ÉCHEC, **les mêmes avant et après la vague 2** (pas une régression) : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
 - DEMANDE (de Jorys B, 3 déc.) : jeu n°2 « Zou et le jardin fou » préparé (`jeux/zou/fiche.md`, missions J1 à J10). 1) Lis la fiche et dis « validée » (ou ce qu'il faut changer) dans le projet Claude : rien ne démarre avant. 2) Quand tu as du quota ChatGPT, fais les 9 planches de `jeux/zou/promo/images-chatgpt.md` dans une conversation neuve, et envoie-les dans le projet.
 
