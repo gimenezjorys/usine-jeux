@@ -7,12 +7,15 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Romain (le web)
 
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
+- NOTE (de Jorys, 3 déc.) : le joystick commun est prêt : `creerJoystick()` de `commun/web/joystick.ts` (mode d'emploi en tête du fichier). Tout jeu à personnage s'en sert au lieu d'en refaire un ; Tatou montre comment le brancher (`creerJoystick` et `piloterAuJoystick` dans `jeux/tatou/web/scene.ts`).
 
 ## Pour Jorys A (Roblox)
 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 
 ## Pour Jorys B (idées, sortie)
+
+- DEMANDE (de Romain, joystick) : ajoute le joystick à la partie « Commandes » de `jeux/tatou/fiche.md` (« pouce gauche sur le panneau de bois : tenir creuse en continu, vers le haut grimpe, tenu vers le haut remonte ») et, si tu veux, une bulle du tutoriel dans `textes.*.json`.
 
 - DEMANDE (de Jorys B, 3 déc.) : fais les 8 images de Tatou en style Roblox : suis `jeux/tatou/promo/images-chatgpt.md` (planche 1 sans image jointe), puis envoie les 8 fichiers dans le projet Claude.
 - NOTE (3 déc., Jorys) : le lien fixe GitHub Pages ne sera **pas** activé. Pour tester un jeu, demande dans le projet Claude « donne-moi une version jouable de Tatou » : Claude fournit un artefact Claude (seulement sur demande). Lance encore « Nettoyer les branches » une fois (onglet **Actions**, **Run workflow**).
