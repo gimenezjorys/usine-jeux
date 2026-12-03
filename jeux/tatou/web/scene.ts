@@ -228,7 +228,7 @@ export class SceneTatou extends Phaser.Scene {
     this.tweens.killTweensOf(this.tatou.conteneur);
     this.tatou.conteneur.setPosition(pos.x, pos.y);
     this.corde.clear();
-    if (rappel) this.corde.lineStyle(5, 0xd9c08c).lineBetween(pos.x, centreY(-1) - 150, pos.x, pos.y - 30);
+    if (rappel) this.corde.lineStyle(5, 0xd9c08c).lineBetween(pos.x, centreY(-1) - M.cordeHaut, pos.x, pos.y - 30); // la corde descend du ciel
   }
 
   // ---- Commandes : on tient une direction (joystick, flèches, doigt ou souris tenus sur le monde) ----
