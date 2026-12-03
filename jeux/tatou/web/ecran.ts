@@ -30,6 +30,7 @@ export type Actions = Record<NomBouton, () => void>;
 export class Ecran {
   readonly iconePieces: Phaser.GameObjects.Image;
   readonly iconeSac: Phaser.GameObjects.Image;
+  piecesAffichees: number | undefined; // le compteur qui roule après une vente (effets.ts) ; sinon les vraies pièces
   private scene: Phaser.Scene;
   private ctx: Contexte;
   private eq: EquilibrageTatou;
@@ -130,7 +131,7 @@ export class Ecran {
     const rempli = remplissageSac(p, eq);
     const max = capacite(p, eq);
     const plein = rempli >= max;
-    const argent = this.ctx.textes.nombre(Math.floor(pieces(p, eq)));
+    const argent = this.ctx.textes.nombre(Math.floor(this.piecesAffichees ?? pieces(p, eq)));
     if (argent !== this.hud.pieces!.text) this.hud.pieces!.setFontSize(argent.length > 7 ? 24 : 32).setText(argent);
     if (`${rempli}/${max}` !== this.sacAffiche) this.dessinerSac(rempli, max, plein);
     this.iconeSac.setAngle(plein ? 8 * Math.sin(temps / 90) : 0);
