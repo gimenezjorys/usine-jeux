@@ -1,4 +1,5 @@
-// Tatou joué au doigt en 844 x 390 (écran tactile simulé), sur le vrai cœur : la vérification « Fini quand »
+// Tatou joué au doigt en 844 x 390 (écran tactile simulé), sur le vrai cœur : Tatou se pilote au joystick (un pouce posé
+// et tenu à gauche, vrais événements tactiles envoyés par le protocole Chrome), les boutons se touchent à droite : la vérification « Fini quand »
 // d'une mission web de Tatou, en une commande, sans rien installer :
 //   node docs/tests/tatou-au-doigt.ts [dossier des captures]
 // Le script lance Vite lui-même (portail local, ?debug=1), lit l'état par window.__usine, et dit OK ou FAUX ligne
@@ -26,7 +27,8 @@ const ancienne = readFileSync(join(depot, "docs/tests/audit-2/ancienne-sauvegard
 // Les places du jeu (1280 x 720) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
 const echelle = 390 / 720;
 const decalage = (844 - 1280 * echelle) / 2;
-const BOUTONS = { remonter: [1180, 150], dynamite: [1180, 262], dalle: [1180, 374], vendre: [1180, 150], pubVente: [1180, 262], boutique: [1180, 374], redescendre: [1180, 486], fermer: [640, 646], griffes: [925, 148] };
+// Au fond : une colonne à droite ; chez le marchand : une rangée en bas (voir ecran.ts, pubs.ts, boutique.ts).
+const BOUTONS = { dynamite: [1150, 654], remonter: [1150, 548], dalle: [1150, 442], redescendre: [1180, 662], boutique: [998, 662], vendre: [816, 662], pubVente: [634, 662], fermer: [640, 646], griffes: [925, 148] };
 const lignes: string[] = [];
 let fautes = 0;
 const ok = (nom: string, vrai: boolean, detail = ""): void => {
@@ -64,19 +66,35 @@ async function toucher(page: Page, gx: number, gy: number, attente = 260): Promi
   await page.waitForTimeout(attente);
 }
 const bouton = (page: Page, nom: keyof typeof BOUTONS, attente?: number): Promise<void> => toucher(page, BOUTONS[nom][0]!, BOUTONS[nom][1]!, attente);
-// Tatou est à 36 % de la hauteur de l'écran ; un toucher plus bas creuse sous lui.
-async function creuserBas(page: Page): Promise<void> {
-  const e = await partie(page);
-  await toucher(page, 200 + e.x * 80 + 40, 360);
+// Le joystick : un pouce posé à gauche (sous la barre du haut, loin des boutons) et glissé dans la direction voulue,
+// tenu jusqu'à ce que `jusque` (une condition lue dans la page) soit vraie ou que `maxMs` passe, puis levé.
+const POUCE = { x: 150, y: 250 };
+const DECALAGE_POUCE = { haut: [0, -60], bas: [0, 60], gauche: [-60, 0], droite: [60, 0] } as const;
+const sessions = new WeakMap<object, any>();
+async function tenir(page: Page, direction: keyof typeof DECALAGE_POUCE, jusque: string, maxMs = 8000): Promise<boolean> {
+  let cdp = sessions.get(page);
+  if (!cdp) {
+    cdp = await page.context().newCDPSession(page);
+    sessions.set(page, cdp);
+  }
+  const point = (x: number, y: number): object => ({ x, y, id: 1 });
+  const [dx, dy] = DECALAGE_POUCE[direction];
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point(POUCE.x, POUCE.y)] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point(POUCE.x + dx, POUCE.y + dy)] });
+  const atteint = await page.waitForFunction(jusque, null, { timeout: maxMs }).then(() => true, () => false);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(250);
+  return atteint;
 }
 const attendre = (page: Page, test: string): Promise<void> => page.waitForFunction(test, null, { timeout: 8000 }).catch(() => undefined);
+
 
 try {
   // 1. Partie neuve : creuser vers le bas, sur les côtés.
   {
     const { page, erreurs, fermer } = await ouvrir();
-    for (let i = 0; i < 8; i++) await creuserBas(page);
-    await toucher(page, 200 + 2 * 80, 259);
+    await tenir(page, "bas", "window.__usine.partie.y > 3");
+    await tenir(page, "gauche", "window.__usine.partie.x < 3", 2500);
     const e = await partie(page);
     ok("partie neuve : Tatou creuse et descend", e.y > 1, `profondeur ${e.y + 1} m`);
     await page.screenshot({ path: join(captures, "1-creuser.png") });
@@ -88,8 +106,7 @@ try {
     const { page, erreurs, fermer } = await ouvrir(ancienne);
     const e = await partie(page);
     ok("ancienne sauvegarde : partie neuve", e.y === -1 && e.record === -1, `y ${e.y}`);
-    await creuserBas(page);
-    await creuserBas(page);
+    await tenir(page, "bas", "window.__usine.partie.y >= 1");
     ok("ancienne sauvegarde : on creuse", (await partie(page)).y >= 0);
     ok("ancienne sauvegarde : zéro erreur", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
@@ -104,6 +121,11 @@ try {
     };
     const { page, erreurs, fermer } = await ouvrir(JSON.stringify({ version: 2, donnees }));
     let e = await partie(page);
+    ok("reprise en haut du puits, libre d'aller au marchand", e.lieu === "fond" && e.y === -1, `${e.lieu}, y ${e.y}`);
+    // Pousser vers l'échoppe (au joystick) : Tatou y entre tout seul.
+    const versLaDroite = "window.__usine.partie.lieu === 'surface'";
+    if (!(await tenir(page, "droite", versLaDroite, 5000))) await tenir(page, "gauche", versLaDroite, 9000);
+    e = await partie(page);
     ok("reprise chez le marchand", e.lieu === "surface", e.lieu);
     await page.screenshot({ path: join(captures, "2-surface.png") });
     await bouton(page, "pubVente", 200);
@@ -123,13 +145,12 @@ try {
     await attendre(page, "window.__usine.partie.lieu === 'fond'");
     e = await partie(page);
     ok("boutique fermée d'un toucher, puis redescendre", e.lieu === "fond" && e.y === 27, `${e.lieu}, profondeur ${e.y + 1} m`);
-    for (let i = 0; i < 14 && (await partie(page)).y < 29; i++) await creuserBas(page);
-    await creuserBas(page);
+    await tenir(page, "bas", "window.__usine.partie.y >= 29", 12000);
     await page.screenshot({ path: join(captures, "4-dalle.png") });
     await bouton(page, "dalle", 1600);
     e = await partie(page);
     ok("dalle de l'Argile brisée", e.etat.zones.includes("argile"), e.etat.zones.join(", "));
-    for (let i = 0; i < 3; i++) await creuserBas(page);
+    await tenir(page, "bas", "window.__usine.partie.y >= 32", 6000);
     const charges = (await partie(page)).charges;
     await bouton(page, "dynamite", 800);
     ok("dynamite : une charge utilisée", (await partie(page)).charges === charges - 1);

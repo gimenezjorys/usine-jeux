@@ -34,7 +34,7 @@ export interface LiensRevenir {
   fx: Effets;
   tutoriel: Tutoriel;
   ecranDe: (x: number, y: number) => Point; // un point du monde sur l'écran
-  son: (nom: "clic" | "vente" | "minerai") => void;
+  son: (nom: "clic" | "vente" | "minerai" | "defi" | "coffre" | "record") => void;
   enregistrer: () => void;
   quandChange: (ouverte: boolean) => void; // une fenêtre s'ouvre ou se ferme
 }
@@ -262,6 +262,7 @@ export class Revenir {
     if (ev.nouveauRecord && !this.recordDit) {
       this.recordDit = true;
       this.banniere(t("record.nouveau"), B.or);
+      this.l.son("record");
     }
     if (ev.palierRecord) this.banniere(t("record.palier", { m: ev.palierRecord.metres, n: ev.palierRecord.pieces }), B.or, ev.palierRecord.pieces);
   }
@@ -353,7 +354,7 @@ export class Revenir {
       });
       fx.texte(ou.x, ou.y - 50, t("coffre.venteDouble"), B.or, 26);
     }
-    this.l.son("vente");
+    this.l.son("coffre");
   }
 
   // ---- Les fenêtres ----
@@ -493,7 +494,7 @@ export class Revenir {
     const gain = reclamerDefi(this.l.partie(), this.eq, aujourdhui(), id);
     if (gain <= 0) return;
     pluieDePieces(this.l.fx, ou, avant, avant + gain);
-    this.l.son("vente");
+    this.l.son("defi");
     this.l.enregistrer();
     this.remplir();
   }
@@ -518,7 +519,7 @@ export class Revenir {
         this.scene.tweens.add({ targets: coffre, alpha: 0, delay: K.ms, duration: 300, onComplete: () => coffre.destroy() });
       },
     });
-    this.l.son("vente");
+    this.l.son("coffre");
     this.l.enregistrer();
     this.remplir();
   }
