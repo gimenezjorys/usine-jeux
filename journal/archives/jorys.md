@@ -4,6 +4,7 @@ Les lignes sorties de `journal/jorys.md` (il en garde 10), la plus récente en h
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-02 | A1 audit (Jorys B) | Rapport `docs/tests/audit-2026-12-02.md` : 21 problèmes avec preuves (2 bloquants : web sur `provisoire.ts`, bulle sur « Close »), équilibrage resimulé, direction visuelle, 5 missions prêtes ; 3 corrections de doc. | Jorys : protéger `main` (6 clics dans le rapport), choisir l'équilibrage et les missions M1 à M5. |
 | 2026-12-02 | Demandes (Jorys B) | `npm run verifier` compile aussi Roblox (`npm run roblox`), étape en double retirée du contrôle GitHub ; IDÉE d'équilibrage de Paulin tranchée : Cristal 4 500, Magma 18 000 (mesuré avec le vrai cœur), fiche à jour. | Paulin : appliquer les deux prix (DEMANDE). Tatou sortie : attend que le web passe au vrai cœur (DEMANDE de Paulin à Romain). |
 | 2026-12-02 | Reste U3 (Jorys A) | PR #3 (U1) fusionnée à la demande de Jorys ; le cœur compile en roblox-ts, l'étape Roblox du contrôle GitHub devient bloquante. | rien |
 | 2026-12-02 | Tatou sortie (Jorys B) | Zip testé 2 min en 844 x 390 tactile sans erreur ; `promo/crazygames.md` et `promo/itchio.md` champ par champ ; 3 couvertures CrazyGames, couverture itch.io, 4 vraies captures, vidéo de 20 s. | La partie humaine : comptes du parent, « Submit » sur CrazyGames, page itch.io rendue publique ; puis la section « En ligne » et la case. |
