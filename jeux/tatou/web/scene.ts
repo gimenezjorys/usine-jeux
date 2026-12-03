@@ -9,11 +9,10 @@ import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
-import { jouerSon } from "../../../commun/web/son.ts";
-import type { RecetteSon } from "../../../commun/web/son.ts";
+import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  ameliorerTatou, avancerTemps, briserDalle, chargerPartie, couchesOuvertes, coutTatou, creerPartie, niveauDe,
+  ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie, niveauDe,
   allerAuMarchand, etatCase, lancerDynamite, noterRetour, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, vendreSac,
 } from "../coeur/index.ts";
@@ -26,6 +25,8 @@ import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, ec
 import { Effets, brisureDalle, casePete, coupDeGriffe, effetAchat, explosionDynamite, grains, mineraiJaillit, pepiteGeante, pluieDePieces } from "./effets.ts";
 import { Ecran, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
 import { Pubs } from "./pubs.ts";
 import { Revenir } from "./revenir.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
@@ -38,7 +39,6 @@ const VERSION_ENVELOPPE = 2; // 1 : la forme de l'ancien provisoire.ts, qui repa
 const maintenant = (): number => Date.now() / 1000;
 const graine = (): number => Math.floor(Math.random() * 2147483647);
 
-type NomSon = keyof typeof apparence.sons;
 type Position = { x: number; y: number };
 
 const M = apparence.mouvement;
@@ -51,6 +51,7 @@ export class SceneTatou extends Phaser.Scene {
   private p!: Partie;
   private sauvegarde!: Sauvegarde<SauvegardeTatouBrute>;
   private puits!: Puits;
+  private sons!: Sons; // les bruitages (sons.ts)
   private fx!: Effets; // les effets (effets.ts) : éclats, minerais, combos, arrêt sur image
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Tatou;
@@ -106,6 +107,8 @@ export class SceneTatou extends Phaser.Scene {
     this.tatou.conteneur.setPosition(depart.x, depart.y);
     this.cameras.main.scrollY = this.scrollVoulu();
 
+    this.sons = creerSons(this.game, () => this.time.now);
+    reveillerAuToucher(this.game);
     this.creerCommandes();
     this.ecran = new Ecran(this, this.ctx, eq, {
       remonter: () => this.remonter(), dynamite: () => this.dynamite(), dalle: () => this.briserDalle(),
@@ -135,7 +138,7 @@ export class SceneTatou extends Phaser.Scene {
         this.majPartie();
       },
     });
-    lancerMusique(this);
+    lancerMusique(this, () => (this.p.lieu === "fond" ? this.coucheEn(this.p.y) : 0));
 
     this.ctx.debug?.relier({
       lirePartie: () => this.p,
@@ -342,17 +345,16 @@ export class SceneTatou extends Phaser.Scene {
       this.tatou.aller(centreX(eq, p.x), centreY(p.y), duree, false);
       this.cordeFinA = temps + duree;
       this.libreA = temps + duree;
+      this.sons.corde();
     } else if (r.type === "fissure" || r.type === "casse") {
       this.elan.pas = 0;
       this.tatou.creuser(dy > 0);
       this.tatou.coup(dx, dy, M.elan);
       this.libreA = temps + M.coupMs;
       if (r.type === "fissure") {
-        this.son("creuser");
-        coupDeGriffe(this.fx, r.x, r.y, dx, dy);
+        coupDeGriffe(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
       } else {
-        this.son("casser");
-        casePete(this.fx, r.x, r.y, dx, dy);
+        casePete(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
         this.ramasser(r.butin, r.x, r.y, 0);
         if (r.sacPlein) this.sacPlein();
         this.tutoriel.etapeFaite(BULLES.creuser);
@@ -423,10 +425,9 @@ export class SceneTatou extends Phaser.Scene {
   private ramasser(butin: string | undefined, x: number, y: number, retard: number): void {
     if (!butin) return;
     const pepite = butin === eq.creusage.pepite.ressource;
-    mineraiJaillit(this.fx, butin, x, y, retard);
-    this.son(pepite ? "pepite" : "minerai");
+    mineraiJaillit(this.fx, butin, x, y, retard, pepite ? undefined : this.quandSon(y));
     if (pepite) {
-      pepiteGeante(this.fx, x, y);
+      pepiteGeante(this.fx, x, y, this.quandSon(y));
       this.ctx.portail.momentFort();
     }
   }
@@ -466,7 +467,7 @@ export class SceneTatou extends Phaser.Scene {
     const avant = pieces(this.p, eq);
     const gain = vendreSac(this.p, eq, aujourdhui());
     if (gain <= 0) return;
-    this.son("vente");
+    this.sons.vente();
     const echoppe = { x: apparence.images.marchandX, y: -120 };
     texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
     this.pleuvoirPieces(this.ecranDe(echoppe.x, echoppe.y), avant);
@@ -476,7 +477,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // Des pièces volent d'une place de l'écran jusqu'au compteur, qui roule depuis `avant`.
   private pleuvoirPieces(depart: Position, avant: number): void {
-    pluieDePieces(this.fx, depart, avant, pieces(this.p, eq));
+    pluieDePieces(this.fx, depart, avant, pieces(this.p, eq), this.quandSon(0));
   }
 
   private ameliorer(id: string): void {
@@ -485,8 +486,7 @@ export class SceneTatou extends Phaser.Scene {
       this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil((coutTatou(this.p, eq, id) ?? 0) - pieces(this.p, eq)) }));
       return;
     }
-    this.son("minerai");
-    effetAchat(this.fx, this.boutique.carte(id), niveauDe(this.p, eq, id));
+    effetAchat(this.fx, this.boutique.carte(id), niveauDe(this.p, eq, id), this.quandSon(0));
     this.tutoriel.etapeFaite(BULLES.ameliorer);
     this.boutique.rafraichir();
     this.enregistrer();
@@ -497,7 +497,7 @@ export class SceneTatou extends Phaser.Scene {
     const montant = ouvrirCoffre(this.p, eq, aujourdhui());
     if (montant <= 0) return;
     const { t } = this.ctx.textes;
-    this.son("vente");
+    this.sons.coffre();
     this.pleuvoirPieces(PLACE_COFFRE, avant);
     this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.serie })}`);
     this.enregistrer();
@@ -517,11 +517,10 @@ export class SceneTatou extends Phaser.Scene {
       else this.dire(t("messages.tropDur"));
       return;
     }
-    this.son("boum");
     this.tatou.montrer("dynamite", 450);
     this.cameras.main.flash(80, 255, 255, 255);
     this.cameras.main.shake(250, 0.006);
-    explosionDynamite(this.fx, r.cassees);
+    explosionDynamite(this.fx, r.cassees, this.quandSon(avant.y));
     for (const c of r.cassees) this.terreDe(c.x, c.y, 6);
     r.butins.forEach((butin, i) => this.ramasser(butin, avant.x, avant.y + 1, i * 90));
     if (r.sacPlein) this.sacPlein();
@@ -543,14 +542,14 @@ export class SceneTatou extends Phaser.Scene {
     this.occupe = true;
     this.pubs.pubCouche(); // pub de pause, dès le début de l'animation : le joueur regarde, ses gestes sont bloqués
     const nouvelle = couchesOuvertes(this.p, eq) - 1;
-    this.son("dalle");
+    this.sons.dalle(); // le craquement qui monte ; l'effondrement part avec l'éclat (quandSon)
     this.puits.rafraichir();
     brisureDalle(this.fx, rangee, () => { // les fissures courent sur la dalle, puis elle éclate
       this.cameras.main.shake(600, 0.01);
       this.cameras.main.flash(500, 159, 232, 255);
       for (let x = 0; x < eq.creusage.largeurPuits; x++) this.terreDe(x, rangee, 5);
       eclairerCouche(this, eq, rangee, nouvelle);
-    });
+    }, this.quandSon(rangee));
     this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.ecran.nomCouche(nouvelle) }));
     this.ctx.portail.momentFort();
     this.time.delayedCall(1200, () => {
@@ -587,8 +586,22 @@ export class SceneTatou extends Phaser.Scene {
     if (!this.boutique?.ouverte()) this.ecran.dire(texte);
   }
 
-  private son(nom: NomSon): void {
-    jouerSon(this.game, apparence.sons[nom] as RecetteSon);
+  // Les sons demandés par les autres écrans (ecran.ts, pubs.ts, revenir.ts), par leur nom.
+  private son(nom: string): void {
+    const s = this.sons;
+    const moments: Record<string, () => void> = {
+      clic: s.clic, erreur: s.erreur, vente: s.vente, coffre: s.coffre, defi: s.defi, record: s.record, minerai: () => s.minerai("geode"),
+    };
+    moments[nom]?.();
+  }
+
+  // Le rappel quandSon des effets, joué avec le timbre de la couche de la rangée y.
+  private quandSon(y: number): (nom: string) => void {
+    return (nom) => this.sons.quand(nom, this.coucheEn(y));
+  }
+
+  private coucheEn(y: number): number {
+    return coucheDe(eq, Math.max(0, y)).couche;
   }
 
   // ---- Onglet caché puis revenu : sauvegarde, puis le robot compte l'absence comme au chargement ----
