@@ -18,7 +18,7 @@ Tatou, un petit tatou mineur, creuse un puits de plus en plus profond, remonte v
 
 ## Commandes
 
-Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou avance et creuse en continu ; vers le haut il grimpe, tenu vers le haut sans prise il remonte en rappel. Doigt ou souris tenus sur le monde : Tatou va et creuse vers eux. Espace : dynamite. Boutons d'action en bas à droite, compteurs dans une barre en haut. Paysage, jouable dès 844 x 390.
+Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou avance et creuse en continu ; vers le haut il grimpe (sans prise, un message le dit ; la corde, c'est seulement le bouton « Remonter ») ; devant le marchand, pousser à gauche, à droite ou en bas le fait redescendre à sa profondeur. Doigt ou souris tenus sur le monde : Tatou va et creuse vers eux. Espace : dynamite. Boutons d'action en bas à droite, compteurs dans une barre en haut. Paysage, jouable dès 844 x 390.
 
 ## Les 10 objets et zones
 

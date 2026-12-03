@@ -72,6 +72,7 @@
   },
   "messages": {
     "sacPlein": "Sac plein ! Remonte vendre.",
+    "sansPrise": "Rien à quoi s'accrocher ici. Pour remonter, touche « Remonter ».",
     "tropDur": "Trop dur ! Améliore tes griffes.",
     "dalle": "Une dalle bloque le passage. Brise-la pour ouvrir la couche {couche}.",
     "coucheOuverte": "Couche {couche} ouverte !",

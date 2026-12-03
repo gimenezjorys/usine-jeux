@@ -72,6 +72,7 @@
   },
   "messages": {
     "sacPlein": "Bag full! Go up and sell.",
+    "sansPrise": "Nothing to grab here. To go up, tap \"Go up\".",
     "tropDur": "Too hard! Upgrade your claws.",
     "dalle": "A slab blocks the way. Break it to open the {couche} layer.",
     "coucheOuverte": "{couche} layer open!",
