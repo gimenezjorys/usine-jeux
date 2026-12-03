@@ -86,6 +86,12 @@ export class Ecran {
       .setStroke(apparence.contour, 7).setOrigin(0.5).setScrollFactor(0).setDepth(25).setAlpha(0);
   }
 
+  // Un point du jeu tombe-t-il sur un bouton affiché ? Le joystick ne s'ouvre pas dessus.
+  surUnBouton(x: number, y: number): boolean {
+    return Object.values(this.boutons).some(({ conteneur: c }) =>
+      c.visible && Math.abs(x - c.x) <= c.displayWidth / 2 && Math.abs(y - c.y) <= c.displayHeight / 2);
+  }
+
   // Le son (gardé par le portail) et le plein écran (absent si l'appareil ne sait pas faire, comme sur iPhone).
   private creerBoutonsRonds(): void {
     const scene = this.scene;

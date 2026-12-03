@@ -1,8 +1,11 @@
-// La scène de Tatou : le puits en coupe, la surface et son marchand, les gestes (doigt, souris, clavier),
+// La scène de Tatou : le puits en coupe, la surface et son marchand, les gestes (doigt, joystick, souris, clavier, manette),
 // les pubs du portail et la sauvegarde. Toutes les règles viennent de ../coeur/index.ts ;
 // l'écran du jeu est dans ecran.ts, le tutoriel dans tutoriel.ts, les dessins dans dessin.ts.
 import Phaser from "phaser";
 import { avancer, calculerHorsLigne, encaisser } from "../../../commun/coeur/index.ts";
+import { creerRepeteur } from "../../../commun/web/joystick-calcul.ts";
+import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
+import type { Joystick } from "../../../commun/web/joystick.ts";
 import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
@@ -12,7 +15,7 @@ import type { RecetteSon } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
-  doublerProchaineVente, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
+  doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, toucherCase, vendreSac,
 } from "../coeur/index.ts";
 import type { Case, ChargementTatou, Direction, ResultatToucher, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
@@ -59,6 +62,9 @@ export class SceneTatou extends Phaser.Scene {
   private depuisSauvegarde = 0;
   private dernierSacPlein = -10;
   private cacheDepuis: number | undefined; // l'heure où l'onglet a été caché
+  private joystick!: Joystick;
+  private repeteur = creerRepeteur(reglages.joystick.repetition);
+  private remonteeDemandee = false; // une remontée par poussée vers le haut
 
   constructor() {
     super("tatou");
@@ -120,6 +126,7 @@ export class SceneTatou extends Phaser.Scene {
       this.majPartie();
       if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
     });
+    this.creerJoystick();
     portail.chargementFin();
   }
 
@@ -158,6 +165,7 @@ export class SceneTatou extends Phaser.Scene {
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
     if (this.boutique.ouverte()) this.boutique.rafraichir();
+    this.piloterAuJoystick(temps);
   }
 
   // Où Tatou doit être : dans sa case, chez le marchand, ou entre les deux pendant le rappel (le temps du cœur).
@@ -208,6 +216,54 @@ export class SceneTatou extends Phaser.Scene {
 
   private creuser(direction: Direction): void {
     this.geste(() => ({ resultat: toucher(this.p, eq, direction), chemin: [] }));
+  }
+
+  // ---- Le joystick : le pouce gauche guide Tatou (commun/web/joystick.ts) ----
+
+  // Il s'ouvre sous un pouce posé à gauche du puits, sur le panneau de bois ou la bande noire à côté, jamais sur un bouton :
+  // le puits garde ses touchers. Son fantôme montre la place du pouce jusqu'au premier toucher.
+  private creerJoystick(): void {
+    const toile = this.game.canvas;
+    const { largeur, hauteur } = reglages;
+    this.joystick = creerJoystick({
+      peutDemarrer: (point) => {
+        const p = versLeJeu(toile, largeur, hauteur, point);
+        return p.x < LARGEUR_HUD && !this.ecran.surUnBouton(p.x, p.y);
+      },
+      repos: () => versLaFenetre(toile, largeur, hauteur, { x: LARGEUR_HUD / 2, y: apparence.joystick.reposY }),
+      quatreDirections: true,
+      clavier: false, // les flèches ont déjà leurs gestes (creerCommandes)
+      couleurs: apparence.joystick.couleurs,
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.joystick.fermer());
+  }
+
+  // Tenir le joystick creuse comme les flèches : un coup tout de suite, puis en continu, plus vite à fond.
+  // Vers le haut, Tatou grimpe dans ses galeries ; tenu vers le haut sans pouvoir grimper, il remonte en rappel.
+  private piloterAuJoystick(temps: number): void {
+    this.joystick.activer(!this.titre.visible() && !this.boutique.ouverte() && !this.ctx.horloge.enPause);
+    const { direction, force } = this.joystick.lire();
+    const coup = this.repeteur.avancer(direction, force, temps);
+    if (direction !== "haut") this.remonteeDemandee = false;
+    if (coup === "haut") this.grimper();
+    else if (coup) this.creuser(coup);
+    const longtemps = this.repeteur.dureeTenue(temps) >= apparence.joystick.maintienRemonterMs;
+    if (direction === "haut" && longtemps && !this.remonteeDemandee && !this.peutGrimper()) {
+      this.remonteeDemandee = true;
+      this.remonter();
+    }
+  }
+
+  // La case du dessus est une galerie où Tatou tient (une paroi à gauche ou à droite, comme tomber() dans le cœur).
+  private peutGrimper(): boolean {
+    const p = this.p;
+    const libre = (x: number, y: number): boolean => ["air", "vide"].includes(etatCase(p, eq, x, y).type);
+    const y = p.y - 1;
+    return p.lieu === "fond" && y >= -1 && libre(p.x, y) && (!libre(p.x - 1, y) || !libre(p.x + 1, y));
+  }
+
+  private grimper(): void {
+    if (this.peutGrimper()) this.geste(() => toucherCase(this.p, eq, this.p.x, this.p.y - 1));
   }
 
   private geste(faire: () => { resultat: ResultatToucher; chemin: Case[] }): void {

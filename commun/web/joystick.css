@@ -1,0 +1,116 @@
+/* Le joystick (joystick.ts) : un calque par-dessus le jeu qui ne prend jamais un toucher.
+   --rayon et --pouce sont posés par joystick.ts selon l'écran ; les couleurs se changent par jeu (option couleurs).
+   Sous l'écran « Tourne ton téléphone » (5), l'écran de chargement (10) et le panneau de test (20). */
+.joystick {
+  --joystick-fond: rgba(16, 12, 24, 0.34);
+  --joystick-bord: rgba(255, 255, 255, 0.9);
+  --joystick-pouce: #ffffff;
+  --joystick-accent: #ffd34d;
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.joystick * { pointer-events: none; }
+
+/* Ses marges valent les zones sûres de l'écran (encoche, coins arrondis) : joystick.ts les lit. */
+.joystick-sonde {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+
+/* Le rond sous le doigt, et son fantôme de repos : placés par transform, sans toucher à la mise en page. */
+.joystick-base,
+.joystick-fantome {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--rayon) * 2);
+  height: calc(var(--rayon) * 2);
+  will-change: transform;
+}
+.joystick-corps {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.16s ease-out, transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+.joystick-base.visible .joystick-corps {
+  opacity: 1;
+  transform: scale(1);
+  transition-duration: 0.08s, 0.14s;
+}
+.joystick-fantome.visible .joystick-corps {
+  opacity: 0.5;
+  transform: scale(1);
+  animation: joystick-respire 2.4s ease-in-out infinite;
+}
+.joystick-fantome.visible .joystick-pouce { animation: joystick-montre 2.4s ease-in-out infinite; }
+
+.joystick-dessin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+.joystick-anneau { fill: var(--joystick-fond); stroke: var(--joystick-bord); stroke-width: 5; }
+.joystick-creux { fill: none; stroke: var(--joystick-bord); stroke-width: 2; opacity: 0.25; }
+.joystick-fleches path {
+  fill: none;
+  stroke: var(--joystick-bord);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.5;
+  transition: opacity 0.1s, stroke 0.1s;
+}
+.joystick-base[data-direction="haut"] [data-d="haut"],
+.joystick-base[data-direction="bas"] [data-d="bas"],
+.joystick-base[data-direction="gauche"] [data-d="gauche"],
+.joystick-base[data-direction="droite"] [data-d="droite"] {
+  stroke: var(--joystick-accent);
+  opacity: 1;
+}
+.joystick-arc path { fill: none; stroke: var(--joystick-accent); stroke-width: 10; stroke-linecap: round; }
+
+/* Le pouce : une bille brillante. Sous le doigt, aucune traîne ; lâché, il revient au centre en ressort. */
+.joystick-pouce {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: calc(var(--pouce) * 2);
+  height: calc(var(--pouce) * 2);
+  margin: calc(var(--pouce) * -1) 0 0 calc(var(--pouce) * -1);
+  border: max(3px, calc(var(--rayon) * 0.06)) solid var(--joystick-bord);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 46%), var(--joystick-pouce);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 calc(var(--pouce) * -0.22) 0 rgba(0, 0, 0, 0.18);
+  will-change: transform;
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.joystick-base.visible .joystick-pouce { transition: none; }
+
+/* Le fantôme respire et son pouce glisse un peu : « pose ton pouce ici et glisse ». */
+@keyframes joystick-respire {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes joystick-montre {
+  0%, 30%, 100% { translate: 0 0; }
+  55%, 75% { translate: calc(var(--rayon) * 0.45) calc(var(--rayon) * -0.2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .joystick-corps,
+  .joystick-pouce { transition: none !important; animation: none !important; }
+}
