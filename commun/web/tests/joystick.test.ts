@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  REPOS, borner, creerRepeteur, dansLaZone, decalagePouce, direction4, positionDeRepos, rayonPourEcran, suivre,
+  REPOS, borner, centreDeDepart, creerRepeteur, dansLaZone, decalagePouce, direction4, positionDeRepos, rayonPourEcran, suivre,
   vecteurDeLaManette, vecteurDesTouches, vecteurDuPouce,
 } from "../joystick-calcul.ts";
 
@@ -96,4 +96,16 @@ test("la taille suit l'écran, la zone et le repos sont du côté du pouce", () 
   assert.equal(dansLaZone({ x: 600, y: 300 }, 844, 390, zone, false), false);
   assert.equal(dansLaZone({ x: 600, y: 300 }, 844, 390, zone, true), true); // gaucher : à droite
   assert.deepEqual(positionDeRepos({ gauche: 40, haut: 0, droite: 844, bas: 390 }, 50, false), { x: 115, y: 315 });
+});
+
+test("un pouce posé contre le bord : le centre glisse vers le rond, sans faire bouger, et aller vers le bord reste facile", () => {
+  const cadre = { gauche: 0, haut: 0, droite: 844, bas: 390 };
+  const pouce = { x: 20, y: 250 };
+  const centre = centreDeDepart(pouce, borner(pouce, 58, cadre), 58 * 0.22);
+  presque(centre.x, 20 + 58 * 0.22);
+  presque(centre.y, 250);
+  assert.equal(vecteurDuPouce(pouce.x - centre.x, 0, 58, VECTEUR).force < DIRECTION.entree, true); // poser ne bouge pas
+  const versLeBord = vecteurDuPouce(pouce.x - 8 - centre.x, 0, 58, VECTEUR); // 8 px de glissé vers le bord
+  assert.equal(direction4(versLeBord, undefined, DIRECTION), "gauche");
+  assert.deepEqual(centreDeDepart({ x: 300, y: 200 }, { x: 300, y: 200 }, 10), { x: 300, y: 200 }); // loin du bord : inchangé
 });

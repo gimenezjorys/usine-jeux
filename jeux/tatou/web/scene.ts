@@ -69,6 +69,7 @@ export class SceneTatou extends Phaser.Scene {
   private libreA = 0; // l'heure où Tatou peut faire son prochain geste
   private doigt: Phaser.Input.Pointer | undefined; // un doigt (ou la souris) tenu sur le monde
   private tenuHaut: number | undefined; // depuis quand on pousse vers le haut
+  private elan = { direction: undefined as Direction | undefined, pas: 0, finA: 0 }; // les pas d'affilée accélèrent
 
   constructor() {
     super("tatou");
@@ -165,7 +166,7 @@ export class SceneTatou extends Phaser.Scene {
     this.depuisSauvegarde += secondes;
     if (this.depuisSauvegarde >= reglages.intervalleSauvegarde) this.enregistrer();
     const camera = this.cameras.main;
-    camera.scrollY += (this.scrollVoulu() - camera.scrollY) * Math.min(1, delta / 110);
+    camera.scrollY += (this.scrollVoulu() - camera.scrollY) * Math.min(1, delta / M.cameraMs);
     this.puits.mettreAJour(camera.scrollY + (H - H / this.zoom) / 2, temps);
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
@@ -252,12 +253,13 @@ export class SceneTatou extends Phaser.Scene {
     });
   }
 
-  // Le doigt tenu sur le monde : la direction de Tatou vers lui (l'axe le plus marqué).
+  // Le doigt tenu sur le monde : la direction de Tatou vers la case du doigt (l'axe le plus marqué, en cases).
+  // Compté en cases et non en pixels : arrivé sur la case du doigt, Tatou s'arrête au lieu de trembler entre deux cases.
   private directionVers(pointeur: Phaser.Input.Pointer): Direction | undefined {
     const monde = this.cameras.main.getWorldPoint(pointeur.x, pointeur.y);
-    const dx = monde.x - centreX(eq, this.p.x);
-    const dy = monde.y - centreY(this.p.y);
-    if (Math.abs(dx) < T * 0.4 && Math.abs(dy) < T * 0.4) return undefined;
+    const dx = Math.floor((monde.x - marge(eq)) / T) - this.p.x;
+    const dy = Math.floor(monde.y / T) - this.p.y;
+    if (dx === 0 && dy === 0) return undefined;
     if (Math.abs(dx) >= Math.abs(dy)) return dx < 0 ? "gauche" : "droite";
     return dy < 0 ? "haut" : "bas";
   }
@@ -309,8 +311,9 @@ export class SceneTatou extends Phaser.Scene {
     if (dx !== 0) this.tatou.regarder(dx < 0);
     const r = toucher(p, eq, direction);
     if (r.type === "deplace") {
-      this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy });
+      this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy }, this.dureePas(direction, temps));
     } else if (r.type === "fissure" || r.type === "casse") {
+      this.elan.pas = 0;
       this.tatou.creuser(dy > 0);
       this.tatou.coup(dx, dy, M.elan);
       this.libreA = temps + M.coupMs;
@@ -349,9 +352,20 @@ export class SceneTatou extends Phaser.Scene {
     this.puits.rafraichir();
   }
 
+  // Les pas d'affilée dans la même direction raccourcissent (grimper un long puits, filer dans une galerie) ;
+  // une pause, un coup de griffe ou un changement de direction repart du pas normal.
+  private dureePas(direction: Direction, temps: number): number {
+    const e = this.elan;
+    e.pas = e.direction === direction && temps - e.finA <= M.elanPauseMs ? e.pas + 1 : 0;
+    e.direction = direction;
+    const duree = Math.max(M.pasMinMs, M.pasMs * M.accelerationPas ** e.pas);
+    e.finA = temps + duree;
+    return duree;
+  }
+
   // Tatou glisse de sa case jusqu'au premier pas, puis tombe s'il n'a plus d'appui (le cœur a déjà placé p).
   // Renvoie la durée totale en millisecondes.
-  private glisser(avant: Position, premier: Position): number {
+  private glisser(avant: Position, premier: Position, pasMs = M.pasMs): number {
     const p = this.p;
     if (p.x === avant.x && p.y === avant.y) return 0;
     const pasFait = premier.x !== avant.x || premier.y !== avant.y;
@@ -361,8 +375,8 @@ export class SceneTatou extends Phaser.Scene {
       if (rangees > 0) this.tatou.aller(centreX(eq, p.x), centreY(p.y), chute, true);
     };
     if (pasFait) {
-      this.tatou.aller(centreX(eq, premier.x), centreY(premier.y), M.pasMs, false, tomber);
-      return M.pasMs + chute;
+      this.tatou.aller(centreX(eq, premier.x), centreY(premier.y), pasMs, false, tomber);
+      return pasMs + chute;
     }
     tomber();
     return chute;
