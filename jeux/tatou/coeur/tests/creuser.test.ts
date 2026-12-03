@@ -103,6 +103,8 @@ test("la dalle : rien sans payer, elle se brise en payant la couche suivante", (
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   p.y = 28;
+  p.record = 28;
+  p.recordPaye = 25; // le palier de 25 m est déjà payé
   p.trous["5:28"] = 2;
   assert.equal(toucher(p, eq, "bas").type, "dalle");
   assert.ok(devantDalle(p, eq));

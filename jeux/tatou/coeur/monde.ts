@@ -15,6 +15,7 @@ export interface EtatCase {
   solidite: number;
   degats: number;
   minerai: string | undefined; // ce qui brille dans la case (la pépite reste une surprise)
+  coffre?: boolean; // vrai : un coffre enterré (l'écran le fait briller un peu)
 }
 
 export interface PlaceCouche {
@@ -51,6 +52,20 @@ export function cleCase(x: number, y: number): string {
 // Le hasard propre à une case : toujours le même pour la même graine et la même case.
 function hasardCase(graine: number, x: number, y: number): Hasard {
   return creerHasard((graine + x * 7919 + y * 104729) >>> 0);
+}
+
+// Le hasard du coffre d'une case : une autre suite que celle des minerais, mais tirée de la même graine.
+export function hasardCoffre(graine: number, x: number, y: number): Hasard {
+  return hasardCase((graine + 1013904223) >>> 0, x, y);
+}
+
+// Vrai si la case cache un coffre : à partir de rangeeMin, jamais sur une dalle, placé avec la graine du monde.
+export function coffreEnterre(eq: EquilibrageTatou, graine: number, x: number, y: number): boolean {
+  const reglage = eq.creusage.revenir.coffres;
+  if (y < reglage.rangeeMin || x < 0 || x >= eq.creusage.largeurPuits) return false;
+  const place = placeDe(eq, y);
+  if (place === undefined || place.estDalle) return false;
+  return tirer(hasardCoffre(graine, x, y)) < reglage.chance;
 }
 
 function choisirPondere(minerais: MineraiTatou[], tirage: number): string | undefined {
@@ -93,7 +108,9 @@ export function etatCase(partie: Partie, eq: EquilibrageTatou, x: number, y: num
   // Au-dessus de la fenêtre gardée par la sauvegarde, la terre s'est tassée : de la terre neuve, à recreuser.
   const degats = y < partie.videJusque ? 0 : partie.trous[cleCase(x, y)] ?? 0;
   if (degats >= place.couche.solidite) return { ...base, type: "vide", degats };
-  return { ...base, type: "terre", degats, minerai: butinDeCase(eq, partie.graine, x, y, place.couche, 0) };
+  const terre: EtatCase = { ...base, type: "terre", degats, minerai: butinDeCase(eq, partie.graine, x, y, place.couche, 0) };
+  if (coffreEnterre(eq, partie.graine, x, y)) terre.coffre = true;
+  return terre;
 }
 
 export function estPassable(genre: TypeCase): boolean {

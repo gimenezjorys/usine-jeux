@@ -58,7 +58,22 @@
     ],
     "dynamite": { "rayon": 1, "rechargeSecondes": 45, "soliditeMaxFoisForce": 10, "multiplicateurPepite": 3 },
     "quotidien": { "coffreBase": 100, "bonusSerieParJour": 0.1, "serieMax": 7, "multiplicateurFilon": 2 },
-    "pubs": { "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3 }
+    "pubs": { "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3 },
+    "revenir": {
+      "album": { "etoiles": [10, 50, 200], "bonusParEtoile": 0.05, "coucheComplete": 10 },
+      "defis": {
+        "nombre": 3, "recompense": 10, "coffreDore": 40,
+        "modeles": [
+          { "modele": "casser", "cible": 60 }, { "modele": "rare", "cible": 5 }, { "modele": "plusProfond", "cible": 10 },
+          { "modele": "vendre", "cible": 30 }, { "modele": "dynamites", "cible": 3 }
+        ]
+      },
+      "coffres": {
+        "chance": 0.006, "rangeeMin": 8, "pieces": 5, "multiplicateurMin": 1, "multiplicateurMax": 3,
+        "tirage": [{ "genre": "pieces", "poids": 60 }, { "genre": "dynamite", "poids": 25 }, { "genre": "venteDouble", "poids": 15 }]
+      },
+      "record": { "palierMetres": 25, "pieces": 4 }
+    }
   },
   "roblox": {
     "gamePass": [

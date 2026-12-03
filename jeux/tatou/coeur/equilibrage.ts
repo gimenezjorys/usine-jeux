@@ -37,6 +37,21 @@ export interface CreusageTatou {
   dynamite: { rayon: number; rechargeSecondes: number; soliditeMaxFoisForce: number; multiplicateurPepite: number };
   quotidien: { coffreBase: number; bonusSerieParJour: number; serieMax: number; multiplicateurFilon: number };
   pubs: { multiplicateurVente: number; attenteVenteSecondes: number; dynamitesOffertes: number };
+  revenir: RevenirTatou;
+}
+
+export type GenreCoffre = "pieces" | "dynamite" | "venteDouble";
+
+// Modèles de défi : casser (cases), rare (le minerai le plus rare de la couche la plus profonde ouverte),
+// plusProfond (rangées sous le record du matin), vendre (pièces en une vente : cible × couches²), dynamites (lancers).
+export interface RevenirTatou {
+  album: { etoiles: number[]; bonusParEtoile: number; coucheComplete: number }; // coucheComplete × (numéro de couche)²
+  defis: { nombre: number; modeles: { modele: string; cible: number }[]; recompense: number; coffreDore: number }; // × couches²
+  coffres: {
+    chance: number; rangeeMin: number; pieces: number; multiplicateurMin: number; multiplicateurMax: number; // pièces × couche² × multiplicateur
+    tirage: { genre: GenreCoffre; poids: number }[];
+  };
+  record: { palierMetres: number; pieces: number }; // pièces × couches² par palier
 }
 
 export interface EquilibrageTatou extends Equilibrage {

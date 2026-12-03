@@ -5,6 +5,8 @@ import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { etatCase, cleCase, butinDeCase, placeDe, estPassable } from "./monde.ts";
 import { ajouterAuSac } from "./sac.ts";
+import { noterTrouvaille, ouvrirCoffreEnterre, compterCasse, suivreRecord, preparerJour, evenementsDe } from "./revenir.ts";
+import type { Evenements } from "./revenir.ts";
 import type { Partie } from "./partie.ts";
 
 export type Direction = "gauche" | "droite" | "bas" | "haut";
@@ -16,16 +18,18 @@ export type Direction = "gauche" | "droite" | "bas" | "haut";
 // chute : rangées descendues en tombant ; corde : vers le haut sans bloc, Tatou monte à la corde de rangees,
 // jusqu'au prochain plafond ou jusqu'en haut.
 // toucherCase renvoie aussi le chemin : les cases où Tatou est passé, dans les galeries, avant de creuser.
-export type ResultatToucher =
+// En plus, facultatifs : ce que le coup a déclenché (album, coffre, défi, record : Evenements dans revenir.ts).
+export type ResultatToucher = (
   | { type: "rien" }
   | { type: "deplace"; chute: number }
   | { type: "corde"; rangees: number }
   | { type: "fissure"; x: number; y: number }
   | { type: "casse"; x: number; y: number; butin: string | undefined; sacPlein: boolean; chute: number }
   | { type: "tropDur" }
-  | { type: "dalle"; couche: number; prix: number | undefined };
+  | { type: "dalle"; couche: number; prix: number | undefined }
+) & Evenements;
 
-export interface ResultatCasse {
+export interface ResultatCasse extends Evenements {
   butin: string | undefined;
   sacPlein: boolean;
 }
@@ -55,10 +59,13 @@ export function casserCase(partie: Partie, eq: EquilibrageTatou, x: number, y: n
   const place = placeDe(eq, y);
   if (place === undefined) return { butin: undefined, sacPlein: false };
   partie.trous[cleCase(x, y)] = place.couche.solidite;
+  const ev: Evenements = compterCasse(partie);
+  const coffre = ouvrirCoffreEnterre(partie, eq, x, y);
+  if (coffre !== undefined) ev.coffre = coffre;
   const butin = butinDeCase(eq, partie.graine, x, y, place.couche, chancePepite(partie, eq) * multiplicateurPepite);
-  if (butin === undefined) return { butin: undefined, sacPlein: false };
-  if (ajouterAuSac(partie, eq, butin)) return { butin, sacPlein: false };
-  return { butin: undefined, sacPlein: true };
+  if (butin === undefined) return { ...ev, butin: undefined, sacPlein: false };
+  if (ajouterAuSac(partie, eq, butin)) return { ...ev, ...noterTrouvaille(partie, eq, butin), butin, sacPlein: false };
+  return { ...ev, butin: undefined, sacPlein: true };
 }
 
 export interface Case {
@@ -99,7 +106,15 @@ function monterALaCorde(partie: Partie, eq: EquilibrageTatou): ResultatToucher {
 
 // Les règles, comme dans un jeu de plateforme : un trou dessous, Tatou tombe ; un bloc devant, il le creuse ;
 // vers le haut, il creuse le bloc du dessus, ou monte à la corde s'il n'y en a pas.
-export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Direction): ResultatToucher {
+// jour (facultatif) : le jour des défis ; sans lui, les défis comptent pour le dernier jour vu.
+export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Direction, jour?: number): ResultatToucher {
+  preparerJour(partie, eq, jour);
+  const avant = partie.record;
+  const resultat = toucherSimple(partie, eq, direction);
+  return { ...resultat, ...suivreRecord(partie, eq, avant) };
+}
+
+function toucherSimple(partie: Partie, eq: EquilibrageTatou, direction: Direction): ResultatToucher {
   if (partie.lieu !== "fond") return { type: "rien" };
   const x = direction === "gauche" ? partie.x - 1 : direction === "droite" ? partie.x + 1 : partie.x;
   const y = direction === "bas" ? partie.y + 1 : direction === "haut" ? partie.y - 1 : partie.y;
@@ -120,10 +135,10 @@ export function toucher(partie: Partie, eq: EquilibrageTatou, direction: Directi
     return { type: "fissure", x, y };
   }
   const casse = casserCase(partie, eq, x, y, 1);
-  if (direction === "haut") return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: 0 }; // le trou s'ouvre, la corde suivra
+  if (direction === "haut") return { ...casse, type: "casse", x, y, chute: 0 }; // le trou s'ouvre, la corde suivra
   partie.x = x;
   partie.y = y;
-  return { type: "casse", x, y, butin: casse.butin, sacPlein: casse.sacPlein, chute: tomber(partie, eq) };
+  return { ...casse, type: "casse", x, y, chute: tomber(partie, eq) };
 }
 
 // Le prix de la couche suivante (la dalle à briser), ou undefined s'il n'y en a plus.
@@ -150,15 +165,19 @@ export function briserDalle(partie: Partie, eq: EquilibrageTatou): boolean {
   const zone = prochaineZone(partie.etat, eq);
   if (zone === undefined || !devantDalle(partie, eq)) return false;
   if (!debloquer(partie.etat, eq, zone.id)) return false;
+  const avant = partie.record;
   partie.y += 1;
   tomber(partie, eq);
+  suivreRecord(partie, eq, avant);
   return true;
 }
 
-export interface ResultatToucherCase {
+export interface ResultatToucherCase extends Evenements {
   resultat: ResultatToucher;
   chemin: Case[]; // les cases traversées dans les galeries avant le geste (sans la case de départ)
-}
+} // les événements : les mêmes que dans resultat
+
+
 
 const VOISINS: Case[] = [{ x: -1, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }];
 
@@ -226,8 +245,16 @@ function directionVers(partie: Partie, x: number, y: number): Direction | undefi
 }
 
 // Le toucher sur une case précise : Tatou y va par les galeries si elle est vide, ou va à côté et la creuse.
-// Il ne tombe pas au fond des trous : il s'accroche aux parois.
-export function toucherCase(partie: Partie, eq: EquilibrageTatou, x: number, y: number): ResultatToucherCase {
+// Il ne tombe pas au fond des trous : il s'accroche aux parois. jour : comme pour toucher.
+export function toucherCase(partie: Partie, eq: EquilibrageTatou, x: number, y: number, jour?: number): ResultatToucherCase {
+  preparerJour(partie, eq, jour);
+  const avant = partie.record;
+  const r = toucherCaseSimple(partie, eq, x, y);
+  const ev: Evenements = { ...evenementsDe(r.resultat), ...suivreRecord(partie, eq, avant) };
+  return { ...ev, resultat: { ...r.resultat, ...ev }, chemin: r.chemin };
+}
+
+function toucherCaseSimple(partie: Partie, eq: EquilibrageTatou, x: number, y: number): ResultatToucherCase {
   const rien: ResultatToucherCase = { resultat: { type: "rien" }, chemin: [] };
   if (partie.lieu !== "fond") return rien;
   const cible = y < -1 ? -1 : y;
@@ -250,8 +277,8 @@ export function toucherCase(partie: Partie, eq: EquilibrageTatou, x: number, y: 
   if (meilleur !== undefined) {
     const chemin = cheminVers(g, meilleur.poste, depart);
     aller(partie, meilleur.poste);
-    return { resultat: toucher(partie, eq, meilleur.direction), chemin };
+    return { resultat: toucherSimple(partie, eq, meilleur.direction), chemin };
   }
   const direction = directionVers(partie, x, cible);
-  return direction === undefined ? rien : { resultat: toucher(partie, eq, direction), chemin: [] };
+  return direction === undefined ? rien : { resultat: toucherSimple(partie, eq, direction), chemin: [] };
 }

@@ -1,8 +1,9 @@
 // Le sac (capacité, plein), le trajet vers la surface et retour, et la vente au marchand.
-import { quantite, ajouter, maximum } from "../../../commun/coeur/index.ts";
+import { quantite, ajouter, maximum, plancher } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { filonDuJour } from "./quotidien.ts";
+import { bonusAlbum, compterVente } from "./revenir.ts";
 import type { Partie } from "./partie.ts";
 
 export function capacite(partie: Partie, eq: EquilibrageTatou): number {
@@ -50,12 +51,14 @@ export function partirAPied(partie: Partie): boolean {
   if (partie.lieu !== "surface") return false;
   partie.lieu = "fond";
   partie.y = -1;
+  partie.recordVu = partie.record;
   return true;
 }
 
 // D'un toucher, Tatou redescend à sa profondeur.
 export function redescendre(partie: Partie, eq: EquilibrageTatou): boolean {
   if (partie.lieu !== "surface") return false;
+  partie.recordVu = partie.record;
   partir(partie, eq, "descente");
   return true;
 }
@@ -67,14 +70,14 @@ export function avancerTrajet(partie: Partie, secondes: number): void {
   if (partie.trajet <= 0) arriver(partie);
 }
 
-// Le prix d'une unité aujourd'hui : prix × filon du jour × vente double de la pub.
+// Le prix d'une unité aujourd'hui : prix × filon du jour × vente double de la pub × étoiles de l'album.
 export function prixDeVente(partie: Partie, eq: EquilibrageTatou, ressource: string, jour: number): number {
   const fiche = eq.ressources.find((r) => r.id === ressource);
   if (fiche === undefined) return 0;
   let prix = fiche.prixVente;
   if (filonDuJour(partie, eq, jour) === ressource) prix *= eq.creusage.quotidien.multiplicateurFilon;
   if (partie.venteDouble) prix *= eq.creusage.pubs.multiplicateurVente;
-  return prix;
+  return prix * bonusAlbum(partie, eq, ressource);
 }
 
 // Au marchand (à la surface) : vend tout le sac ; renvoie les pièces gagnées. Consomme la vente double.
@@ -86,7 +89,9 @@ export function vendreSac(partie: Partie, eq: EquilibrageTatou, jour: number): n
     if (n > 0) gagne += n * prixDeVente(partie, eq, ressource.id, jour);
     partie.sac[ressource.id] = 0;
   }
+  gagne = plancher(gagne); // les étoiles donnent des centimes : on arrondit la vente
   if (gagne <= 0) return 0;
+  compterVente(partie, eq, jour, gagne);
   ajouter(partie.etat.stock, eq.monnaie, gagne);
   partie.venteDouble = false;
   return gagne;
