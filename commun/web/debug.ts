@@ -1,4 +1,4 @@
-// Outils de test d'un jeu web : un petit panneau (temps × 1, × 10, × 60, absence de 2 h ou 24 h)
+// Outils de test d'un jeu web : un petit panneau (temps × 1, × 10, × 60, absence de 2 h ou 24 h, essais du jeu)
 // et window.__usine, qui donne la partie en lecture aux scripts de test.
 // lancer.ts ne les branche qu'avec ?debug=1 et le portail local : ce fichier n'est jamais dans le zip
 // d'un portail (npm run zips le vérifie). La logique est séparée du DOM pour se tester sans navigateur.
@@ -9,6 +9,7 @@ import reglages from "./reglages.json" with { type: "json" };
 export interface LiensDebug {
   lirePartie(): unknown; // l'état de la partie, tel que le jeu le tient
   reculerSauvegarde(secondes: number): void; // réécrit la sauvegarde comme si elle datait d'il y a `secondes`
+  essais?: Record<string, () => void>; // des boutons du jeu pour tester un moment rare (une pépite forcée…)
 }
 
 // Ce que les scripts lisent : window.__usine.
@@ -23,6 +24,8 @@ export interface Debug {
   relier(liens: LiensDebug): void;
   vitesse(facteur: number): void;
   absence(secondes: number): boolean; // vrai si la sauvegarde a été reculée : il reste à recharger la page
+  essais(): string[]; // les noms des essais branchés par le jeu
+  essayer(nom: string): boolean; // lance un essai ; faux s'il n'existe pas
   usine: Usine;
 }
 
@@ -40,6 +43,13 @@ export function creerDebug(horloge: Horloge, portail: string): Debug {
     absence: (secondes) => {
       if (!liens || !(secondes > 0)) return false;
       liens.reculerSauvegarde(secondes);
+      return true;
+    },
+    essais: () => Object.keys(liens?.essais ?? {}),
+    essayer: (nom) => {
+      const essai = liens?.essais?.[nom];
+      if (!essai) return false;
+      essai();
       return true;
     },
     usine,
@@ -67,7 +77,16 @@ export function monterPanneau(debug: Debug, doc: Document, recharger: () => void
   racine.style.cssText = "position:fixed;top:2px;left:2px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;max-width:60vw;background:rgba(0,0,0,.6);border-radius:8px;padding:2px";
   const contenu = doc.createElement("div");
   contenu.style.cssText = "display:none;flex-wrap:wrap;align-items:center";
-  const ouvrir = bouton(doc, reglages.debug.libelleTest, () => { contenu.style.display = contenu.style.display === "none" ? "flex" : "none"; });
+  const essais = doc.createElement("span");
+  // Les essais sont branchés par le jeu après le panneau : la liste est refaite à chaque ouverture.
+  const ouvrir = bouton(doc, reglages.debug.libelleTest, () => {
+    contenu.style.display = contenu.style.display === "none" ? "flex" : "none";
+    essais.replaceChildren(...debug.essais().map((nom) => {
+      const b = bouton(doc, nom, () => debug.essayer(nom));
+      b.dataset.essai = nom;
+      return b;
+    }));
+  });
   const vitesses: HTMLButtonElement[] = [];
   for (const facteur of reglages.debug.vitesses) {
     const b = bouton(doc, `× ${facteur}`, () => {
@@ -87,6 +106,7 @@ export function monterPanneau(debug: Debug, doc: Document, recharger: () => void
     b.dataset.absenceHeures = String(heures);
     contenu.appendChild(b);
   }
+  contenu.appendChild(essais);
   racine.append(ouvrir, contenu);
   doc.body.appendChild(racine);
   return racine;

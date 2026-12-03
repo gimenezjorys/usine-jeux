@@ -104,6 +104,44 @@
   "marchand": { "toile": "#d64545", "rayure": "#fff4e0", "comptoir": "#5e3b1a" },
   "tailles": { "texte": 24, "valeur": 30, "pieces": 34, "message": 32, "titre": 38, "flottant": 32 },
   "dureeMessage": 2.2,
+  "effets": {
+    "maxParticules": 80, "reserveMonde": 80, "reserveEcran": 40, "vols": 16, "textes": 6, "fissuresGardees": 8,
+    "coup": {
+      "recul": 3, "reculMs": 120, "stades": [0.33, 0.66, 0.9], "rayons": [3, 5, 7], "longueurs": [0.3, 0.48, 0.68], "ecart": 1.1,
+      "trait": 2.5, "ombre": 5, "ombreOpacite": 0.55, "grainsMin": 2, "grainsMax": 3, "grainVitesse": 240, "grainMonte": 180,
+      "grainMs": 380, "grainTaille": [0.4, 0.7], "gravite": 1400
+    },
+    "casse": {
+      "figerMs": 45, "flashMs": 60, "flashOpacite": 0.9, "gonfle": 1.15, "gonfleMs": 90, "eclats": 8, "eclatVitesse": [160, 360],
+      "eclatMonte": 220, "eclatTaille": [1.1, 1.9], "eclatTourne": 720, "eclatMs": 560, "gravite": 1500, "rebond": 0.35,
+      "poussiere": 4, "poussiereMs": 420, "poussiereOpacite": 0.45, "poussiereTaille": [2, 5], "ondeMs": 200, "ondeTaille": [0.4, 1.5],
+      "secoussePx": 1, "secousseMs": 60, "vibrationMs": 8
+    },
+    "minerai": {
+      "sautVitesse": [-560, -440], "sautLargeur": 140, "gravite": 2400, "rebond": 0.35, "solPx": 20, "sautMaxMs": 900,
+      "tourne": 420, "volMs": 400, "arc": 60, "tailleFin": 0.6, "traineeMs": 22, "traineeVie": 220, "traineeTaille": 0.9,
+      "etoileMs": 360, "etoileTaille": [0.4, 1.6], "sacGonfle": 1.25, "sacGonfleMs": 90, "texteTaille": 28, "texteMs": 700,
+      "eclatBase": 2, "eclatParRang": 2, "tailleParRang": 0.08
+    },
+    "rarete": {
+      "couleurs": ["#f0e6d6", "#8be06b", "#5ab8ff", "#c07bff", "#ffc22e"],
+      "minerais": { "galet": 0, "cuivre": 0, "ambre": 1, "quartz": 1, "argent": 2, "fossile": 2, "amethyste": 2, "jade": 3, "obsidienne": 3, "rubis": 3, "geode": 4, "pepite": 4 }
+    },
+    "pepite": {
+      "ralentiMs": 350, "ralenti": 0.3, "rayons": 12, "rayonsCouleur": "#fff2a8", "rayonsOpacite": 0.6, "rayonsTour": 80, "rayonsTaille": 1.2,
+      "confettis": 30, "confettisCouleurs": ["#ffcf4a", "#ffe27a", "#ffb02e", "#fff4e0"], "confettisMs": 1600, "confettisLargeur": 420,
+      "secousseMs": 150, "secousse": 0.006, "vibrationMs": 40, "contentMs": 1200,
+      "texteTaille": 64, "texteY": 190, "texteEcartMs": 40, "texteSaut": 18, "texteMs": 1500
+    },
+    "combo": {
+      "ecartMs": 800, "effaceMs": 1000, "fonduMs": 200, "palier": 5, "chaud": 10, "couleur": "#fff4e0", "couleurChaude": "#ff8c1a",
+      "taille": 20, "croissance": 0.06, "pop": 1.35, "popMs": 120, "decalageX": 44, "decalageY": -62, "etoiles": 6
+    },
+    "vente": { "piecesMin": 3, "piecesMax": 12, "ecartMs": 60, "rouleMs": 600, "sautVitesse": [-420, -300], "largeur": 120, "taille": 40 },
+    "achat": { "sautPx": 14, "sautMs": 110, "anneauMs": 450, "anneauTaille": [0.8, 4], "or": "#ffcf4a", "texteTaille": 40, "texteY": -56 },
+    "dynamite": { "flash": "#ff9a2a", "flashMs": 140, "flashTaille": 2.5, "eclats": 20, "fumee": "#9a8f85", "fumeeMs": 600, "fumeeTaille": [0.5, 3], "vibrationMs": 40 },
+    "dalle": { "fissuresMs": 500, "branches": 7, "couleur": "#cfeeff", "trait": 3, "eclatsParCase": 3 }
+  },
   "joystick": {
     "couleurs": { "fond": "rgba(58, 36, 16, 0.42)", "bord": "#fff4e0", "pouce": "#e8862a", "accent": "#ffd23f" },
     "reposY": 545

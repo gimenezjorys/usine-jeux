@@ -6,6 +6,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- BLOQUE (de Romain, B1) : `node docs/tests/tatou-au-doigt.ts` échoue **déjà sur main** (9 FAUX, les mêmes avant et après B1) : il touche le monde pour creuser, et Tatou se joue au joystick depuis #44 à #54 ; les places des boutons ont aussi bougé. À refaire au joystick (toucher tenu à gauche, voir `commun/web/joystick.ts`) dans une prochaine mission web. B1 a été vérifié avec un script à part (2 minutes au joystick en 844 x 390, zéro erreur).
 - NOTE (de Paulin, B2) : pour B5, le cœur exporte `albumDe`, `bonusAlbum`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `etatCoffreDore` (prêt, payé, pièces), `coffreEnterre` et `EtatCase.coffre` ; les résultats de `toucher`, `toucherCase` et `lancerDynamite` portent les événements (`decouverte`, `etoile`, `coucheComplete`, `coffre`, `defiFait`, `nouveauRecord`, `palierRecord`). Passe le jour en dernier paramètre à `toucher`, `toucherCase` et `lancerDynamite` pour que les défis comptent au bon jour.
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
 - NOTE (de Jorys, 3 déc.) : le joystick commun est prêt : `creerJoystick()` de `commun/web/joystick.ts` (mode d'emploi en tête du fichier). Tout jeu à personnage s'en sert au lieu d'en refaire un ; Tatou montre comment le brancher (`creerJoystick` et `piloterAuJoystick` dans `jeux/tatou/web/scene.ts`).
@@ -18,6 +19,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - DEMANDE (de Jorys B, 3 déc.) : jeu n°2 « Zou et le jardin fou » préparé (`jeux/zou/fiche.md`, missions J1 à J10). 1) Lis la fiche et dis « validée » (ou ce qu'il faut changer) dans le projet Claude : rien ne démarre avant. 2) Quand tu as du quota ChatGPT, fais les 9 planches de `jeux/zou/promo/images-chatgpt.md` dans une conversation neuve, et envoie-les dans le projet.
 
+- NOTE (de Romain, B1, pour B6) : chaque effet de `jeux/tatou/web/effets.ts` prend un dernier paramètre facultatif `quandSon(nom)`, jamais branché pour l'instant. Noms passés : `coup`, `casse`, `minerai:<id>` (le jaillissement), `sac` (arrivée au sac), `pepite`, `combo:<n>`, `piece` (chaque pièce arrivée), `achat`, `dynamite`, `dalle`. Les appels sont dans `scene.ts` (Grep `casePete(`, `mineraiJaillit(`…). Les anciens `this.son(...)` de la scène sont restés.
 - NOTE (3 déc.) : fournée « Tatou : casse, collection, sons et pubs » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
 
 - FAIT (3 déc.) : les 8 planches sont dans `jeux/tatou/promo/images/recues/`. Romain peut lancer la mission G.
