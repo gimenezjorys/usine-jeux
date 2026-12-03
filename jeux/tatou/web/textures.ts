@@ -232,3 +232,27 @@ export function chargerTextures(scene: Phaser.Scene): void {
     scene.load.svg(cle, `data:image/svg+xml;base64,${btoa(dessin)}`, { width: largeur, height: hauteur });
   }
 }
+
+// Les images ChatGPT (jeux/tatou/promo/images-chatgpt.md), découpées en WebP dans public/images/.
+// Chacune est chargée à côté de son dessin SVG ; si elle arrive, elle prend sa place, sinon le dessin reste.
+const PHOTO = "photo:";
+const photos = new Set<string>();
+const LISTE = apparence.images.liste as Record<string, string>;
+
+export function chargerImages(scene: Phaser.Scene): void {
+  for (const [cle, fichier] of Object.entries(LISTE)) {
+    if (!photos.has(cle)) scene.load.image(PHOTO + cle, `${apparence.images.dossier}${fichier}.webp`);
+  }
+}
+
+// À appeler au début de create() : chaque image arrivée remplace le dessin de même clé.
+export function poserImages(scene: Phaser.Scene): void {
+  for (const cle of Object.keys(LISTE)) {
+    if (!scene.textures.exists(PHOTO + cle)) continue;
+    if (scene.textures.exists(cle)) scene.textures.remove(cle);
+    scene.textures.renameTexture(PHOTO + cle, cle);
+    photos.add(cle);
+  }
+}
+
+export const enImage = (cle: string): boolean => photos.has(cle);

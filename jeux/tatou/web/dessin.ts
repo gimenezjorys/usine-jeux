@@ -6,7 +6,7 @@ import { coucheDe, etatCase } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
-import { CENTRE_BOULE, TAILLE_MINERAI, VARIANTES, cleCase } from "./textures.ts";
+import { CENTRE_BOULE, TAILLE_MINERAI, VARIANTES, cleCase, enImage } from "./textures.ts";
 
 export const T = apparence.case;
 export const LARGEUR_HUD = 200; // les panneaux de bois de chaque côté du puits
@@ -145,7 +145,13 @@ export function dessinerSurface(scene: Phaser.Scene, eq: EquilibrageTatou): void
   g.fillStyle(couleur(ciel.colline)).fillEllipse(250, 10, 500, 110).fillEllipse(860, 16, 520, 100);
   const herbe = apparence.couches[0] as { herbe: string };
   g.fillStyle(couleur(herbe.herbe)).fillRect(0, -10, reglages.largeur, 10);
-  dessinerEchoppe(scene, centreX(eq, eq.creusage.largeurPuits - 2));
+  // L'image de la surface (prairie, poulie, échoppe) remplace collines et échoppe dessinées, au-dessus du puits.
+  if (enImage("surface")) scene.add.image(marge(eq), 0, "surface").setOrigin(0, 1).setDepth(0.4);
+  else dessinerEchoppe(scene, centreX(eq, eq.creusage.largeurPuits - 2));
+  if (enImage("marchand")) {
+    const x = enImage("surface") ? apparence.images.marchandX : centreX(eq, eq.creusage.largeurPuits - 2);
+    scene.add.image(x, 0, "marchand").setOrigin(0.5, 1).setDepth(enImage("surface") ? 0.6 : 0.45);
+  }
 }
 
 function dessinerEchoppe(scene: Phaser.Scene, x: number): void {
@@ -170,13 +176,19 @@ function dessinerEchoppe(scene: Phaser.Scene, x: number): void {
 }
 
 // Tatou : une image dans un conteneur (le conteneur suit la case, l'image change de pose et se retourne).
-export type Pose = "debout" | "creuse" | "roule";
+export type Pose = "debout" | "creuse" | "creuseBas" | "roule" | "content" | "fatigue" | "dynamite";
+const CLES: Record<Pose, string> = {
+  debout: "tatou-0", creuse: "tatou-creuse", creuseBas: "tatou-creuse-bas", roule: "tatou-roule",
+  content: "tatou-content", fatigue: "tatou-fatigue", dynamite: "tatou-dynamite",
+};
 
 export class Tatou {
   readonly conteneur: Phaser.GameObjects.Container;
   private image: Phaser.GameObjects.Image;
   private pose: Pose = "debout";
   private finCreuse = 0;
+  private creuseBas = false;
+  private posePassagere: { pose: Pose; fin: number } | undefined;
   marche = false;
   private scene: Phaser.Scene;
 
@@ -184,30 +196,48 @@ export class Tatou {
     this.scene = scene;
     this.image = scene.add.image(0, -10, "tatou-0");
     this.conteneur = scene.add.container(0, 0, [this.image]).setDepth(5);
+    this.placer();
   }
 
   regarder(gauche: boolean): void {
     this.image.setFlipX(gauche);
   }
 
-  creuser(): void {
+  creuser(bas = false): void {
     this.finCreuse = this.scene.time.now + 160;
+    this.creuseBas = bas;
+  }
+
+  // Une pose de quelques instants (pépite, roche trop dure, dynamite) : seulement avec les images ChatGPT.
+  montrer(pose: Pose, ms: number): void {
+    if (this.scene.textures.exists(CLES[pose])) this.posePassagere = { pose, fin: this.scene.time.now + ms };
+  }
+
+  private placer(): void {
+    this.image.setOrigin(0.5).setAngle(0).setPosition(0, enImage(CLES[this.pose]) ? apparence.images.tatouY : -10);
   }
 
   // À chaque image : la pose (boule pendant le rappel, griffes en avant juste après un coup, pattes qui alternent).
   animer(roule: boolean, temps: number, delta: number): void {
-    const pose: Pose = roule ? "roule" : temps < this.finCreuse ? "creuse" : "debout";
+    const passagere = this.posePassagere && temps < this.posePassagere.fin ? this.posePassagere.pose : undefined;
+    const creuse: Pose = this.creuseBas && this.scene.textures.exists(CLES.creuseBas) ? "creuseBas" : "creuse";
+    const pose: Pose = roule ? "roule" : temps < this.finCreuse ? creuse : passagere ?? "debout";
     if (pose !== this.pose) {
       this.pose = pose;
-      if (pose === "roule") this.image.setTexture("tatou-roule").setOrigin(CENTRE_BOULE.x, CENTRE_BOULE.y).setPosition(4, -6);
-      else this.image.setOrigin(0.5).setPosition(0, -10).setAngle(0);
+      if (pose === "roule") {
+        const centre = enImage("tatou-roule") ? { x: 0.5, y: 0.5 } : CENTRE_BOULE;
+        this.image.setTexture("tatou-roule").setOrigin(centre.x, centre.y).setPosition(4, -6);
+      } else this.placer();
     }
     if (pose === "roule") {
       this.image.angle += (this.image.flipX ? -1 : 1) * delta * 0.6;
       return;
     }
-    const cle = pose === "creuse" ? "tatou-creuse" : this.marche && Math.floor(temps / 125) % 2 === 1 ? "tatou-1" : "tatou-0";
+    // En marchant : deux dessins qui alternent, ou l'image qui sautille de 3 pixels.
+    const pas = this.marche && Math.floor(temps / 125) % 2 === 1;
+    const cle = pose === "debout" ? (pas ? "tatou-1" : "tatou-0") : CLES[pose];
     if (this.image.texture.key !== cle) this.image.setTexture(cle);
+    if (pose === "debout" && enImage("tatou-0")) this.image.setY(apparence.images.tatouY - (pas ? 3 : 0));
   }
 }
 
