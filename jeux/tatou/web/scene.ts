@@ -370,7 +370,7 @@ export class SceneTatou extends Phaser.Scene {
     if (p.x === avant.x && p.y === avant.y) return 0;
     const pasFait = premier.x !== avant.x || premier.y !== avant.y;
     const rangees = Math.max(0, p.y - (pasFait ? premier.y : avant.y));
-    const chute = rangees > 0 ? 80 + rangees * M.chuteRangeeMs : 0;
+    const chute = rangees > 0 ? M.chuteBaseMs + M.chuteRacineMs * Math.sqrt(rangees) : 0; // une longue chute reste courte
     const tomber = (): void => {
       if (rangees > 0) this.tatou.aller(centreX(eq, p.x), centreY(p.y), chute, true);
     };
