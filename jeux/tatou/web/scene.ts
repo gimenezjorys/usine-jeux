@@ -58,7 +58,7 @@ export class SceneTatou extends Phaser.Scene {
   private attendLacher = false; // vrai juste après être entré chez le marchand, jusqu'à ce qu'on lâche la direction
   private ecran!: Ecran;
   private pubs!: Pubs; // toutes les pubs (pubs.ts)
-  private revenir!: Revenir; // album, défis, coffres enterrés, record (revenir.ts)
+  private ecranRevenir!: Revenir; // album, défis, coffres enterrés, record (revenir.ts)
   private tutoriel!: Tutoriel;
   private titre!: Titre;
   private finAnnoncee = false; // le fond du monde est dit une seule fois (déjà atteint au chargement : rien)
@@ -123,11 +123,11 @@ export class SceneTatou extends Phaser.Scene {
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p, dire: (texte) => this.dire(texte), son: (nom) => this.son(nom), enregistrer: () => this.enregistrer(),
-      bloque: () => this.occupe || this.boutique.ouverte() || this.revenir.ouverte(),
+      bloque: () => this.occupe || this.boutique.ouverte() || this.ecranRevenir.ouverte(),
     });
     this.fx = new Effets(this, { eq, partie: () => this.p, puits: this.puits, tatou: this.tatou, ecran: this.ecran, textes, versEcran: (x, y) => this.ecranDe(x, y) });
     this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
-    this.revenir = new Revenir(this, this.ctx, eq, {
+    this.ecranRevenir = new Revenir(this, this.ctx, eq, {
       partie: () => this.p, fx: this.fx, tutoriel: this.tutoriel, ecranDe: (x, y) => this.ecranDe(x, y), son: (nom) => this.son(nom),
       enregistrer: () => this.enregistrer(), quandChange: (ouverte) => {
         if (ouverte) this.ecran.cacherMessage();
@@ -139,7 +139,7 @@ export class SceneTatou extends Phaser.Scene {
 
     this.ctx.debug?.relier({
       lirePartie: () => this.p,
-      essais: { ...this.essais(), ...this.revenir.essais() },
+      essais: { ...this.essais(), ...this.ecranRevenir.essais() },
       reculerSauvegarde: (secondes) => {
         this.figee = true;
         this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
@@ -160,7 +160,7 @@ export class SceneTatou extends Phaser.Scene {
   // gameplayStart et gameplayStop du portail : en partie seulement après l'écran titre,
   // boutique fermée et onglet visible (pendant une pub, le portail s'en charge).
   private majPartie(): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.revenir.ouverte() && !document.hidden;
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !document.hidden;
     if (enJeu) this.ctx.portail.partieDebut();
     else this.ctx.portail.partieFin();
   }
@@ -190,7 +190,7 @@ export class SceneTatou extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.scrollY += (this.scrollVoulu() - camera.scrollY) * Math.min(1, delta / M.cameraMs);
     this.puits.mettreAJour(camera.scrollY + (H - H / this.zoom) / 2, temps);
-    this.revenir.actualiser(temps, camera.scrollY + (H - H / this.zoom) / 2);
+    this.ecranRevenir.actualiser(temps, camera.scrollY + (H - H / this.zoom) / 2);
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
     this.pubs.afficher();
@@ -294,7 +294,7 @@ export class SceneTatou extends Phaser.Scene {
     this.joystick = creerJoystick({
       peutDemarrer: (point) => {
         const p = versLeJeu(toile, L, H, point);
-        return p.x < L * M.zoneJoystick && !this.ecran.surUnBouton(p.x, p.y) && !this.pubs.surUnBouton(p.x, p.y) && !this.revenir.surUnBouton(p.x, p.y);
+        return p.x < L * M.zoneJoystick && !this.ecran.surUnBouton(p.x, p.y) && !this.pubs.surUnBouton(p.x, p.y) && !this.ecranRevenir.surUnBouton(p.x, p.y);
       },
       repos: () => versLaFenetre(toile, L, H, { x: 170, y: H - 150 }),
       quatreDirections: true,
@@ -306,7 +306,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // À chaque image : la direction tenue, et un geste dès que Tatou a fini le précédent.
   private piloter(temps: number): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.revenir.ouverte() && !this.ctx.horloge.enPause;
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !this.ctx.horloge.enPause;
     this.joystick.activer(enJeu);
     if (!enJeu) return;
     let direction = this.joystick.lire().direction as Direction | undefined;
@@ -373,7 +373,7 @@ export class SceneTatou extends Phaser.Scene {
       this.libreA = temps + 900;
     }
     const ou = r.type === "casse" || r.type === "fissure" ? r : avant;
-    this.revenir.moments(r, ou.x, ou.y);
+    this.ecranRevenir.moments(r, ou.x, ou.y);
     this.puits.rafraichir();
   }
 
@@ -525,7 +525,7 @@ export class SceneTatou extends Phaser.Scene {
     for (const c of r.cassees) this.terreDe(c.x, c.y, 6);
     r.butins.forEach((butin, i) => this.ramasser(butin, avant.x, avant.y + 1, i * 90));
     if (r.sacPlein) this.sacPlein();
-    this.revenir.moments(r, avant.x, avant.y + 1);
+    this.ecranRevenir.moments(r, avant.x, avant.y + 1);
     this.puits.rafraichir();
     this.glisser(avant, avant);
   }
