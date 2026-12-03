@@ -1,0 +1,30 @@
+# Zou et le jardin fou : de la fiche à la sortie
+
+Le jeu n°2 (fiche : `jeux/zou/fiche.md`). **Rien ne démarre avant que Jorys valide la fiche** (son statut passe à « validée »). Ces missions passent **après celles de Tatou** : dans ta voie, une mission Tatou qui peut se faire passe d'abord ; tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
+
+Ce qui se réutilise de Tatou : le cœur commun (`commun/coeur/`), le web commun (`commun/web/` : bouton, textes, sauvegarde, sons en code, zip), les portails et leurs pubs (`commun/portails/`), la découpe d'images (`outils/images/`), et les idées déjà codées dans `jeux/tatou/` (coffre et filon du jour, album, défis, fenêtres, tutoriel), que J1 et J5 font monter dans le commun pour ce jeu et les suivants. **Tatou n'est jamais rebranché ni modifié par ces missions.**
+
+## L'ordre
+
+Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié d'une limite de 5 h). Trois vagues ; dans une vague, les trois voies avancent en même temps.
+
+| Vague | Mission | Voie | Après |
+|---|---|---|---|
+| 0 | **Jorys valide la fiche** et fait les 9 images ChatGPT ([les textes](../../../jeux/zou/promo/images-chatgpt.md)) | humain | — |
+| 1 | [J1 : le cœur commun grandit](J1-coeur-commun.md) | Paulin | la fiche validée |
+| 1 | [J3 : les mots et le nom](J3-textes.md) | Jorys B | la fiche validée |
+| 2 | [J2 : le cœur du jardin](J2-coeur-jardin.md) | Paulin | J1 |
+| 2 | [J5 : le jardin à l'écran](J5-web-jardin.md) | Romain | J1 (J2 en `provisoire.ts` s'il n'est pas fusionné) |
+| 2 | [J6 : les sons du jardin](J6-sons.md) | Jorys B | J5 |
+| 3 | [J4 : croisements, mutations, météo](J4-coeur-mutations.md) | Paulin | J2 |
+| 3 | [J7 : la météo, l'album, les défis et les pubs à l'écran](J7-web-vie.md) | Romain | J4, J5, J3 |
+| 3 | [J8 : les images ChatGPT dans le jeu](J8-images.md) | Romain | J7, les 9 images |
+| 4 | **Vous trois jouez** 15 minutes, puis 5 minutes le lendemain (comme pour Tatou) | humains | J8 |
+| 4 | [J9 : le réglage après le test](J9-reglage.md) | Paulin | vos retours |
+| 5 | [J10 : prêt pour les portails](J10-sortie.md) | Jorys B | J9 |
+| 5 | **Le parent clique « Publier »** | humain | J10 |
+
+## Ce que chaque mission respecte
+
+- La fiche fait foi ; un doute se tranche avec elle et s'écrit dans la pull request, sans question à la personne.
+- Contrôle vert (`npm run verifier`), tu fusionnes, tu t'arrêtes. Une action humaine s'écrit clic par clic dans `journal/demandes.md`, section « Pour Jorys B ».
