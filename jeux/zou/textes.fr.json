@@ -15,7 +15,11 @@
     "reglages": "Réglages",
     "fermer": "Fermer",
     "langue": "English",
-    "langueCourt": "EN"
+    "langueCourt": "EN",
+    "jardins": "Jardins",
+    "coffre": "Coffre !",
+    "ouvrir": "Ouvrir",
+    "super": "Super !"
   },
   "affichage": {
     "pieces": "{n} pièces",
@@ -24,7 +28,9 @@
     "niveau": "Niveau {n}",
     "niveauMax": "Niveau max",
     "secondes": "{n} s",
-    "recoltesRestantes": "{n} récolte(s) restante(s)"
+    "recoltesRestantes": "{n} récolte(s) restante(s)",
+    "sansLimite": "sans limite",
+    "recolte": "+1 {plante}"
   },
   "etats": {
     "graine": "Graine",
@@ -135,7 +141,10 @@
     },
     "ouvrir": "Ouvrir : {n}",
     "ouvert": "{nom} ouvert !",
-    "glisser": "Glisse pour voir les autres jardins."
+    "glisser": "Glisse pour voir les autres jardins.",
+    "titre": "Les jardins",
+    "etatOuvert": "Ouvert",
+    "ferme": "Fermé"
   },
   "ameliorations": {
     "arrosoir": {
@@ -275,7 +284,8 @@
     "merci": "Merci ! Ta récompense est là.",
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard.",
     "regarder": "Regarde une vidéo",
-    "bloquee": "Vidéo indisponible pour l'instant"
+    "bloquee": "Vidéo indisponible pour l'instant",
+    "video": "▶"
   },
   "messages": {
     "pasAssez": "Il te manque {n} pièces.",
@@ -290,7 +300,10 @@
     "musique": "Musique",
     "langue": "Langue",
     "oui": "Activé",
-    "non": "Coupé"
+    "non": "Coupé",
+    "effacer": "Effacer la partie",
+    "confirmer": "Vraiment ? Touche encore",
+    "efface": "Partie effacée"
   },
   "tutoriel": [
     "Choisis une graine en bas, puis touche une parcelle vide pour la planter.",
@@ -299,5 +312,27 @@
     "Deux plantes mûres côte à côte ? Zou butine et peut créer un hybride !",
     "La pluie, l'orage et l'arc-en-ciel font muter tes plantes : elles valent bien plus !",
     "Chaque plante et chaque mutation rejoint ton album. Trouve-les toutes !"
-  ]
+  ],
+  "raisons": {
+    "inconnu": "Impossible ici",
+    "jardinFerme": "Ce jardin est fermé",
+    "parcelleOccupee": "Il y a déjà une plante ici",
+    "pasDeGraine": "Plus de graine : file à la boutique !",
+    "pasMure": "Pas encore mûre : {n} s",
+    "panierPlein": "Panier plein : vends d'abord !",
+    "panierVide": "Le panier est vide",
+    "pasAssezDePieces": "Pas assez de pièces",
+    "graineEpuisee": "Épuisée jusqu'au réassort",
+    "niveauMax": "Déjà au maximum",
+    "dejaOuvert": "Déjà ouvert",
+    "pasLeSuivant": "Ouvre d'abord le jardin d'avant",
+    "dejaFait": "Déjà fait aujourd'hui",
+    "attente": "Pas tout de suite"
+  },
+  "premieres": {
+    "pluie": "Il pleut ! Tout pousse 1,5 fois plus vite, et les plantes qui mûrissent peuvent devenir mouillées (× 2).",
+    "orage": "L’orage ! Un éclair frappe une plante mûre : récolte-la, elle devient électrique (× 10).",
+    "mutation": "Une mutation ! Une plante qui brille vaut bien plus cher à l’étal.",
+    "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !"
+  }
 }
