@@ -16,3 +16,16 @@ export type { ResultatCoffre } from "./quotidien.ts";
 export { ouvrirCoffre, coffreDisponible, graineDuJour } from "./quotidien.ts";
 export type { Partie, AttentesPubs, MeteoPartie, SauvegardeZou, SauvegardeZouBrute, ChargementZou } from "./partie.ts";
 export { creerPartie, avancerTemps, avancerHorsLigne, sauvegarderPartie, chargerPartie, VERSION_ZOU } from "./partie.ts";
+// J4 : croisements, météo, mutations, album et défis, pubs. avancerTemps, recolter et vendrePanier rendent des
+// événements (EvenementsZou) que l'écran montre.
+export type { EvenementsZou, HybrideNe, MutationTiree, ChangementMeteo } from "./evenements.ts";
+export { hybrideDe, estHybride, voisines, chanceCroisement } from "./croisements.ts";
+export type { MeteoActuelle, ProchaineMeteo } from "./meteo.ts";
+export { meteoActuelle, prochaineMeteo, pluieMagique, tempsDeTranche } from "./meteo.ts";
+export { tirerMutations, multiplicateurMutations } from "./mutations.ts";
+export type { CarteZou, AlbumZou, DefiZou, ResultatDefi, EtatCoffreDore } from "./revenir.ts";
+export { albumDe, defisDuJour, reclamerDefi, reclamerCoffreDore, etatCoffreDore } from "./revenir.ts";
+export {
+  peutPluieMagique, peutReassort, peutDoublerVente, doublerProchaineVente, peutDoublerHerisson, doublerHerisson,
+  peutDoublerCoffre, doublerCoffre,
+} from "./pubs.ts";

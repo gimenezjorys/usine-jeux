@@ -28,5 +28,6 @@ export function ouvrirCoffre(partie: Partie, eq: EquilibrageZou, jour: number): 
   const gain = coffreDuJour(partie.coffre, jour, { base: q.coffreBase, bonusSerieParJour: q.bonusSerieParJour, serieMax: q.serieMax }, n * n);
   if (gain <= 0) return { ...refuse("dejaFait"), pieces: 0 };
   ajouter(partie.etat.stock, eq.monnaie, gain);
+  partie.attentes.coffre = gain; // la pub « Coffre × 2 » peut le doubler aujourd'hui
   return { ok: true, raison: "", pieces: gain };
 }
