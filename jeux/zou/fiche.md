@@ -1,6 +1,6 @@
 # Zou et le jardin fou (Zou's Wild Garden) : la fiche du jeu n°2
 
-**Statut : validée par Jorys le 4 décembre 2026.** Deuxième jeu du top 5 (« Jardin à mutations », `docs/idees/grille.md`). Les missions démarrent quand celles de Tatou de la même voie attendent (le test à trois). Chiffres : `equilibrage.json` (écrit par J2 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (J3). Le nom anglais est vérifié par J3 (aucun jeu des portails ni de Roblox du même nom).
+**Statut : validée par Jorys le 4 décembre 2026.** Deuxième jeu du top 5 (« Jardin à mutations », `docs/idees/grille.md`). Les missions démarrent quand celles de Tatou de la même voie attendent (le test à trois). Chiffres : `equilibrage.json` (écrit par J2 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (J3). Le nom anglais **Zou's Wild Garden** a été vérifié par J3 le 4 décembre : aucun jeu de ce nom sur Roblox ni sur itch.io (CrazyGames et Poki : aucune page trouvée, mais pas de liste complète à interroger ; à revérifier à la sortie, J10). Seul « Wild Garden » nu existe sur itch.io (petits jeux d'étudiants) ; en réserve, si besoin : Zou's Buzzy Garden, Zou's Crazy Garden, Zou and the Wild Garden. Les noms de plantes en anglais sont dans `textes.en.json` (Moonshroom, Moonberry et Candy Pumpkin, déjà des titres de jeux sur itch.io, n'ont pas été gardés).
 
 ## En une phrase
 

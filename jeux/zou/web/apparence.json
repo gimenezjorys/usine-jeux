@@ -1,0 +1,163 @@
+{
+  "fond": "#9fd8f0",
+  "herbe": "#7cc35a",
+  "herbeSombre": "#5ea544",
+  "contour": "#4a3220",
+  "jardin": {
+    "largeur": 600,
+    "gauche": 40,
+    "taille": 118,
+    "pas": 130,
+    "haut": 200,
+    "titreY": 122
+  },
+  "sols": {
+    "potager": "#8a5a35",
+    "verger": "#7a6a3a",
+    "serre": "#9aa6a8",
+    "lunaire": "#3b4f8f",
+    "volcan": "#4a3a38"
+  },
+  "plantes": {
+    "carotte": "#f28a1e",
+    "tomate": "#e2392f",
+    "fraise": "#ff4f6d",
+    "pomme": "#d9332b",
+    "myrtille": "#4b5fc9",
+    "piment": "#c8102e",
+    "courge": "#f39b22",
+    "champilune": "#a98cf0",
+    "fleurEtoile": "#ffe14d",
+    "fruitBraise": "#ff6a1a",
+    "cactusDragon": "#36b37e",
+    "tomarotte": "#f05a28",
+    "fraisetille": "#b44fa8",
+    "pommePiment": "#e0302a",
+    "citrouilleBonbon": "#ff8fc8",
+    "myrtilleDeLune": "#7d8cf5",
+    "champiEtoile": "#ffd0f0",
+    "pommeBraise": "#ff4a12",
+    "fleurDragon": "#2fd6a0"
+  },
+  "tige": "#3f9b3a",
+  "zou": {
+    "corps": "#ffd23f",
+    "rayure": "#5a3a1a",
+    "aile": "#e8f6ff",
+    "chapeau": "#e9c46a",
+    "vitesse": 900
+  },
+  "etal": {
+    "x": 1010,
+    "y": 520,
+    "bois": "#b07a45",
+    "toile": "#e85d75",
+    "toile2": "#fff1e6"
+  },
+  "barre": {
+    "y": 672,
+    "case": 98,
+    "hauteur": 88,
+    "gauche": 16
+  },
+  "colonne": {
+    "x": 1190,
+    "largeur": 168,
+    "hauteur": 84,
+    "ys": [
+      150,
+      244,
+      338,
+      432,
+      526
+    ]
+  },
+  "couleurs": {
+    "vendre": "#f0a020",
+    "boutique": "#3fa45b",
+    "ameliorer": "#3b82c4",
+    "jardins": "#8a5cc2",
+    "coffre": "#e0a800",
+    "reglages": "#55606e",
+    "choisie": "#ffe066",
+    "piece": "#ffc83d"
+  },
+  "tailles": {
+    "message": 30,
+    "flottant": 34
+  },
+  "glisserSeuil": 14,
+  "rafraichirMs": 200,
+  "mutations": {
+    "geante": {
+      "taille": 1.3
+    },
+    "mouillee": {
+      "halo": "#5ab4ff"
+    },
+    "electrique": {
+      "halo": "#fff04a"
+    },
+    "doree": {
+      "halo": "#ffd23f",
+      "fruit": "#ffcc22"
+    },
+    "arcEnCiel": {
+      "halo": "#ff6ad5"
+    }
+  },
+  "meteo": {
+    "bandeau": {
+      "x": 640,
+      "y": 116,
+      "largeur": 420,
+      "hauteur": 46
+    },
+    "gouttes": 70,
+    "voileOrage": 0.32,
+    "voilePluie": 0.12,
+    "arc": {
+      "x": 640,
+      "y": 620,
+      "rayon": 520
+    }
+  },
+  "haut": {
+    "album": {
+      "x": 910,
+      "y": 48
+    },
+    "defis": {
+      "x": 1040,
+      "y": 48
+    },
+    "largeur": 120,
+    "hauteur": 76
+  },
+  "pubs": {
+    "proposition": {
+      "x": 1010,
+      "y": 352,
+      "largeur": 190,
+      "hauteur": 84
+    },
+    "ecartPropositionsSecondes": 20,
+    "pluieApresSecondes": 60,
+    "venteDesQuePanier": 0.5,
+    "couleur": "#2fa84f"
+  },
+  "fetes": {
+    "y": 258,
+    "dureeMs": 1900,
+    "dureeBulleMs": 4200,
+    "etincelles": 14,
+    "zoom": 1.04
+  },
+  "album": {
+    "colonnes": 7,
+    "carte": 140,
+    "pas": 148,
+    "haut": 120,
+    "pasLigne": 150
+  }
+}

@@ -1,0 +1,717 @@
+// La scène de Zou : les jardins côte à côte (glisser pour les faire défiler), chaque parcelle et sa plante,
+// Zou qui vole vers le toucher, l'étal à droite, la barre des graines en bas, les compteurs en haut, les boutons
+// d'action à droite. On joue dès le premier toucher : aucun écran titre.
+import Phaser from "phaser";
+import { avancer, quantite } from "../../../commun/coeur/index.ts";
+import { creerBouton } from "../../../commun/web/bouton.ts";
+import type { Bouton } from "../../../commun/web/bouton.ts";
+import { creerBulles } from "../../../commun/web/bulles.ts";
+import type { Bulles } from "../../../commun/web/bulles.ts";
+import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
+import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
+import { contexte } from "../../../commun/web/lancer.ts";
+import { reveillerAuToucher } from "../../../commun/web/son.ts";
+import type { Contexte } from "../../../commun/web/lancer.ts";
+import reglages from "../../../commun/web/reglages.json" with { type: "json" };
+import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
+import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
+import {
+  VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
+  defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
+  remplissagePanier, sauvegarderPartie, vendrePanier,
+} from "../coeur/index.ts";
+import type {
+  EquilibrageZou, EtatParcelle, EvenementsZou, HybrideNe, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute,
+} from "../coeur/index.ts";
+import donnees from "../equilibrage.json" with { type: "json" };
+import apparence from "./apparence.json" with { type: "json" };
+import {
+  couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poussiere,
+  tailleMutation,
+} from "./dessin.ts";
+import { Fetes } from "./fetes.ts";
+import { MeteoEcran } from "./meteo.ts";
+import { Pubs } from "./pubs.ts";
+import type { GenrePub } from "./pubs.ts";
+import { CLE_MUSIQUE, Fenetres } from "./fenetres.ts";
+import { lancerMusique } from "./musique.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
+import type { NomFenetre } from "./fenetres.ts";
+
+const eq = donnees as unknown as EquilibrageZou;
+const PAR_JARDIN = eq.jardin.parcellesParJardin;
+const J = apparence.jardin;
+const C = apparence.colonne;
+const BARRE = apparence.barre;
+const L = reglages.largeur;
+const H = reglages.hauteur;
+const HAUT_JARDIN = 92; // sous la barre des compteurs
+const BAS_JARDIN = BARRE.y - BARRE.hauteur / 2 - 4;
+const maintenant = (): number => Date.now() / 1000;
+const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
+
+interface VueParcelle {
+  plante: Phaser.GameObjects.Container;
+  dessin: Phaser.GameObjects.Graphics;
+  barre: Phaser.GameObjects.Graphics;
+  cle: string;
+}
+
+type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre";
+
+export class SceneZou extends Phaser.Scene {
+  private ctx!: Contexte;
+  private p!: Partie;
+  private sauvegarde!: Sauvegarde<SauvegardeZou>;
+  private monde!: Phaser.GameObjects.Container;
+  private vues: VueParcelle[] = [];
+  private cadenas: { x: number; y: number } | undefined;
+  private zou!: Phaser.GameObjects.Container;
+  private etal!: Phaser.GameObjects.Container;
+  private compteurs!: BarreCompteurs;
+  private actions = {} as Record<NomAction, Bouton>;
+  private boutonReglages!: Bouton;
+  private boutonAlbum!: Bouton;
+  private boutonDefis!: Bouton;
+  private pointDefis!: Phaser.GameObjects.Arc;
+  private graines: Array<{ id: string; conteneur: Phaser.GameObjects.Container }> = [];
+  private clesGraines = "";
+  private choisie = "carotte";
+  private message!: Phaser.GameObjects.Text;
+  private bulles!: Bulles;
+  private fenetres!: Fenetres;
+  private glisse = { x: 0, scroll: 0, actif: false, bouge: false };
+  private enVol = false;
+  private sons!: Sons;
+  private cacheDepuis: number | undefined;
+  private figee = false; // la sauvegarde a été vieillie (test) : plus d'écriture avant le rechargement
+  private dernierRafraichi = 0;
+  private meteo!: MeteoEcran;
+  private pubs!: Pubs;
+  private fetes!: Fetes;
+  private panierVu!: Phaser.GameObjects.Graphics;
+  private clePanier = "";
+
+  constructor() {
+    super("zou");
+  }
+
+  create(): void {
+    this.ctx = contexte(this);
+    const { t } = this.ctx.textes;
+    const tourner = document.getElementById("tourner");
+    if (tourner) tourner.textContent = t("messages.tourner");
+    this.sauvegarde = creerSauvegarde<SauvegardeZou>(this.ctx.portail, { cle: "usine.zou", version: VERSION_ZOU, migrer: (ancienne) => ancienne as SauvegardeZou });
+    const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeZouBrute | undefined, maintenant())
+      ?? { partie: this.partieNeuve(), gainHorsLigne: 0, absence: 0 };
+    this.p = charge.partie;
+
+    this.sons = creerSons(this.game, () => this.time.now);
+    reveillerAuToucher(this.game);
+    lancerMusique(this, () => this.jardinRegarde(), () => this.ctx.portail.lire(CLE_MUSIQUE) === "coupe");
+    this.cameras.main.setBackgroundColor(apparence.fond);
+    this.monde = this.add.container(0, 0);
+    this.construireJardins();
+    this.etal = dessinerEtal(this);
+    this.etal.setInteractive({ useHandCursor: true }).on("pointerup", () => this.vendre());
+    this.zou = dessinerZou(this).setPosition(420, 380);
+    this.creerHaut();
+    this.creerColonne();
+    this.message = this.add.text(500, BAS_JARDIN - 26, "", {
+      fontFamily: reglages.police, fontSize: `${apparence.tailles.message}px`, color: "#fffbe8", fontStyle: "bold", align: "center",
+    }).setOrigin(0.5).setStroke(apparence.contour, 7).setScrollFactor(0).setDepth(42).setAlpha(0);
+    this.meteo = new MeteoEcran(this, this.ctx);
+    this.fetes = new Fetes(this, this.ctx.portail);
+    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
+    this.fenetres = new Fenetres(this, this.ctx, eq, {
+      partie: () => this.p,
+      resultat: (r) => {
+        if (r.ok) this.sons.acheter();
+        this.apres(r);
+      },
+      quandChange: () => this.bulles.cacher(this.fenetres.ouverte() !== undefined),
+      enregistrer: () => this.enregistrer(),
+      effacer: () => this.effacer(),
+      jardinOuvert: () => this.jardinOuvert(),
+      jour: () => aujourdhui(),
+      ligneReassort: () => this.pubs.ligneReassort(),
+      gagne: (n) => {
+        pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), Math.min(14, 6 + Math.floor(n / 50)));
+        this.sons.coffre();
+      },
+    });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p,
+      jour: () => aujourdhui(),
+      dire: (texte) => this.dire(texte),
+      recompense: (genre, ok) => this.apresPub(genre, ok),
+      bloque: () => this.fenetres.ouverte() !== undefined,
+    });
+    this.brancherToucher();
+    this.brancherClavier();
+    this.brancherDebug();
+    this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
+    this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
+    window.addEventListener("pagehide", () => this.enregistrer());
+    this.time.addEvent({ delay: reglages.intervalleSauvegarde * 1000, loop: true, callback: () => this.enregistrer() });
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
+    this.rafraichir();
+    this.ctx.portail.chargementFin();
+    this.ctx.portail.partieDebut();
+    if (charge.gainHorsLigne >= 1 || charge.absence >= 60) this.montrerRetour(charge.gainHorsLigne, charge.absence);
+  }
+
+  update(_temps: number, delta: number): void {
+    this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
+    this.dernierRafraichi += delta;
+    if (this.dernierRafraichi >= apparence.rafraichirMs) {
+      this.dernierRafraichi = 0;
+      this.rafraichir();
+    }
+  }
+
+  // --- Les jardins (le monde qui défile) -------------------------------------------------------------------
+
+  private placeParcelle(i: number): { x: number; y: number } {
+    const jardin = Math.floor(i / PAR_JARDIN);
+    const k = i % PAR_JARDIN;
+    return {
+      x: J.gauche + jardin * J.largeur + (k % 4) * J.pas + J.taille / 2,
+      y: J.haut + Math.floor(k / 4) * J.pas + J.taille / 2,
+    };
+  }
+
+  private construireJardins(): void {
+    this.monde.removeAll(true);
+    this.vues = [];
+    const ouverts = jardinsOuverts(this.p, eq);
+    const visibles = Math.min(ouverts + 1, eq.zones.length);
+    const largeurMonde = J.gauche + visibles * J.largeur + 340;
+    const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
+    sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
+    this.monde.add(sol);
+    const { t } = this.ctx.textes;
+    eq.zones.slice(0, visibles).forEach((jardin, j) => {
+      const ouvert = j < ouverts;
+      const x0 = J.gauche + j * J.largeur;
+      const g = this.add.graphics().setAlpha(ouvert ? 1 : 0.4);
+      for (let k = 0; k < PAR_JARDIN; k++) {
+        const { x, y } = this.placeParcelle(j * PAR_JARDIN + k);
+        dessinerSol(g, x, y, (apparence.sols as Record<string, string>)[jardin.id] ?? "#8a5a35");
+      }
+      const titre = this.add.text(x0 + 2 * J.pas - 5, J.titreY, t(`jardins.${jardin.id}.nom`), {
+        fontFamily: reglages.police, fontSize: "30px", color: "#fffbe8", fontStyle: "bold",
+      }).setOrigin(0.5).setStroke(apparence.contour, 6);
+      this.monde.add([g, titre]);
+      if (!ouvert) this.dessinerCadenas(x0 + J.pas + 20, J.haut + J.pas + J.taille / 2, jardin.cout);
+    });
+    if (visibles === ouverts) this.cadenas = undefined;
+    for (let i = 0; i < ouverts * PAR_JARDIN; i++) {
+      const { x, y } = this.placeParcelle(i);
+      const dessin = this.add.graphics();
+      const plante = this.add.container(x, y, [dessin]);
+      const barre = this.add.graphics();
+      this.monde.add([plante, barre]);
+      this.vues.push({ plante, dessin, barre, cle: "" });
+    }
+    this.cameras.main.setBounds(0, 0, Math.max(L, largeurMonde), H);
+  }
+
+  private dessinerCadenas(x: number, y: number, prix: number): void {
+    const { t, nombre } = this.ctx.textes;
+    const g = this.add.graphics().fillStyle(0xfff6e2, 0.95).fillRoundedRect(x - 150, y - 70, 300, 140, 24)
+      .lineStyle(4, couleur(apparence.contour)).strokeRoundedRect(x - 150, y - 70, 300, 140, 24)
+      .fillStyle(couleur(apparence.contour)).fillRoundedRect(x - 18, y - 52, 36, 28, 6)
+      .lineStyle(6, couleur(apparence.contour)).strokeCircle(x, y - 54, 12);
+    const texte = this.add.text(x, y + 22, t("jardins.ouvrir", { n: nombre(prix) }), {
+      fontFamily: reglages.police, fontSize: "24px", color: "#3b2a1a", fontStyle: "bold", align: "center",
+    }).setOrigin(0.5);
+    this.monde.add([g, texte]);
+    this.cadenas = { x, y };
+  }
+
+  // Les plantes : redessinées quand leur état change ; la barre de pousse, à chaque rafraîchissement.
+  private dessinerParcelles(): void {
+    this.vues.forEach((vue, i) => {
+      const vu = this.etat(i);
+      const mutations = vu.etat === "mure" ? vu.mutations : [];
+      const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.avancement * 6) : 0}.${mutations.join("+")}`;
+      if (cle !== vue.cle) {
+        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.avancement, mutations);
+        const mure = vu.etat === "mure";
+        if (mure && vue.cle !== "" && !vue.cle.startsWith("mure")) this.sons.mur();
+        if (cle.split(".")[3] !== vue.cle.split(".")[3] || mure !== vue.cle.startsWith("mure")) {
+          this.tweens.killTweensOf(vue.plante);
+          const taille = tailleMutation(mutations);
+          vue.plante.setScale(taille);
+          if (mure) this.tweens.add({ targets: vue.plante, scaleX: taille * 1.1, scaleY: taille * 0.92, duration: 320, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+        }
+        vue.cle = cle;
+      }
+      vue.barre.clear();
+      if (vu.etat === "graine" || vu.etat === "pousse") {
+        const { x, y } = this.placeParcelle(i);
+        vue.barre.fillStyle(0x000000, 0.35).fillRoundedRect(x - 44, y + 42, 88, 12, 6)
+          .fillStyle(couleur(apparence.couleurs.choisie)).fillRoundedRect(x - 44, y + 42, Math.max(12, 88 * vu.avancement), 12, 6);
+      }
+    });
+  }
+
+  // --- Le haut, la colonne d'actions, la barre des graines -------------------------------------------------
+
+  private creerHaut(): void {
+    const piece = couleur(apparence.couleurs.piece);
+    this.compteurs = creerBarreCompteurs(this, [
+      { id: "pieces", x: 16, largeur: 240, couleur: piece },
+      {
+        id: "panier", x: 270, largeur: 200, couleur: 0, dessiner: (g, x, y) => {
+          g.fillStyle(0xc98b4a).fillRoundedRect(x - 20, y - 6, 40, 24, 6).lineStyle(4, 0x6b4a2b).strokeRoundedRect(x - 20, y - 6, 40, 24, 6)
+            .beginPath().arc(x, y - 6, 15, Math.PI, 0).strokePath();
+        },
+      },
+      { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
+    ]);
+    const { t } = this.ctx.textes;
+    const petit = (x: number, texte: string, teinte: string, rappel: () => void): Bouton => {
+      const b = creerBouton(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte, taille: 24, rappel });
+      b.conteneur.setScrollFactor(0).setDepth(30);
+      return b;
+    };
+    this.boutonAlbum = petit(apparence.haut.album.x, t("boutons.album"), "#c2577a", () => this.ouvrirVie("album"));
+    this.boutonDefis = petit(apparence.haut.defis.x, t("boutons.defis"), "#3a9b8f", () => this.ouvrirVie("defis"));
+    this.pointDefis = this.add.circle(apparence.haut.largeur / 2 - 8, -apparence.haut.hauteur / 2 + 8, 11, 0xe23b3b).setStrokeStyle(3, 0xffffff);
+    this.boutonDefis.conteneur.add(this.pointDefis);
+    this.boutonReglages = creerBouton(this, {
+      x: L - 54, y: 48, largeur: 88, hauteur: 84, couleur: couleur(apparence.couleurs.reglages), texte: "", taille: 1,
+      rappel: () => this.fenetres.ouvrir("reglages"),
+    });
+    const traits = this.add.graphics().fillStyle(0xffffff);
+    for (const dy of [-16, 0, 16]) traits.fillRoundedRect(-22, dy - 4, 44, 8, 4);
+    this.boutonReglages.conteneur.add(traits).setScrollFactor(0).setDepth(30);
+  }
+
+  private iconeJour: { g: Phaser.GameObjects.Graphics; x: number; y: number } | undefined;
+  private jourDessine = "";
+
+  private creerColonne(): void {
+    const { t } = this.ctx.textes;
+    const ajouter = (nom: NomAction, i: number, texte: string, teinte: string, rappel: () => void): void => {
+      const b = creerBouton(this, { x: C.x, y: C.ys[i] ?? 0, largeur: C.largeur, hauteur: C.hauteur, couleur: couleur(teinte), texte, taille: 28, rappel });
+      b.conteneur.setScrollFactor(0).setDepth(30);
+      this.actions[nom] = b;
+    };
+    const K = apparence.couleurs;
+    ajouter("vendre", 0, t("boutons.vendre"), K.vendre, () => this.vendre());
+    ajouter("boutique", 1, t("boutons.boutique"), K.boutique, () => this.fenetres.ouvrir("boutique"));
+    ajouter("ameliorations", 2, t("boutons.ameliorer"), K.ameliorer, () => this.fenetres.ouvrir("ameliorations"));
+    ajouter("jardins", 3, t("boutons.jardins"), K.jardins, () => this.fenetres.ouvrir("jardins"));
+    ajouter("coffre", 4, t("boutons.coffre"), K.coffre, () => this.ouvrirCoffre());
+    this.tweens.add({ targets: this.actions.coffre.conteneur, angle: 4, duration: 260, yoyo: true, repeat: -1 });
+  }
+
+  // La barre des graines en poche : refaite quand la poche ou la graine choisie change.
+  private dessinerGraines(): void {
+    const enPoche = Object.keys(this.p.poche).filter((id) => quantite(this.p.poche, id) > 0);
+    if (!enPoche.includes(this.choisie) && enPoche.length > 0) this.choisie = enPoche[0] ?? this.choisie;
+    const cle = `${this.choisie}|${enPoche.map((id) => `${id}:${quantite(this.p.poche, id)}`).join(",")}`;
+    if (cle === this.clesGraines) return;
+    this.clesGraines = cle;
+    for (const g of this.graines) g.conteneur.destroy();
+    this.graines = enPoche.slice(0, 10).map((id, i) => {
+      const x = BARRE.gauche + i * BARRE.case + BARRE.case / 2;
+      const choisie = id === this.choisie;
+      const l = BARRE.case - 8;
+      const fond = this.add.graphics()
+        .fillStyle(0x000000, 0.25).fillRoundedRect(-l / 2, -BARRE.hauteur / 2 + 5, l, BARRE.hauteur, 18)
+        .fillStyle(choisie ? couleur(apparence.couleurs.choisie) : 0xfff6e2).fillRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18)
+        .lineStyle(choisie ? 6 : 3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18)
+        .fillStyle(couleurPlante(id)).fillCircle(0, -8, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(0, -8, 22);
+      const style = { fontFamily: reglages.police, color: "#3b2a1a", fontStyle: "bold" };
+      const nombre = this.add.text(l / 2 - 8, BARRE.hauteur / 2 - 6, String(quantite(this.p.poche, id)), { ...style, fontSize: "26px" }).setOrigin(1, 1);
+      const touche = this.add.text(-l / 2 + 8, -BARRE.hauteur / 2 + 4, String(i + 1), { ...style, fontSize: "18px", color: "#7a6450" });
+      const conteneur = this.add.container(x, BARRE.y, [fond, nombre, touche]).setSize(l, BARRE.hauteur).setScrollFactor(0).setDepth(30);
+      conteneur.setInteractive({ useHandCursor: true }).on("pointerup", () => this.choisir(id));
+      if (choisie) conteneur.setScale(1.06);
+      return { id, conteneur };
+    });
+  }
+
+  private choisir(id: string): void {
+    this.choisie = id;
+    this.dessinerGraines();
+  }
+
+  private rafraichir(): void {
+    const { t, nombre } = this.ctx.textes;
+    this.dessinerParcelles();
+    this.dessinerGraines();
+    this.compteurs.ecrire("pieces", nombre(pieces(this.p, eq)));
+    this.compteurs.ecrire("panier", t("affichage.panier", { n: remplissagePanier(this.p), max: capacitePanier(this.p, eq) }));
+    const jour = graineDuJour(eq, aujourdhui()) ?? "";
+    this.compteurs.ecrire("jour", t("coffre.graineCourt", { plante: t(`plantes.${jour}.nom`), n: eq.jardin.quotidien.multiplicateurGraineDuJour }));
+    if (this.iconeJour && jour !== this.jourDessine) {
+      this.jourDessine = jour;
+      const { g, x, y } = this.iconeJour;
+      g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
+    }
+    this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
+    this.meteo.afficher(meteoActuelle(this.p, eq), prochaineMeteo(this.p, eq));
+    const dore = etatCoffreDore(this.p, eq, aujourdhui());
+    this.pointDefis.setVisible(defisDuJour(this.p, eq, aujourdhui()).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
+    this.dessinerPanier();
+    this.pubs.afficher();
+    this.actions.vendre.activer(remplissagePanier(this.p) > 0);
+    this.fenetres.rafraichir();
+  }
+
+  // L'état d'une parcelle (une parcelle inconnue se montre vide).
+  private etat(i: number): EtatParcelle {
+    return etatParcelle(this.p, eq, i) ?? {
+      jardin: "", ouvert: false, plante: "", etat: "vide", avancement: 0, secondesRestantes: 0, recoltes: 0, mutations: [],
+    };
+  }
+
+  // Une partie neuve : sa graine de hasard (croisements et météo, J4) vient de l'heure.
+  private partieNeuve(): Partie {
+    return creerPartie(eq, Math.floor(Date.now() % 1000000007), maintenant());
+  }
+
+  // --- Les gestes ------------------------------------------------------------------------------------------
+
+  private brancherToucher(): void {
+    const cam = this.cameras.main;
+    this.input.on("pointerdown", (pointer: Phaser.Input.Pointer, dessous: Phaser.GameObjects.GameObject[]) => {
+      this.glisse = { x: pointer.x, scroll: cam.scrollX, actif: dessous.length === 0 && this.dansLeJardin(pointer), bouge: false };
+    });
+    this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+      if (!this.glisse.actif || !pointer.isDown) return;
+      const dx = pointer.x - this.glisse.x;
+      if (Math.abs(dx) > apparence.glisserSeuil) this.glisse.bouge = true;
+      if (this.glisse.bouge) cam.setScroll(this.glisse.scroll - dx, 0);
+    });
+    this.input.on("pointerup", (pointer: Phaser.Input.Pointer, dessous: Phaser.GameObjects.GameObject[]) => {
+      const etait = this.glisse;
+      this.glisse = { ...etait, actif: false };
+      if (!etait.actif || etait.bouge || dessous.length > 0) return;
+      this.toucherJardin(pointer.x + cam.scrollX, pointer.y);
+    });
+  }
+
+  private dansLeJardin(pointer: Phaser.Input.Pointer): boolean {
+    return pointer.y > HAUT_JARDIN && pointer.y < BAS_JARDIN && pointer.x < C.x - C.largeur / 2 - 8;
+  }
+
+  private toucherJardin(x: number, y: number): void {
+    if (this.fenetres.ouverte()) return;
+    const demi = J.taille / 2;
+    const i = this.vues.findIndex((_, n) => {
+      const place = this.placeParcelle(n);
+      return Math.abs(x - place.x) <= demi && Math.abs(y - place.y) <= demi;
+    });
+    if (i >= 0) {
+      this.toucherParcelle(i);
+      return;
+    }
+    if (this.cadenas && Math.abs(x - this.cadenas.x) < 260 && Math.abs(y - this.cadenas.y) < 200) this.fenetres.ouvrir("jardins");
+  }
+
+  private toucherParcelle(i: number): void {
+    const { t } = this.ctx.textes;
+    const vu = this.etat(i);
+    const place = this.placeParcelle(i);
+    const ecran = { x: place.x - this.cameras.main.scrollX, y: place.y };
+    this.voler(ecran.x, ecran.y - 40);
+    if (vu.etat === "vide" || vu.etat === "fanee") {
+      if (quantite(this.p.poche, this.choisie) <= 0) {
+        this.dire(t("raisons.pasDeGraine"));
+        return;
+      }
+      const r = planter(this.p, eq, i, this.choisie);
+      if (r.ok) {
+        poussiere(this, place.x, place.y);
+        this.sons.planter();
+        this.bulles.etapeFaite(0);
+      }
+      this.apres(r);
+      return;
+    }
+    const r = recolter(this.p, eq, i);
+    if (!r.ok) {
+      this.apres(r, { n: Math.ceil(vu.secondesRestantes) });
+      return;
+    }
+    flottant(this, ecran.x, ecran.y - 50, t("affichage.recolte", { plante: t(`plantes.${r.plante}.nom`) }));
+    if (r.mutations.length > 0) this.montrerPrixMutee(ecran, r.plante, r.mutations);
+    this.evenements(r);
+    this.compteurs.sauter("panier");
+    this.sons.recolter();
+    this.bulles.etapeFaite(1);
+    this.apres(r);
+    if (panierPlein(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
+  }
+
+  private brancherClavier(): void {
+    this.input.keyboard?.on("keydown", (e: KeyboardEvent) => {
+      if (e.key === " ") this.vendre();
+      const n = Number(e.key);
+      const graine = n >= 1 && n <= 9 ? this.graines[n - 1] : undefined;
+      if (graine) this.choisir(graine.id);
+    });
+  }
+
+  // --- Les actions -----------------------------------------------------------------------------------------
+
+  // Après une action du cœur : réussie, on sauvegarde et on rafraîchit ; ratée, on dit pourquoi en une ligne.
+  private apres(r: Resultat, valeurs: Record<string, number> = {}): void {
+    if (r.ok) {
+      this.enregistrer();
+      this.rafraichir();
+    } else {
+      this.dire(this.ctx.textes.t(`raisons.${r.raison}`, valeurs));
+      this.sons.erreur();
+    }
+  }
+
+  private voler(x: number, y: number, fin?: () => void): void {
+    this.tweens.killTweensOf(this.zou);
+    const distance = Phaser.Math.Distance.Between(this.zou.x, this.zou.y, x, y);
+    this.zou.setScale(x < this.zou.x ? 1 : -1, 1);
+    this.sons.vol();
+    this.tweens.add({
+      targets: this.zou, x, y, duration: Math.max(120, (distance / apparence.zou.vitesse) * 1000), ease: "Sine.easeInOut",
+      onComplete: () => fin?.(),
+    });
+  }
+
+  // Zou vole à l'étal, vend tout le panier, et les pièces pleuvent vers le compteur.
+  private vendre(): void {
+    if (this.enVol) return;
+    if (remplissagePanier(this.p) === 0) {
+      this.dire(this.ctx.textes.t("raisons.panierVide"));
+      return;
+    }
+    this.enVol = true;
+    this.voler(this.etal.x - 30, this.etal.y - 120, () => {
+      this.enVol = false;
+      const r = vendrePanier(this.p, eq, aujourdhui());
+      if (r.ok) {
+        this.evenements(r);
+        const n = Math.min(14, 4 + Math.floor(r.pieces / 10));
+        pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), n);
+        this.sons.vendre();
+        for (let i = 0; i < n; i++) this.time.delayedCall(700 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
+        flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
+        this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
+        this.bulles.etapeFaite(2);
+        this.time.delayedCall(1600, () => this.pubs.pauseVente());
+      }
+      this.apres(r);
+    });
+  }
+
+  private ouvrirCoffre(): void {
+    const { t, nombre } = this.ctx.textes;
+    const r = ouvrirCoffre(this.p, eq, aujourdhui());
+    this.apres(r);
+    if (!r.ok) return;
+    const bouton = this.actions.coffre.conteneur;
+    pluiePieces(this, { x: bouton.x, y: bouton.y }, this.compteurs.place("pieces"), 12);
+    this.sons.coffre();
+    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })], this.pubs.ligneCoffre());
+  }
+
+  private montrerRetour(gain: number, absence: number): void {
+    const { t, nombre } = this.ctx.textes;
+    const lignes = absence >= 60 ? [t("retour.pousse")] : [];
+    if (gain >= 1) lignes.unshift(t("retour.horsLigne", { n: nombre(gain) }));
+    this.fenetres.info(t("retour.titre"), lignes, this.pubs.ligneHerisson());
+  }
+
+  private jardinOuvert(): void {
+    this.construireJardins();
+    this.rafraichir();
+    const nouveau = jardinsOuverts(this.p, eq) - 1;
+    this.sons.jardinOuvert();
+    this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
+    this.time.delayedCall(1200, () => this.pubs.pauseJardin());
+    flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
+  }
+
+  // Le jardin au milieu de l'écran (0 = le Potager) : la musique suit celui qu'on regarde.
+  private jardinRegarde(): number {
+    const milieu = this.cameras.main.scrollX + L / 2 - J.gauche;
+    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.floor(milieu / J.largeur)));
+  }
+
+  private effacer(): void {
+    this.p = this.partieNeuve();
+    this.choisie = "carotte";
+    this.clesGraines = "";
+    this.bulles.effacer();
+    this.fetes.effacer();
+    this.cameras.main.setScroll(0, 0);
+    this.construireJardins();
+    this.enregistrer();
+    this.rafraichir();
+    this.dire(this.ctx.textes.t("reglages.efface"));
+  }
+
+  // --- La vie du jardin : ce que le cœur rend (événements) devient fête, éclair, butinage -------------------
+
+  private evenements(ev: EvenementsZou): void {
+    const { t, nombre } = this.ctx.textes;
+    for (const m of ev.meteo ?? []) this.changementMeteo(m.temps, m.quand);
+    for (const i of ev.eclair ?? []) {
+      const place = this.placeParcelle(i);
+      this.meteo.eclair(place.x - this.cameras.main.scrollX, place.y);
+      this.sons.eclair();
+    }
+    for (const h of ev.hybride ?? []) this.butiner(h);
+    for (const m of ev.mutation ?? []) {
+      const place = this.placeParcelle(m.parcelle);
+      etincelles(this, place.x - this.cameras.main.scrollX, place.y - 14, 10, 0xfff6a0);
+      this.sons.mutation(m.mutations[m.mutations.length - 1] ?? "");
+      this.fetes.premiere("mutation", t("premieres.mutation"));
+    }
+    if (ev.nouvellePlante !== undefined) this.fetes.feter(t("album.nouvelle"), "#ffe066", () => this.sons.hybride());
+    for (const m of ev.pastille ?? []) {
+      this.fetes.feter(t("album.pastille", { nom: t(`mutations.${m}.nom`) }), "#ffd0f0", () => this.sons.mutation(m));
+    }
+    for (const _ of ev.defiFait ?? []) this.fetes.feter(t("defis.fait"), "#b8f28a", () => this.sons.coffre());
+    if (ev.jardinComplet) {
+      const nom = t(`jardins.${ev.jardinComplet.jardin}.nom`);
+      this.fetes.feter(t("album.jardinComplet", { nom, n: nombre(ev.jardinComplet.pieces) }), "#ffe066", () => this.sons.coffre());
+    }
+  }
+
+  private changementMeteo(temps: string, quand: string): void {
+    const { t } = this.ctx.textes;
+    if (quand === "annonce" && (temps === "pluie" || temps === "orage")) this.sons.pluie();
+    if (quand !== "debut") return;
+    if (temps === "pluie") this.fetes.premiere("pluie", t("premieres.pluie"));
+    if (temps === "orage") this.fetes.premiere("orage", t("premieres.orage"));
+  }
+
+  // Zou butine entre les deux voisines, puis la fête de l'hybride (la carte « ? + ? » se retourne si la recette est neuve).
+  private butiner(h: HybrideNe): void {
+    const { t } = this.ctx.textes;
+    const [a, b] = h.parcelles.map((i) => this.placeParcelle(i));
+    if (a && b && !this.enVol) {
+      const sx = this.cameras.main.scrollX;
+      this.voler(a.x - sx, a.y - 40, () => this.voler(b.x - sx, b.y - 40));
+    }
+    const nom = t(`plantes.${h.hybride}.nom`);
+    const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
+    this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
+    this.fetes.premiere("croisement", t("tutoriel.3"));
+  }
+
+  // Après une pub récompensée (ok : la récompense est donnée) : la fenêtre se ferme ou se refait.
+  private apresPub(genre: GenrePub, ok: boolean): void {
+    if (genre === "herisson" || genre === "coffre") this.fenetres.f.info.fermer();
+    if (genre === "reassort") this.fenetres.rafraichir("boutique");
+    if (!ok) return;
+    this.sons.acheter();
+    if (genre === "reassort") this.dire(this.ctx.textes.t("boutique.reassortFait"));
+    if (genre === "herisson" || genre === "coffre") pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+    this.enregistrer();
+    this.rafraichir();
+  }
+
+  // L'album ou les défis : la fenêtre, et la première fois une bulle qui explique (au-dessus de la fenêtre).
+  private ouvrirVie(nom: "album" | "defis"): void {
+    const { t } = this.ctx.textes;
+    this.sons.clic();
+    this.fenetres.ouvrir(nom);
+    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
+    else this.fetes.premiere("defis", t("premieres.defis"), 52);
+  }
+
+  // Une récolte mutée : ses mutations et ce qu'elle vaudra à l'étal.
+  private montrerPrixMutee(ecran: { x: number; y: number }, plante: string, mutations: string[]): void {
+    const { t, nombre } = this.ctx.textes;
+    const noms = mutations.map((m) => t(`mutations.${m}.nom`)).join(" + ");
+    const prix = prixRecolte(this.p, eq, { plante, mutations }, aujourdhui());
+    this.time.delayedCall(250, () => flottant(this, ecran.x, ecran.y - 100, `${noms} · ${t("affichage.prix", { n: nombre(prix) })}`, "#ffd23f"));
+  }
+
+  // Le panier sous son compteur : une bille par récolte, avec son halo si elle est mutée, plus grosse si géante.
+  private dessinerPanier(): void {
+    const cle = this.p.panier.map((r) => `${r.plante}:${r.mutations.join("+")}`).join(",");
+    if (cle === this.clePanier) return;
+    this.clePanier = cle;
+    if (!this.panierVu) this.panierVu = this.add.graphics().setScrollFactor(0).setDepth(31);
+    const g = this.panierVu.clear();
+    const { x } = this.compteurs.place("panier");
+    this.p.panier.slice(-12).forEach((r, i) => {
+      const px = x - 6 + i * 17;
+      const rayon = 7 * tailleMutation(r.mutations);
+      dessinerHalo(g, r.mutations.filter((m) => m !== "geante"), px, 96, rayon + 3);
+      g.fillStyle(couleurPlante(r.plante)).fillCircle(px, 96, rayon).lineStyle(2, couleur(apparence.contour)).strokeCircle(px, 96, rayon);
+    });
+  }
+
+  private dire(texte: string): void {
+    this.tweens.killTweensOf(this.message);
+    this.message.setText(texte).setAlpha(1);
+    this.tweens.add({ targets: this.message, alpha: 0, delay: 1800, duration: 400 });
+  }
+
+  // --- Sauvegarde, onglet caché, tests ---------------------------------------------------------------------
+
+  private enregistrer(): void {
+    if (this.figee) return;
+    this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant()));
+  }
+
+  // Onglet caché : lancer.ts arrête l'horloge et coupe le son ; on sauvegarde et on note l'heure.
+  private cacher(): void {
+    this.enregistrer();
+    this.cacheDepuis = maintenant();
+  }
+
+  // Au retour, le jardin a poussé pendant l'absence (comme jeu fermé).
+  private revenir(): void {
+    if (this.cacheDepuis === undefined) return;
+    const absence = maintenant() - this.cacheDepuis;
+    this.cacheDepuis = undefined;
+    const gain = avancerHorsLigne(this.p, eq, absence);
+    if (gain >= 1) this.dire(this.ctx.textes.t("retour.horsLigne", { n: this.ctx.textes.nombre(gain) }));
+    this.rafraichir();
+  }
+
+  // window.__usine.partie (avec ?debug=1) : la partie, et les places à toucher pour les tests au doigt.
+  private brancherDebug(): void {
+    this.ctx.debug?.relier({
+      lirePartie: () => ({ ...this.p, choisie: this.choisie, ecran: this.placesPourTests() }),
+      reculerSauvegarde: (secondes) => {
+        this.figee = true;
+        this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
+      },
+    });
+  }
+
+  private placesPourTests(): Record<string, unknown> {
+    const place = (c: Phaser.GameObjects.Container): number[] => [Math.round(c.x), Math.round(c.y)];
+    const ouverte: NomFenetre | undefined = this.fenetres.ouverte();
+    const fenetre = ouverte ? this.fenetres.f[ouverte] : undefined;
+    return {
+      scrollX: Math.round(this.cameras.main.scrollX),
+      actions: Object.fromEntries(Object.entries(this.actions).map(([nom, b]) => [nom, place(b.conteneur)])),
+      reglages: place(this.boutonReglages.conteneur),
+      album: place(this.boutonAlbum.conteneur),
+      defis: place(this.boutonDefis.conteneur),
+      pub: this.pubs.proposition(),
+      graines: Object.fromEntries(this.graines.map((g) => [g.id, place(g.conteneur)])),
+      parcelles: this.vues.map((_, i) => {
+        const p = this.placeParcelle(i);
+        return [Math.round(p.x - this.cameras.main.scrollX), p.y];
+      }),
+      fenetre: ouverte ?? "",
+      boutonsFenetre: fenetre ? fenetre.boutons().map((b) => place(b.conteneur)) : [],
+      fermer: fenetre ? place(fenetre.boutonFermer.conteneur) : [],
+      message: this.message.alpha > 0 ? this.message.text : "",
+    };
+  }
+}
