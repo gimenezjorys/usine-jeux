@@ -42,3 +42,14 @@ test("window.__usine donne une copie de la partie : la modifier ne change pas le
   assert.deepEqual(usine.horloge, { secondes: 12, vitesse: 1, enPause: true });
   assert.equal(usine.portail, "local");
 });
+
+test("les essais du jeu : listés une fois branchés, un nom inconnu ne lance rien", () => {
+  const debug = creerDebug(creerHorloge(), "local");
+  assert.deepEqual(debug.essais(), []);
+  let lances = 0;
+  debug.relier({ lirePartie: () => ({}), reculerSauvegarde: () => {}, essais: { pepite: () => { lances++; } } });
+  assert.deepEqual(debug.essais(), ["pepite"]);
+  assert.equal(debug.essayer("pepite"), true);
+  assert.equal(debug.essayer("rien"), false);
+  assert.equal(lances, 1);
+});

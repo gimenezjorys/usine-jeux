@@ -38,7 +38,13 @@ export interface CreusageTatou {
   ameliorations: AmeliorationTatou[];
   dynamite: { rayon: number; rechargeSecondes: number; soliditeMaxFoisForce: number; multiplicateurPepite: number };
   quotidien: { coffreBase: number; bonusSerieParJour: number; serieMax: number; multiplicateurFilon: number };
-  pubs: { multiplicateurVente: number; attenteVenteSecondes: number; dynamitesOffertes: number };
+  pubs: {
+    multiplicateurVente: number; attenteVenteSecondes: number; dynamitesOffertes: number;
+    multiplicateurRobot: number; robotMinimum: number; // « Robot × 2 » : seulement si le gain dépasse robotMinimum
+    multiplicateurCoffre: number; prixChargeParCouche: number; // une charge en pièces : prix × couches ouvertes
+    pauseIntervalleSecondes: number; pauseDebutSecondes: number; // pub de pause à la surface
+    ecartPropositionsSecondes: number; // l'affichage : jamais deux propositions de pub dans cet écart
+  };
   revenir: RevenirTatou;
 }
 

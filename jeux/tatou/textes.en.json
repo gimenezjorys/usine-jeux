@@ -108,7 +108,7 @@
     "titre": "Ore album",
     "bouton": "Album",
     "inconnu": "???",
-    "trouves": "Found {n} times",
+    "trouves": "Times found: {n}",
     "etoile": "{nom}: {n} star(s)!",
     "bonus": "+{n}% sell price",
     "coucheComplete": "{nom} layer complete! +{n}",

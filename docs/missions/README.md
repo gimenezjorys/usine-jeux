@@ -83,12 +83,12 @@ Validé par Jorys le 3 décembre. Trois comptes seulement : **Paulin**, **Romain
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
+| [x] | Romain | [B1 : l'animation de casse](tatou/B1-animation-casse.md) : fissures, cases qui éclatent, minerais qui jaillissent, pépite au ralenti, combos, pluie de pièces | 1, tout de suite | Opus 5.5 · élevé |
 | [x] | Paulin | [B2 : le cœur de l'envie de revenir](tatou/B2-coeur-revenir.md) : album des minerais, 3 défis du jour, coffres enterrés, paliers de record, sauvegarde v3 | 1, tout de suite | Opus 5.5 · élevé |
 | [x] | Jorys B | [B3 : les mots](tatou/B3-textes.md) : textes FR et EN de l'album, des défis, des coffres et des pubs | 1, tout de suite | Sonnet 5.5 · moyen |
-| [ ] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |
-| [ ] | Paulin | [B4 : des pubs qui rapportent sans gêner](tatou/B4-pubs.md) : Robot × 2, Coffre × 2, dynamite en pièces, pub de pause à la surface, sauvegarde v4 | 2, après B2 | Opus 5.5 · moyen |
-| [ ] | Jorys B | [B6 : des sons qu'on a envie d'entendre](tatou/B6-sons.md) : sons par matière, combo qui monte, musique par couche | 2, après B1 | Opus 5.5 · moyen |
+| [x] | Romain | [B5 : l'album, les défis et les coffres à l'écran](tatou/B5-ecran-revenir.md) | 2, après B1, B2, B3 | Opus 5.5 · moyen |
+| [x] | Paulin | [B4 : des pubs qui rapportent sans gêner](tatou/B4-pubs.md) : Robot × 2, Coffre × 2, dynamite en pièces, pub de pause à la surface, sauvegarde v4 | 2, après B2 | Opus 5.5 · moyen |
+| [x] | Jorys B | [B6 : des sons qu'on a envie d'entendre](tatou/B6-sons.md) : sons par matière, combo qui monte, musique par couche | 2, après B1 | Opus 5.5 · moyen |
 
 Ensuite : le test à trois (vous jouez, voir « Pour Jorys B » dans `journal/demandes.md`), puis la suite du tableau plus bas : T4 (Jorys B), T5 (Paulin), B7 CrazyGames (Romain), la sortie (Jorys B).
 
@@ -109,6 +109,23 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 | [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5, B7 | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [T6 : la couche de la semaine 2](tatou/T6-semaine-2.md) | la sortie | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [T7 : 7 jours après, la décision Roblox](tatou/T7-decision-roblox.md) | 7 jours en ligne | Sonnet 5.5 · moyen |
+
+## Zou et le jardin fou : le jeu n°2 (préparé le 3 décembre)
+
+Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md](zou/README.md). **Rien ne démarre avant que Jorys valide la fiche.** Ces missions passent **après celles de Tatou** : tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Même phrase qu'avant : `Je suis <prénom>. Fais ma prochaine mission.`
+
+| Fait | Voie | Mission | Vague, après | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Paulin | [J1 : le cœur commun grandit](zou/J1-coeur-commun.md) : jour, coffre, album, défis pour tous les jeux | 1, la fiche validée | Opus 5.5 · moyen |
+| [ ] | Jorys B | [J3 : les mots et le nom](zou/J3-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [J2 : le cœur du jardin](zou/J2-coeur-jardin.md) | 2, après J1 | Opus 5.5 · élevé |
+| [ ] | Romain | [J5 : le jardin à l'écran](zou/J5-web-jardin.md) | 2, après J1 | Opus 5.5 · moyen |
+| [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · moyen |
+| [ ] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
+| [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, après J7 et les 9 images | Opus 5.5 · moyen |
+| [ ] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
+| [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 | Sonnet 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 

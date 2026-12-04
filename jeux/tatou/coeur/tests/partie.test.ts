@@ -124,6 +124,7 @@ test("les charges relues ne dépassent pas ce que le jeu peut donner, les 3 de l
   // Le maximum est 1, la pub en offre 3 : une partie sauvegardée avec ces 3 charges les retrouve.
   const p = creerPartie(eq, 1);
   p.charges = 0;
+  p.lieu = "surface";
   assert.equal(offrirDynamites(p, eq), true);
   assert.equal(p.charges, 3);
   const q = chargerPartie(eq, sauvegarderPartie(p, eq, 0), 0)!.partie;

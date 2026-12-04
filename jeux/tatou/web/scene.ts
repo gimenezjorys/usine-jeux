@@ -9,12 +9,11 @@ import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
-import { jouerSon } from "../../../commun/web/son.ts";
-import type { RecetteSon } from "../../../commun/web/son.ts";
+import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie,
-  allerAuMarchand, doublerProchaineVente, etatCase, lancerDynamite, offrirDynamites, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
+  ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie, niveauDe,
+  allerAuMarchand, etatCase, lancerDynamite, noterRetour, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, vendreSac, dureeTrajet, dureeCorde,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
@@ -22,9 +21,14 @@ import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
 import type { Boutique } from "./boutique.ts";
-import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, eclairerCouche, marge, terre, texteFlottant, versLeSac } from "./dessin.ts";
-import { Ecran, ICONE_PIECES, ICONE_SAC, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
+import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, eclairerCouche, marge, texteFlottant } from "./dessin.ts";
+import { Effets, brisureDalle, casePete, coupDeGriffe, effetAchat, explosionDynamite, grains, mineraiJaillit, pepiteGeante, pluieDePieces } from "./effets.ts";
+import { Ecran, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
+import { Pubs } from "./pubs.ts";
+import { Revenir } from "./revenir.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
 import { Titre } from "./titre.ts";
 import { BULLES, Tutoriel } from "./tutoriel.ts";
@@ -34,9 +38,7 @@ const CLE_SAUVEGARDE = "usine.tatou";
 const VERSION_ENVELOPPE = 2; // 1 : la forme de l'ancien provisoire.ts, qui repart sur une partie neuve
 const maintenant = (): number => Date.now() / 1000;
 const graine = (): number => Math.floor(Math.random() * 2147483647);
-const TAILLES = apparence.tailles;
 
-type NomSon = keyof typeof apparence.sons;
 type Position = { x: number; y: number };
 
 const M = apparence.mouvement;
@@ -49,11 +51,15 @@ export class SceneTatou extends Phaser.Scene {
   private p!: Partie;
   private sauvegarde!: Sauvegarde<SauvegardeTatouBrute>;
   private puits!: Puits;
+  private sons!: Sons; // les bruitages (sons.ts)
+  private fx!: Effets; // les effets (effets.ts) : éclats, minerais, combos, arrêt sur image
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Tatou;
   private boutique!: Boutique;
   private attendLacher = false; // vrai juste après être entré chez le marchand, jusqu'à ce qu'on lâche la direction
   private ecran!: Ecran;
+  private pubs!: Pubs; // toutes les pubs (pubs.ts)
+  private ecranRevenir!: Revenir; // album, défis, coffres enterrés, record (revenir.ts)
   private tutoriel!: Tutoriel;
   private titre!: Titre;
   private finAnnoncee = false; // le fond du monde est dit une seule fois (déjà atteint au chargement : rien)
@@ -101,10 +107,12 @@ export class SceneTatou extends Phaser.Scene {
     this.tatou.conteneur.setPosition(depart.x, depart.y);
     this.cameras.main.scrollY = this.scrollVoulu();
 
+    this.sons = creerSons(this.game, () => this.time.now);
+    reveillerAuToucher(this.game);
     this.creerCommandes();
     this.ecran = new Ecran(this, this.ctx, eq, {
       remonter: () => this.remonter(), dynamite: () => this.dynamite(), dalle: () => this.briserDalle(),
-      pubDynamites: () => void this.regarderPubDynamites(), vendre: () => this.vendre(), pubVente: () => void this.regarderPubVente(),
+      vendre: () => this.vendre(),
       boutique: () => this.boutique.ouvrir(), redescendre: () => this.redescendre(), coffre: () => this.ouvrirCoffre(),
       langue: () => {
         this.enregistrer();
@@ -116,11 +124,25 @@ export class SceneTatou extends Phaser.Scene {
       this.tutoriel.cacher(ouverte);
       this.majPartie();
     });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p, dire: (texte) => this.dire(texte), son: (nom) => this.son(nom), enregistrer: () => this.enregistrer(),
+      bloque: () => this.occupe || this.boutique.ouverte() || this.ecranRevenir.ouverte(),
+    });
+    this.fx = new Effets(this, { eq, partie: () => this.p, puits: this.puits, tatou: this.tatou, ecran: this.ecran, textes, versEcran: (x, y) => this.ecranDe(x, y) });
     this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
-    lancerMusique(this);
+    this.ecranRevenir = new Revenir(this, this.ctx, eq, {
+      partie: () => this.p, fx: this.fx, tutoriel: this.tutoriel, ecranDe: (x, y) => this.ecranDe(x, y), son: (nom) => this.son(nom),
+      enregistrer: () => this.enregistrer(), quandChange: (ouverte) => {
+        if (ouverte) this.ecran.cacherMessage();
+        this.tutoriel.cacher(ouverte);
+        this.majPartie();
+      },
+    });
+    lancerMusique(this, () => (this.p.lieu === "fond" ? this.coucheEn(this.p.y) : 0));
 
     this.ctx.debug?.relier({
       lirePartie: () => this.p,
+      essais: { ...this.essais(), ...this.ecranRevenir.essais() },
       reculerSauvegarde: (secondes) => {
         this.figee = true;
         this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
@@ -132,6 +154,7 @@ export class SceneTatou extends Phaser.Scene {
       this.tutoriel.cacher(false);
       this.majPartie();
       if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
+      if (chargee) this.pubs.retour(chargee.gainHorsLigne);
     });
     this.creerJoystick();
     portail.chargementFin();
@@ -140,7 +163,7 @@ export class SceneTatou extends Phaser.Scene {
   // gameplayStart et gameplayStop du portail : en partie seulement après l'écran titre,
   // boutique fermée et onglet visible (pendant une pub, le portail s'en charge).
   private majPartie(): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !document.hidden;
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !document.hidden;
     if (enJeu) this.ctx.portail.partieDebut();
     else this.ctx.portail.partieFin();
   }
@@ -156,7 +179,8 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   update(temps: number, delta: number): void {
-    const secondes = this.titre.visible() ? 0 : avancer(this.ctx.horloge, delta / 1000);
+    const secondes = this.titre.visible() ? 0 : avancer(this.ctx.horloge, (this.fx.echelle() * delta) / 1000);
+    this.fx.actualiser(delta);
     const lieu = this.p.lieu;
     avancerTemps(this.p, eq, secondes);
     if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
@@ -169,8 +193,10 @@ export class SceneTatou extends Phaser.Scene {
     const camera = this.cameras.main;
     camera.scrollY += (this.scrollVoulu() - camera.scrollY) * Math.min(1, delta / M.cameraMs);
     this.puits.mettreAJour(camera.scrollY + (H - H / this.zoom) / 2, temps);
+    this.ecranRevenir.actualiser(temps, camera.scrollY + (H - H / this.zoom) / 2);
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
+    this.pubs.afficher();
     if (this.boutique.ouverte()) this.boutique.rafraichir();
     this.piloter(temps);
   }
@@ -271,7 +297,7 @@ export class SceneTatou extends Phaser.Scene {
     this.joystick = creerJoystick({
       peutDemarrer: (point) => {
         const p = versLeJeu(toile, L, H, point);
-        return p.x < L * M.zoneJoystick && !this.ecran.surUnBouton(p.x, p.y);
+        return p.x < L * M.zoneJoystick && !this.ecran.surUnBouton(p.x, p.y) && !this.pubs.surUnBouton(p.x, p.y) && !this.ecranRevenir.surUnBouton(p.x, p.y);
       },
       repos: () => versLaFenetre(toile, L, H, { x: 170, y: H - 150 }),
       quatreDirections: true,
@@ -283,7 +309,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // À chaque image : la direction tenue, et un geste dès que Tatou a fini le précédent.
   private piloter(temps: number): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ctx.horloge.enPause;
+    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !this.ctx.horloge.enPause;
     this.joystick.activer(enJeu);
     if (!enJeu) return;
     let direction = this.joystick.lire().direction as Direction | undefined;
@@ -308,7 +334,7 @@ export class SceneTatou extends Phaser.Scene {
     const dx = direction === "gauche" ? -1 : direction === "droite" ? 1 : 0;
     const dy = direction === "bas" ? 1 : direction === "haut" ? -1 : 0;
     if (dx !== 0) this.tatou.regarder(dx < 0);
-    const r = toucher(p, eq, direction);
+    const r = toucher(p, eq, direction, aujourdhui());
     if (r.type === "deplace") {
       this.libreA = temps + this.glisser(avant, { x: avant.x + dx, y: avant.y + dy }, this.dureePas(direction, temps));
       if (dx !== 0 && this.devantEchoppe()) this.entrerChezMarchand(); // en marchant jusqu'au marchand
@@ -319,20 +345,16 @@ export class SceneTatou extends Phaser.Scene {
       this.tatou.aller(centreX(eq, p.x), centreY(p.y), duree, false);
       this.cordeFinA = temps + duree;
       this.libreA = temps + duree;
+      this.sons.corde();
     } else if (r.type === "fissure" || r.type === "casse") {
       this.elan.pas = 0;
       this.tatou.creuser(dy > 0);
       this.tatou.coup(dx, dy, M.elan);
       this.libreA = temps + M.coupMs;
       if (r.type === "fissure") {
-        this.son("creuser");
-        this.puits.secouer(this, r.x, r.y);
-        this.terreDe(r.x, r.y, 3);
+        coupDeGriffe(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
       } else {
-        this.son("casser");
-        this.puits.eclater(this, r.x, r.y);
-        this.terreDe(r.x, r.y, 8);
-        this.cameras.main.shake(70, 0.003);
+        casePete(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
         this.ramasser(r.butin, r.x, r.y, 0);
         if (r.sacPlein) this.sacPlein();
         this.tutoriel.etapeFaite(BULLES.creuser);
@@ -352,6 +374,8 @@ export class SceneTatou extends Phaser.Scene {
       else this.dire(t("messages.dalle", { couche: this.ecran.nomCouche(couchesOuvertes(p, eq)) }));
       this.libreA = temps + 900;
     }
+    const ou = r.type === "casse" || r.type === "fissure" ? r : avant;
+    this.ecranRevenir.moments(r, ou.x, ou.y);
     this.puits.rafraichir();
   }
 
@@ -394,25 +418,16 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private terreDe(x: number, y: number, nombre: number): void {
-    terre(this, centreX(eq, x), centreY(y), coucheDe(eq, Math.max(0, y)).couche, nombre);
+    grains(this.fx, x, y, nombre);
   }
 
   // Le minerai saute vers le sac (retard : pour échelonner ceux de la dynamite).
   private ramasser(butin: string | undefined, x: number, y: number, retard: number): void {
     if (!butin) return;
-    const { t } = this.ctx.textes;
     const pepite = butin === eq.creusage.pepite.ressource;
-    const depart = this.ecranDe(centreX(eq, x), centreY(y));
-    texteFlottant(this, centreX(eq, x), centreY(y) - 30, t(`ressources.${butin}`), pepite ? 40 : TAILLES.texte);
-    this.time.delayedCall(retard, () => versLeSac(this, depart, ICONE_SAC, `minerai-${butin}`, () => {
-      texteFlottant(this, ICONE_SAC.x + 150, ICONE_SAC.y, "+1", TAILLES.flottant, true);
-      this.ecran.rebond(this.ecran.iconeSac);
-    }));
-    this.son(pepite ? "pepite" : "minerai");
+    mineraiJaillit(this.fx, butin, x, y, retard, pepite ? undefined : this.quandSon(y));
     if (pepite) {
-      this.dire(t("messages.pepite"));
-      this.tatou.montrer("content", 1200);
-      this.cameras.main.shake(250, 0.006);
+      pepiteGeante(this.fx, x, y, this.quandSon(y));
       this.ctx.portail.momentFort();
     }
   }
@@ -435,6 +450,7 @@ export class SceneTatou extends Phaser.Scene {
     this.elan.pas = 0;
     this.attendLacher = true;
     this.enregistrer();
+    this.pubs.arriveeSurface();
   }
 
   private remonter(): void {
@@ -448,21 +464,20 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private vendre(): void {
+    const avant = pieces(this.p, eq);
     const gain = vendreSac(this.p, eq, aujourdhui());
     if (gain <= 0) return;
-    this.son("vente");
+    this.sons.vente();
     const echoppe = { x: apparence.images.marchandX, y: -120 };
     texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
-    this.pleuvoirPieces(this.ecranDe(echoppe.x, echoppe.y));
+    this.pleuvoirPieces(this.ecranDe(echoppe.x, echoppe.y), avant);
     this.tutoriel.etapeFaite(BULLES.vendre);
     this.enregistrer();
   }
 
-  // Quelques pièces volent d'une place de l'écran jusqu'au compteur.
-  private pleuvoirPieces(depart: Position): void {
-    for (let i = 0; i < 5; i++) {
-      this.time.delayedCall(i * 70, () => versLeSac(this, depart, ICONE_PIECES, "icone-piece", () => this.ecran.rebond(this.ecran.iconePieces)));
-    }
+  // Des pièces volent d'une place de l'écran jusqu'au compteur, qui roule depuis `avant`.
+  private pleuvoirPieces(depart: Position, avant: number): void {
+    pluieDePieces(this.fx, depart, avant, pieces(this.p, eq), this.quandSon(0));
   }
 
   private ameliorer(id: string): void {
@@ -471,20 +486,22 @@ export class SceneTatou extends Phaser.Scene {
       this.dire(this.ctx.textes.t("messages.pasAssez", { n: Math.ceil((coutTatou(this.p, eq, id) ?? 0) - pieces(this.p, eq)) }));
       return;
     }
-    this.son("minerai");
+    effetAchat(this.fx, this.boutique.carte(id), niveauDe(this.p, eq, id), this.quandSon(0));
     this.tutoriel.etapeFaite(BULLES.ameliorer);
     this.boutique.rafraichir();
     this.enregistrer();
   }
 
   private ouvrirCoffre(): void {
+    const avant = pieces(this.p, eq);
     const montant = ouvrirCoffre(this.p, eq, aujourdhui());
     if (montant <= 0) return;
     const { t } = this.ctx.textes;
-    this.son("vente");
-    this.pleuvoirPieces(PLACE_COFFRE);
+    this.sons.coffre();
+    this.pleuvoirPieces(PLACE_COFFRE, avant);
     this.dire(`${t("quotidien.titre")} : ${t("quotidien.contenu", { n: montant })} · ${t("quotidien.serie", { n: this.p.serie })}`);
     this.enregistrer();
+    this.pubs.coffre();
   }
 
   // ---- Dynamite et dalle ----
@@ -493,20 +510,21 @@ export class SceneTatou extends Phaser.Scene {
     if (this.occupe || this.boutique.ouverte() || this.p.lieu !== "fond") return;
     const avant = { x: this.p.x, y: this.p.y };
     const { t } = this.ctx.textes;
-    const r = lancerDynamite(this.p, eq);
+    const r = lancerDynamite(this.p, eq, aujourdhui());
     if (r.cassees.length === 0) {
       this.son("erreur");
       if (this.p.charges < 1) this.dire(t("messages.plusDeDynamite", { n: Math.ceil(eq.creusage.dynamite.rechargeSecondes - this.p.recharge) }));
       else this.dire(t("messages.tropDur"));
       return;
     }
-    this.son("boum");
     this.tatou.montrer("dynamite", 450);
     this.cameras.main.flash(80, 255, 255, 255);
     this.cameras.main.shake(250, 0.006);
+    explosionDynamite(this.fx, r.cassees, this.quandSon(avant.y));
     for (const c of r.cassees) this.terreDe(c.x, c.y, 6);
     r.butins.forEach((butin, i) => this.ramasser(butin, avant.x, avant.y + 1, i * 90));
     if (r.sacPlein) this.sacPlein();
+    this.ecranRevenir.moments(r, avant.x, avant.y + 1);
     this.puits.rafraichir();
     this.glisser(avant, avant);
   }
@@ -522,14 +540,16 @@ export class SceneTatou extends Phaser.Scene {
       return;
     }
     this.occupe = true;
-    void this.ctx.portail.pubPause(); // la seule pub de pause du jeu, dès le début de l'animation : le joueur regarde, ses gestes sont bloqués
+    this.pubs.pubCouche(); // pub de pause, dès le début de l'animation : le joueur regarde, ses gestes sont bloqués
     const nouvelle = couchesOuvertes(this.p, eq) - 1;
-    this.son("dalle");
-    this.cameras.main.shake(600, 0.01);
-    this.cameras.main.flash(500, 159, 232, 255);
-    for (let x = 0; x < eq.creusage.largeurPuits; x++) this.terreDe(x, rangee, 5);
-    eclairerCouche(this, eq, rangee, nouvelle);
+    this.sons.dalle(); // le craquement qui monte ; l'effondrement part avec l'éclat (quandSon)
     this.puits.rafraichir();
+    brisureDalle(this.fx, rangee, () => { // les fissures courent sur la dalle, puis elle éclate
+      this.cameras.main.shake(600, 0.01);
+      this.cameras.main.flash(500, 159, 232, 255);
+      for (let x = 0; x < eq.creusage.largeurPuits; x++) this.terreDe(x, rangee, 5);
+      eclairerCouche(this, eq, rangee, nouvelle);
+    }, this.quandSon(rangee));
     this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.ecran.nomCouche(nouvelle) }));
     this.ctx.portail.momentFort();
     this.time.delayedCall(1200, () => {
@@ -539,18 +559,18 @@ export class SceneTatou extends Phaser.Scene {
     });
   }
 
-  // ---- Pubs récompensées (rien sur itch.io : les boutons n'apparaissent pas) ----
-
-  private async regarderPubVente(): Promise<void> {
-    const { t } = this.ctx.textes;
-    if (!(await this.ctx.portail.pubRecompensee())) return this.dire(t("pubs.indisponible"));
-    if (doublerProchaineVente(this.p, eq)) this.dire(t("pubs.merci"));
-  }
-
-  private async regarderPubDynamites(): Promise<void> {
-    const { t } = this.ctx.textes;
-    if (!(await this.ctx.portail.pubRecompensee())) return this.dire(t("pubs.indisponible"));
-    if (offrirDynamites(this.p, eq)) this.dire(t("pubs.merci"));
+  // Les essais du panneau Test (?debug=1) : les effets rares, sans rien changer à la partie.
+  private essais(): Record<string, () => void> {
+    const argent = (): number => pieces(this.p, eq);
+    return {
+      pepite: () => this.ramasser(eq.creusage.pepite.ressource, this.p.x, this.p.y + 1, 0),
+      casse: () => casePete(this.fx, this.p.x, this.p.y + 1, 0, 1),
+      pieces: () => pluieDePieces(this.fx, PLACE_COFFRE, argent(), argent() + 250),
+      achat: () => {
+        this.boutique.ouvrir();
+        effetAchat(this.fx, this.boutique.carte(eq.creusage.ameliorations[0]!.id), 4);
+      },
+    };
   }
 
   // La boutique couvre l'écran : un message attendrait derrière, il n'est pas montré.
@@ -566,8 +586,22 @@ export class SceneTatou extends Phaser.Scene {
     if (!this.boutique?.ouverte()) this.ecran.dire(texte);
   }
 
-  private son(nom: NomSon): void {
-    jouerSon(this.game, apparence.sons[nom] as RecetteSon);
+  // Les sons demandés par les autres écrans (ecran.ts, pubs.ts, revenir.ts), par leur nom.
+  private son(nom: string): void {
+    const s = this.sons;
+    const moments: Record<string, () => void> = {
+      clic: s.clic, erreur: s.erreur, vente: s.vente, coffre: s.coffre, defi: s.defi, record: s.record, minerai: () => s.minerai("geode"),
+    };
+    moments[nom]?.();
+  }
+
+  // Le rappel quandSon des effets, joué avec le timbre de la couche de la rangée y.
+  private quandSon(y: number): (nom: string) => void {
+    return (nom) => this.sons.quand(nom, this.coucheEn(y));
+  }
+
+  private coucheEn(y: number): number {
+    return coucheDe(eq, Math.max(0, y)).couche;
   }
 
   // ---- Onglet caché puis revenu : sauvegarde, puis le robot compte l'absence comme au chargement ----
@@ -589,6 +623,8 @@ export class SceneTatou extends Phaser.Scene {
     for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
     encaisser(this.p.etat.stock, gains);
     if (gain >= 1) this.dire(this.ctx.textes.t("messages.horsLigne", { n: Math.floor(gain) }));
+    noterRetour(this.p, gain);
+    this.pubs.retour(gain);
   }
 
   private enregistrer(): void {

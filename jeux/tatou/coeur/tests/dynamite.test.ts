@@ -56,7 +56,9 @@ test("les charges reviennent toutes les 45 secondes, jusqu'au maximum ; la pub e
   const p = creerPartie(eq, 1);
   p.ameliorations["dynamite"] = 3;
   p.charges = 0;
+  p.lieu = "surface"; // la pub ne se propose que chez le marchand
   assert.ok(offrirDynamites(p, eq));
+  p.lieu = "fond";
   assert.equal(p.charges, 3);
   assert.equal(offrirDynamites(p, eq), false);
   p.charges = 0;

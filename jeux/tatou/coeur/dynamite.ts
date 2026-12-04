@@ -68,10 +68,4 @@ export function lancerDynamite(partie: Partie, eq: EquilibrageTatou, jour?: numb
   resultat.chute = tomber(partie, eq);
   return { ...resultat, ...suivreRecord(partie, eq, avant) };
 }
-
-// La pub récompensée « +3 dynamites », seulement quand il n'en reste plus.
-export function offrirDynamites(partie: Partie, eq: EquilibrageTatou): boolean {
-  if (partie.charges >= 1) return false;
-  partie.charges += eq.creusage.pubs.dynamitesOffertes;
-  return true;
-}
+// La pub « +3 dynamites » et la charge en pièces : pubs.ts.

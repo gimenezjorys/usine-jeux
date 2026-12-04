@@ -14,6 +14,7 @@ export interface Boutique {
   fermer(): void;
   ouverte(): boolean;
   rafraichir(): void;
+  carte(id: string): Phaser.GameObjects.Container | undefined; // le bouton d'une amélioration (l'effet d'achat le fait sauter)
 }
 
 // Les améliorations de Tatou, puis les objets du cœur commun (le robot), dans l'ordre de l'équilibrage.
@@ -80,6 +81,7 @@ export function creerBoutique(
     fermer,
     ouverte: () => panneau.visible,
     rafraichir,
+    carte: (id) => lignes.find((l) => l.id === id)?.bouton.conteneur,
   };
 }
 

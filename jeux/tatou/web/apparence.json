@@ -104,24 +104,102 @@
   "marchand": { "toile": "#d64545", "rayure": "#fff4e0", "comptoir": "#5e3b1a" },
   "tailles": { "texte": 24, "valeur": 30, "pieces": 34, "message": 32, "titre": 38, "flottant": 32 },
   "dureeMessage": 2.2,
+  "effets": {
+    "maxParticules": 80, "reserveMonde": 80, "reserveEcran": 40, "vols": 16, "textes": 6, "fissuresGardees": 8,
+    "coup": {
+      "recul": 3, "reculMs": 120, "stades": [0.33, 0.66, 0.9], "rayons": [3, 5, 7], "longueurs": [0.3, 0.48, 0.68], "ecart": 1.1,
+      "trait": 2.5, "ombre": 5, "ombreOpacite": 0.55, "grainsMin": 2, "grainsMax": 3, "grainVitesse": 240, "grainMonte": 180,
+      "grainMs": 380, "grainTaille": [0.4, 0.7], "gravite": 1400
+    },
+    "casse": {
+      "figerMs": 45, "flashMs": 60, "flashOpacite": 0.9, "gonfle": 1.15, "gonfleMs": 90, "eclats": 8, "eclatVitesse": [160, 360],
+      "eclatMonte": 220, "eclatTaille": [1.1, 1.9], "eclatTourne": 720, "eclatMs": 560, "gravite": 1500, "rebond": 0.35,
+      "poussiere": 4, "poussiereMs": 420, "poussiereOpacite": 0.45, "poussiereTaille": [2, 5], "ondeMs": 200, "ondeTaille": [0.4, 1.5],
+      "secoussePx": 1, "secousseMs": 60, "vibrationMs": 8
+    },
+    "minerai": {
+      "sautVitesse": [-560, -440], "sautLargeur": 140, "gravite": 2400, "rebond": 0.35, "solPx": 20, "sautMaxMs": 900,
+      "tourne": 420, "volMs": 400, "arc": 60, "tailleFin": 0.6, "traineeMs": 22, "traineeVie": 220, "traineeTaille": 0.9,
+      "etoileMs": 360, "etoileTaille": [0.4, 1.6], "sacGonfle": 1.25, "sacGonfleMs": 90, "texteTaille": 28, "texteMs": 700,
+      "eclatBase": 2, "eclatParRang": 2, "tailleParRang": 0.08
+    },
+    "rarete": {
+      "couleurs": ["#f0e6d6", "#8be06b", "#5ab8ff", "#c07bff", "#ffc22e"],
+      "minerais": { "galet": 0, "cuivre": 0, "ambre": 1, "quartz": 1, "argent": 2, "fossile": 2, "amethyste": 2, "jade": 3, "obsidienne": 3, "rubis": 3, "geode": 4, "pepite": 4 }
+    },
+    "pepite": {
+      "ralentiMs": 350, "ralenti": 0.3, "rayons": 12, "rayonsCouleur": "#fff2a8", "rayonsOpacite": 0.6, "rayonsTour": 80, "rayonsTaille": 1.2,
+      "confettis": 30, "confettisCouleurs": ["#ffcf4a", "#ffe27a", "#ffb02e", "#fff4e0"], "confettisMs": 1600, "confettisLargeur": 420,
+      "secousseMs": 150, "secousse": 0.006, "vibrationMs": 40, "contentMs": 1200,
+      "texteTaille": 64, "texteY": 190, "texteEcartMs": 40, "texteSaut": 18, "texteMs": 1500
+    },
+    "combo": {
+      "ecartMs": 800, "effaceMs": 1000, "fonduMs": 200, "palier": 5, "chaud": 10, "couleur": "#fff4e0", "couleurChaude": "#ff8c1a",
+      "taille": 20, "croissance": 0.06, "pop": 1.35, "popMs": 120, "decalageX": 44, "decalageY": -62, "etoiles": 6
+    },
+    "vente": { "piecesMin": 3, "piecesMax": 12, "ecartMs": 60, "rouleMs": 600, "sautVitesse": [-420, -300], "largeur": 120, "taille": 40 },
+    "achat": { "sautPx": 14, "sautMs": 110, "anneauMs": 450, "anneauTaille": [0.8, 4], "or": "#ffcf4a", "texteTaille": 40, "texteY": -56 },
+    "dynamite": { "flash": "#ff9a2a", "flashMs": 140, "flashTaille": 2.5, "eclats": 20, "fumee": "#9a8f85", "fumeeMs": 600, "fumeeTaille": [0.5, 3], "vibrationMs": 40 },
+    "dalle": { "fissuresMs": 500, "branches": 7, "couleur": "#cfeeff", "trait": 3, "eclatsParCase": 3 }
+  },
   "joystick": {
     "couleurs": { "fond": "rgba(58, 36, 16, 0.42)", "bord": "#fff4e0", "pouce": "#e8862a", "accent": "#ffd23f" },
     "reposY": 545
   },
   "musique": {
-    "volume": 0.035, "tempo": 92, "forme": "triangle",
-    "notes": [60, 0, 64, 67, 0, 69, 67, 64, 62, 0, 64, 0, 67, 64, 62, 0, 60, 0, 64, 67, 0, 72, 69, 67, 69, 0, 67, 64, 62, 0, 60, 0],
-    "basses": [48, 0, 0, 0, 55, 0, 0, 0, 45, 0, 0, 0, 52, 0, 0, 0, 48, 0, 0, 0, 55, 0, 0, 0, 53, 0, 0, 0, 55, 0, 0, 0]
+    "volume": 0.5,
+    "fonduSecondes": 2,
+    "melodie": [1, 0, 3, 4, 0, 5, 4, 3, 2, 0, 3, 0, 4, 3, 2, 0, 1, 0, 3, 4, 0, 6, 5, 4, 5, 0, 4, 3, 2, 0, 1, 0],
+    "basses": [1, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0],
+    "couches": [
+      {"nom": "prairie", "tempo": 96, "forme": "triangle", "volume": 0.07, "basse": -12, "gamme": [60, 62, 64, 67, 69, 72, 74, 76], "echo": {"retard": 0, "retour": 0}},
+      {"nom": "argile", "tempo": 86, "forme": "sine", "volume": 0.075, "basse": -12, "gamme": [53, 55, 57, 60, 62, 65, 67, 69], "echo": {"retard": 0, "retour": 0}},
+      {"nom": "roche", "tempo": 70, "forme": "triangle", "volume": 0.058, "basse": -12, "gamme": [57, 60, 62, 64, 67, 69, 72, 74], "echo": {"retard": 0, "retour": 0}},
+      {"nom": "cristal", "tempo": 78, "forme": "sine", "volume": 0.05, "basse": -24, "gamme": [74, 76, 78, 81, 83, 86, 88, 90], "echo": {"retard": 0.36, "retour": 0.35}},
+      {"nom": "magma", "tempo": 64, "forme": "triangle", "volume": 0.05, "basse": -12, "gamme": [52, 55, 57, 58, 59, 62, 64, 67], "echo": {"retard": 0, "retour": 0}}
+    ]
   },
   "sons": {
-    "creuser": { "frequence": 160, "fin": 90, "duree": 0.06, "forme": "square", "volume": 0.08 },
-    "casser": { "frequence": 240, "fin": 70, "duree": 0.12, "forme": "square", "volume": 0.12 },
-    "minerai": { "frequence": 660, "fin": 990, "duree": 0.12, "forme": "triangle", "volume": 0.15 },
-    "pepite": { "frequence": 520, "fin": 1560, "duree": 0.5, "forme": "triangle", "volume": 0.2 },
-    "vente": { "frequence": 880, "fin": 1320, "duree": 0.18, "forme": "sine", "volume": 0.2 },
-    "boum": { "frequence": 90, "fin": 30, "duree": 0.6, "forme": "sawtooth", "volume": 0.3 },
-    "dalle": { "frequence": 140, "fin": 40, "duree": 0.9, "forme": "sawtooth", "volume": 0.25 },
-    "erreur": { "frequence": 200, "fin": 150, "duree": 0.15, "forme": "square", "volume": 0.1 },
-    "clic": { "frequence": 520, "fin": 420, "duree": 0.05, "forme": "triangle", "volume": 0.08 }
+    "coup": [
+      {"couches": [{"frequence": 150, "fin": 90, "duree": 0.07, "forme": "sine", "volume": 0.1}, {"bruit": true, "duree": 0.06, "volume": 0.05, "filtre": {"type": "lowpass", "frequence": 900}}]},
+      {"couches": [{"frequence": 180, "fin": 110, "duree": 0.06, "forme": "triangle", "volume": 0.09}, {"bruit": true, "duree": 0.05, "volume": 0.06, "filtre": {"type": "bandpass", "frequence": 600, "q": 1.5}}]},
+      {"couches": [{"frequence": 320, "fin": 180, "duree": 0.04, "forme": "square", "volume": 0.05}, {"bruit": true, "duree": 0.04, "volume": 0.07, "filtre": {"type": "highpass", "frequence": 2000}}]},
+      {"couches": [{"frequence": 260, "fin": 160, "duree": 0.05, "forme": "triangle", "volume": 0.07}, {"frequence": 1760, "fin": 1700, "duree": 0.25, "forme": "sine", "volume": 0.035}, {"bruit": true, "duree": 0.03, "volume": 0.03, "filtre": {"type": "highpass", "frequence": 4000}}]},
+      {"couches": [{"frequence": 90, "fin": 55, "duree": 0.12, "forme": "sine", "volume": 0.14}, {"bruit": true, "duree": 0.12, "volume": 0.07, "filtre": {"type": "lowpass", "frequence": 400}}]}
+    ],
+    "casse": [
+      {"couches": [{"frequence": 200, "fin": 70, "duree": 0.14, "forme": "sine", "volume": 0.12}, {"bruit": true, "duree": 0.22, "volume": 0.08, "filtre": {"type": "lowpass", "frequence": 1200, "fin": 300}}]},
+      {"couches": [{"frequence": 220, "fin": 80, "duree": 0.12, "forme": "triangle", "volume": 0.11}, {"bruit": true, "duree": 0.2, "volume": 0.09, "filtre": {"type": "bandpass", "frequence": 800, "fin": 300, "q": 1}}]},
+      {"couches": [{"frequence": 260, "fin": 90, "duree": 0.1, "forme": "square", "volume": 0.06}, {"bruit": true, "duree": 0.18, "volume": 0.09, "filtre": {"type": "highpass", "frequence": 1500, "fin": 800}}, {"bruit": true, "duree": 0.12, "volume": 0.06, "filtre": {"type": "lowpass", "frequence": 500}}]},
+      {"couches": [{"frequence": 300, "fin": 120, "duree": 0.1, "forme": "triangle", "volume": 0.08}, {"frequence": 2093, "duree": 0.4, "forme": "sine", "volume": 0.045}, {"frequence": 2637, "duree": 0.35, "forme": "sine", "volume": 0.03, "retard": 0.05}, {"bruit": true, "duree": 0.15, "volume": 0.05, "filtre": {"type": "highpass", "frequence": 3000}}]},
+      {"couches": [{"frequence": 110, "fin": 40, "duree": 0.3, "forme": "sine", "volume": 0.16}, {"bruit": true, "duree": 0.35, "volume": 0.1, "filtre": {"type": "lowpass", "frequence": 600, "fin": 150}}]}
+    ],
+    "minerai": {"recette": {"couches": [{"frequence": 660, "fin": 990, "duree": 0.12, "forme": "triangle", "volume": 0.1}, {"frequence": 1320, "duree": 0.1, "forme": "sine", "volume": 0.03, "retard": 0.03}]}, "demiTons": [0, 2, 4, 7, 12], "rarete": {"galet": 0, "cuivre": 0, "ambre": 1, "quartz": 1, "argent": 2, "amethyste": 2, "fossile": 3, "jade": 3, "obsidienne": 3, "rubis": 4, "geode": 4}},
+    "pepite": {"couches": [{"frequence": 523, "duree": 0.12, "forme": "triangle", "volume": 0.1}, {"frequence": 659, "duree": 0.12, "forme": "triangle", "volume": 0.1, "retard": 0.1}, {"frequence": 784, "duree": 0.12, "forme": "triangle", "volume": 0.1, "retard": 0.2}, {"frequence": 1047, "duree": 0.4, "forme": "triangle", "volume": 0.1, "retard": 0.3}, {"bruit": true, "duree": 0.5, "volume": 0.03, "filtre": {"type": "highpass", "frequence": 6000}, "retard": 0.3}, {"frequence": 2093, "fin": 2637, "duree": 0.3, "forme": "sine", "volume": 0.025, "retard": 0.35}], "variation": 0},
+    "combo": {"recette": {"couches": [{"frequence": 880, "duree": 0.08, "forme": "sine", "volume": 0.035}]}, "max": 12},
+    "vente": {"couches": [{"frequence": 1047, "duree": 0.08, "forme": "triangle", "volume": 0.06}, {"frequence": 1319, "duree": 0.12, "forme": "triangle", "volume": 0.06, "retard": 0.06}]},
+    "piece": {"recette": {"couches": [{"frequence": 784, "duree": 0.15, "forme": "sine", "volume": 0.05}, {"frequence": 1568, "duree": 0.08, "forme": "triangle", "volume": 0.012}]}, "arpege": [0, 4, 7, 12, 4, 7, 12, 16, 7, 12, 16, 19], "pauseMs": 1500},
+    "achat": {"couches": [{"frequence": 523, "duree": 0.3, "forme": "triangle", "volume": 0.05}, {"frequence": 659, "duree": 0.3, "forme": "triangle", "volume": 0.05}, {"frequence": 784, "duree": 0.3, "forme": "triangle", "volume": 0.05}, {"frequence": 1047, "duree": 0.25, "forme": "sine", "volume": 0.03, "retard": 0.05}]},
+    "dynamite": {"couches": [{"bruit": true, "duree": 0.14, "volume": 0.04, "filtre": {"type": "highpass", "frequence": 3000}, "attaque": 0.02}, {"frequence": 80, "fin": 30, "duree": 0.7, "forme": "sine", "volume": 0.3, "retard": 0.1}, {"bruit": true, "duree": 0.8, "volume": 0.2, "filtre": {"type": "lowpass", "frequence": 800, "fin": 100}, "retard": 0.1}]},
+    "dalle": {"couches": [{"bruit": true, "duree": 0.5, "volume": 0.06, "filtre": {"type": "bandpass", "frequence": 400, "fin": 3000, "q": 2}, "attaque": 0.4}, {"frequence": 60, "fin": 90, "duree": 0.5, "forme": "triangle", "volume": 0.06, "attaque": 0.4}]},
+    "effondrement": {"couches": [{"frequence": 90, "fin": 35, "duree": 0.9, "forme": "sine", "volume": 0.25}, {"bruit": true, "duree": 1.0, "volume": 0.18, "filtre": {"type": "lowpass", "frequence": 1200, "fin": 120}}]},
+    "coffre": {"couches": [{"frequence": 784, "duree": 0.2, "forme": "triangle", "volume": 0.05}, {"frequence": 988, "duree": 0.2, "forme": "triangle", "volume": 0.05, "retard": 0.08}, {"frequence": 1175, "duree": 0.3, "forme": "triangle", "volume": 0.05, "retard": 0.16}, {"bruit": true, "duree": 0.4, "volume": 0.02, "filtre": {"type": "highpass", "frequence": 6000}, "retard": 0.1}]},
+    "defi": {"couches": [{"frequence": 659, "duree": 0.12, "forme": "triangle", "volume": 0.06}, {"frequence": 784, "duree": 0.12, "forme": "triangle", "volume": 0.06, "retard": 0.1}, {"frequence": 1047, "duree": 0.3, "forme": "triangle", "volume": 0.06, "retard": 0.2}]},
+    "record": {"couches": [{"frequence": 784, "duree": 0.15, "forme": "triangle", "volume": 0.06}, {"frequence": 1175, "duree": 0.35, "forme": "triangle", "volume": 0.06, "retard": 0.12}, {"frequence": 2349, "fin": 2637, "duree": 0.3, "forme": "sine", "volume": 0.02, "retard": 0.15}]},
+    "clic": {"couches": [{"frequence": 520, "fin": 420, "duree": 0.05, "forme": "triangle", "volume": 0.06}]},
+    "erreur": {"couches": [{"frequence": 220, "fin": 180, "duree": 0.12, "forme": "sine", "volume": 0.08}, {"frequence": 196, "fin": 170, "duree": 0.15, "forme": "sine", "volume": 0.07, "retard": 0.1}]},
+    "corde": {"couches": [{"bruit": true, "duree": 0.35, "volume": 0.04, "filtre": {"type": "bandpass", "frequence": 600, "fin": 1600, "q": 1.5}, "attaque": 0.1}]}
+  },
+  "revenir": {
+    "pastilles": { "x": 1170, "album": 116, "defis": 180, "largeur": 190, "hauteur": 56, "taille": 21, "pointRouge": "#ff3b30", "pulse": 0.08, "pulseMs": 110, "defisApres": 2 },
+    "fenetre": { "largeur": 860, "haut": 16, "hauteur": 688, "titreY": 62, "vueHaut": 104, "vueBas": 604, "fermerY": 646, "profondeur": 20 },
+    "album": { "rangee": 128, "etiquette": 190, "carteL": 196, "carteH": 112, "ecart": 8, "taille": 17, "silhouette": "#6b5d52", "carte": "#3b2a20", "doree": "#c9952a", "ruban": "#ffcf4a", "image": 0.9 },
+    "defis": { "premiereY": 168, "rangee": 112, "barreL": 380, "barreH": 18, "taille": 24, "coffreY": 520 },
+    "coffreDore": { "echelle": 3, "rayonsTaille": [0.6, 1.8], "ms": 1600 },
+    "moments": { "carteMs": 1200, "carteY": 150, "carteL": 380, "carteH": 84, "banniereY": 300, "banniereTaille": 44, "banniereMs": 1300, "ecartMs": 700, "etoileTaille": 44, "profondeur": 25 },
+    "coffres": { "scintillementMs": 2000, "eclatTaille": [0.25, 0.9], "eclatMs": 700, "eclats": 2, "sautPx": 110, "sautMs": 380, "ouvertMs": 900, "echelle": 1.3 },
+    "record": { "couleur": "#ffcf4a", "epaisseur": 4, "tiret": 18, "vide": 12, "taille": 16, "rangeeMin": 3, "opacite": 0.85, "profondeur": 3.5 },
+    "badgeVente": { "dx": 62, "dy": -38, "taille": 30, "volMs": 700 },
+    "tutorielMs": 6000
   }
 }
