@@ -1,6 +1,6 @@
 # Zou J6 : les sons du jardin, et le test préparé
 
-Voie : Jorys B (compte Pro) · Sonnet 5.5, moyen. Vague 2 : après J5. Prêtés par cette mission : `jeux/zou/web/sons.ts` et `musique.ts` (neufs) et des lignes d'appel dans `jeux/zou/web/`.
+Voie : Jorys B (compte Pro) · Opus 5.5, moyen (comme B6 : le son demande du goût). Vague 2 : après J5. Prêtés par cette mission : `jeux/zou/web/sons.ts` et `musique.ts` (neufs) et des lignes d'appel dans `jeux/zou/web/`.
 
 ## But
 Zou s'écoute avec plaisir 15 minutes : un « pop » doux quand on plante, une petite gamme quand on récolte vite, des pièces à la vente, un bourdonnement léger quand Zou vole, et une musique de boîte à musique par jardin. Tout en code comme Tatou (aucun fichier audio). Et le test à trois est prêt à jouer.
