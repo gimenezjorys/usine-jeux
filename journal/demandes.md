@@ -7,7 +7,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - DEMANDE (de Romain, Zou J7) : `momentPubPause(partie, eq)` et `notePubVue(partie)` dans le cœur de Zou (comme Tatou) : la pub de pause après une vente (au plus toutes les 5 min, jamais dans les 3 premières). Le web les a en provisoire dans `jeux/zou/web/provisoire.ts` ; exporte-les et je retire le fichier.
 - FAIT (Paulin, J2) : `jeux/zou/equilibrage.json` reprend exactement les identifiants de J3 ci-dessous.
 - NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
-- FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
 
 ## Pour Romain (le web)
 
@@ -30,6 +29,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 
 ## Pour Jorys B (idées, sortie)
+
+- DEMANDE (de Paulin, T5) : dans `jeux/tatou/fiche.md`, le tableau des couches donne encore les anciens prix (Roche 1 200, Cristal 4 500, Magma 40 000, Argile solidité 5). Les vrais depuis T5 : Argile solidité 6, Roche 1 800, Cristal 5 500, Magma 42 000.
 
 - IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
 

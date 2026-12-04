@@ -24,7 +24,7 @@ test("lire les cases : surface, bords, terre, dalle, couche fermée", () => {
   assert.equal(etatCase(p, eq, 5, 30).type, "fermee");
   p.etat.zones.push("argile");
   assert.equal(etatCase(p, eq, 5, 29).type, "vide");
-  assert.equal(etatCase(p, eq, 5, 30).solidite, 5);
+  assert.equal(etatCase(p, eq, 5, 30).solidite, eq.creusage.couches[1]!.solidite);
 });
 
 test("la même graine donne le même monde, une autre graine un autre", () => {
