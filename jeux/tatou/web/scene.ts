@@ -14,7 +14,7 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie, niveauDe,
   allerAuMarchand, etatCase, lancerDynamite, noterRetour, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
-  fondDuMonde, sauvegarderPartie, toucher, vendreSac,
+  fondDuMonde, sauvegarderPartie, toucher, vendreSac, dureeTrajet, dureeCorde,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -243,7 +243,7 @@ export class SceneTatou extends Phaser.Scene {
     const enHaut = { x: enBas.x, y: centreY(-1) };
     if (p.lieu === "fond") return enBas;
     if (p.lieu === "surface") return enHaut;
-    const total = eq.creusage.trajetSecondes;
+    const total = dureeTrajet(eq, p.lieu, p.y);
     const fait = total > 0 ? 1 - p.trajet / total : 1;
     const k = 0.5 - 0.5 * Math.cos(Math.PI * fait);
     const [de, vers] = p.lieu === "montee" ? [enBas, enHaut] : [enHaut, enBas];
@@ -341,7 +341,7 @@ export class SceneTatou extends Phaser.Scene {
     } else if (r.type === "corde") {
       // Pas de bloc au-dessus : Tatou monte à la corde jusqu'au plafond (ou jusqu'en haut), la corde tombe du ciel.
       this.elan.pas = 0;
-      const duree = M.cordeBaseMs + M.cordeRangeeMs * r.rangees;
+      const duree = dureeCorde(eq, r.rangees) * 1000; // la même vitesse que « Remonter »
       this.tatou.aller(centreX(eq, p.x), centreY(p.y), duree, false);
       this.cordeFinA = temps + duree;
       this.libreA = temps + duree;

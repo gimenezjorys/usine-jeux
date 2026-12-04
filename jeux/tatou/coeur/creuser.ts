@@ -80,7 +80,13 @@ function plein(partie: Partie, eq: EquilibrageTatou, x: number, y: number): bool
 // Tatou tient s'il a un sol : une case pleine dessous. Un trou sous lui, et il tombe jusqu'en bas.
 // (Seule la grimpe le garde accroché : un pas vers le haut ne fait pas tomber.)
 export function soutenu(partie: Partie, eq: EquilibrageTatou, x: number, y: number): boolean {
-  return plein(partie, eq, x, y + 1);
+  return surPonton(eq, x, y) || plein(partie, eq, x, y + 1);
+}
+
+// La passerelle sous le marchand : on y marche sans tomber ; vers le bas, Tatou creuse ou passe au travers, comme ailleurs.
+export function surPonton(eq: EquilibrageTatou, x: number, y: number): boolean {
+  const { debut, largeur } = eq.creusage.ponton;
+  return y === -1 && x >= debut && x < debut + largeur;
 }
 
 // Tatou tombe tant qu'il n'a pas de sol ; renvoie le nombre de rangées. Met le record à jour.
