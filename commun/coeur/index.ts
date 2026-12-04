@@ -19,3 +19,5 @@ export { creerCoffre, coffreDuJour, tirageDuJour } from "./quotidien.ts";
 export type { EtatCoffre, ReglageCoffre } from "./quotidien.ts";
 export { creerAlbum, noterDansAlbum, etoilesDe, bonusAlbum, familleComplete } from "./album.ts";
 export type { Album, NouveauDansAlbum, ReglageBonusAlbum } from "./album.ts";
+export { creerDefis, tirerDefis, compterDefi, reclamerDefi, coffreDore, ouvrirCoffreDore } from "./defis.ts";
+export type { ModeleDefi, DefiDuJour, EtatDefis } from "./defis.ts";
