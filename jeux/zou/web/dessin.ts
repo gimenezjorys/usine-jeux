@@ -3,7 +3,7 @@
 import Phaser from "phaser";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
-import type { EtatPlante } from "./provisoire.ts";
+import type { EtatPlante } from "../coeur/index.ts";
 
 export const couleur = (hex: string): number => parseInt(hex.slice(1), 16);
 const CONTOUR = couleur(apparence.contour);
@@ -44,7 +44,7 @@ export function dessinerSol(g: Phaser.GameObjects.Graphics, x: number, y: number
 // La plante, dessinée autour de (0, 0) : graine (une butte), pousse (une tige qui grandit), mûre (le fruit).
 export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante, id: string, progres: number): void {
   g.clear();
-  if (etat === "vide") return;
+  if (etat === "vide" || etat === "fanee") return;
   if (etat === "graine") {
     g.fillStyle(0x5b3a20).fillEllipse(0, 18, 50, 18).fillStyle(0xe8d49a).fillEllipse(0, 12, 12, 8);
     return;

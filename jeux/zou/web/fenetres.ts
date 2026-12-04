@@ -6,10 +6,11 @@ import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
+import { quantite } from "../../../commun/coeur/index.ts";
 import {
-  AMELIORATIONS, acheterGraine, ameliorerZou, capacitePanier, coutZou, gainHerisson, ouvrirBoutique, ouvrirJardin, prixJardin,
-} from "./provisoire.ts";
-import type { EquilibrageZou, IdAmelioration, Partie, Resultat } from "./provisoire.ts";
+  acheterGraine, ameliorerZou, coutZou, jardinsOuverts, niveauZou, ouvrirBoutique, ouvrirJardin, pieces, prixJardin,
+} from "../coeur/index.ts";
+import type { EquilibrageZou, Partie, Resultat } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur } from "./dessin.ts";
 
@@ -43,7 +44,7 @@ export class Fenetres {
       creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange() });
     this.f = {
       boutique: nouvelle(t("boutique.titre")),
-      ameliorations: nouvelle(t("ameliorations.titre")),
+      ameliorations: nouvelle(t("boutons.ameliorer")),
       jardins: nouvelle(t("jardins.titre")),
       info: nouvelle("", t("boutons.super")),
       reglages: nouvelle(t("reglages.titre")),
@@ -72,7 +73,7 @@ export class Fenetres {
   tic(): void {
     if (!this.f.boutique.ouverte()) return;
     const p = this.liens.partie();
-    if (`${p.reassort.numero}.${p.reassort.bonus}` !== this.reassortAffiche) this.rafraichir("boutique");
+    if (this.signatureBoutique(p) !== this.reassortAffiche) this.rafraichir("boutique");
     else this.sousTitreBoutique();
   }
 
@@ -92,7 +93,7 @@ export class Fenetres {
   private remplirBoutique(): void {
     const { t, nombre } = this.ctx.textes;
     const p = this.liens.partie();
-    this.reassortAffiche = `${p.reassort.numero}.${p.reassort.bonus}`;
+    this.reassortAffiche = this.signatureBoutique(p);
     const { articles } = ouvrirBoutique(p, this.eq);
     this.sousTitreBoutique();
     if (articles.length === 0) {
@@ -100,12 +101,12 @@ export class Fenetres {
       return;
     }
     this.f.boutique.lignes(articles.map((a) => {
-      const stock = a.sansLimite ? t("affichage.sansLimite") : a.reste > 0 ? t("affichage.stock", { n: a.reste }) : t("affichage.epuisee");
+      const stock = a.sansLimite ? t("affichage.sansLimite") : a.quantite > 0 ? t("boutique.stock", { n: a.quantite }) : t("boutique.epuise");
       return {
-        texte: `${t(`plantes.${a.plante}.nom`)} (${p.poche[a.plante] ?? 0})`,
+        texte: `${t(`plantes.${a.plante}.nom`)} (${quantite(p.poche, a.plante)})`,
         detail: `${t("affichage.prix", { n: nombre(a.prix) })} · ${stock}`,
         bouton: t("boutons.acheter"),
-        actif: (a.sansLimite || a.reste > 0) && p.pieces >= a.prix,
+        actif: (a.sansLimite || a.quantite > 0) && pieces(p, this.eq) >= a.prix,
         rappel: () => {
           this.liens.resultat(acheterGraine(this.liens.partie(), this.eq, a.plante));
           this.remplirBoutique();
@@ -114,25 +115,28 @@ export class Fenetres {
     }));
   }
 
-  private effet(id: IdAmelioration, p: Partie): number {
-    const niveau = p.niveaux[id] ?? 0;
-    if (id === "arrosoir") return Math.round(niveau * this.eq.ameliorations.arrosoir.effet * 100);
-    if (id === "panier") return capacitePanier(p, this.eq);
-    if (id === "ruche") return 10 + niveau * this.eq.ameliorations.ruche.effet;
-    if (id === "engrais") return Math.round((1 + niveau * this.eq.ameliorations.engrais.effet) * 10) / 10;
-    return gainHerisson(p, this.eq);
+  // Les identifiants : les améliorations du jardin, puis le hérisson (l'objet du cœur commun).
+  private ameliorations(): string[] {
+    return [...this.eq.jardin.ameliorations.map((a) => a.id), ...this.eq.objets.map((o) => o.id)];
+  }
+
+  // Ce que gagne un niveau de plus (« +8 % », « +5 places », « +0,5 pièce par seconde »).
+  private effet(id: string): number {
+    const a = this.eq.jardin.ameliorations.find((x) => x.id === id);
+    if (a === undefined) return this.eq.objets.find((o) => o.id === id)?.gainParSeconde ?? 0;
+    return a.parNiveau < 1 ? Math.round(a.parNiveau * 1000) / 10 : a.parNiveau;
   }
 
   private remplirAmeliorations(): void {
     const { t, nombre } = this.ctx.textes;
     const p = this.liens.partie();
-    this.f.ameliorations.lignes(AMELIORATIONS.map((id) => {
+    this.f.ameliorations.lignes(this.ameliorations().map((id) => {
       const cout = coutZou(p, this.eq, id);
       return {
-        texte: `${t(`ameliorations.${id}.nom`)} · ${t("affichage.niveau", { n: p.niveaux[id] ?? 0 })}`,
-        detail: t(`ameliorations.${id}.effet`, { n: this.effet(id, p) }),
+        texte: `${t(`ameliorations.${id}.nom`)} · ${t("affichage.niveau", { n: niveauZou(p, this.eq, id) })}`,
+        detail: t(`ameliorations.${id}.effet`, { n: this.effet(id) }),
         bouton: cout === undefined ? t("affichage.niveauMax") : t("affichage.prix", { n: nombre(cout) }),
-        actif: cout !== undefined && p.pieces >= cout,
+        actif: cout !== undefined && pieces(p, this.eq) >= cout,
         couleur: couleur(apparence.couleurs.ameliorer),
         rappel: () => {
           this.liens.resultat(ameliorerZou(this.liens.partie(), this.eq, id));
@@ -145,16 +149,17 @@ export class Fenetres {
   private remplirJardins(): void {
     const { t, nombre } = this.ctx.textes;
     const p = this.liens.partie();
-    const prix = prixJardin(p, this.eq);
-    this.f.jardins.lignes(this.eq.jardins.map((j, i) => {
-      const nom = t(`jardins.${j.id}`);
-      if (i < p.jardins) return { texte: nom, detail: t("jardins.ouvert") };
-      if (i > p.jardins || prix === undefined) return { texte: nom, detail: `${t("jardins.ferme")} · ${t("jardins.prix", { n: nombre(j.prix) })}` };
+    const ouverts = jardinsOuverts(p, this.eq);
+    this.f.jardins.lignes(this.eq.zones.map((zone, i) => {
+      const nom = t(`jardins.${zone.id}.nom`);
+      if (i < ouverts) return { texte: nom, detail: t("jardins.etatOuvert") };
+      const prix = t("affichage.prix", { n: nombre(zone.cout) });
+      if (i > ouverts) return { texte: nom, detail: `${t("jardins.ferme")} · ${prix}` };
       return {
-        texte: nom, detail: t("jardins.prix", { n: nombre(prix) }), bouton: t("boutons.ouvrir"), actif: p.pieces >= prix,
+        texte: nom, detail: prix, bouton: t("boutons.ouvrir"), actif: pieces(p, this.eq) >= (prixJardin(p, this.eq, zone.id) ?? 0),
         couleur: couleur(apparence.couleurs.jardins),
         rappel: () => {
-          const r = ouvrirJardin(this.liens.partie(), this.eq);
+          const r = ouvrirJardin(this.liens.partie(), this.eq, zone.id);
           this.liens.resultat(r);
           if (r.ok) {
             this.f.jardins.fermer();
@@ -163,6 +168,11 @@ export class Fenetres {
         },
       };
     }));
+  }
+
+  // Le réassort en cours et ce qu'il reste : la liste de la boutique est refaite quand elle change.
+  private signatureBoutique(p: Partie): string {
+    return `${p.boutique.numero}.${JSON.stringify(p.boutique.stock)}`;
   }
 
   private remplirReglages(): void {
@@ -178,7 +188,7 @@ export class Fenetres {
         rappel: () => { portail.ecrire(CLE_MUSIQUE, musique ? "coupe" : "ouverte"); this.remplirReglages(); },
       },
       {
-        texte: t("reglages.langue"), bouton: t(autre === "fr" ? "reglages.francais" : "reglages.anglais"),
+        texte: t("reglages.langue"), bouton: t("boutons.langue"),
         rappel: () => { this.liens.enregistrer(); changerLangue(portail, autre); },
       },
       {

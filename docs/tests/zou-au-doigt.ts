@@ -6,7 +6,7 @@
 // Playwright n'est pas une dépendance du dépôt : il est déjà installé dans les sessions Claude Code
 // (sinon : PLAYWRIGHT=<chemin de playwright/index.mjs>).
 import { execSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -22,6 +22,8 @@ const vite = await createServer({ root: join(depot, "jeux/zou/web"), configFile:
 await vite.listen();
 const adresse = `${vite.resolvedUrls!.local[0]}?debug=1`;
 const navigateur = await chromium.launch();
+const eq = JSON.parse(readFileSync(join(depot, "jeux/zou/equilibrage.json"), "utf8"));
+const poussePomme: number = eq.jardin.plantes.find((p: any) => p.id === "pomme").pousseSecondes;
 
 // Les places du jeu (1280 x 720) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
 const echelle = 390 / 720;
@@ -47,7 +49,7 @@ async function ouvrir(donnees?: object): Promise<{ page: Page; erreurs: string[]
       localStorage.setItem("usine.zou", s);
       localStorage.setItem("usine.zou.tutoriel", "9");
       sessionStorage.setItem("posee", "1");
-    }, JSON.stringify({ version: 1, donnees: { ...donnees, instant: Date.now() / 1000 } }));
+    }, JSON.stringify({ version: 1, donnees: { version: 1, ...donnees, instant: Date.now() / 1000 } }));
   }
   await page.goto(adresse);
   await pret(page);
@@ -59,6 +61,8 @@ const pret = async (page: Page): Promise<void> => {
 };
 const partie = (page: Page): Promise<any> => page.evaluate(() => (window as any).__usine.partie);
 const ecran = async (page: Page): Promise<any> => (await partie(page)).ecran;
+const argent = (e: any): number => e.etat.stock.pieces ?? 0;
+const vide = { plante: "", pousse: 0, recoltes: 0, mutations: [], eclair: false };
 async function toucher(page: Page, place: number[] | undefined, attente = 300): Promise<void> {
   if (!place) return;
   await page.touchscreen.tap(decalage + place[0]! * echelle, place[1]! * echelle);
@@ -96,18 +100,18 @@ try {
     ok("récolter trop tôt : la raison s'affiche", (await ecran(page)).message !== "", (await ecran(page)).message);
     await page.screenshot({ path: join(captures, "1-planter.png") });
     await vitesse(page, 60);
-    await attendre(page, "window.__usine.partie.temps > 22");
+    await attendre(page, "window.__usine.partie.parcelles[1].pousse >= 20");
     await vitesse(page, 1);
     await page.screenshot({ path: join(captures, "2-mures.png") });
     await toucher(page, e.ecran.parcelles[0]);
     await toucher(page, e.ecran.parcelles[1]);
     e = await partie(page);
-    ok("récolter : 2 carottes dans le panier, parcelles libres", e.panier.length === 2 && e.parcelles[0].plante === "", `panier ${e.panier.length}`);
+    ok("récolter : 2 carottes dans le panier, parcelles libres", e.panier.length === 2 && e.parcelles[0].recoltes === 0, `panier ${e.panier.length}`);
     await toucher(page, e.ecran.actions.vendre, 100);
-    const vendu = await attendre(page, "window.__usine.partie.panier.length === 0 && window.__usine.partie.pieces >= 10");
+    const vendu = await attendre(page, "window.__usine.partie.panier.length === 0 && window.__usine.partie.etat.stock.pieces >= 10");
     await page.screenshot({ path: join(captures, "3-vendre.png") });
     e = await partie(page);
-    ok("vendre : Zou vole à l'étal, 2 × 5 pièces (ou × 2 si graine du jour)", vendu && e.pieces >= 10, `${Math.floor(e.pieces)} pièces`);
+    ok("vendre : Zou vole à l'étal, 2 × 5 pièces (ou × 2 si graine du jour)", vendu && argent(e) >= 10, `${Math.floor(argent(e))} pièces`);
     // La boutique : acheter une carotte, puis fermer.
     await toucher(page, e.ecran.actions.boutique, 400);
     let ec = await ecran(page);
@@ -123,14 +127,14 @@ try {
   }
   // 2. Une partie avancée : ouvrir le Verger, glisser vers lui, réglages, effacer.
   {
-    const { page, erreurs, fermer } = await ouvrir({ pieces: 400, poche: { carotte: 5, tomate: 2 }, temps: 100 });
+    const { page, erreurs, fermer } = await ouvrir({ pieces: 400, poche: { carotte: 5, tomate: 2 }, tempsJeu: 100 });
     let e = await partie(page);
     await toucher(page, e.ecran.actions.jardins, 400);
     let ec = await ecran(page);
     ok("fenêtre des jardins", ec.fenetre === "jardins" && ec.boutonsFenetre.length === 1);
     await toucher(page, ec.boutonsFenetre[0], 900);
     e = await partie(page);
-    ok("le Verger est ouvert : 24 parcelles", e.jardins === 2 && e.parcelles.length === 24 && e.pieces < 101, `${e.jardins} jardins`);
+    ok("le Verger est ouvert (300 pièces)", e.etat.zones.includes("verger") && argent(e) < 101, e.etat.zones.join(", "));
     await glisser(page, [700, 400], [100, 400]);
     await page.screenshot({ path: join(captures, "5-verger.png") });
     ok("glisser fait défiler les jardins", (await ecran(page)).scrollX > 200, String((await ecran(page)).scrollX));
@@ -143,24 +147,24 @@ try {
     await toucher(page, ec.boutonsFenetre[0]);
     ok("réglages : son coupé", await page.evaluate(() => localStorage.getItem("usine.son")) === "coupe");
     await toucher(page, ec.boutonsFenetre[3]);
-    ok("effacer : demande une confirmation", (await partie(page)).jardins === 2);
+    ok("effacer : demande une confirmation", (await partie(page)).etat.zones.length === 2);
     await toucher(page, ec.boutonsFenetre[3], 500);
     e = await partie(page);
-    ok("effacer confirmé : partie neuve", e.jardins === 1 && e.pieces === 0 && e.poche.carotte === 3);
+    ok("effacer confirmé : partie neuve", e.etat.zones.length === 1 && argent(e) === 0 && e.poche.carotte === 3);
     ok("partie avancée : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
   }
   // 3. Le retour hors ligne : une sauvegarde vieillie de 2 h (bouton « absence » du panneau Test), rechargée.
   {
-    const { page, erreurs, fermer } = await ouvrir({ pieces: 50, niveaux: { herisson: 2 }, parcelles: [{ plante: "pomme", plantee: 0, recoltes: 0, mutations: [] }], temps: 0 });
+    const { page, erreurs, fermer } = await ouvrir({ pieces: 50, niveaux: { herisson: 2 }, parcelles: [{ ...vide, plante: "pomme", recoltes: 5 }, ...Array.from({ length: 59 }, () => vide)] });
     await page.evaluate(() => (document.querySelector("[data-absence-heures='2']") as HTMLButtonElement).click());
     await page.waitForLoadState("load");
     await pret(page);
     const e = await partie(page);
     await page.screenshot({ path: join(captures, "7-retour.png") });
     ok("retour : la fenêtre « Te revoilà »", e.ecran.fenetre === "info");
-    ok("retour : le hérisson a gagné 1 h à moitié (2 × 0,5 × 3600 × 0,5 = 1800)", Math.floor(e.pieces) >= 1850 && e.pieces < 1900, String(Math.floor(e.pieces)));
-    ok("retour : la pomme a poussé pendant l'absence", e.temps >= 7200);
+    ok("retour : le hérisson a gagné pendant l'absence (plafonné)", argent(e) > 500 && argent(e) < 50 + 3600, String(Math.floor(argent(e))));
+    ok("retour : la pomme a poussé pendant l'absence", e.parcelles[0].pousse >= poussePomme, String(e.parcelles[0].pousse));
     await toucher(page, e.ecran.fermer);
     await toucher(page, e.ecran.parcelles[0]);
     ok("retour : la pomme se récolte", (await partie(page)).panier.length === 1);

@@ -2,7 +2,7 @@
 // Zou qui vole vers le toucher, l'étal à droite, la barre des graines en bas, les compteurs en haut, les boutons
 // d'action à droite. On joue dès le premier toucher : aucun écran titre.
 import Phaser from "phaser";
-import { avancer } from "../../../commun/coeur/index.ts";
+import { avancer, quantite } from "../../../commun/coeur/index.ts";
 import { creerBouton } from "../../../commun/web/bouton.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
 import { creerBulles } from "../../../commun/web/bulles.ts";
@@ -15,16 +15,18 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
-  VERSION_ZOU, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, equilibrageZou, etatParcelle,
-  graineDuJour, ouvrirCoffre, planter, recolter, revenirApres, sauvegarderPartie, vendrePanier,
-} from "./provisoire.ts";
-import type { Partie, Resultat, SauvegardeZou } from "./provisoire.ts";
+  VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
+  graineDuJour, jardinsOuverts, ouvrirCoffre, panierPlein, pieces, planter, recolter, remplissagePanier, sauvegarderPartie, vendrePanier,
+} from "../coeur/index.ts";
+import type { EquilibrageZou, EtatParcelle, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute } from "../coeur/index.ts";
+import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, couleurPlante, dessinerEtal, dessinerPlante, dessinerSol, dessinerZou, flottant, pluiePieces, poussiere } from "./dessin.ts";
 import { Fenetres } from "./fenetres.ts";
 import type { NomFenetre } from "./fenetres.ts";
 
-const eq = equilibrageZou;
+const eq = donnees as unknown as EquilibrageZou;
+const PAR_JARDIN = eq.jardin.parcellesParJardin;
 const J = apparence.jardin;
 const C = apparence.colonne;
 const BARRE = apparence.barre;
@@ -76,9 +78,10 @@ export class SceneZou extends Phaser.Scene {
     this.ctx = contexte(this);
     const { t } = this.ctx.textes;
     const tourner = document.getElementById("tourner");
-    if (tourner) tourner.textContent = t("tourner");
+    if (tourner) tourner.textContent = t("messages.tourner");
     this.sauvegarde = creerSauvegarde<SauvegardeZou>(this.ctx.portail, { cle: "usine.zou", version: VERSION_ZOU, migrer: (ancienne) => ancienne as SauvegardeZou });
-    const charge = chargerPartie(this.sauvegarde.charger(), eq, maintenant());
+    const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeZouBrute | undefined, maintenant())
+      ?? { partie: this.partieNeuve(), gainHorsLigne: 0, absence: 0 };
     this.p = charge.partie;
 
     this.cameras.main.setBackgroundColor(apparence.fond);
@@ -127,8 +130,8 @@ export class SceneZou extends Phaser.Scene {
   // --- Les jardins (le monde qui défile) -------------------------------------------------------------------
 
   private placeParcelle(i: number): { x: number; y: number } {
-    const jardin = Math.floor(i / eq.parcellesParJardin);
-    const k = i % eq.parcellesParJardin;
+    const jardin = Math.floor(i / PAR_JARDIN);
+    const k = i % PAR_JARDIN;
     return {
       x: J.gauche + jardin * J.largeur + (k % 4) * J.pas + J.taille / 2,
       y: J.haut + Math.floor(k / 4) * J.pas + J.taille / 2,
@@ -138,28 +141,29 @@ export class SceneZou extends Phaser.Scene {
   private construireJardins(): void {
     this.monde.removeAll(true);
     this.vues = [];
-    const visibles = Math.min(this.p.jardins + 1, eq.jardins.length);
+    const ouverts = jardinsOuverts(this.p, eq);
+    const visibles = Math.min(ouverts + 1, eq.zones.length);
     const largeurMonde = J.gauche + visibles * J.largeur + 340;
     const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
     sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
     this.monde.add(sol);
     const { t } = this.ctx.textes;
-    eq.jardins.slice(0, visibles).forEach((jardin, j) => {
-      const ouvert = j < this.p.jardins;
+    eq.zones.slice(0, visibles).forEach((jardin, j) => {
+      const ouvert = j < ouverts;
       const x0 = J.gauche + j * J.largeur;
       const g = this.add.graphics().setAlpha(ouvert ? 1 : 0.4);
-      for (let k = 0; k < eq.parcellesParJardin; k++) {
-        const { x, y } = this.placeParcelle(j * eq.parcellesParJardin + k);
+      for (let k = 0; k < PAR_JARDIN; k++) {
+        const { x, y } = this.placeParcelle(j * PAR_JARDIN + k);
         dessinerSol(g, x, y, (apparence.sols as Record<string, string>)[jardin.id] ?? "#8a5a35");
       }
-      const titre = this.add.text(x0 + 2 * J.pas - 5, J.titreY, t(`jardins.${jardin.id}`), {
+      const titre = this.add.text(x0 + 2 * J.pas - 5, J.titreY, t(`jardins.${jardin.id}.nom`), {
         fontFamily: reglages.police, fontSize: "30px", color: "#fffbe8", fontStyle: "bold",
       }).setOrigin(0.5).setStroke(apparence.contour, 6);
       this.monde.add([g, titre]);
-      if (!ouvert) this.dessinerCadenas(x0 + J.pas + 20, J.haut + J.pas + J.taille / 2, jardin.prix);
+      if (!ouvert) this.dessinerCadenas(x0 + J.pas + 20, J.haut + J.pas + J.taille / 2, jardin.cout);
     });
-    if (visibles === this.p.jardins) this.cadenas = undefined;
-    for (let i = 0; i < this.p.parcelles.length; i++) {
+    if (visibles === ouverts) this.cadenas = undefined;
+    for (let i = 0; i < ouverts * PAR_JARDIN; i++) {
       const { x, y } = this.placeParcelle(i);
       const dessin = this.add.graphics();
       const plante = this.add.container(x, y, [dessin]);
@@ -176,7 +180,7 @@ export class SceneZou extends Phaser.Scene {
       .lineStyle(4, couleur(apparence.contour)).strokeRoundedRect(x - 150, y - 70, 300, 140, 24)
       .fillStyle(couleur(apparence.contour)).fillRoundedRect(x - 18, y - 52, 36, 28, 6)
       .lineStyle(6, couleur(apparence.contour)).strokeCircle(x, y - 54, 12);
-    const texte = this.add.text(x, y + 22, `${t("jardins.prix", { n: nombre(prix) })}\n${t("jardins.toucher")}`, {
+    const texte = this.add.text(x, y + 22, t("jardins.ouvrir", { n: nombre(prix) }), {
       fontFamily: reglages.police, fontSize: "24px", color: "#3b2a1a", fontStyle: "bold", align: "center",
     }).setOrigin(0.5);
     this.monde.add([g, texte]);
@@ -186,10 +190,10 @@ export class SceneZou extends Phaser.Scene {
   // Les plantes : redessinées quand leur état change ; la barre de pousse, à chaque rafraîchissement.
   private dessinerParcelles(): void {
     this.vues.forEach((vue, i) => {
-      const vu = etatParcelle(this.p, eq, i);
-      const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.progres * 6) : 0}`;
+      const vu = this.etat(i);
+      const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.avancement * 6) : 0}`;
       if (cle !== vue.cle) {
-        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.progres);
+        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.avancement);
         const mure = vu.etat === "mure";
         if (mure !== vue.cle.startsWith("mure")) {
           this.tweens.killTweensOf(vue.plante);
@@ -202,7 +206,7 @@ export class SceneZou extends Phaser.Scene {
       if (vu.etat === "graine" || vu.etat === "pousse") {
         const { x, y } = this.placeParcelle(i);
         vue.barre.fillStyle(0x000000, 0.35).fillRoundedRect(x - 44, y + 42, 88, 12, 6)
-          .fillStyle(couleur(apparence.couleurs.choisie)).fillRoundedRect(x - 44, y + 42, Math.max(12, 88 * vu.progres), 12, 6);
+          .fillStyle(couleur(apparence.couleurs.choisie)).fillRoundedRect(x - 44, y + 42, Math.max(12, 88 * vu.avancement), 12, 6);
       }
     });
   }
@@ -251,9 +255,9 @@ export class SceneZou extends Phaser.Scene {
 
   // La barre des graines en poche : refaite quand la poche ou la graine choisie change.
   private dessinerGraines(): void {
-    const enPoche = Object.entries(this.p.poche).filter(([, n]) => n > 0).map(([id]) => id);
+    const enPoche = Object.keys(this.p.poche).filter((id) => quantite(this.p.poche, id) > 0);
     if (!enPoche.includes(this.choisie) && enPoche.length > 0) this.choisie = enPoche[0] ?? this.choisie;
-    const cle = `${this.choisie}|${enPoche.map((id) => `${id}:${this.p.poche[id]}`).join(",")}`;
+    const cle = `${this.choisie}|${enPoche.map((id) => `${id}:${quantite(this.p.poche, id)}`).join(",")}`;
     if (cle === this.clesGraines) return;
     this.clesGraines = cle;
     for (const g of this.graines) g.conteneur.destroy();
@@ -267,7 +271,7 @@ export class SceneZou extends Phaser.Scene {
         .lineStyle(choisie ? 6 : 3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18)
         .fillStyle(couleurPlante(id)).fillCircle(0, -8, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(0, -8, 22);
       const style = { fontFamily: reglages.police, color: "#3b2a1a", fontStyle: "bold" };
-      const nombre = this.add.text(l / 2 - 8, BARRE.hauteur / 2 - 6, String(this.p.poche[id] ?? 0), { ...style, fontSize: "26px" }).setOrigin(1, 1);
+      const nombre = this.add.text(l / 2 - 8, BARRE.hauteur / 2 - 6, String(quantite(this.p.poche, id)), { ...style, fontSize: "26px" }).setOrigin(1, 1);
       const touche = this.add.text(-l / 2 + 8, -BARRE.hauteur / 2 + 4, String(i + 1), { ...style, fontSize: "18px", color: "#7a6450" });
       const conteneur = this.add.container(x, BARRE.y, [fond, nombre, touche]).setSize(l, BARRE.hauteur).setScrollFactor(0).setDepth(30);
       conteneur.setInteractive({ useHandCursor: true }).on("pointerup", () => this.choisir(id));
@@ -285,18 +289,30 @@ export class SceneZou extends Phaser.Scene {
     const { t, nombre } = this.ctx.textes;
     this.dessinerParcelles();
     this.dessinerGraines();
-    this.compteurs.ecrire("pieces", t("affichage.pieces", { n: nombre(this.p.pieces) }));
-    this.compteurs.ecrire("panier", t("affichage.panier", { n: this.p.panier.length, max: capacitePanier(this.p, eq) }));
-    const jour = graineDuJour(this.p, eq, aujourdhui());
-    this.compteurs.ecrire("jour", t("affichage.graineDuJour", { plante: t(`plantes.${jour}.nom`) }));
+    this.compteurs.ecrire("pieces", nombre(pieces(this.p, eq)));
+    this.compteurs.ecrire("panier", t("affichage.panier", { n: remplissagePanier(this.p), max: capacitePanier(this.p, eq) }));
+    const jour = graineDuJour(eq, aujourdhui()) ?? "";
+    this.compteurs.ecrire("jour", t("coffre.graineCourt", { plante: t(`plantes.${jour}.nom`), n: eq.jardin.quotidien.multiplicateurGraineDuJour }));
     if (this.iconeJour && jour !== this.jourDessine) {
       this.jourDessine = jour;
       const { g, x, y } = this.iconeJour;
       g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
     }
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
-    this.actions.vendre.activer(this.p.panier.length > 0);
+    this.actions.vendre.activer(remplissagePanier(this.p) > 0);
     this.fenetres.rafraichir();
+  }
+
+  // L'état d'une parcelle (une parcelle inconnue se montre vide).
+  private etat(i: number): EtatParcelle {
+    return etatParcelle(this.p, eq, i) ?? {
+      jardin: "", ouvert: false, plante: "", etat: "vide", avancement: 0, secondesRestantes: 0, recoltes: 0, mutations: [],
+    };
+  }
+
+  // Une partie neuve : sa graine de hasard (croisements et météo, J4) vient de l'heure.
+  private partieNeuve(): Partie {
+    return creerPartie(eq, Math.floor(Date.now() % 1000000007));
   }
 
   // --- Les gestes ------------------------------------------------------------------------------------------
@@ -340,13 +356,13 @@ export class SceneZou extends Phaser.Scene {
 
   private toucherParcelle(i: number): void {
     const { t } = this.ctx.textes;
-    const vu = etatParcelle(this.p, eq, i);
+    const vu = this.etat(i);
     const place = this.placeParcelle(i);
     const ecran = { x: place.x - this.cameras.main.scrollX, y: place.y };
     this.voler(ecran.x, ecran.y - 40);
-    if (vu.etat === "vide") {
-      if ((this.p.poche[this.choisie] ?? 0) <= 0) {
-        this.dire(t("raisons.plusDeGraine"));
+    if (vu.etat === "vide" || vu.etat === "fanee") {
+      if (quantite(this.p.poche, this.choisie) <= 0) {
+        this.dire(t("raisons.pasDeGraine"));
         return;
       }
       const r = planter(this.p, eq, i, this.choisie);
@@ -359,14 +375,14 @@ export class SceneZou extends Phaser.Scene {
     }
     const r = recolter(this.p, eq, i);
     if (!r.ok) {
-      this.apres(r, { n: Math.ceil(vu.reste) });
+      this.apres(r, { n: Math.ceil(vu.secondesRestantes) });
       return;
     }
     flottant(this, ecran.x, ecran.y - 50, t("affichage.recolte", { plante: t(`plantes.${r.plante}.nom`) }));
     this.compteurs.sauter("panier");
     this.bulles.etapeFaite(1);
     this.apres(r);
-    if (this.p.panier.length >= capacitePanier(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
+    if (panierPlein(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
   }
 
   private brancherClavier(): void {
@@ -403,7 +419,7 @@ export class SceneZou extends Phaser.Scene {
   // Zou vole à l'étal, vend tout le panier, et les pièces pleuvent vers le compteur.
   private vendre(): void {
     if (this.enVol) return;
-    if (this.p.panier.length === 0) {
+    if (remplissagePanier(this.p) === 0) {
       this.dire(this.ctx.textes.t("raisons.panierVide"));
       return;
     }
@@ -412,8 +428,8 @@ export class SceneZou extends Phaser.Scene {
       this.enVol = false;
       const r = vendrePanier(this.p, eq, aujourdhui());
       if (r.ok) {
-        pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), Math.min(14, 4 + Math.floor(r.gain / 10)));
-        flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("affichage.gain", { n: this.ctx.textes.nombre(r.gain) }));
+        pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), Math.min(14, 4 + Math.floor(r.pieces / 10)));
+        flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
         this.bulles.etapeFaite(2);
       }
@@ -428,29 +444,26 @@ export class SceneZou extends Phaser.Scene {
     if (!r.ok) return;
     const bouton = this.actions.coffre.conteneur;
     pluiePieces(this, { x: bouton.x, y: bouton.y }, this.compteurs.place("pieces"), 12);
-    this.fenetres.info(t("coffre.titre"), [t("coffre.texte", { n: this.p.coffre.serie, gain: nombre(r.gain) })]);
+    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })]);
   }
 
   private montrerRetour(gain: number, absence: number): void {
     const { t, nombre } = this.ctx.textes;
-    const heures = Math.floor(absence / 3600);
-    const minutes = Math.floor((absence % 3600) / 60);
-    const duree = heures > 0 ? `${heures} h ${String(minutes).padStart(2, "0")}` : `${Math.max(1, minutes)} min`;
-    const lignes = [t("retour.plantes", { t: duree })];
-    if (gain >= 1) lignes.unshift(t("retour.texte", { n: nombre(gain) }));
+    const lignes = absence >= 60 ? [t("retour.pousse")] : [];
+    if (gain >= 1) lignes.unshift(t("retour.horsLigne", { n: nombre(gain) }));
     this.fenetres.info(t("retour.titre"), lignes);
   }
 
   private jardinOuvert(): void {
     this.construireJardins();
     this.rafraichir();
-    const nouveau = this.p.jardins - 1;
+    const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
-    flottant(this, 500, 300, this.ctx.textes.t(`jardins.${eq.jardins[nouveau]?.id ?? ""}`), "#ffe066");
+    flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
   }
 
   private effacer(): void {
-    this.p = creerPartie(eq);
+    this.p = this.partieNeuve();
     this.choisie = "carotte";
     this.clesGraines = "";
     this.bulles.effacer();
@@ -471,7 +484,7 @@ export class SceneZou extends Phaser.Scene {
 
   private enregistrer(): void {
     if (this.figee) return;
-    this.sauvegarde.enregistrer(sauvegarderPartie(this.p, maintenant()));
+    this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant()));
   }
 
   // Onglet caché : lancer.ts arrête l'horloge et coupe le son ; on sauvegarde et on note l'heure.
@@ -485,8 +498,8 @@ export class SceneZou extends Phaser.Scene {
     if (this.cacheDepuis === undefined) return;
     const absence = maintenant() - this.cacheDepuis;
     this.cacheDepuis = undefined;
-    const gain = revenirApres(this.p, eq, absence);
-    if (gain >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(gain) }));
+    const gain = avancerHorsLigne(this.p, eq, absence);
+    if (gain >= 1) this.dire(this.ctx.textes.t("retour.horsLigne", { n: this.ctx.textes.nombre(gain) }));
     this.rafraichir();
   }
 
@@ -496,7 +509,7 @@ export class SceneZou extends Phaser.Scene {
       lirePartie: () => ({ ...this.p, choisie: this.choisie, ecran: this.placesPourTests() }),
       reculerSauvegarde: (secondes) => {
         this.figee = true;
-        this.sauvegarde.enregistrer(sauvegarderPartie(this.p, maintenant() - secondes));
+        this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant() - secondes));
       },
     });
   }

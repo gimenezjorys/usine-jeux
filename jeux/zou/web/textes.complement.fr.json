@@ -1,0 +1,39 @@
+{
+  "_note": "Clés que J3 n'a pas encore (DEMANDE à Jorys B) : jeux/zou/textes.*.json passe devant ce fichier.",
+  "boutons": {
+    "jardins": "Jardins",
+    "coffre": "Coffre !",
+    "ouvrir": "Ouvrir",
+    "super": "Super !"
+  },
+  "affichage": {
+    "sansLimite": "sans limite",
+    "recolte": "+1 {plante}"
+  },
+  "jardins": {
+    "titre": "Les jardins",
+    "etatOuvert": "Ouvert",
+    "ferme": "Fermé"
+  },
+  "raisons": {
+    "inconnu": "Impossible ici",
+    "jardinFerme": "Ce jardin est fermé",
+    "parcelleOccupee": "Il y a déjà une plante ici",
+    "pasDeGraine": "Plus de graine : file à la boutique !",
+    "pasMure": "Pas encore mûre : {n} s",
+    "panierPlein": "Panier plein : vends d'abord !",
+    "panierVide": "Le panier est vide",
+    "pasAssezDePieces": "Pas assez de pièces",
+    "graineEpuisee": "Épuisée jusqu'au réassort",
+    "niveauMax": "Déjà au maximum",
+    "dejaOuvert": "Déjà ouvert",
+    "pasLeSuivant": "Ouvre d'abord le jardin d'avant",
+    "dejaFait": "Déjà fait aujourd'hui",
+    "attente": "Pas tout de suite"
+  },
+  "reglages": {
+    "effacer": "Effacer la partie",
+    "confirmer": "Vraiment ? Touche encore",
+    "efface": "Partie effacée"
+  }
+}
