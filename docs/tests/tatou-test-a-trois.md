@@ -4,8 +4,8 @@ Jorys, Paulin et Romain jouent Tatou comme de vrais joueurs, 20 minutes chacun, 
 
 ## Le lien
 
-- **Le lien fixe** (une fois Pages activé par Jorys, voir `docs/publier.md`) : `https://gimenezjorys.github.io/usine-jeux/tatou/`. Toujours la dernière version, sans pub (version itch.io).
-- **Tant que le lien ne marche pas** : sur un ordinateur du même Wi-Fi que le téléphone, dans le dossier du dépôt, `npm install` puis `npm run dev -- tatou --host`. La console affiche une adresse `Network: http://192.168.x.x:5173/…` : tape-la dans le navigateur du téléphone.
+- **Le lien** : Jorys demande dans le projet Claude « donne-moi une version jouable de Tatou » ; Claude rend un lien d'artefact Claude (le lien fixe GitHub Pages ne sera pas activé, décision du 3 déc.). Jorys envoie ce même lien à Paulin et Romain. Version sans pub (comme itch.io).
+- **Si l'artefact ne s'ouvre pas** : sur un ordinateur du même Wi-Fi que le téléphone, dans le dossier du dépôt, `npm install` puis `npm run dev -- tatou --host`. La console affiche une adresse `Network: http://192.168.x.x:5173/…` : tape-la dans le navigateur du téléphone.
 - **Appareil** : chacun sur son propre téléphone, **tenu en paysage**, **son allumé** (pas en silencieux), luminosité normale.
 
 ## Les consignes
