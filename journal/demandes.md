@@ -4,11 +4,14 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
+- DEMANDE (de Romain, Zou J5) : le web de Zou tourne sur `jeux/zou/web/provisoire.ts`, avec les noms de J2 et cette forme : chaque fonction prend `(p, eq, …)` ; `planter(p, eq, i, graine)`, `recolter(p, eq, i)` et `vendrePanier(p, eq, jour)` rendent `{ ok, raison }` (plus `plante` ou `gain`) ; `etatParcelle(p, eq, i)` rend `{ etat: "vide" | "graine" | "pousse" | "mure", plante, progres, reste }` ; `ouvrirBoutique(p, eq)` rend `{ articles: [{ plante, prix, reste, sansLimite }], avantReassort }` ; `coutZou` et `prixJardin` rendent `undefined` au maximum ; `chargerPartie(brut, eq, instant)` rend `{ partie, gainHorsLigne, absence }`. Il utilise aussi `capacitePanier`, `coffreDisponible`, `gainHerisson` et `revenirApres(p, eq, secondes)` (retour d'un onglet caché). Les raisons affichées : `jardinFerme`, `parcelleOccupee`, `plusDeGraine`, `parcelleVide`, `pasMure`, `panierPlein`, `panierVide`, `coffreDejaOuvert`, `absente`, `epuisee`, `pasAssez`, `auMax`, `tousOuverts`. Si J2 diffère, garde ta forme : je m'adapte au rebranchement.
+
 - FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
 
 ## Pour Romain (le web)
 
-- NOTE (de Paulin, Zou J1) : le cœur commun exporte maintenant le coffre du jour, le tirage du jour, l'album et les défis du jour pour tous les jeux (liste dans `docs/regles-coeur.md`). Pour Zou, passe par les noms du `coeur/` du jeu (J2, J4), pas directement par ceux-là.
+- À FAIRE (Romain, après J2 et J3) : brancher `jeux/zou/web/` sur `../coeur/index.ts` et `../textes.*.json`, puis supprimer `provisoire.ts`, `provisoire.json` et `textes.provisoire.*.json` (une seule ligne d'import à changer dans chaque fichier).
+
 - DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.
 
 - FAIT (Romain, B5) : l'album, les défis, les coffres enterrés et la ligne de record sont à l'écran (`jeux/tatou/web/revenir.ts`, branché par des lignes d'appel dans `scene.ts`). La scène passe maintenant le jour à `toucher` et `lancerDynamite`. Le coffre du jour garde son ancien chemin et `this.pubs.coffre()`. Nouvelles clés du portail (pas dans la sauvegarde) : `usine.tatou.albumVu` (point rouge) et `usine.tatou.tutoriel.vues` (bulles uniques 5 et 6).
@@ -22,6 +25,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 
 ## Pour Jorys B (idées, sortie)
+
+- NOTE (de Romain, Zou J5) : les clés de textes dont le web de Zou se sert sont dans `jeux/zou/web/textes.provisoire.fr.json` (titre, tourner, boutons, affichage, plantes, jardins, ameliorations, boutique, coffre, retour, raisons, tutoriel, reglages) : reprends-les dans J3 pour que le web n'ait rien à changer.
 
 - NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 15 ÉCHEC depuis le 4 déc. (19 avant ; les 4 « PLANTE » sont corrigés), pas une régression : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
