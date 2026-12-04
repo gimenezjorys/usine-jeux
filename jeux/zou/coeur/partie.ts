@@ -1,0 +1,315 @@
+// L'état complet d'une partie de Zou, le temps qui passe (en jeu et hors ligne), et la sauvegarde version 1.
+// La version 1 est complète (contenu : la fiche) : les champs de J4 (mutations, météo, croisements) existent déjà, vides.
+import {
+  creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
+} from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux } from "../../../commun/coeur/index.ts";
+import type { EquilibrageZou } from "./equilibrage.ts";
+import { pousseDe } from "./equilibrage.ts";
+import type { Parcelle } from "./jardin.ts";
+import { creerParcelles, fairePousser } from "./jardin.ts";
+import type { Recolte } from "./panier.ts";
+import type { Boutique } from "./boutique.ts";
+import { creerBoutique, tirerStock, avancerBoutique } from "./boutique.ts";
+import type { EtatCoffre, Album, EtatDefis, DefiDuJour } from "../../../commun/coeur/index.ts";
+import { creerCoffre, creerAlbum, creerDefis } from "../../../commun/coeur/index.ts";
+
+// Les attentes des pubs, en secondes (0 : la pub peut être proposée).
+export interface AttentesPubs {
+  pluie: number;
+  reassort: number;
+  vente: number;
+  pause: number; // depuis la dernière pub de pause
+}
+
+// La météo en cours (J4). temps "" : aucun ; vues : nombre de temps déjà passés (les deux premiers sont fixés).
+export interface MeteoPartie {
+  temps: string;
+  reste: number;
+  vues: number;
+}
+
+export interface Partie {
+  etat: Etat; // cœur commun : pièces (stock), hérisson (niveaux), jardins ouverts (zones)
+  poche: Stock; // les graines, hybrides compris
+  panier: Recolte[];
+  ameliorations: Niveaux; // arrosoir, panier, ruche, engrais
+  parcelles: Parcelle[];
+  boutique: Boutique;
+  coffre: EtatCoffre;
+  venteDouble: boolean; // la prochaine vente compte double (pub vue)
+  attentes: AttentesPubs;
+  album: Album; // trouves : récoltes par plante ; marques : mutations vues ; familles : jardins complets payés
+  recettes: string[]; // les hybrides déjà obtenus par croisement (J4)
+  defis: EtatDefis;
+  meteo: MeteoPartie;
+  butinage: number; // secondes avant le prochain butinage de Zou (J4)
+  tempsJeu: number; // secondes jouées depuis le début de la partie
+  graine: number;
+}
+
+export function creerPartie(eq: EquilibrageZou, graine = 0): Partie {
+  const ameliorations: Niveaux = {};
+  for (const a of eq.jardin.ameliorations) ameliorations[a.id] = a.niveauDepart;
+  const poche = creerStock();
+  encaisser(poche, eq.jardin.poche);
+  const partie: Partie = {
+    etat: creerEtat(eq), poche, panier: [], ameliorations, parcelles: creerParcelles(eq), boutique: creerBoutique(eq),
+    coffre: creerCoffre(), venteDouble: false, attentes: { pluie: 0, reassort: 0, vente: 0, pause: 0 },
+    album: creerAlbum(), recettes: [], defis: creerDefis(), meteo: { temps: "", reste: 0, vues: 0 },
+    butinage: eq.jardin.croisements.intervalleSecondes, tempsJeu: 0, graine: estFini(graine) ? graine : 0,
+  };
+  partie.boutique.stock = tirerStock(partie, eq, 0);
+  return partie;
+}
+
+function attendre(n: number, secondes: number): number {
+  return maximum(0, n - secondes);
+}
+
+// Le temps de jeu passe : les plantes poussent, le hérisson rapporte, la boutique se remplit, les pubs reviennent.
+export function avancerTemps(partie: Partie, eq: EquilibrageZou, secondes: number): void {
+  if (!estFini(secondes) || secondes <= 0) return;
+  collecter(partie.etat, eq, secondes);
+  fairePousser(partie, eq, secondes);
+  avancerBoutique(partie, eq, secondes);
+  const a = partie.attentes;
+  a.pluie = attendre(a.pluie, secondes);
+  a.reassort = attendre(a.reassort, secondes);
+  a.vente = attendre(a.vente, secondes);
+  a.pause += secondes;
+  partie.tempsJeu += secondes;
+}
+
+// L'absence : les plantes poussent (sans météo), la boutique se remplit ; le hérisson rapporte, plafonné.
+// Une horloge qui recule compte comme aucune absence : on ne perd rien. Renvoie les pièces du hérisson.
+export function avancerHorsLigne(partie: Partie, eq: EquilibrageZou, absence: number): number {
+  if (!estFini(absence) || absence <= 0) return 0;
+  fairePousser(partie, eq, absence);
+  avancerBoutique(partie, eq, absence);
+  const gains = calculerHorsLigne(partie.etat, eq, absence);
+  let gain = 0;
+  for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
+  encaisser(partie.etat.stock, gains);
+  return gain;
+}
+
+export const VERSION_ZOU = 1;
+
+export interface SauvegardeZou {
+  version: number;
+  pieces: number;
+  poche: Stock;
+  panier: Recolte[];
+  niveaux: Niveaux; // améliorations et hérisson
+  jardins: string[];
+  parcelles: Parcelle[];
+  boutique: Boutique;
+  coffre: EtatCoffre;
+  venteDouble: boolean;
+  attentes: AttentesPubs;
+  album: Album;
+  recettes: string[];
+  defis: EtatDefis;
+  meteo: MeteoPartie;
+  butinage: number;
+  tempsJeu: number;
+  graine: number;
+  instant: number; // l'heure de la sauvegarde, en secondes (donnée par l'affichage)
+}
+
+// Ce qu'on relit : tout peut manquer ou être abîmé (JSON lu par l'affichage).
+export interface SauvegardeZouBrute {
+  version?: number;
+  pieces?: number;
+  poche?: { [id: string]: number };
+  panier?: { plante?: string; mutations?: string[] }[];
+  niveaux?: { [id: string]: number };
+  jardins?: string[];
+  parcelles?: { plante?: string; pousse?: number; recoltes?: number; mutations?: string[]; eclair?: boolean }[];
+  boutique?: { numero?: number; avant?: number; stock?: { [id: string]: number } };
+  coffre?: { dernierJour?: number; serie?: number };
+  venteDouble?: boolean;
+  attentes?: { pluie?: number; reassort?: number; vente?: number; pause?: number };
+  album?: { trouves?: { [id: string]: number }; marques?: { [id: string]: string[] }; familles?: string[] };
+  recettes?: string[];
+  defis?: { jour?: number; liste?: { id?: string; cible?: number; avance?: number; paye?: boolean; recompense?: number }[]; coffreDorePaye?: boolean };
+  meteo?: { temps?: string; reste?: number; vues?: number };
+  butinage?: number;
+  tempsJeu?: number;
+  graine?: number;
+  instant?: number;
+}
+
+function copier(liste: string[]): string[] {
+  return liste.filter(() => true);
+}
+
+// Une copie limitée aux ids connus (aucun Map ni objet partagé dans la sauvegarde).
+function copierStock(stock: Stock, ids: string[]): Stock {
+  const copie: Stock = {};
+  for (const id of ids) {
+    const n = quantite(stock, id);
+    if (n > 0) copie[id] = n;
+  }
+  return copie;
+}
+
+function idsGraines(eq: EquilibrageZou): string[] {
+  return [...eq.jardin.plantes.map((p) => p.id), ...eq.jardin.hybrides.map((h) => h.id)];
+}
+
+export function sauvegarderPartie(partie: Partie, eq: EquilibrageZou, maintenant: number): SauvegardeZou {
+  const ids = idsGraines(eq);
+  const niveaux: Niveaux = {};
+  for (const a of eq.jardin.ameliorations) niveaux[a.id] = partie.ameliorations[a.id] ?? 0;
+  for (const o of eq.objets) niveaux[o.id] = partie.etat.niveaux[o.id] ?? 0;
+  const trouves: { [id: string]: number } = {};
+  const marques: { [id: string]: string[] } = {};
+  for (const id of ids) {
+    const n = partie.album.trouves[id];
+    if (n !== undefined) trouves[id] = n;
+    const m = partie.album.marques[id];
+    if (m !== undefined) marques[id] = copier(m);
+  }
+  const d = partie.defis;
+  return {
+    version: VERSION_ZOU, pieces: quantite(partie.etat.stock, eq.monnaie), poche: copierStock(partie.poche, ids),
+    panier: partie.panier.map((r) => ({ plante: r.plante, mutations: copier(r.mutations) })), niveaux,
+    jardins: copier(partie.etat.zones),
+    parcelles: partie.parcelles.map((p) => ({ plante: p.plante, pousse: p.pousse, recoltes: p.recoltes, mutations: copier(p.mutations), eclair: p.eclair })),
+    boutique: { numero: partie.boutique.numero, avant: partie.boutique.avant, stock: copierStock(partie.boutique.stock, ids) },
+    coffre: { dernierJour: partie.coffre.dernierJour, serie: partie.coffre.serie }, venteDouble: partie.venteDouble,
+    attentes: { ...partie.attentes }, album: { trouves, marques, familles: copier(partie.album.familles) },
+    recettes: copier(partie.recettes),
+    defis: { jour: d.jour, liste: d.liste.map((x) => ({ ...x })), coffreDorePaye: d.coffreDorePaye },
+    meteo: { ...partie.meteo }, butinage: partie.butinage, tempsJeu: partie.tempsJeu, graine: partie.graine,
+    instant: estFini(maintenant) ? maintenant : 0,
+  };
+}
+
+function positif(n: number | undefined): number | undefined {
+  return estFini(n) && n >= 0 ? n : undefined;
+}
+
+function entierPositif(n: number | undefined): number | undefined {
+  const p = positif(n);
+  return p === undefined ? undefined : plancher(p);
+}
+
+function textes(liste: string[] | undefined, permis: string[]): string[] {
+  const resultat: string[] = [];
+  for (const t of liste ?? []) if (permis.includes(t) && !resultat.includes(t)) resultat.push(t);
+  return resultat;
+}
+
+function lireStock(brut: { [id: string]: number } | undefined, ids: string[]): Stock {
+  const stock: Stock = {};
+  for (const id of ids) {
+    const n = entierPositif(brut?.[id]);
+    if (n !== undefined && n > 0) stock[id] = n;
+  }
+  return stock;
+}
+
+function lireParcelle(eq: EquilibrageZou, brute: SauvegardeZouBrute["parcelles"], index: number, mutations: string[], partie: Partie): void {
+  const p = brute?.[index];
+  const pousse = p === undefined ? undefined : pousseDe(eq, p.plante ?? "");
+  const recoltes = entierPositif(p?.recoltes);
+  if (p === undefined || pousse === undefined || recoltes === undefined) return;
+  partie.parcelles[index] = {
+    plante: pousse.id, pousse: minimum(positif(p.pousse) ?? 0, pousse.pousseSecondes), recoltes: minimum(recoltes, pousse.recoltes),
+    mutations: textes(p.mutations, mutations), eclair: p.eclair === true,
+  };
+}
+
+function lireDefis(brute: SauvegardeZouBrute["defis"], ids: string[]): EtatDefis {
+  const defis = creerDefis();
+  const jour = brute?.jour;
+  if (brute === undefined || !estFini(jour)) return defis;
+  defis.jour = plancher(jour);
+  for (const x of brute.liste ?? []) {
+    const cible = positif(x.cible);
+    const recompense = positif(x.recompense);
+    if (x.id === undefined || !ids.includes(x.id) || cible === undefined || recompense === undefined) continue;
+    const defi: DefiDuJour = { id: x.id, cible, avance: positif(x.avance) ?? 0, paye: x.paye === true, recompense };
+    defis.liste.push(defi);
+  }
+  defis.coffreDorePaye = brute.coffreDorePaye === true;
+  return defis;
+}
+
+export interface ChargementZou {
+  partie: Partie;
+  gainHorsLigne: number; // les pièces du hérisson pendant l'absence
+  absence: number; // secondes (0 si l'horloge a reculé)
+}
+
+// Relit une sauvegarde (undefined : partie neuve) et fait passer l'absence. Une valeur abîmée garde sa valeur neuve.
+export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | undefined, maintenant: number): ChargementZou | undefined {
+  if (brute === undefined || brute.version !== VERSION_ZOU) return undefined;
+  const partie = creerPartie(eq, brute.graine ?? 0);
+  const ids = idsGraines(eq);
+  const mutations = eq.jardin.mutations.map((m) => m.id);
+  const pieces = positif(brute.pieces);
+  if (pieces !== undefined) partie.etat.stock[eq.monnaie] = pieces;
+  if (brute.poche !== undefined) partie.poche = lireStock(brute.poche, ids);
+  for (const r of brute.panier ?? []) {
+    if (r.plante !== undefined && ids.includes(r.plante)) partie.panier.push({ plante: r.plante, mutations: textes(r.mutations, mutations) });
+  }
+  for (const a of eq.jardin.ameliorations) {
+    const n = entierPositif(brute.niveaux?.[a.id]);
+    if (n !== undefined) partie.ameliorations[a.id] = minimum(n, a.niveauMax);
+  }
+  for (const o of eq.objets) {
+    const n = entierPositif(brute.niveaux?.[o.id]);
+    if (n !== undefined) partie.etat.niveaux[o.id] = minimum(n, o.niveauMax);
+  }
+  // Les jardins s'ouvrent dans l'ordre : on garde le début de la liste.
+  const jardins = textes(brute.jardins, eq.zones.map((z) => z.id));
+  for (const zone of eq.zones) {
+    if (!jardins.includes(zone.id)) break;
+    if (!partie.etat.zones.includes(zone.id)) partie.etat.zones.push(zone.id);
+  }
+  partie.parcelles.forEach((_, i) => lireParcelle(eq, brute.parcelles, i, mutations, partie));
+  const numero = entierPositif(brute.boutique?.numero);
+  if (numero !== undefined) {
+    partie.boutique.numero = numero;
+    partie.boutique.stock = lireStock(brute.boutique?.stock, eq.jardin.plantes.filter((p) => !p.boutique.sansLimite).map((p) => p.id));
+  }
+  const avant = positif(brute.boutique?.avant);
+  if (avant !== undefined) partie.boutique.avant = minimum(avant, eq.jardin.boutique.reassortSecondes);
+  const jour = brute.coffre?.dernierJour;
+  if (estFini(jour)) partie.coffre.dernierJour = plancher(jour);
+  partie.coffre.serie = minimum(entierPositif(brute.coffre?.serie) ?? 0, eq.jardin.quotidien.serieMax);
+  partie.venteDouble = brute.venteDouble === true;
+  const pubs = eq.jardin.pubs;
+  partie.attentes = {
+    pluie: minimum(positif(brute.attentes?.pluie) ?? 0, pubs.pluieMagique.attenteSecondes),
+    reassort: minimum(positif(brute.attentes?.reassort) ?? 0, pubs.reassort.attenteSecondes),
+    vente: minimum(positif(brute.attentes?.vente) ?? 0, pubs.venteDouble.attenteSecondes),
+    pause: minimum(positif(brute.attentes?.pause) ?? 0, pubs.pause.intervalleSecondes),
+  };
+  for (const id of ids) {
+    const n = entierPositif(brute.album?.trouves?.[id]);
+    if (n !== undefined && n > 0) partie.album.trouves[id] = n;
+    const m = textes(brute.album?.marques?.[id], mutations);
+    if (m[0] !== undefined) partie.album.marques[id] = m;
+  }
+  partie.album.familles = textes(brute.album?.familles, eq.zones.map((z) => z.id));
+  partie.recettes = textes(brute.recettes, eq.jardin.hybrides.map((h) => h.id));
+  partie.defis = lireDefis(brute.defis, eq.jardin.defis.modeles.map((m) => m.id));
+  const temps = brute.meteo?.temps ?? "";
+  const tempsConnus = [...eq.jardin.meteo.temps.map((t) => t.id), "arcEnCiel"];
+  if (tempsConnus.includes(temps)) partie.meteo = { temps, reste: positif(brute.meteo?.reste) ?? 0, vues: entierPositif(brute.meteo?.vues) ?? 0 };
+  else partie.meteo.vues = entierPositif(brute.meteo?.vues) ?? 0;
+  partie.butinage = minimum(positif(brute.butinage) ?? partie.butinage, eq.jardin.croisements.intervalleSecondes);
+  partie.tempsJeu = positif(brute.tempsJeu) ?? 0;
+  // La météo ne passe pas pendant l'absence (fiche) : le temps en cours s'arrête au retour.
+  partie.meteo.temps = "";
+  partie.meteo.reste = 0;
+  const instant = brute.instant;
+  const absence = estFini(instant) && estFini(maintenant) ? maximum(0, maintenant - instant) : 0;
+  const gainHorsLigne = avancerHorsLigne(partie, eq, absence);
+  return { partie, gainHorsLigne, absence };
+}
