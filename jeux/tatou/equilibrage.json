@@ -22,9 +22,9 @@
   "zones": [
     { "id": "prairie", "cout": 0 },
     { "id": "argile", "cout": 150 },
-    { "id": "roche", "cout": 1250 },
-    { "id": "cristal", "cout": 4500 },
-    { "id": "magma", "cout": 40000 }
+    { "id": "roche", "cout": 1800 },
+    { "id": "cristal", "cout": 5500 },
+    { "id": "magma", "cout": 42000 }
   ],
   "horsLigne": { "dureeMaxSecondes": 3600, "part": 0.5 },
   "creusage": {
@@ -39,7 +39,7 @@
     "couches": [
       { "zone": "prairie", "rangees": 30, "solidite": 2,
         "minerais": [{ "ressource": "galet", "poids": 80 }, { "ressource": "cuivre", "poids": 20 }] },
-      { "zone": "argile", "rangees": 40, "solidite": 5, "chanceMinerai": 0.55,
+      { "zone": "argile", "rangees": 55, "solidite": 6, "chanceMinerai": 0.55,
         "minerais": [{ "ressource": "cuivre", "poids": 60 }, { "ressource": "ambre", "poids": 35 }, { "ressource": "fossile", "poids": 5 }] },
       { "zone": "roche", "rangees": 50, "solidite": 12, "chanceMinerai": 0.55,
         "minerais": [{ "ressource": "quartz", "poids": 60 }, { "ressource": "argent", "poids": 35 }, { "ressource": "fossile", "poids": 5 }] },

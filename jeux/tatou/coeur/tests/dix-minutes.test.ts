@@ -108,8 +108,8 @@ export function jouer(secondes: number, graine: number, eq: EquilibrageTatou = e
 }
 
 // Le hasard des pépites (300 pièces) avance ou retarde beaucoup une partie : on regarde six graines,
-// chacune ouvre la Roche en moins de 10 minutes, et la partie du milieu (la médiane) entre 4 et 8 minutes.
-test("10 minutes : la Roche s'ouvre entre 4 et 8 minutes", () => {
+// chacune ouvre la Roche en moins de 10 minutes, et la partie du milieu (la médiane) entre 5 et 7 minutes (T5).
+test("10 minutes : la Roche s'ouvre entre 5 et 7 minutes", () => {
   const secondes: number[] = [];
   for (const graine of [1, 2, 3, 4, 5, 6]) {
     const { ouvertures, partie } = jouer(600, graine);
@@ -120,7 +120,7 @@ test("10 minutes : la Roche s'ouvre entre 4 et 8 minutes", () => {
   }
   secondes.sort((a, b) => a - b);
   const mediane = (secondes[2]! + secondes[3]!) / 2;
-  assert.ok(mediane >= 240 && mediane <= 480, `Roche ouverte à ${Math.round(mediane)} s (médiane)`);
+  assert.ok(mediane >= 300 && mediane <= 420, `Roche ouverte à ${Math.round(mediane)} s (médiane)`);
 });
 
 function mediane(valeurs: number[]): number {

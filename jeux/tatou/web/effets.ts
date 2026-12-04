@@ -179,6 +179,8 @@ export class Effets {
   private particules: Particule[] = [];
   private vivantes = 0;
   private vols: Vol[] = [];
+  private sacTextes: Array<{ id: string; n: number; t: number; ligne: number; objet: Phaser.GameObjects.Text | undefined }> = [];
+  derriere = false; // la boutique est ouverte : les vols (pièces, minerais) passent derrière elle
   private textes: Phaser.GameObjects.Text[] = [];
   private fissures: Array<{ g: Phaser.GameObjects.Graphics; cle: string; age: number }> = [];
   private rayons: Phaser.GameObjects.Image;
@@ -321,7 +323,7 @@ export class Effets {
       v.attente -= delta;
       if (v.attente > 0) return;
     }
-    v.image.setVisible(true);
+    v.image.setVisible(true).setDepth(this.derriere ? E.vente.profondeurBoutique : 30);
     const M = E.minerai;
     if (v.phase === "saut") {
       // Le saut est dans le monde : il se fige et ralentit avec lui.
@@ -386,14 +388,34 @@ export class Effets {
 
   // ---- Les textes qui montent (« +1 Cuivre », « Niveau 4 ! ») ----
 
-  texte(x: number, y: number, contenu: string, teinte: string, taille: number): void {
-    const objet = this.textes.find((o) => !o.visible) ?? this.textes[0]!;
+  texte(x: number, y: number, contenu: string, teinte: string, taille: number, reprendre?: Phaser.GameObjects.Text): Phaser.GameObjects.Text {
+    const objet = reprendre ?? this.textes.find((o) => !o.visible) ?? this.textes[0]!;
     this.scene.tweens.killTweensOf(objet);
     objet.setText(contenu).setFontSize(taille).setColor(teinte).setOrigin(0.5).setPosition(x, y).setAlpha(1).setScale(0.6).setVisible(true);
     this.scene.tweens.add({ targets: objet, scale: 1, duration: 160, ease: "Back.Out" });
     this.scene.tweens.add({
       targets: objet, y: y - 50, alpha: 0, delay: 400, duration: E.minerai.texteMs, onComplete: () => objet.setVisible(false),
     });
+    return objet;
+  }
+
+  // « +N Cuivre » près du sac : le même minerai dans la même fenêtre s'additionne dans le même texte ;
+  // un autre minerai prend la ligne du dessous (jamais deux textes l'un sur l'autre).
+  texteSac(id: string, nom: string, teinte: string): void {
+    const M = E.minerai;
+    const maintenant = this.scene.time.now;
+    this.sacTextes = this.sacTextes.filter((e) => maintenant - e.t < M.fenetreSacMs);
+    let e = this.sacTextes.find((u) => u.id === id);
+    if (!e) {
+      const pris = new Set(this.sacTextes.map((u) => u.ligne));
+      let ligne = 0;
+      while (pris.has(ligne)) ligne++;
+      e = { id, n: 0, t: maintenant, ligne, objet: undefined };
+      this.sacTextes.push(e);
+    }
+    e.n++;
+    e.t = maintenant;
+    e.objet = this.texte(ICONE_SAC.x + 70, ICONE_SAC.y + 50 + e.ligne * M.ligneSacPx, `+${e.n} ${nom}`, teinte, M.texteTaille, e.objet);
   }
 
   // Une icône de l'écran gonfle un instant (le sac, le compteur de pièces).
@@ -592,7 +614,7 @@ export function mineraiJaillit(fx: Effets, id: string, x: number, y: number, ret
     vy: hasard(M.sautVitesse[0]!, M.sautVitesse[1]!), rebonds: 1, trainee: teinte, etoile: true, rayons: id === eq.creusage.pepite.ressource,
     arrive: () => {
       fx.gonfler(ecran.iconeSac, M.sacGonfle);
-      fx.texte(ICONE_SAC.x + 70, ICONE_SAC.y + 50, `+1 ${textes.t(`ressources.${id}`)}`, couleurRang(rang), M.texteTaille);
+      fx.texteSac(id, textes.t(`ressources.${id}`), couleurRang(rang));
       quandSon?.("sac");
     },
   });

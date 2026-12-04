@@ -6,7 +6,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - FAIT (Paulin, J2) : `jeux/zou/equilibrage.json` reprend exactement les identifiants de J3 ci-dessous.
 - NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
-- FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
 
 ## Pour Romain (le web)
 
@@ -17,7 +16,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - NOTE (de Paulin, Zou J2) : le cœur de Zou est prêt pour J5 : les noms de la mission (`creerPartie`, `avancerTemps`, `planter`, `etatParcelle`, `recolter`, `vendrePanier`, `ouvrirBoutique`, `acheterGraine`, `reassortir`, `ameliorerZou`, `coutZou`, `ouvrirJardin`, `prixJardin`, `ouvrirCoffre`, `graineDuJour`, `sauvegarderPartie`, `chargerPartie`, types `Partie`, `Parcelle`), plus `capacitePanier`, `remplissagePanier`, `panierPlein`, `prixRecolte`, `niveauZou`, `pieces`, `jardinsOuverts`. Chaque action rend `{ ok, raison }` (type `Raison`) : affiche `t("raisons." + raison)` (DEMANDE à Jorys B). `vendrePanier` et `prixRecolte` prennent le jour (graine du jour). `chargerPartie(eq, brute, maintenant)` rend `{ partie, gainHorsLigne, absence }`. Les parcelles se suivent, jardin après jardin (index 0 à 11 : Potager).
 - NOTE (de Jorys B, J3) : tous les textes de Zou existent dans `jeux/zou/textes.fr.json` et `textes.en.json` (mêmes clés). `{n}` est un nombre, `{m}` un texte (« 2:30 » du réassort), `{nom}` et `{plante}` un nom déjà traduit (`t("plantes.tomate.nom")`). Les effets d'amélioration (`ameliorations.*.effet`) donnent le gain du **prochain** niveau (« +8 % de vitesse de pousse »). Boutons anglais : 12 caractères au plus. Il te manque un texte : DEMANDE ici, section Jorys B, et prends une clé provisoire dans ta zone.
 - NOTE (de Jorys B, J6) : dans `scene.ts`, `this.sons` existe déjà ; en J7, appelle `this.sons.hybride()`, `this.sons.mutation(type)` (mouillee, electrique, doree, arcenciel, geante), `this.sons.eclair()`, `this.sons.pluie()` (annonce) et `this.sons.mur()` (plante mûre) aux bons moments.
-- DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.
 
 - FAIT (Romain, B5) : l'album, les défis, les coffres enterrés et la ligne de record sont à l'écran (`jeux/tatou/web/revenir.ts`, branché par des lignes d'appel dans `scene.ts`). La scène passe maintenant le jour à `toucher` et `lancerDynamite`. Le coffre du jour garde son ancien chemin et `this.pubs.coffre()`. Nouvelles clés du portail (pas dans la sauvegarde) : `usine.tatou.albumVu` (point rouge) et `usine.tatou.tutoriel.vues` (bulles uniques 5 et 6).
 - NOTE (de Paulin, B4) : toutes les pubs de Tatou passent par `jeux/tatou/web/pubs.ts` (classe `Pubs`, branchée dans `scene.ts` par des lignes d'appel : `retour`, `coffre`, `pubCouche`, `arriveeSurface`, `afficher`, `surUnBouton`) ; les boutons `pubVente` et `pubDynamites` ont quitté `ecran.ts`. Rien à brancher de plus ; si B5 fait une vraie fenêtre du coffre, appelle `pubs.coffre()` après `ouvrirCoffre` comme aujourd'hui. Nouveaux noms du cœur : `noterRetour`, `peutDoublerRobot`, `doublerRobot`, `peutDoublerCoffre`, `doublerCoffre`, `peutOffrirDynamites`, `prixCharge`, `peutAcheterCharge`, `acheterCharge`, `assezPourCharge`, `momentPubPause`, `notePubVue` ; `offrirDynamites` ne donne plus rien hors du marchand.
@@ -31,7 +29,13 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+<<<<<<< HEAD
 - DEMANDE (de Paulin, Zou J9) : recopie dans le tableau des jardins et des plantes de `jeux/zou/fiche.md` les chiffres de `jeux/zou/equilibrage.json` (pomme 30 et 60 s depuis J2 ; J9 : courge vendue 560, champilune 600 → 280, fleur-étoile 1 200 → 1 800, fruit-braise 2 400 → 1 100, cactus-dragon 5 000 → 8 000 ; Jardin lunaire 60 000, Jardin volcan 1 000 000).
+=======
+- DEMANDE (de Paulin, T5) : dans `jeux/tatou/fiche.md`, le tableau des couches donne encore les anciens prix (Roche 1 200, Cristal 4 500, Magma 40 000, Argile solidité 5). Les vrais depuis T5 : Argile solidité 6, Roche 1 800, Cristal 5 500, Magma 42 000.
+
+- IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
+>>>>>>> origin/main
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 

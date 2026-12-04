@@ -94,6 +94,7 @@ export class Revenir {
   private badge: Phaser.GameObjects.Text;
   private prochainScintillement = 0;
   private prochaineBanniere = 0;
+  private enFile = 0; // les fêtes (bannières, cartes) à l'écran ou qui attendent leur tour
   private recordDit = false; // « Nouveau record ! » une seule fois par descente
   private faits = -1; // les défis faits déjà fêtés aujourd'hui
   private jour = -1;
@@ -267,15 +268,26 @@ export class Revenir {
     if (ev.palierRecord) this.banniere(t("record.palier", { m: ev.palierRecord.metres, n: ev.palierRecord.pieces }), B.or, ev.palierRecord.pieces);
   }
 
+  // La file des fêtes : une seule à la fois (bannières et cartes). Le tutoriel se tait tant qu'il y en a une.
+  private enfiler(duree: number, jouer: () => void): void {
+    const maintenant = this.scene.time.now;
+    const debut = Math.max(maintenant, this.prochaineBanniere);
+    this.prochaineBanniere = debut + duree;
+    this.enFile++;
+    this.l.tutoriel.enFete(true);
+    this.scene.time.delayedCall(debut - maintenant, jouer);
+    this.scene.time.delayedCall(debut + duree - maintenant, () => {
+      this.enFile--;
+      this.l.tutoriel.enFete(this.enFile > 0);
+    });
+  }
+
   // Une bannière au milieu de l'écran ; plusieurs dans le même coup passent l'une après l'autre.
   // gain : des pièces déjà versées par le cœur, qui pleuvent de la bannière vers le compteur.
   private banniere(texte: string, teinte: string, gain = 0): void {
     const M = R.moments;
-    const maintenant = this.scene.time.now;
-    const debut = Math.max(maintenant, this.prochaineBanniere);
-    this.prochaineBanniere = debut + M.ecartMs;
     const avant = pieces(this.l.partie(), this.eq) - gain;
-    this.scene.time.delayedCall(debut - maintenant, () => {
+    this.enfiler(M.ecartMs, () => {
       const objet = this.scene.add.text(L / 2, M.banniereY, texte, { ...styleTexte(M.banniereTaille, teinte, "800"), align: "center", wordWrap: { width: L - 200 } })
         .setStroke(apparence.contour, 8).setOrigin(0.5).setScrollFactor(0).setDepth(M.profondeur).setScale(0.4);
       this.scene.tweens.add({ targets: objet, scale: 1, duration: 280, ease: "Back.Out" });
@@ -284,8 +296,12 @@ export class Revenir {
     });
   }
 
-  // « Nouveau minerai ! » : une carte glisse en haut de l'écran, puis repart.
+  // « Nouveau minerai ! » : une carte glisse en haut de l'écran, puis repart (dans la même file que les bannières).
   private carteNouvelle(id: string): void {
+    this.enfiler(R.moments.carteMs, () => this.montrerCarte(id));
+  }
+
+  private montrerCarte(id: string): void {
     const M = R.moments;
     const { t } = this.ctx.textes;
     const fond = this.scene.add.graphics();

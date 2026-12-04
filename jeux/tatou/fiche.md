@@ -53,13 +53,13 @@ Simulation faite avec les chiffres de `equilibrage.json` (3 touchers par seconde
 
 | Minute | Ce qui se passe |
 |---|---|
-| 0 à 1 | Premières cases, premiers galets, première vente, griffes niveau 2 |
-| 1 à 2 | Couche Argile ouverte ; premier fossile |
-| 2 à 5 | Sac et griffes améliorés, premier robot, souvent la première pépite géante |
-| 5 à 7 | Couche Roche ouverte (pub de pause à ce moment calme) |
-| 7 à 10 | Première dynamite améliorée ; le Cristal (4 500) est en vue mais pas encore payé |
+| 0 à 1 | Premières cases, premiers galets, première vente, première amélioration vers 30 s |
+| 1 à 2 | Couche Argile ouverte (vers 1 min 30) ; premier fossile |
+| 2 à 5 | L'Argile, plus longue et plus dure : sac et griffes améliorés, premier robot, souvent la première pépite géante |
+| 5 à 7 | Couche Roche ouverte (1 800, vers 5 min 20 en médiane ; pub de pause à ce moment calme) |
+| 7 à 10 | Première dynamite améliorée ; le Cristal (5 500) est en vue mais pas encore payé |
 
-Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre). Il faut donc revenir : avec 2 parties de 10 minutes par jour, le robot hors ligne et le coffre (`vieDeJoueur()` dans le même test), le Cristal s'ouvre à la 2e partie (1er jour), le Magma à la 8e (le soir du 4e jour, à la 7e avec la pub « Vente × 2 »), le fond du monde à la 10e (5e jour) : le contenu tient les 7 jours du test des portails, jusqu'à la couche de la semaine 2. Réglage du 2 décembre (réglage I de l'audit) : Cristal 4 500, Magma 40 000, robot × 1,30 par niveau, hors ligne 1 heure.
+Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre). Il faut donc revenir : avec 2 parties de 10 minutes par jour, le robot hors ligne et le coffre (`vieDeJoueur()` dans le même test), le Cristal s'ouvre à la 2e partie (1er jour), le Magma à la 7e ou 8e (4e jour, une partie plus tôt avec la pub « Vente × 2 »), le fond du monde à la 10e (5e jour) : le contenu tient les 7 jours du test des portails, jusqu'à la couche de la semaine 2. Réglage final du 4 décembre (T5, sans test à trois) : Argile de 55 rangées en solidité 6, Roche 1 800, Cristal 5 500, Magma 42 000, robot × 1,30 par niveau, hors ligne 1 heure.
 
 ## Revenir le lendemain
 

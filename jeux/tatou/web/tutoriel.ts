@@ -22,6 +22,7 @@ export class Tutoriel {
   private texte: Phaser.GameObjects.Text;
   private etape: number;
   private cachee = false;
+  private fete = false; // une fête (bannière, carte) est à l'écran ou en file : la bulle attend
   private scene: Phaser.Scene;
   private vues: string[];
   private unique: number | undefined; // une bulle montrée une seule fois (une pastille qui apparaît), avant l'étape en cours
@@ -60,6 +61,12 @@ export class Tutoriel {
     this.montrer();
   }
 
+  // Une fête arrive ou finit : la bulle se cache pendant, et revient après.
+  enFete(oui: boolean): void {
+    this.fete = oui;
+    this.montrer();
+  }
+
   // La phrase n, une seule fois dans la vie du joueur (gardée par le portail) ; elle passe d'un toucher ou seule.
   uneFois(n: number): void {
     if (this.vues.includes(String(n))) return;
@@ -80,14 +87,15 @@ export class Tutoriel {
 
   private montrer(): void {
     if (this.unique !== undefined) {
-      this.bulle.setVisible(!this.cachee);
+      const visible = !this.cachee && !this.fete;
+      this.bulle.setVisible(visible);
       this.texte.setText(this.textes.t(`tutoriel.${this.unique}`));
-      // Le temps ne court que bulle visible : cachée par l'écran titre, elle attend.
-      if (!this.cachee && !this.minuteur) this.minuteur = this.scene.time.delayedCall(apparence.revenir.tutorielMs, () => this.finUnique());
+      // Le temps ne court que bulle visible : cachée par l'écran titre ou une fête, elle attend.
+      if (visible && !this.minuteur) this.minuteur = this.scene.time.delayedCall(apparence.revenir.tutorielMs, () => this.finUnique());
       return;
     }
     const fini = this.etape >= PHRASES.length;
-    this.bulle.setVisible(!fini && !this.cachee);
+    this.bulle.setVisible(!fini && !this.cachee && !this.fete);
     if (!fini) this.texte.setText(this.textes.t(`tutoriel.${PHRASES[this.etape]}`));
   }
 }
