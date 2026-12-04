@@ -12,7 +12,8 @@ Tout ce qu'il faut pour que le parent clique « Publier » est prêt : les zips,
 1. `jeux/zou/promo/crazygames.md` et `itchio.md` : titre, description courte et longue, commandes, mots-clés, catégorie, âge, sur le modèle de Tatou.
 2. Les zips (`npm run zips`) vérifiés : taille, pubs coupées sur itch.io. Le contrôle CrazyGames de Tatou repris pour Zou (`jeux/zou/web/tests/crazygames.ts`, prêté) et `jeux/zou/promo/crazygames-controle.md` coché : chaque règle avec où elle est faite ; ce qui ne se voit que sur le portail, clic par clic pour le parent (outil « Preview »).
 3. `jeux/zou/promo/retours.md` (une ligne par jour : retours, visites, durée de jeu, pubs) et la section « En ligne » de la fiche à remplir après le clic.
-4. Les étapes du clic « Publier », une par une, dans `journal/demandes.md`, section « Pour Jorys B ».
+4. Une vidéo de 15 secondes : `docs/tests/zou-au-doigt.ts` lancé avec la graine du « moment à filmer » de la fiche enregistre la scène (Playwright sait filmer) ; la vidéo va dans `dist/` (non commitée), et la pull request dit où la trouver.
+5. Les étapes du clic « Publier », une par une, dans `journal/demandes.md`, section « Pour Jorys B ».
 
 ## Fichiers touchés
 `jeux/zou/promo/**`, `jeux/zou/web/tests/crazygames.ts` (prêté), `jeux/zou/fiche.md` (« En ligne »), `journal/demandes.md`.

@@ -4,14 +4,14 @@ Même méthode que Tatou (`jeux/tatou/promo/images-chatgpt.md`) : on colle un te
 
 ## Comment faire (environ 1 minute par planche)
 
-1. Ouvre **une conversation ChatGPT neuve** (pas celle de Tatou), et fais les 9 planches dedans, dans l'ordre.
+1. Ouvre **une conversation ChatGPT neuve** (pas celle de Tatou), et fais les 10 planches dedans, dans l'ordre.
 2. **Planche 1** : aucune image jointe, colle seulement le texte. Si Zou est trop réaliste, réponds : « Simpler and cuter, chunkier blocky shapes like a Roblox toy, clean cartoon look of a CrazyGames browser game, brighter colors, bold outline. Same layout. » Recommence jusqu'à une Zou qui te plaît : elle donne le style à tout le reste.
-3. **Planches 2 à 9** : joins l'image (ou les images) indiquée en « Référence », puis colle le texte.
+3. **Planches 2 à 10** : joins l'image (ou les images) indiquée en « Référence », puis colle le texte.
 4. Compte les cases : s'il en manque ou s'il y en a trop, réponds « Exactly the grid asked: same layout, same count of panels. »
 5. Résultat pâle, cases qui se touchent : « Brighter and more saturated colors, exactly the same cartoon toy style as the reference, pure white background, wider white gaps between panels, nothing touching. »
 6. Refus à cause du mot « Roblox » : remplace « Roblox games » par « blocky toy games ».
 7. Télécharge chaque image (bouton de téléchargement) et renomme-la comme le titre de la planche : `1-zou.png`, `2-sols.png`…
-8. Envoie les 9 images dans le projet Claude : Claude les met dans `jeux/zou/promo/images/recues/`, puis la mission J8 les met dans le jeu.
+8. Envoie les 10 images dans le projet Claude : Claude les met dans `jeux/zou/promo/images/recues/`, puis la mission J8 les met dans le jeu.
 
 Limite d'images du jour atteinte : continue le lendemain dans la même conversation (ou Gemini avec les mêmes textes). Rien ne bloque : le jeu se code avec des formes simples en attendant.
 
@@ -217,4 +217,22 @@ Référence : `1-zou.png`, `5-hybrides.png` et `6-meteo.png` (les trois, dans ce
 Kid-friendly casual mobile game art, halfway between the blocky toy look of Roblox games and the polished cartoon style of popular browser games on CrazyGames or Poki. Chunky, simple shapes built from slightly rounded blocks and cubes (soft bevels, never sharp, never perfectly round blobs either), big and readable, cute and cheerful. Clean cartoon rendering: flat bright colors with simple soft shading (one light tone on the upper left, one darker tone on the lower right) and a small glossy highlight, like smooth plastic toys. No realistic textures, no fur, no painterly brushstrokes, no gritty, dark or realistic look. Bright, saturated, cheerful colors. Simple bright lighting from the upper left, no dramatic shadows. A bold clean dark brown outline (#1a0f08) around every object, like a sticker, so it reads clearly at small size on a phone screen. Gentle three-quarter top-down view (seen from the front and a little from above, like a cozy farming game), no vanishing perspective, for a 2D mobile gardening game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
 
 Game cover art, wide landscape image (3:2), filling the whole image (no white background, no grid). Zou exactly in the center, so the image can also be cropped to a square or a tall portrait without cutting her. Zou the blocky bumblebee gardener from the first attached image, big and joyful, carrying a huge glowing rainbow candy pumpkin (from the second image) with sparkles. Around her, a colorful garden made of square plots seen from a little above: a golden tomato, an electric chili with yellow sparks, wet strawberries with blue drops (effects like the third image). A few rain drops and a small rainbow in the sky. The upper right quarter stays simple and calm (the title will be added later). Exciting, bright, inviting, readable as a small thumbnail.
+```
+
+---
+
+## Planche 10 : `10-fonds.png` (les fonds des 4 autres jardins)
+
+Référence : `8-decor.png`.
+
+```
+Kid-friendly casual mobile game art, halfway between the blocky toy look of Roblox games and the polished cartoon style of popular browser games on CrazyGames or Poki. Chunky, simple shapes built from slightly rounded blocks and cubes (soft bevels, never sharp, never perfectly round blobs either), big and readable, cute and cheerful. Clean cartoon rendering: flat bright colors with simple soft shading (one light tone on the upper left, one darker tone on the lower right) and a small glossy highlight, like smooth plastic toys. No realistic textures, no fur, no painterly brushstrokes, no gritty, dark or realistic look. Bright, saturated, cheerful colors. Simple bright lighting from the upper left, no dramatic shadows. A bold clean dark brown outline (#1a0f08) around every object, like a sticker, so it reads clearly at small size on a phone screen. Gentle three-quarter top-down view (seen from the front and a little from above, like a cozy farming game), no vanishing perspective, for a 2D mobile gardening game. Keep exactly the same style, proportions and colors in every image of this conversation. No text, no letters, no numbers, no logo, no frame, no watermark.
+
+Sprite sheet on a perfectly flat pure white background (#FFFFFF) everywhere between the panels. The panels are separated by wide empty pure white gaps (at least one tenth of the image width).
+Layout: one single image (3:2), a grid of exactly 2 columns x 2 rows of equal landscape panels (4 panels, no more, no less). Each panel is a complete game background filling its whole panel, exactly like the attached reference: sky and far scenery in the top half, a flat empty ground seen from a little above in the lower half (the garden plots will be drawn there by the game), nothing on that ground, no characters, no plants. Same style, same horizon height and same light as the attached reference.
+Panels, left to right, top row then bottom row:
+1. Orchard: green hills with chunky cube-shaped fruit trees far away, a low wooden fence, golden afternoon light;
+2. Greenhouse: inside a big bright glass greenhouse, white metal frames and glass panes as the sky, hanging pots far away, light grey tiled floor;
+3. Moon garden: a deep blue night sky with a big friendly cube-shaped moon and small stars, pale lilac rocky hills, soft blue-grey ground;
+4. Volcano garden: a dark red evening sky, a chunky friendly volcano far away with a small orange glow at its top, black rocks, dark ash ground with tiny glowing orange cracks.
 ```

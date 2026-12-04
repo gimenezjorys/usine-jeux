@@ -18,9 +18,11 @@ Chaque étape : un commit.
 3. La barre des graines (en poche, avec leur nombre), planter, récolter, le panier, « Vendre » (Zou vole à l'étal, pluie de pièces).
 4. Les fenêtres : boutique de graines avec le compte à rebours du réassort, améliorations, jardin suivant ; le retour hors ligne et le coffre du jour.
 5. Le tutoriel (bulles de J3, ou des clés provisoires) ; la sauvegarde avec `commun/web/sauvegarde.ts` ; l'écran « Tourne ton téléphone ».
+6. Le jeu fini, pas une maquette : on joue **dès le premier toucher** (pas d'écran titre qui bloque : la règle de CrazyGames) ; une petite fenêtre Réglages (son, musique, langue FR/EN, effacer la partie avec confirmation) ; le jeu se met en pause et coupe le son quand l'onglet est caché ; chaque action qui échoue montre sa raison (`{ ok, raison }` du cœur) en une ligne courte ; chiffres qui s'envolent (« +5 »), rebond des plantes mûres, petite poussière quand on plante ; boutons de 44 px au moins, texte lisible à 800 x 450.
+7. `docs/tests/zou-au-doigt.ts` (prêté par cette mission), sur le modèle de `docs/tests/tatou-au-doigt.ts` : lance Vite, joue au doigt en 844 x 390 (planter, attendre, récolter, vendre, boutique, ouvrir le Verger, réglages, retour hors ligne avec une sauvegarde vieillie) et dit OK ou FAUX par ligne. C'est la vérification « Fini quand » de toutes les missions web de Zou.
 
 ## Fichiers touchés
-`jeux/zou/web/**`, `commun/web/**` (ajouts seulement).
+`jeux/zou/web/**`, `commun/web/**` (ajouts seulement), `docs/tests/zou-au-doigt.ts` (prêté).
 
 ## Fini quand
-`npm run verifier` vert, et le jeu lancé une fois en 844 x 390 avec écran tactile simulé, sans erreur dans la console : planter, récolter, vendre, ouvrir le Verger.
+`npm run verifier` vert, et le jeu lancé une fois en 844 x 390 avec écran tactile simulé, sans erreur dans la console : `node docs/tests/zou-au-doigt.ts` tout OK.

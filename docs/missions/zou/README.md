@@ -10,7 +10,7 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 
 | Vague | Mission | Voie | Après |
 |---|---|---|---|
-| 0 | **Jorys valide la fiche** et fait les 9 images ChatGPT ([les textes](../../../jeux/zou/promo/images-chatgpt.md)) | humain | — |
+| 0 | **Jorys valide la fiche** et fait les 10 images ChatGPT ([les textes](../../../jeux/zou/promo/images-chatgpt.md)) | humain | — |
 | 1 | [J1 : le cœur commun grandit](J1-coeur-commun.md) | Paulin | la fiche validée |
 | 1 | [J3 : les mots et le nom](J3-textes.md) | Jorys B | la fiche validée |
 | 2 | [J2 : le cœur du jardin](J2-coeur-jardin.md) | Paulin | J1 |
@@ -18,11 +18,13 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 | 2 | [J6 : les sons du jardin](J6-sons.md) | Jorys B | J5 |
 | 3 | [J4 : croisements, mutations, météo](J4-coeur-mutations.md) | Paulin | J2 |
 | 3 | [J7 : la météo, l'album, les défis et les pubs à l'écran](J7-web-vie.md) | Romain | J4, J5, J3 |
-| 3 | [J8 : les images ChatGPT dans le jeu](J8-images.md) | Romain | J7, les 9 images |
+| 3 | [J8 : les images ChatGPT dans le jeu](J8-images.md) | Romain | J7, les 10 images |
 | 4 | **Vous trois jouez** 15 minutes, puis 5 minutes le lendemain (comme pour Tatou) | humains | J8 |
 | 4 | [J9 : le réglage après le test](J9-reglage.md) | Paulin | vos retours |
 | 5 | [J10 : prêt pour les portails](J10-sortie.md) | Jorys B | J9, la B7 de Tatou |
 | 5 | **Le parent clique « Publier »** | humain | J10 |
+| 6 | [J11 : le Jardin des nuages](J11-semaine-2.md) | Paulin | la mise en ligne (fusion à J+7) |
+| 6 | [J12 : 7 jours après, la décision](J12-decision.md) | Jorys B | 7 jours en ligne |
 
 ## Qui colle quoi, dans l'ordre
 
@@ -31,7 +33,7 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | Qui | Quand | Réglage | À coller |
 |---|---|---|---|
 | Jorys | maintenant | — | Lire la fiche, puis dire « fiche de Zou validée » (ou ce qu'il faut changer) dans le projet Claude. |
-| Jorys | quand il a du quota ChatGPT (≈ 15 min) | ChatGPT, conversation neuve | Les 9 planches de [images-chatgpt.md](../../../jeux/zou/promo/images-chatgpt.md), dans l'ordre, puis les envoyer dans le projet Claude. |
+| Jorys | quand il a du quota ChatGPT (≈ 15 min) | ChatGPT, conversation neuve | Les 10 planches de [images-chatgpt.md](../../../jeux/zou/promo/images-chatgpt.md), dans l'ordre, puis les envoyer dans le projet Claude. |
 | Paulin | fiche validée, et ses missions Tatou attendent | Opus · moyen | `Je suis Paulin. Fais la mission Zou J1 (docs/missions/zou/J1-coeur-commun.md).` |
 | Jorys B | fiche validée, et ses missions Tatou attendent | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J3 (docs/missions/zou/J3-textes.md).` |
 | Paulin | J1 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J2 (docs/missions/zou/J2-coeur-jardin.md).` |
@@ -39,13 +41,15 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | Paulin | J2 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J4 (docs/missions/zou/J4-coeur-mutations.md).` |
 | Jorys B | J5 fusionnée | Opus · moyen | `Je suis Jorys B. Fais la mission Zou J6 (docs/missions/zou/J6-sons.md).` |
 | Romain | J3, J4 et J5 fusionnées | Opus · moyen | `Je suis Romain. Fais la mission Zou J7 (docs/missions/zou/J7-web-vie.md).` |
-| Romain | J7 fusionnée et les 9 images reçues | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
+| Romain | J7 fusionnée et les 10 images reçues | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
 | Vous trois | J8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/zou-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
 | Paulin | les trois tests notés | Sonnet · moyen | `Je suis Paulin. Fais la mission Zou J9 (docs/missions/zou/J9-reglage.md).` |
 | Jorys B | J9 fusionnée et la B7 de Tatou faite | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J10 (docs/missions/zou/J10-sortie.md).` |
 | Le parent | J10 fusionnée | — | Les clics « Publier » écrits par J10 dans `journal/demandes.md`. |
+| Paulin | le jeu en ligne | Sonnet · faible | `Je suis Paulin. Fais la mission Zou J11 (docs/missions/zou/J11-semaine-2.md).` |
+| Jorys B | 7 jours en ligne, chiffres des portails en main | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J12 (docs/missions/zou/J12-decision.md).` puis colle les chiffres |
 
-Total : 10 sessions de Claude (Paulin 4, Romain 3, Jorys B 3), environ 2 à 3 soirées par personne, plus les images et le test. Une mission ratée : session neuve, un cran au-dessus (Sonnet → Opus, moyen → élevé), jamais extra ni max.
+Total : 12 sessions de Claude (Paulin 5, Romain 3, Jorys B 4), environ 2 à 3 soirées par personne, plus les images et le test. Une mission ratée : session neuve, un cran au-dessus (Sonnet → Opus, moyen → élevé), jamais extra ni max.
 
 ## Ce que chaque mission respecte
 
