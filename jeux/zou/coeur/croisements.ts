@@ -22,11 +22,11 @@ export function estHybride(eq: EquilibrageZou, id: string): boolean {
 export function voisines(eq: EquilibrageZou, index: number): number[] {
   const parJardin = eq.jardin.parcellesParJardin;
   const colonnes = eq.jardin.colonnes;
-  const local = index - plancher(index / parJardin) * parJardin;
-  const colonne = local - plancher(local / colonnes) * colonnes;
+  const place = index - plancher(index / parJardin) * parJardin;
+  const colonne = place - plancher(place / colonnes) * colonnes;
   const liste: number[] = [];
   if (colonne + 1 < colonnes) liste.push(index + 1);
-  if (local + colonnes < parJardin) liste.push(index + colonnes);
+  if (place + colonnes < parJardin) liste.push(index + colonnes);
   return liste;
 }
 

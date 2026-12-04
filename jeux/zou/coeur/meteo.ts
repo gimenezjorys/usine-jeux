@@ -49,8 +49,8 @@ export function meteoActuelle(partie: Partie, eq: EquilibrageZou): MeteoActuelle
 // Le prochain temps et dans combien de secondes, sans filtre (pour l'annonce).
 export function prochainTemps(partie: Partie, eq: EquilibrageZou): ProchaineMeteo {
   const r = eq.jardin.meteo;
-  const script = r.premieres[partie.meteo.vues];
-  if (script !== undefined) return { temps: script.temps, dans: maximum(0, script.versSecondes - partie.tempsJeu) };
+  const prevu = r.premieres[partie.meteo.vues];
+  if (prevu !== undefined) return { temps: prevu.temps, dans: maximum(0, prevu.versSecondes - partie.tempsJeu) };
   const k = plancher(partie.heure / r.intervalleSecondes);
   return { temps: tempsDeTranche(eq, k + 1), dans: (k + 1) * r.intervalleSecondes - partie.heure };
 }
@@ -67,11 +67,11 @@ function demarrer(partie: Partie, temps: string, duree: number, ev: EvenementsZo
   ajouterMeteo(ev, temps, "debut");
 }
 
-// Le temps qui doit commencer maintenant, s'il y en a un (le script, puis la tranche en cours de l'heure réelle).
+// Le temps qui doit commencer maintenant, s'il y en a un (le prevu, puis la tranche en cours de l'heure réelle).
 function aCommencer(partie: Partie, eq: EquilibrageZou): ProchaineMeteo | undefined {
   const r = eq.jardin.meteo;
-  const script = r.premieres[partie.meteo.vues];
-  if (script !== undefined) return partie.tempsJeu >= script.versSecondes ? { temps: script.temps, dans: r.dureeSecondes } : undefined;
+  const prevu = r.premieres[partie.meteo.vues];
+  if (prevu !== undefined) return partie.tempsJeu >= prevu.versSecondes ? { temps: prevu.temps, dans: r.dureeSecondes } : undefined;
   const k = plancher(partie.heure / r.intervalleSecondes);
   const position = partie.heure - k * r.intervalleSecondes;
   return position < r.dureeSecondes ? { temps: tempsDeTranche(eq, k), dans: r.dureeSecondes - position } : undefined;
