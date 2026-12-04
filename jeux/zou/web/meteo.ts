@@ -19,6 +19,7 @@ export class MeteoEcran {
   private ctx: Contexte;
   private bandeau: Phaser.GameObjects.Container;
   private texte: Phaser.GameObjects.Text;
+  private icone: Phaser.GameObjects.Image;
   private voile: Phaser.GameObjects.Rectangle;
   private arc: Phaser.GameObjects.Graphics;
   private gouttes: Phaser.GameObjects.Rectangle[] = [];
@@ -32,7 +33,8 @@ export class MeteoEcran {
       .fillStyle(0x000000, 0.25).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2 + 4, B.largeur, B.hauteur, 18)
       .fillStyle(0x2c4a6e, 0.92).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2, B.largeur, B.hauteur, 18);
     this.texte = scene.add.text(0, 0, "", { fontFamily: reglages.police, fontSize: "24px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5);
-    this.bandeau = scene.add.container(B.x, B.y, [fond, this.texte]).setScrollFactor(0).setDepth(PROFONDEUR + 1).setVisible(false);
+    this.icone = scene.add.image(-B.largeur / 2 + 4, 0, "__DEFAULT").setVisible(false);
+    this.bandeau = scene.add.container(B.x, B.y, [fond, this.texte, this.icone]).setScrollFactor(0).setDepth(PROFONDEUR + 1).setVisible(false);
     this.voile = scene.add.rectangle(L / 2, H / 2, L, H, 0x1a2440, 0).setScrollFactor(0).setDepth(PROFONDEUR - 1);
     this.arc = scene.add.graphics().setScrollFactor(0).setDepth(2).setAlpha(0);
     ARC.forEach((c, i) => this.arc.lineStyle(14, c, 0.55).beginPath().arc(M.arc.x, M.arc.y, M.arc.rayon - i * 14, Math.PI, 0).strokePath());
@@ -50,7 +52,18 @@ export class MeteoEcran {
     else if (actuelle.temps !== "") texte = t(`meteo.${actuelle.temps}.encours`);
     this.bandeau.setVisible(texte !== "");
     if (this.texte.text !== texte) this.texte.setText(texte);
+    this.montrerIcone(prochaine?.temps ?? actuelle.temps);
     if (actuelle.temps !== this.temps) this.changer(actuelle.temps);
+  }
+
+  // L'icône du temps (planche 6) au bout du bandeau, si son image est chargée.
+  private montrerIcone(temps: string): void {
+    const cle = `meteo-${temps}`;
+    const visible = temps !== "" && this.scene.textures.exists(cle);
+    this.icone.setVisible(visible);
+    if (visible && this.icone.texture.key !== cle) {
+      this.icone.setTexture(cle).setScale(apparence.images.meteoIcone / Math.max(this.icone.width, this.icone.height));
+    }
   }
 
   private changer(temps: string): void {
