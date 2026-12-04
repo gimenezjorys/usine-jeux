@@ -15,3 +15,5 @@ export type { Etat, Niveaux } from "./boucle.ts";
 export { calculerHorsLigne } from "./horsLigne.ts";
 export { VERSION_SAUVEGARDE, sauvegarder, migrer, charger } from "./sauvegarde.ts";
 export type { Sauvegarde, SauvegardeBrute } from "./sauvegarde.ts";
+export { creerCoffre, coffreDuJour, tirageDuJour } from "./quotidien.ts";
+export type { EtatCoffre, ReglageCoffre } from "./quotidien.ts";
