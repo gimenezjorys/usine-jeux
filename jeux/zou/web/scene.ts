@@ -31,6 +31,8 @@ import {
 } from "./dessin.ts";
 import { Fetes } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
+import { Pubs } from "./pubs.ts";
+import type { GenrePub } from "./pubs.ts";
 import { CLE_MUSIQUE, Fenetres } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
@@ -86,6 +88,7 @@ export class SceneZou extends Phaser.Scene {
   private figee = false; // la sauvegarde a été vieillie (test) : plus d'écriture avant le rechargement
   private dernierRafraichi = 0;
   private meteo!: MeteoEcran;
+  private pubs!: Pubs;
   private fetes!: Fetes;
   private panierVu!: Phaser.GameObjects.Graphics;
   private clePanier = "";
@@ -132,10 +135,18 @@ export class SceneZou extends Phaser.Scene {
       effacer: () => this.effacer(),
       jardinOuvert: () => this.jardinOuvert(),
       jour: () => aujourdhui(),
+      ligneReassort: () => this.pubs.ligneReassort(),
       gagne: (n) => {
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), Math.min(14, 6 + Math.floor(n / 50)));
         this.sons.coffre();
       },
+    });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p,
+      jour: () => aujourdhui(),
+      dire: (texte) => this.dire(texte),
+      recompense: (genre, ok) => this.apresPub(genre, ok),
+      bloque: () => this.fenetres.ouverte() !== undefined,
     });
     this.brancherToucher();
     this.brancherClavier();
@@ -349,6 +360,7 @@ export class SceneZou extends Phaser.Scene {
     const dore = etatCoffreDore(this.p, eq, aujourdhui());
     this.pointDefis.setVisible(defisDuJour(this.p, eq, aujourdhui()).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
     this.dessinerPanier();
+    this.pubs.afficher();
     this.actions.vendre.activer(remplissagePanier(this.p) > 0);
     this.fenetres.rafraichir();
   }
@@ -492,6 +504,7 @@ export class SceneZou extends Phaser.Scene {
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
         this.bulles.etapeFaite(2);
+        this.time.delayedCall(1600, () => this.pubs.pauseVente());
       }
       this.apres(r);
     });
@@ -505,14 +518,14 @@ export class SceneZou extends Phaser.Scene {
     const bouton = this.actions.coffre.conteneur;
     pluiePieces(this, { x: bouton.x, y: bouton.y }, this.compteurs.place("pieces"), 12);
     this.sons.coffre();
-    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })]);
+    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })], this.pubs.ligneCoffre());
   }
 
   private montrerRetour(gain: number, absence: number): void {
     const { t, nombre } = this.ctx.textes;
     const lignes = absence >= 60 ? [t("retour.pousse")] : [];
     if (gain >= 1) lignes.unshift(t("retour.horsLigne", { n: nombre(gain) }));
-    this.fenetres.info(t("retour.titre"), lignes);
+    this.fenetres.info(t("retour.titre"), lignes, this.pubs.ligneHerisson());
   }
 
   private jardinOuvert(): void {
@@ -521,6 +534,7 @@ export class SceneZou extends Phaser.Scene {
     const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.sons.jardinOuvert();
     this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
+    this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
   }
 
@@ -591,6 +605,18 @@ export class SceneZou extends Phaser.Scene {
     const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
     this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
     this.fetes.premiere("croisement", t("tutoriel.3"));
+  }
+
+  // Après une pub récompensée (ok : la récompense est donnée) : la fenêtre se ferme ou se refait.
+  private apresPub(genre: GenrePub, ok: boolean): void {
+    if (genre === "herisson" || genre === "coffre") this.fenetres.f.info.fermer();
+    if (genre === "reassort") this.fenetres.rafraichir("boutique");
+    if (!ok) return;
+    this.sons.acheter();
+    if (genre === "reassort") this.dire(this.ctx.textes.t("boutique.reassortFait"));
+    if (genre === "herisson" || genre === "coffre") pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+    this.enregistrer();
+    this.rafraichir();
   }
 
   // L'album ou les défis : la fenêtre, et la première fois une bulle qui explique (au-dessus de la fenêtre).

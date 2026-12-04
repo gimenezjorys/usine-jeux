@@ -4,7 +4,7 @@
 // Les règles sont celles du cœur : une fenêtre affiche, appelle une action et montre son { ok, raison }.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
-import type { Fenetre } from "../../../commun/web/fenetre.ts";
+import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { quantite } from "../../../commun/coeur/index.ts";
@@ -27,6 +27,7 @@ export interface LiensFenetres {
   effacer(): void;
   jardinOuvert(): void;
   jour(): number;
+  ligneReassort(): LigneFenetre | undefined; // la pub « Réassort » (pubs.ts), si elle peut être proposée
   gagne(pieces: number): void; // un défi ou le coffre doré payé : la pluie de pièces
 }
 
@@ -72,9 +73,10 @@ export class Fenetres {
   }
 
   // Le retour hors ligne ou le coffre du jour : un titre et une ou deux lignes.
-  info(titre: string, lignes: string[]): void {
+  // pub : la ligne « Hérisson × 2 » ou « Coffre × 2 » (pubs.ts).
+  info(titre: string, lignes: string[], pub?: LigneFenetre): void {
     this.f.info.titre(titre);
-    this.f.info.lignes(lignes.map((texte) => ({ texte })));
+    this.f.info.lignes([...lignes.map((texte) => ({ texte })), ...(pub ? [pub] : [])]);
     this.ouvrir("info");
   }
 
@@ -139,11 +141,13 @@ export class Fenetres {
     this.reassortAffiche = this.signatureBoutique(p);
     const { articles } = ouvrirBoutique(p, this.eq);
     this.sousTitreBoutique();
+    const pub = this.liens.ligneReassort();
+    const enPlus = pub ? [pub] : [];
     if (articles.length === 0) {
-      this.f.boutique.lignes([{ texte: t("boutique.vide") }]);
+      this.f.boutique.lignes([{ texte: t("boutique.vide") }, ...enPlus]);
       return;
     }
-    this.f.boutique.lignes(articles.map((a) => {
+    this.f.boutique.lignes([...articles.map((a) => {
       const stock = a.sansLimite ? t("affichage.sansLimite") : a.quantite > 0 ? t("boutique.stock", { n: a.quantite }) : t("boutique.epuise");
       return {
         texte: `${t(`plantes.${a.plante}.nom`)} (${quantite(p.poche, a.plante)})`,
@@ -155,7 +159,7 @@ export class Fenetres {
           this.remplirBoutique();
         },
       };
-    }));
+    }), ...enPlus]);
   }
 
   // Les identifiants : les améliorations du jardin, puis le hérisson (l'objet du cœur commun).
