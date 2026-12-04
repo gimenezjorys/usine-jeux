@@ -37,3 +37,11 @@ Rempli par la mission U1 (une ligne par nom : ce qu'il fait). Tout se prend dans
 - `prochaineZone(etat, eq)`, `peutDebloquer(etat, eq, idZone)`, `debloquer(etat, eq, idZone)` : les zones s'ouvrent dans l'ordre.
 - `calculerHorsLigne(etat, eq, secondesAbsence)` : les gains de l'absence, plafonnés ; à encaisser avec `encaisser(etat.stock, gains)`.
 - `VERSION_SAUVEGARDE`, `Sauvegarde`, `SauvegardeBrute`, `sauvegarder(etat, eq, instant)`, `migrer(ancien)`, `charger(sauvegarde, eq)` : état vers objet simple versionné et retour ; `migrer` renvoie `undefined` pour une partie neuve.
+- `EtatCoffre`, `ReglageCoffre`, `creerCoffre()`, `coffreDuJour(etat, jour, reglage, multiplicateur?)` : le coffre du jour, une fois par jour ; la série monte (plafonnée) ou repart à 1 ; renvoie les pièces (base × multiplicateur × bonus de série).
+- `tirageDuJour(liste, jour, sel?)` : un élément tiré avec le jour pour graine, le même pour tout le monde ; `sel` donne un autre tirage le même jour.
+- `Album`, `NouveauDansAlbum`, `creerAlbum()`, `noterDansAlbum(album, id, marque?)` : compte une trouvaille et sa marque (« doree »…) ; renvoie ce qui est nouveau.
+- `etoilesDe(album, id, paliers)`, `ReglageBonusAlbum`, `bonusAlbum(album, id, reglage)` : étoiles atteintes ; multiplicateur de prix (par étoile, par marque, plafonné).
+- `familleComplete(album, famille, ids)` : vrai une seule fois, quand tous les ids sont trouvés ; le jeu paie.
+- `ModeleDefi`, `DefiDuJour`, `EtatDefis`, `creerDefis()`, `tirerDefis(modeles, jour, nombre)` : les défis du jour tirés parmi les modèles possibles (passés par le jeu), compteurs à zéro ; à rappeler quand `etat.jour` n'est plus le jour.
+- `compterDefi(etat, jour, id, valeur, auMoins?)`, `reclamerDefi(etat, jour, id)` : fait avancer un défi (vrai s'il vient d'être rempli) ; paie sa récompense une fois. Les défis d'un autre jour ne comptent plus.
+- `coffreDore(etat, jour)`, `ouvrirCoffreDore(etat, jour)` : prêt quand tous les défis du jour sont remplis ; ouvert une fois (vrai : le jeu paie).
