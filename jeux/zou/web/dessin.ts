@@ -1,0 +1,123 @@
+// Le dessin de Zou en formes simples (les images arrivent en J8) : l'abeille, les plantes, la terre, l'étal,
+// et les petits effets (chiffres qui s'envolent, pluie de pièces, poussière quand on plante).
+import Phaser from "phaser";
+import reglages from "../../../commun/web/reglages.json" with { type: "json" };
+import apparence from "./apparence.json" with { type: "json" };
+import type { EtatPlante } from "../coeur/index.ts";
+
+export const couleur = (hex: string): number => parseInt(hex.slice(1), 16);
+const CONTOUR = couleur(apparence.contour);
+
+export function couleurPlante(id: string): number {
+  return couleur((apparence.plantes as Record<string, string>)[id] ?? "#ffffff");
+}
+
+// Zou : une abeille ronde, rayée, deux ailes qui battent, un chapeau de paille.
+export function dessinerZou(scene: Phaser.Scene): Phaser.GameObjects.Container {
+  const Z = apparence.zou;
+  const aile = (x: number): Phaser.GameObjects.Ellipse =>
+    scene.add.ellipse(x, -26, 30, 40, couleur(Z.aile), 0.8).setStrokeStyle(2, CONTOUR);
+  const ailes = [aile(-12), aile(12)];
+  const corps = scene.add.graphics()
+    .fillStyle(couleur(Z.corps)).fillEllipse(0, 0, 64, 50).lineStyle(3, CONTOUR).strokeEllipse(0, 0, 64, 50)
+    .fillStyle(couleur(Z.rayure)).fillRect(-8, -22, 8, 44).fillRect(10, -20, 7, 40)
+    .fillStyle(0x222222).fillCircle(-20, -4, 5).fillStyle(0xffffff).fillCircle(-21, -6, 2)
+    .fillStyle(couleur(Z.chapeau)).fillEllipse(-8, -24, 46, 12).fillRoundedRect(-20, -40, 24, 18, 6)
+    .lineStyle(2, CONTOUR).strokeEllipse(-8, -24, 46, 12)
+    .fillStyle(CONTOUR).fillTriangle(30, 2, 40, 0, 30, -4);
+  const dedans = scene.add.container(0, 0, [...ailes, corps]);
+  const zou = scene.add.container(0, 0, [dedans]).setDepth(28).setScrollFactor(0);
+  scene.tweens.add({ targets: ailes, scaleY: 0.45, duration: 70, yoyo: true, repeat: -1 });
+  scene.tweens.add({ targets: dedans, y: -7, duration: 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  return zou;
+}
+
+// La terre d'une parcelle, centrée en (x, y).
+export function dessinerSol(g: Phaser.GameObjects.Graphics, x: number, y: number, sol: string): void {
+  const t = apparence.jardin.taille;
+  g.fillStyle(0x000000, 0.18).fillRoundedRect(x - t / 2, y - t / 2 + 6, t, t, 18);
+  g.fillStyle(couleur(sol)).fillRoundedRect(x - t / 2, y - t / 2, t, t, 18);
+  g.lineStyle(3, 0x000000, 0.12);
+  for (const dy of [-28, 0, 28]) g.lineBetween(x - t / 2 + 16, y + dy, x + t / 2 - 16, y + dy);
+}
+
+// La plante, dessinée autour de (0, 0) : graine (une butte), pousse (une tige qui grandit), mûre (le fruit).
+export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante, id: string, progres: number): void {
+  g.clear();
+  if (etat === "vide" || etat === "fanee") return;
+  if (etat === "graine") {
+    g.fillStyle(0x5b3a20).fillEllipse(0, 18, 50, 18).fillStyle(0xe8d49a).fillEllipse(0, 12, 12, 8);
+    return;
+  }
+  const hauteur = etat === "mure" ? 44 : 14 + 30 * progres;
+  const tige = couleur(apparence.tige);
+  g.lineStyle(6, tige).lineBetween(0, 26, 0, 26 - hauteur);
+  g.fillStyle(tige).fillEllipse(-12, 20 - hauteur / 2, 22, 10).fillEllipse(12, 14 - hauteur / 2, 22, 10);
+  if (etat !== "mure") return;
+  const c = couleurPlante(id);
+  g.fillStyle(c).lineStyle(3, CONTOUR);
+  if (id === "carotte") {
+    g.fillTriangle(-16, -12, 16, -12, 0, 30).strokeTriangle(-16, -12, 16, -12, 0, 30);
+  } else if (id === "fleurEtoile") {
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const r = i % 2 === 0 ? 28 : 12;
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      return new Phaser.Math.Vector2(Math.cos(a) * r, -14 + Math.sin(a) * r);
+    });
+    g.fillPoints(points, true).strokePoints(points, true);
+  } else {
+    const grand = id === "courge" || id === "cactusDragon" ? 32 : 24;
+    g.fillCircle(0, -14, grand).strokeCircle(0, -14, grand);
+    g.fillStyle(0xffffff, 0.45).fillCircle(-grand / 3, -14 - grand / 3, grand / 4);
+  }
+}
+
+// L'étal à droite des jardins : un comptoir sous une toile rayée.
+export function dessinerEtal(scene: Phaser.Scene): Phaser.GameObjects.Container {
+  const E = apparence.etal;
+  const g = scene.add.graphics()
+    .fillStyle(couleur(E.bois)).fillRect(-62, -70, 10, 130).fillRect(52, -70, 10, 130)
+    .fillRoundedRect(-74, 0, 148, 60, 8).lineStyle(3, CONTOUR).strokeRoundedRect(-74, 0, 148, 60, 8);
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle(couleur(i % 2 === 0 ? E.toile : E.toile2)).fillRect(-80 + i * 27, -96, 27, 34);
+  }
+  g.lineStyle(3, CONTOUR).strokeRect(-80, -96, 162, 34);
+  for (const [x, c] of [[-40, "tomate"], [-10, "carotte"], [22, "fraise"], [48, "pomme"]] as const) {
+    g.fillStyle(couleurPlante(c)).fillCircle(x, -4, 12);
+  }
+  return scene.add.container(E.x, E.y, [g]).setSize(170, 170).setScrollFactor(0).setDepth(20);
+}
+
+const styleEffet = (taille: number, teinte: string): Phaser.Types.GameObjects.Text.TextStyle =>
+  ({ fontFamily: reglages.police, fontSize: `${taille}px`, color: teinte, fontStyle: "bold" });
+
+// Un chiffre qui s'envole (« +5 », « +1 Tomate »), en coordonnées d'écran.
+export function flottant(scene: Phaser.Scene, x: number, y: number, texte: string, teinte = "#fff6c2"): void {
+  const t = scene.add.text(x, y, texte, styleEffet(apparence.tailles.flottant, teinte)).setOrigin(0.5)
+    .setStroke(apparence.contour, 7).setScrollFactor(0).setDepth(45);
+  scene.tweens.add({ targets: t, y: y - 70, alpha: 0, duration: 1000, ease: "Cubic.easeOut", onComplete: () => t.destroy() });
+}
+
+// Une pluie de pièces de l'étal vers le compteur (coordonnées d'écran).
+export function pluiePieces(scene: Phaser.Scene, de: { x: number; y: number }, vers: { x: number; y: number }, nombre: number): void {
+  for (let i = 0; i < nombre; i++) {
+    const piece = scene.add.circle(de.x + Phaser.Math.Between(-50, 50), de.y - Phaser.Math.Between(0, 60), 11, couleur(apparence.couleurs.piece))
+      .setStrokeStyle(3, CONTOUR).setScrollFactor(0).setDepth(44);
+    scene.tweens.add({
+      targets: piece, y: piece.y - 60, duration: 220, delay: i * 45, ease: "Quad.easeOut",
+      onComplete: () => scene.tweens.add({ targets: piece, x: vers.x, y: vers.y, scale: 0.6, duration: 480, ease: "Quad.easeIn", onComplete: () => piece.destroy() }),
+    });
+  }
+}
+
+// Une petite poussière quand on plante (coordonnées du monde).
+export function poussiere(scene: Phaser.Scene, x: number, y: number): void {
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    const grain = scene.add.circle(x, y + 20, Phaser.Math.Between(5, 9), 0xc9a26b, 0.9).setDepth(15);
+    scene.tweens.add({
+      targets: grain, x: x + Math.cos(angle) * 46, y: y + 20 + Math.sin(angle) * 22 - 14, alpha: 0, scale: 0.4,
+      duration: 480, ease: "Quad.easeOut", onComplete: () => grain.destroy(),
+    });
+  }
+}

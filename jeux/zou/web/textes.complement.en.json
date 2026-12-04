@@ -1,0 +1,39 @@
+{
+  "_note": "Keys J3 doesn't have yet (DEMANDE to Jorys B): jeux/zou/textes.*.json wins over this file.",
+  "boutons": {
+    "jardins": "Gardens",
+    "coffre": "Chest!",
+    "ouvrir": "Unlock",
+    "super": "Great!"
+  },
+  "affichage": {
+    "sansLimite": "unlimited",
+    "recolte": "+1 {plante}"
+  },
+  "jardins": {
+    "titre": "Gardens",
+    "etatOuvert": "Open",
+    "ferme": "Locked"
+  },
+  "raisons": {
+    "inconnu": "Can't do that here",
+    "jardinFerme": "This garden is locked",
+    "parcelleOccupee": "Something's already growing here",
+    "pasDeGraine": "Out of seeds: off to the shop!",
+    "pasMure": "Not ripe yet: {n}s",
+    "panierPlein": "Basket full: sell first!",
+    "panierVide": "Your basket is empty",
+    "pasAssezDePieces": "Not enough coins",
+    "graineEpuisee": "Sold out until the restock",
+    "niveauMax": "Already maxed out",
+    "dejaOuvert": "Already unlocked",
+    "pasLeSuivant": "Unlock the garden before it first",
+    "dejaFait": "Already done today",
+    "attente": "Not just yet"
+  },
+  "reglages": {
+    "effacer": "Erase save",
+    "confirmer": "Sure? Tap again",
+    "efface": "Save erased"
+  }
+}
