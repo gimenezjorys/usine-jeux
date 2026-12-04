@@ -35,5 +35,14 @@
     "effacer": "Effacer la partie",
     "confirmer": "Vraiment ? Touche encore",
     "efface": "Partie effacée"
+  },
+  "premieres": {
+    "pluie": "Il pleut ! Tout pousse 1,5 fois plus vite, et les plantes qui mûrissent peuvent devenir mouillées (× 2).",
+    "orage": "L’orage ! Un éclair frappe une plante mûre : récolte-la, elle devient électrique (× 10).",
+    "mutation": "Une mutation ! Une plante qui brille vaut bien plus cher à l’étal.",
+    "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !"
+  },
+  "pubs": {
+    "video": "▶"
   }
 }

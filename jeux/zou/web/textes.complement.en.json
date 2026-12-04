@@ -35,5 +35,14 @@
     "effacer": "Erase save",
     "confirmer": "Sure? Tap again",
     "efface": "Save erased"
+  },
+  "premieres": {
+    "pluie": "Rain! Everything grows 1.5 times faster, and ripening plants can turn wet (× 2).",
+    "orage": "A storm! Lightning strikes a ripe plant: harvest it, it turns electric (× 10).",
+    "mutation": "A mutation! A glowing plant sells for much more at the stand.",
+    "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!"
+  },
+  "pubs": {
+    "video": "▶"
   }
 }
