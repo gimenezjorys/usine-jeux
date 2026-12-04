@@ -17,7 +17,7 @@ import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
-  graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
+  defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
   remplissagePanier, sauvegarderPartie, vendrePanier,
 } from "../coeur/index.ts";
 import type {
@@ -70,6 +70,9 @@ export class SceneZou extends Phaser.Scene {
   private compteurs!: BarreCompteurs;
   private actions = {} as Record<NomAction, Bouton>;
   private boutonReglages!: Bouton;
+  private boutonAlbum!: Bouton;
+  private boutonDefis!: Bouton;
+  private pointDefis!: Phaser.GameObjects.Arc;
   private graines: Array<{ id: string; conteneur: Phaser.GameObjects.Container }> = [];
   private clesGraines = "";
   private choisie = "carotte";
@@ -128,6 +131,11 @@ export class SceneZou extends Phaser.Scene {
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
       jardinOuvert: () => this.jardinOuvert(),
+      jour: () => aujourdhui(),
+      gagne: (n) => {
+        pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), Math.min(14, 6 + Math.floor(n / 50)));
+        this.sons.coffre();
+      },
     });
     this.brancherToucher();
     this.brancherClavier();
@@ -253,6 +261,16 @@ export class SceneZou extends Phaser.Scene {
       },
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
+    const { t } = this.ctx.textes;
+    const petit = (x: number, texte: string, teinte: string, rappel: () => void): Bouton => {
+      const b = creerBouton(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte, taille: 24, rappel });
+      b.conteneur.setScrollFactor(0).setDepth(30);
+      return b;
+    };
+    this.boutonAlbum = petit(apparence.haut.album.x, t("boutons.album"), "#c2577a", () => this.ouvrirVie("album"));
+    this.boutonDefis = petit(apparence.haut.defis.x, t("boutons.defis"), "#3a9b8f", () => this.ouvrirVie("defis"));
+    this.pointDefis = this.add.circle(apparence.haut.largeur / 2 - 8, -apparence.haut.hauteur / 2 + 8, 11, 0xe23b3b).setStrokeStyle(3, 0xffffff);
+    this.boutonDefis.conteneur.add(this.pointDefis);
     this.boutonReglages = creerBouton(this, {
       x: L - 54, y: 48, largeur: 88, hauteur: 84, couleur: couleur(apparence.couleurs.reglages), texte: "", taille: 1,
       rappel: () => this.fenetres.ouvrir("reglages"),
@@ -328,6 +346,8 @@ export class SceneZou extends Phaser.Scene {
     }
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
     this.meteo.afficher(meteoActuelle(this.p, eq), prochaineMeteo(this.p, eq));
+    const dore = etatCoffreDore(this.p, eq, aujourdhui());
+    this.pointDefis.setVisible(defisDuJour(this.p, eq, aujourdhui()).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
     this.dessinerPanier();
     this.actions.vendre.activer(remplissagePanier(this.p) > 0);
     this.fenetres.rafraichir();
@@ -571,6 +591,15 @@ export class SceneZou extends Phaser.Scene {
     const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
     this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
     this.fetes.premiere("croisement", t("tutoriel.3"));
+  }
+
+  // L'album ou les défis : la fenêtre, et la première fois une bulle qui explique (au-dessus de la fenêtre).
+  private ouvrirVie(nom: "album" | "defis"): void {
+    const { t } = this.ctx.textes;
+    this.sons.clic();
+    this.fenetres.ouvrir(nom);
+    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
+    else this.fetes.premiere("defis", t("premieres.defis"), 52);
   }
 
   // Une récolte mutée : ses mutations et ce qu'elle vaudra à l'étal.

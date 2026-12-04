@@ -21,6 +21,7 @@ interface Entree {
   bulle: boolean; // une première fois : bulle claire, plus longue
   teinte: string;
   son?: () => void;
+  y?: number; // une bulle ailleurs qu'au milieu (au-dessus d'une fenêtre ouverte)
   carte?: { avant: string; apres: string; plante: string }; // la carte d'hybride qui se retourne
 }
 
@@ -43,11 +44,11 @@ export class Fetes {
   }
 
   // Une première fois : la bulle n'apparaît qu'une fois par partie.
-  premiere(nom: Premiere, texte: string): void {
+  premiere(nom: Premiere, texte: string, y?: number): void {
     if (this.vues.includes(nom)) return;
     this.vues.push(nom);
     this.portail.ecrire(CLE, this.vues.join(","));
-    this.ajouter({ texte, bulle: true, teinte: "#3b2a1a" });
+    this.ajouter({ texte, bulle: true, teinte: "#3b2a1a", y });
   }
 
   dejaVue(nom: Premiere): boolean {
@@ -105,7 +106,7 @@ export class Fetes {
       fond.fillStyle(0x000000, 0.25).fillRoundedRect(-l / 2, -h / 2 + 5, l, h, 20).fillStyle(0xfffbe8).fillRoundedRect(-l / 2, -h / 2, l, h, 20)
         .lineStyle(4, 0x6b4a2b).strokeRoundedRect(-l / 2, -h / 2, l, h, 20);
     }
-    const c = this.scene.add.container(L / 2, F.y + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setDepth(PROFONDEUR).setScale(0.6);
+    const c = this.scene.add.container(L / 2, (e.y ?? F.y) + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setDepth(PROFONDEUR).setScale(0.6);
     this.scene.tweens.add({ targets: c, scale: 1, duration: 260, ease: "Back.easeOut" });
     return c;
   }

@@ -1,5 +1,6 @@
 // Les fenêtres de Zou (commun/web/fenetre.ts) : la boutique de graines et son compte à rebours, les améliorations,
-// les jardins, une fenêtre d'information (retour hors ligne, coffre du jour) et les réglages.
+// les jardins, l'album (album.ts), les défis du jour et le coffre doré, une fenêtre d'information (retour hors ligne,
+// coffre du jour) et les réglages.
 // Les règles sont celles du cœur : une fenêtre affiche, appelle une action et montre son { ok, raison }.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
@@ -8,13 +9,15 @@ import { changerLangue } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { quantite } from "../../../commun/coeur/index.ts";
 import {
-  acheterGraine, ameliorerZou, coutZou, jardinsOuverts, niveauZou, ouvrirBoutique, ouvrirJardin, pieces, prixJardin,
+  acheterGraine, ameliorerZou, coutZou, defisDuJour, etatCoffreDore, jardinsOuverts, niveauZou, ouvrirBoutique, ouvrirJardin, pieces,
+  prixJardin, reclamerCoffreDore, reclamerDefi,
 } from "../coeur/index.ts";
-import type { EquilibrageZou, Partie, Resultat } from "../coeur/index.ts";
+import type { EquilibrageZou, Partie, Resultat, ResultatDefi } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
+import { CartesAlbum } from "./album.ts";
 import { couleur } from "./dessin.ts";
 
-export type NomFenetre = "boutique" | "ameliorations" | "jardins" | "info" | "reglages";
+export type NomFenetre = "boutique" | "ameliorations" | "jardins" | "album" | "defis" | "info" | "reglages";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -23,6 +26,8 @@ export interface LiensFenetres {
   enregistrer(): void;
   effacer(): void;
   jardinOuvert(): void;
+  jour(): number;
+  gagne(pieces: number): void; // un défi ou le coffre doré payé : la pluie de pièces
 }
 
 export const CLE_MUSIQUE = "usine.zou.musique";
@@ -34,6 +39,7 @@ export class Fenetres {
   private liens: LiensFenetres;
   private reassortAffiche = "";
   private confirmer = false;
+  private album: CartesAlbum;
 
   constructor(scene: Phaser.Scene, ctx: Contexte, eq: EquilibrageZou, liens: LiensFenetres) {
     this.ctx = ctx;
@@ -46,9 +52,12 @@ export class Fenetres {
       boutique: nouvelle(t("boutique.titre")),
       ameliorations: nouvelle(t("boutons.ameliorer")),
       jardins: nouvelle(t("jardins.titre")),
+      album: nouvelle(t("album.titre")),
+      defis: nouvelle(t("defis.titre")),
       info: nouvelle("", t("boutons.super")),
       reglages: nouvelle(t("reglages.titre")),
     };
+    this.album = new CartesAlbum(scene, ctx, eq, this.f.album);
   }
 
   ouverte(): NomFenetre | undefined {
@@ -82,6 +91,40 @@ export class Fenetres {
     if (nom === "ameliorations") this.remplirAmeliorations();
     if (nom === "jardins") this.remplirJardins();
     if (nom === "reglages") this.remplirReglages();
+    if (nom === "album") this.album.remplir(this.f.album, this.liens.partie());
+    if (nom === "defis") this.remplirDefis();
+  }
+
+  // Les 3 défis du jour (barre, récompense, « Récupérer ») et le coffre doré des trois.
+  private remplirDefis(): void {
+    const { t, nombre } = this.ctx.textes;
+    const p = this.liens.partie();
+    const jour = this.liens.jour();
+    const barre = (part: number): string => {
+      const plein = Math.max(0, Math.min(10, Math.floor(part * 10)));
+      return "▰".repeat(plein) + "▱".repeat(10 - plein);
+    };
+    const payer = (r: ResultatDefi): void => {
+      this.liens.resultat(r);
+      if (r.ok) this.liens.gagne(r.pieces);
+      this.remplirDefis();
+    };
+    const lignes = defisDuJour(p, this.eq, jour).map((d) => ({
+      texte: t(`defis.${d.id}`, { n: nombre(d.cible) }),
+      detail: `${barre(d.avance / d.cible)} ${nombre(Math.min(d.avance, d.cible))}/${nombre(d.cible)} · +${nombre(d.recompense)}`,
+      bouton: d.paye ? "✓" : t("defis.reclamer"),
+      actif: d.fait && !d.paye,
+      rappel: () => payer(reclamerDefi(this.liens.partie(), this.eq, this.liens.jour(), d.id)),
+    }));
+    const dore = etatCoffreDore(p, this.eq, jour);
+    lignes.push({
+      texte: t("defis.coffreDore"),
+      detail: dore.paye ? t("defis.demain") : t("affichage.prix", { n: nombre(dore.pieces) }),
+      bouton: dore.paye ? "✓" : t("boutons.recuperer"),
+      actif: dore.pret && !dore.paye,
+      rappel: () => payer(reclamerCoffreDore(this.liens.partie(), this.eq, this.liens.jour())),
+    });
+    this.f.defis.lignes(lignes.map((l, i) => (i === lignes.length - 1 ? { ...l, couleur: couleur(apparence.couleurs.coffre) } : l)));
   }
 
   private sousTitreBoutique(): void {
