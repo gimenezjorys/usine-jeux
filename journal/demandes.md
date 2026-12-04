@@ -8,6 +8,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- NOTE (de Paulin, Zou J1) : le cœur commun exporte maintenant le coffre du jour, le tirage du jour, l'album et les défis du jour pour tous les jeux (liste dans `docs/regles-coeur.md`). Pour Zou, passe par les noms du `coeur/` du jeu (J2, J4), pas directement par ceux-là.
 - DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.
 
 - FAIT (Romain, B5) : l'album, les défis, les coffres enterrés et la ligne de record sont à l'écran (`jeux/tatou/web/revenir.ts`, branché par des lignes d'appel dans `scene.ts`). La scène passe maintenant le jour à `toucher` et `lancerDynamite`. Le coffre du jour garde son ancien chemin et `this.pubs.coffre()`. Nouvelles clés du portail (pas dans la sauvegarde) : `usine.tatou.albumVu` (point rouge) et `usine.tatou.tutoriel.vues` (bulles uniques 5 et 6).
