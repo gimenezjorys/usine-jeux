@@ -15,8 +15,11 @@ Chaque étape : un commit.
 3. L'album (cartes, silhouettes, pastilles, recettes « ? + ? ») et les défis du jour (barres, réclamer, coffre doré).
 4. Les pubs, avec les fonctions de `pubs.ts` du cœur : Pluie magique (bouton météo), Réassort (boutique), Vente × 2 (étal), Hérisson × 2 (retour), Coffre × 2 (coffre) ; pause à l'ouverture d'un jardin et après une vente. itch.io : aucun bouton de pub. Une pub qui échoue : le bouton disparaît, une ligne discrète le dit.
 
+5. Les premières fois expliquées, une bulle chacune et une seule fois : premier croisement, première pluie, premier orage, première mutation, album ouvert, défis. Une fête courte (petit zoom, étincelles, son de J6) pour chaque « première » ; jamais deux bannières l'une sur l'autre (file d'attente, comme le souci noté pour Tatou).
+6. `docs/tests/zou-au-doigt.ts` complété : une pluie, un hybride, une mutation, l'album, les défis, une pub récompensée sur le portail local, aucune pub sur itch.io.
+
 ## Fichiers touchés
-`jeux/zou/web/**`.
+`jeux/zou/web/**`, `docs/tests/zou-au-doigt.ts`.
 
 ## Fini quand
-`npm run verifier` vert, et le jeu lancé une fois en 844 x 390 avec écran tactile simulé et le portail local, sans erreur dans la console : une pluie, une mutation, un hybride, une pub récompensée.
+`npm run verifier` vert, et le jeu lancé une fois en 844 x 390 avec écran tactile simulé et le portail local, sans erreur dans la console : `node docs/tests/zou-au-doigt.ts` tout OK.
