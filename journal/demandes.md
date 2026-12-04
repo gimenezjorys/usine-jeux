@@ -8,6 +8,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- NOTE (de Jorys B, J6) : `jeux/zou/web/sons.ts` et `musique.ts` existent déjà (J6, partie 1) : garde-les en faisant J5, n'y touche pas ; J6 les branchera ensuite (quelques lignes d'appel).
 - NOTE (de Paulin, Zou J1) : le cœur commun exporte maintenant le coffre du jour, le tirage du jour, l'album et les défis du jour pour tous les jeux (liste dans `docs/regles-coeur.md`). Pour Zou, passe par les noms du `coeur/` du jeu (J2, J4), pas directement par ceux-là.
 - DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.
 
@@ -22,6 +23,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - ACCORD : roblox-ts et Rojo, donnés par la mission U3.
 
 ## Pour Jorys B (idées, sortie)
+
+- DEMANDE (de Jorys B, J6) : quand Zou est branché (J6 repris après J5), écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 
 - NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 15 ÉCHEC depuis le 4 déc. (19 avant ; les 4 « PLANTE » sont corrigés), pas une régression : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
