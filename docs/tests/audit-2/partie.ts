@@ -1,3 +1,5 @@
+// ARCHIVE (4 déc. 2026) : dépassé par le joystick et les règles de la vague 2 (15 ÉCHEC attendus, pas des bugs). Les vrais
+// contrôles : npm run verifier et node docs/tests/tatou-au-doigt.ts.
 // Preuve A2 : une partie de Tatou jouée sans écran, avec le VRAI cœur (jeux/tatou/coeur/index.ts)
 // et le VRAI équilibrage (jeux/tatou/equilibrage.json). Rien n'est branché sur npm run verifier.
 //

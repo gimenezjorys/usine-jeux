@@ -25,7 +25,8 @@ La suite après le test de fin de jeu (2 décembre). Le but : un Tatou **beau, a
 | 3 | [T3 : le test à trois, préparé](T3-test-a-trois.md) | Jorys B | l'habillage |
 | 3 | **Vous trois jouez** (15 min chacun, puis 5 min le lendemain) | humains | T3, vague 2 |
 | 4 | [T4 : les retours deviennent des retouches](T4-retours.md) | Jorys B | vos retours |
-| 5 | Les retouches écrites par T4 | chacun | T4 |
+| 5 | [R1 : les fêtes une à la fois](retouches/R1-fetes-une-a-la-fois.md) | Romain | T4 |
+| 5 | [R2 : les deux planches refaites](retouches/R2-deux-planches.md) | Romain | les 2 planches de Jorys |
 | 5 | [T5 : le réglage final](T5-reglage-final.md) | Paulin | T4 |
 | 6 | [B7 : prêt pour CrazyGames](B7-crazygames.md) | Romain | T5 |
 | 6 | [Tatou sortie](../jeux/tatou-sortie.md) (mise à jour pour cette phase) | Jorys B | toute l'étape 5, B7 |

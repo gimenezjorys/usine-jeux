@@ -12,21 +12,17 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 ## Qui colle quoi maintenant (4 décembre 2026)
 
-Tout ce qui précède le test à trois est fini et fusionné (B1 à B6, G, T1 à T3 ; vérifié le 4 déc., PR #66). Tatou attend maintenant **vous trois**. Pendant ce temps, chacun avance Zou (fiche validée le 4 déc.). Une session neuve par ligne, dans l'ordre.
+Tatou : B1 à B6, G, T1 à T4 finis et fusionnés (T4 sans test à trois, choix de Jorys le 4 déc.). Il reste R1, T5 (en même temps), puis R2 quand les planches arrivent ; ensuite seulement la publication (B7, sortie). Zou J1 à J8 : faits le 4 déc. Une session neuve par ligne, dans l'ordre.
 
 | Qui | Dépôt | Réglage | Quand | À coller ou à faire |
 |---|---|---|---|---|
-| Jorys (humain) | — | — | maintenant | Zou : faire la **planche 10** (`10-fonds.png`) dans ChatGPT, texte dans `jeux/zou/promo/images-chatgpt.md` (les 9 autres sont reçues). Demander dans le projet Claude « donne-moi une version jouable de Tatou », l'envoyer à Paulin et Romain, puis suivre `docs/tests/tatou-test-a-trois.md`. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Refaire les planches ChatGPT `3-cases` et `8-couverture`. |
-| Paulin, Romain (humains) | — | — | maintenant | Jouer 15 minutes, puis 5 minutes le lendemain, et remplir son tableau du test à trois. |
-| Paulin | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission J1 (docs/missions/zou/J1-coeur-commun.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Jorys B. Fais la mission J3 (docs/missions/zou/J3-textes.md).` |
+| Jorys (humain) | — | — | quand tu peux | Refaire les planches ChatGPT `3-cases` et `8-couverture` et les envoyer dans le projet. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Le test à trois n'est pas fait (choix du 4 déc.). |
 | Paulin | jeu-du-royaume | Opus 5.5 · moyen | dès qu'il a 1 heure | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (le Royaume sur itch.io et CrazyGames ; pas encore faite) |
-| Jorys, Pro | usine-jeux | Opus 5.5 · moyen | les 3 tableaux remplis | `Je suis Jorys B. Fais la mission T4 (docs/missions/tatou/T4-retours.md).` |
-| Chacun | usine-jeux | ce que dit la retouche | après T4 | Les phrases des retouches que T4 donne. |
-| Paulin | usine-jeux | Sonnet 5.5 · moyen | après T4 | `Je suis Paulin. Fais la mission T5 (docs/missions/tatou/T5-reglage-final.md).` |
-| Romain | usine-jeux | Opus 5.5 · moyen | après J1 | `Je suis Romain. Fais la mission J5 (docs/missions/zou/J5-web-jardin.md).` |
-| Romain | usine-jeux | Opus 5.5 · moyen | après T5 | `Je suis Romain. Fais la mission B7 (docs/missions/tatou/B7-crazygames.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | après les retouches, T5 et B7 | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` Puis le parent clique « Publier ». |
+| Romain | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Romain. Fais la retouche R1 (docs/missions/tatou/retouches/R1-fetes-une-a-la-fois.md).` |
+| Romain | usine-jeux | Sonnet 5.5 · moyen | les 2 planches reçues | `Je suis Romain. Fais la retouche R2 (docs/missions/tatou/retouches/R2-deux-planches.md).` |
+| Paulin | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission T5 (docs/missions/tatou/T5-reglage-final.md).` |
+| Romain | usine-jeux | Opus 5.5 · moyen | publication (pas maintenant), après R1 et T5 | `Je suis Romain. Fais la mission B7 (docs/missions/tatou/B7-crazygames.md).` |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | publication, après B7 | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` Puis le parent clique « Publier ». |
 | Paulin | usine-jeux | Sonnet 5.5 · faible | après la sortie | `Je suis Paulin. Fais la mission T6 (docs/missions/tatou/T6-semaine-2.md).` |
 | Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | 7 jours en ligne | `Je suis Jorys B. Fais la mission T7 (docs/missions/tatou/T7-decision-roblox.md).` |
 
@@ -109,7 +105,9 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 | [x] | Romain | [G : les images ChatGPT dans le jeu](tatou/G-images.md) | T2, les 8 images | Opus 5.5 · moyen |
 | [x] | Romain | M5 : l'habillage (plus haut), fait en SVG avec M1 (PR #31) ; G le reprendra avec les images | G | Opus 5.5 · moyen |
 | [x] | Jorys B | [T3 : le test à trois, préparé](tatou/T3-test-a-trois.md) | l'habillage | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [T4 : les retours deviennent des retouches](tatou/T4-retours.md) | vos trois tests | Opus 5.5 · moyen |
+| [x] | Jorys B | [T4 : les retours deviennent des retouches](tatou/T4-retours.md) | vos trois tests (fait sans test, choix de Jorys le 4 déc.) | Opus 5.5 · moyen |
+| [ ] | Romain | [R1 : les fêtes une à la fois](tatou/retouches/R1-fetes-une-a-la-fois.md) | T4 | Opus 5.5 · moyen |
+| [ ] | Romain | [R2 : les deux planches refaites](tatou/retouches/R2-deux-planches.md) | les 2 planches de Jorys | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [T5 : le réglage final](tatou/T5-reglage-final.md) | T4 | Sonnet 5.5 · moyen |
 | [ ] | Romain | [B7 : prêt pour CrazyGames](tatou/B7-crazygames.md) | T5 | Opus 5.5 · moyen |
 | [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5, B7 | Sonnet 5.5 · moyen |

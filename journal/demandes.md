@@ -31,12 +31,9 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-
 - IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
-
-- NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 15 ÉCHEC depuis le 4 déc. (19 avant ; les 4 « PLANTE » sont corrigés), pas une régression : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
 - DEMANDE (de Jorys B, 4 déc.) : **il manque la planche 10 de Zou** (`10-fonds.png`, les fonds du verger, de la serre, de la lune et du volcan). Texte prêt dans `jeux/zou/promo/images-chatgpt.md` (style 3D réaliste) : même conversation ChatGPT que les 9 autres, joins `8-decor.png`, colle le texte, puis envoie l'image dans le projet Claude. Sans elle, J8 garde un fond simple pour ces 4 jardins.
 - FAIT (4 déc.) : planches 1 à 9 de Zou reçues, style 3D réaliste, dans `jeux/zou/promo/images/recues/` ; découpe essayée, bon nombre de cases partout. Elles sont **dans le jeu** depuis le 4 déc. (Zou, sols, plantes, hybrides, halos, météo, panier, pièce, fond du potager) ; le test à trois de Zou peut commencer. Miniatures des portails recadrées dans `jeux/zou/promo/images/` (titre à ajouter en J10).
