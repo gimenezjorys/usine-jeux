@@ -15,7 +15,11 @@
     "reglages": "Settings",
     "fermer": "Close",
     "langue": "Français",
-    "langueCourt": "FR"
+    "langueCourt": "FR",
+    "jardins": "Gardens",
+    "coffre": "Chest!",
+    "ouvrir": "Unlock",
+    "super": "Great!"
   },
   "affichage": {
     "pieces": "{n} coins",
@@ -24,7 +28,9 @@
     "niveau": "Level {n}",
     "niveauMax": "Max level",
     "secondes": "{n} s",
-    "recoltesRestantes": "{n} harvest(s) left"
+    "recoltesRestantes": "{n} harvest(s) left",
+    "sansLimite": "unlimited",
+    "recolte": "+1 {plante}"
   },
   "etats": {
     "graine": "Seed",
@@ -135,7 +141,10 @@
     },
     "ouvrir": "Open: {n}",
     "ouvert": "{nom} open!",
-    "glisser": "Swipe to see the other gardens."
+    "glisser": "Swipe to see the other gardens.",
+    "titre": "Gardens",
+    "etatOuvert": "Open",
+    "ferme": "Locked"
   },
   "ameliorations": {
     "arrosoir": {
@@ -275,7 +284,8 @@
     "merci": "Thanks! Here's your reward.",
     "indisponible": "No ad right now, try again later.",
     "regarder": "Watch video",
-    "bloquee": "No video right now"
+    "bloquee": "No video right now",
+    "video": "▶"
   },
   "messages": {
     "pasAssez": "You need {n} more coins.",
@@ -290,7 +300,10 @@
     "musique": "Music",
     "langue": "Language",
     "oui": "On",
-    "non": "Off"
+    "non": "Off",
+    "effacer": "Erase save",
+    "confirmer": "Sure? Tap again",
+    "efface": "Save erased"
   },
   "tutoriel": [
     "Pick a seed at the bottom, then tap an empty plot to plant it.",
@@ -299,5 +312,27 @@
     "Two ripe plants side by side? Zou buzzes over and may create a hybrid!",
     "Rain, storms and rainbows make plants mutate: they're worth way more!",
     "Every plant and mutation goes into your album. Find them all!"
-  ]
+  ],
+  "raisons": {
+    "inconnu": "Can't do that here",
+    "jardinFerme": "This garden is locked",
+    "parcelleOccupee": "Something's already growing here",
+    "pasDeGraine": "Out of seeds: off to the shop!",
+    "pasMure": "Not ripe yet: {n}s",
+    "panierPlein": "Basket full: sell first!",
+    "panierVide": "Your basket is empty",
+    "pasAssezDePieces": "Not enough coins",
+    "graineEpuisee": "Sold out until the restock",
+    "niveauMax": "Already maxed out",
+    "dejaOuvert": "Already unlocked",
+    "pasLeSuivant": "Unlock the garden before it first",
+    "dejaFait": "Already done today",
+    "attente": "Not just yet"
+  },
+  "premieres": {
+    "pluie": "Rain! Everything grows 1.5 times faster, and ripening plants can turn wet (× 2).",
+    "orage": "A storm! Lightning strikes a ripe plant: harvest it, it turns electric (× 10).",
+    "mutation": "A mutation! A glowing plant sells for much more at the stand.",
+    "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!"
+  }
 }
