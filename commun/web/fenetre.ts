@@ -4,7 +4,7 @@
 //   const f = creerFenetre(scene, { titre: "Graines", fermer: t("boutons.fermer"), quandChange: (ouverte) => … });
 //   f.lignes([{ texte: "Carotte", detail: "2 pièces", bouton: "Acheter", actif: true, rappel: () => … }]);
 //   f.sousTitre("Réassort dans 3:12"); f.ouvrir(); f.fermer(); f.ouverte();
-// lignes() refait la liste (après un achat, un réassort) ; plus de 5 lignes : 2 ou 3 colonnes.
+// lignes() refait la liste (ou la met à jour sur place si sa forme n'a pas changé) ; plus de 5 lignes : 2 ou 3 colonnes.
 // Tout est fixé à l'écran (la caméra peut défiler dessous) ; les boutons font 84 de haut (44 px sur un téléphone).
 import Phaser from "phaser";
 import { creerBouton } from "./bouton.ts";
@@ -88,9 +88,31 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
   });
   conteneur.add(boutonFermer.conteneur);
 
+  // Une liste de même forme (même nombre de lignes, boutons aux mêmes places) est mise à jour sur place :
+  // un bouton n'est jamais détruit entre l'appui et le lever du doigt.
+  let forme = "";
+  let vues: Array<{ nom: Phaser.GameObjects.Text; detail?: Phaser.GameObjects.Text; bouton?: Bouton }> = [];
+  let rappels: Array<() => void> = [];
   const lignes = (contenu: LigneFenetre[]): void => {
+    const nouvelleForme = contenu.map((l) => `${l.detail !== undefined ? "d" : ""}${l.bouton !== undefined ? "b" : ""}`).join(",");
+    rappels = contenu.map((l) => l.rappel ?? ((): void => undefined));
+    if (nouvelleForme === forme) {
+      contenu.forEach((ligne, i) => {
+        const vue = vues[i];
+        if (!vue) return;
+        if (vue.nom.text !== ligne.texte) vue.nom.setText(ligne.texte);
+        if (vue.detail && vue.detail.text !== ligne.detail) vue.detail.setText(ligne.detail ?? "");
+        if (vue.bouton && ligne.bouton !== undefined) {
+          if (vue.bouton.etiquette.text !== ligne.bouton) vue.bouton.etiquette.setText(ligne.bouton);
+          vue.bouton.activer(ligne.actif ?? true);
+        }
+      });
+      return;
+    }
+    forme = nouvelleForme;
     liste.removeAll(true);
     boutons = [];
+    vues = [];
     const colonnes = Math.min(3, Math.max(1, Math.ceil(contenu.length / MAX_PAR_COLONNE)));
     const parColonne = Math.ceil(contenu.length / colonnes);
     const largeurColonne = (largeur - 40) / colonnes;
@@ -100,22 +122,27 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
       const gauche = (L - largeur) / 2 + 20 + col * largeurColonne + 16;
       const droite = gauche + largeurColonne - 32;
       const y = haut + 160 + (i % parColonne) * PAS;
-      const place = droite - gauche - (ligne.bouton ? largeurBouton + 12 : 0);
-      const nom = scene.add.text(gauche, ligne.detail ? y - 16 : y, ligne.texte, style(colonnes === 3 ? 24 : 28, c.texte))
+      const place = droite - gauche - (ligne.bouton !== undefined ? largeurBouton + 12 : 0);
+      const nom = scene.add.text(gauche, ligne.detail !== undefined ? y - 16 : y, ligne.texte, style(colonnes === 3 ? 24 : 28, c.texte))
         .setOrigin(0, 0.5).setWordWrapWidth(place);
       liste.add(nom);
-      if (ligne.detail) liste.add(scene.add.text(gauche, y + 18, ligne.detail, style(colonnes === 3 ? 19 : 22, c.doux, false)).setOrigin(0, 0.5).setWordWrapWidth(place));
-      if (!ligne.bouton) return;
-      const rappel = ligne.rappel ?? ((): void => undefined);
+      const vue: (typeof vues)[number] = { nom };
+      vues.push(vue);
+      if (ligne.detail !== undefined) {
+        vue.detail = scene.add.text(gauche, y + 18, ligne.detail, style(colonnes === 3 ? 19 : 22, c.doux, false)).setOrigin(0, 0.5).setWordWrapWidth(place);
+        liste.add(vue.detail);
+      }
+      if (ligne.bouton === undefined) return;
       const bouton = creerBouton(scene, {
         x: droite - largeurBouton / 2, y, largeur: largeurBouton, hauteur: 84, couleur: ligne.couleur ?? c.bouton,
-        texte: ligne.bouton, taille: colonnes === 3 ? 22 : 26, rappel,
+        texte: ligne.bouton, taille: colonnes === 3 ? 22 : 26, rappel: () => rappels[i]?.(),
       });
       bouton.activer(ligne.actif ?? true);
       liste.add(bouton.conteneur);
       boutons.push(bouton);
+      vue.bouton = bouton;
     });
-    conteneur.setScrollFactor(0, 0, true);
+    liste.setScrollFactor(0, 0, true); // les enfants de la liste aussi : sinon leur zone de toucher suit la caméra
   };
   conteneur.setScrollFactor(0, 0, true);
 
