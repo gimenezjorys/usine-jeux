@@ -57,6 +57,7 @@ Au début de la session, demande qui tu es (Jorys A, Jorys B, Romain ou Paulin) 
 - Pas de nouvelle bibliothèque sans une ligne d'accord dans `journal/demandes.md`.
 - Créatures, personnages et noms originaux : aucun nom, personnage ou image d'un jeu existant.
 - Images : formes simples ou SVG en code, ou une image dont la licence est dans `CREDITS.md`.
+- **Toute image reçue ou mise dans un jeu laisse une trace** : la session qui range une planche envoyée dans le projet, la découpe, la remplace ou la met dans le jeu écrit sa ligne dans [docs/planches.md](docs/planches.md) (état, date, numéro de la pull request), dans la même pull request. Une image jamais commitée (vue seulement dans une version jouable) n'existe pas pour les autres : elle passe d'abord par `jeux/<nom>/promo/images/recues/`.
 
 ## Pubs et argent
 
