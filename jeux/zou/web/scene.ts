@@ -700,6 +700,9 @@ export class SceneZou extends Phaser.Scene {
       scrollX: Math.round(this.cameras.main.scrollX),
       actions: Object.fromEntries(Object.entries(this.actions).map(([nom, b]) => [nom, place(b.conteneur)])),
       reglages: place(this.boutonReglages.conteneur),
+      album: place(this.boutonAlbum.conteneur),
+      defis: place(this.boutonDefis.conteneur),
+      pub: this.pubs.proposition(),
       graines: Object.fromEntries(this.graines.map((g) => [g.id, place(g.conteneur)])),
       parcelles: this.vues.map((_, i) => {
         const p = this.placeParcelle(i);

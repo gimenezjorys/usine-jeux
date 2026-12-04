@@ -76,6 +76,12 @@ export class Pubs {
     document.body.dataset.pubsProposees = String(this.proposees);
   }
 
+  // Pour les tests au doigt : la proposition à l'écran ("" : aucune) et sa place.
+  proposition(): { genre: string; place: number[] } {
+    const c = this.bouton.conteneur;
+    return { genre: this.montree ?? "", place: [Math.round(c.x), Math.round(c.y)] };
+  }
+
   // ---- La proposition au-dessus de l'étal, à chaque rafraîchissement ----
 
   afficher(): void {
