@@ -43,8 +43,8 @@ const noteDe = (gamme: number[], degre: number): number => (degre > 0 ? gamme[(d
 
 interface Piste { indice: number; gain: GainNode; ambiance: Ambiance }
 
-// jardin() : le numéro du jardin à l'écran (0 = le Potager).
-export function lancerMusique(scene: Phaser.Scene, jardin: () => number): void {
+// jardin() : le numéro du jardin à l'écran (0 = le Potager) ; coupee() : le joueur a coupé la musique (réglages).
+export function lancerMusique(scene: Phaser.Scene, jardin: () => number, coupee: () => boolean = () => false): void {
   let prochain = 0;
   let index = 0;
   let piste: Piste | undefined;
@@ -100,6 +100,11 @@ export function lancerMusique(scene: Phaser.Scene, jardin: () => number): void {
       const son = sonPret(scene.game);
       if (!son) return;
       try {
+        if (coupee()) {
+          if (piste) finirPiste(son, piste);
+          piste = undefined;
+          return;
+        }
         const voulu = jardin();
         if (!piste || piste.indice !== voulu) {
           if (piste) finirPiste(son, piste);

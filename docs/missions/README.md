@@ -126,7 +126,7 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [x] | Jorys B | [J3 : les mots et le nom](zou/J3-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
 | [x] | Paulin | [J2 : le cœur du jardin](zou/J2-coeur-jardin.md) | 2, après J1 | Opus 5.5 · élevé |
 | [x] | Romain | [J5 : le jardin à l'écran](zou/J5-web-jardin.md) | 2, après J1 | Opus 5.5 · moyen |
-| [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Opus 5.5 · moyen |
+| [x] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Opus 5.5 · moyen |
 | [ ] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · élevé |
 | [ ] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
 | [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, après J7 et les 10 images | Opus 5.5 · moyen |

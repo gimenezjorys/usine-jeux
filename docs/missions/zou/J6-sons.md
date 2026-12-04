@@ -1,7 +1,5 @@
 # Zou J6 : les sons du jardin, et le test préparé
 
-**Reste (4 déc.) :** `sons.ts`, `musique.ts` et `docs/tests/zou-test-a-trois.md` sont faits ; J5 n'étant pas encore dans main, il reste à **brancher** les sons et la musique dans `jeux/zou/web/` (`creerSons(scene.game, () => scene.time.now)`, `lancerMusique(scene, () => jardinRegarde)`), puis lancer le jeu une fois. Reprendre cette mission après J5 : seulement ces deux points.
-
 Voie : Jorys B (compte Pro) · Opus 5.5, moyen (comme B6 : le son demande du goût). Vague 2 : après J5. Prêtés par cette mission : `jeux/zou/web/sons.ts` et `musique.ts` (neufs) et des lignes d'appel dans `jeux/zou/web/`.
 
 ## But

@@ -10,6 +10,7 @@ import type { Bulles } from "../../../commun/web/bulles.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
 import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
 import { contexte } from "../../../commun/web/lancer.ts";
+import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
@@ -22,7 +23,10 @@ import type { EquilibrageZou, EtatParcelle, Partie, Resultat, SauvegardeZou, Sau
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, couleurPlante, dessinerEtal, dessinerPlante, dessinerSol, dessinerZou, flottant, pluiePieces, poussiere } from "./dessin.ts";
-import { Fenetres } from "./fenetres.ts";
+import { CLE_MUSIQUE, Fenetres } from "./fenetres.ts";
+import { lancerMusique } from "./musique.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
 import type { NomFenetre } from "./fenetres.ts";
 
 const eq = donnees as unknown as EquilibrageZou;
@@ -66,6 +70,7 @@ export class SceneZou extends Phaser.Scene {
   private fenetres!: Fenetres;
   private glisse = { x: 0, scroll: 0, actif: false, bouge: false };
   private enVol = false;
+  private sons!: Sons;
   private cacheDepuis: number | undefined;
   private figee = false; // la sauvegarde a été vieillie (test) : plus d'écriture avant le rechargement
   private dernierRafraichi = 0;
@@ -84,6 +89,9 @@ export class SceneZou extends Phaser.Scene {
       ?? { partie: this.partieNeuve(), gainHorsLigne: 0, absence: 0 };
     this.p = charge.partie;
 
+    this.sons = creerSons(this.game, () => this.time.now);
+    reveillerAuToucher(this.game);
+    lancerMusique(this, () => this.jardinRegarde(), () => this.ctx.portail.lire(CLE_MUSIQUE) === "coupe");
     this.cameras.main.setBackgroundColor(apparence.fond);
     this.monde = this.add.container(0, 0);
     this.construireJardins();
@@ -98,7 +106,10 @@ export class SceneZou extends Phaser.Scene {
     this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
-      resultat: (r) => this.apres(r),
+      resultat: (r) => {
+        if (r.ok) this.sons.acheter();
+        this.apres(r);
+      },
       quandChange: () => this.bulles.cacher(this.fenetres.ouverte() !== undefined),
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
@@ -368,6 +379,7 @@ export class SceneZou extends Phaser.Scene {
       const r = planter(this.p, eq, i, this.choisie);
       if (r.ok) {
         poussiere(this, place.x, place.y);
+        this.sons.planter();
         this.bulles.etapeFaite(0);
       }
       this.apres(r);
@@ -380,6 +392,7 @@ export class SceneZou extends Phaser.Scene {
     }
     flottant(this, ecran.x, ecran.y - 50, t("affichage.recolte", { plante: t(`plantes.${r.plante}.nom`) }));
     this.compteurs.sauter("panier");
+    this.sons.recolter();
     this.bulles.etapeFaite(1);
     this.apres(r);
     if (panierPlein(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
@@ -403,6 +416,7 @@ export class SceneZou extends Phaser.Scene {
       this.rafraichir();
     } else {
       this.dire(this.ctx.textes.t(`raisons.${r.raison}`, valeurs));
+      this.sons.erreur();
     }
   }
 
@@ -410,6 +424,7 @@ export class SceneZou extends Phaser.Scene {
     this.tweens.killTweensOf(this.zou);
     const distance = Phaser.Math.Distance.Between(this.zou.x, this.zou.y, x, y);
     this.zou.setScale(x < this.zou.x ? 1 : -1, 1);
+    this.sons.vol();
     this.tweens.add({
       targets: this.zou, x, y, duration: Math.max(120, (distance / apparence.zou.vitesse) * 1000), ease: "Sine.easeInOut",
       onComplete: () => fin?.(),
@@ -428,7 +443,10 @@ export class SceneZou extends Phaser.Scene {
       this.enVol = false;
       const r = vendrePanier(this.p, eq, aujourdhui());
       if (r.ok) {
-        pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), Math.min(14, 4 + Math.floor(r.pieces / 10)));
+        const n = Math.min(14, 4 + Math.floor(r.pieces / 10));
+        pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), n);
+        this.sons.vendre();
+        for (let i = 0; i < n; i++) this.time.delayedCall(700 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
         this.bulles.etapeFaite(2);
@@ -444,6 +462,7 @@ export class SceneZou extends Phaser.Scene {
     if (!r.ok) return;
     const bouton = this.actions.coffre.conteneur;
     pluiePieces(this, { x: bouton.x, y: bouton.y }, this.compteurs.place("pieces"), 12);
+    this.sons.coffre();
     this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })]);
   }
 
@@ -458,8 +477,15 @@ export class SceneZou extends Phaser.Scene {
     this.construireJardins();
     this.rafraichir();
     const nouveau = jardinsOuverts(this.p, eq) - 1;
+    this.sons.jardinOuvert();
     this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
+  }
+
+  // Le jardin au milieu de l'écran (0 = le Potager) : la musique suit celui qu'on regarde.
+  private jardinRegarde(): number {
+    const milieu = this.cameras.main.scrollX + L / 2 - J.gauche;
+    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.floor(milieu / J.largeur)));
   }
 
   private effacer(): void {
