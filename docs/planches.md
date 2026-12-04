@@ -8,8 +8,8 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 10-fonds | attendue | — | — | fonds du verger, de la serre, de la lune et du volcan ; puis la miniature (fin de J8). 4 déc. : une version ElevenLabs est générée (4 fonds corrects, 1280x720) mais pas téléchargeable depuis la session ; à télécharger à la main ou refaire dans ChatGPT |
-| 9-couverture | reçue | 4 déc. (#79) | — | sert à la miniature des portails (fin de J8) |
+| 10-fonds | attendue | — | — | fonds du verger, de la serre, de la lune et du volcan. 4 déc. : une version ElevenLabs est générée (4 fonds corrects) mais pas téléchargeable depuis la session ; à télécharger à la main ou refaire dans ChatGPT |
+| 9-couverture | dans le jeu | 4 déc. (#79) | 5 déc. | miniatures 16:9 et carrée avec le titre en code (Fredoka) |
 | 8-decor | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | fond du potager et étal |
 | 7-objets | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | 10 objets |
 | 6-meteo | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | 4 halos, 4 temps |
