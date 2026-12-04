@@ -14,7 +14,7 @@ Zou, une petite abeille jardinière, plante des graines, regarde pousser, récol
 
 ## Le personnage
 
-**Zou** : une abeille ronde et cubique, rayures jaunes et brunes, deux petites ailes transparentes, un chapeau de paille et un petit arrosoir. Elle vole vers chaque endroit touché. Personnage, nom et monde originaux. Le **hérisson cueilleur** (une amélioration) ramasse et vend tout seul.
+**Zou** : une abeille ronde et cubique, rayures jaunes et brunes, deux petites ailes transparentes, un chapeau de paille et un petit arrosoir. Elle vole vers chaque endroit touché. Personnage, nom et monde originaux. Le **hérisson cueilleur** (une amélioration) fait gagner des pièces tout seul, même jeu fermé.
 
 ## La boucle en 3 lignes
 
@@ -28,7 +28,7 @@ Tout au doigt (ou à la souris), paysage, jouable dès 844 x 390. Toucher une pa
 
 ## Les jardins, les graines et les améliorations
 
-Chaque jardin ajoute 12 parcelles (4 x 3) à droite du précédent. Le premier est ouvert, avec 3 carottes et 1 tomate en poche.
+Chaque jardin ajoute 12 parcelles (4 x 3) à droite du précédent. Le premier est ouvert ; on commence avec 0 pièce, 3 carottes et 1 tomate en poche.
 
 | Jardin | Prix | Sol | Graines vendues à la boutique |
 |---|---|---|---|
@@ -40,19 +40,21 @@ Chaque jardin ajoute 12 parcelles (4 x 3) à droite du précédent. Le premier e
 
 | Plante | Graine | Pousse | Récoltes | Prix de vente | Présente à la boutique |
 |---|---|---|---|---|---|
-| Carotte | 2 | 20 s | 1 | 5 | toujours, 5 à 9 |
+| Carotte | 2 | 20 s | 1 | 5 | toujours, sans limite |
 | Tomate | 10 | 40 s | 3 (une toutes les 20 s) | 7 | toujours, 3 à 6 |
 | Fraise | 25 | 60 s | 4 | 12 | 80 %, 2 à 4 |
-| Pomme | 60 | 90 s | 5 | 25 | 70 %, 2 à 3 |
+| Pomme | 60 | 90 s | 5 | 25 | toujours, sans limite |
 | Myrtille | 90 | 75 s | 4 | 30 | 60 %, 1 à 3 |
-| Piment | 250 | 120 s | 4 | 80 | 50 %, 1 à 3 |
+| Piment | 250 | 120 s | 4 | 80 | toujours, sans limite |
 | Courge | 400 | 150 s | 1 | 400 | 40 %, 1 à 2 |
-| Champilune | 1 500 | 180 s | 3 | 450 | 30 %, 1 à 2 |
+| Champilune | 1 500 | 180 s | 3 | 450 | toujours, sans limite |
 | Fleur-étoile | 2 500 | 240 s | 1 | 2 200 | 20 %, 1 |
-| Fruit-braise | 9 000 | 300 s | 3 | 2 600 | 15 %, 1 |
+| Fruit-braise | 9 000 | 300 s | 3 | 2 600 | toujours, sans limite |
 | Cactus-dragon | 15 000 | 360 s | 1 | 12 000 | 8 %, 1 |
 
 Une plante à plusieurs récoltes redonne une récolte toutes les « pousse / 2 » secondes, puis fane et libère la parcelle.
+
+**La première graine de chaque jardin ne manque jamais** (sans limite à la boutique) : sinon le stock du réassort bloque l'argent et le Verger ne s'ouvrirait qu'après 10 minutes. Les autres graines restent rares : ce sont elles qu'on guette au réassort.
 
 | Amélioration | Effet | Prix |
 |---|---|---|
@@ -89,7 +91,9 @@ Une plante tire sa mutation quand elle mûrit (une fois par récolte). Elle a au
 | Dorée | × 20 | 1 % toujours (engrais doré) |
 | Arc-en-ciel | × 50 | 0,2 % toujours, 3 % pendant l'arc-en-ciel |
 
-**La météo** : toutes les 4 minutes de jeu, un temps de 60 secondes, tiré avec le numéro de la minute comme graine (le même pour tout le monde au même moment) : pluie (50 % ; les plantes poussent 1,5 fois plus vite), orage (25 %), soleil sans rien (25 %). Après une pluie, une fois sur trois, 30 secondes d'arc-en-ciel. Un bandeau annonce le temps 10 secondes avant.
+**La météo** : toutes les 4 minutes, un temps de 60 secondes, tiré avec le numéro de la tranche de 4 minutes de l'**heure réelle** comme graine (le même pour tout le monde au même moment ; jamais pendant que le jeu est fermé) : pluie (50 % ; les plantes poussent 1,5 fois plus vite), orage (25 %), soleil sans rien (25 %). Après une pluie, une fois sur trois, 30 secondes d'arc-en-ciel. Un bandeau annonce le temps 10 secondes avant. **Première partie** : pour que le joueur voie tout dans ses 10 premières minutes, la 1re météo est toujours une pluie (vers la minute 3) et la 2e un orage (vers la minute 7) ; ensuite, le tirage commun.
+
+Un éclair donne la mutation électrique à la plante mûre frappée (à sa prochaine récolte), en plus de son tirage.
 
 ## La boutique de graines
 
@@ -113,7 +117,7 @@ Paysage 16:9 (et une version carrée). Au centre, Zou, chapeau de paille, qui po
 | 5 à 8 | Ruche et hérisson ; première mutation dorée ou électrique |
 | 8 à 10 | La Serre (2 500) s'ouvre (pub de pause à ce moment calme) |
 
-Ensuite : le Jardin lunaire vers 30 minutes, le Jardin volcan vers le 4e jour avec 2 parties par jour (le hors ligne, le coffre et les plantes qui poussent la nuit aident). J2 vérifie ces cibles avec un joueur simulé (comme `jouer()` de Tatou) ; le vrai réglage se fait en J9 et avec les chiffres du portail.
+Ensuite : le Jardin lunaire au 2e jour, le Jardin volcan au 4e ou 5e jour avec 2 parties par jour (le hors ligne, le coffre et les plantes qui poussent la nuit aident). J2 vérifie ces cibles avec un joueur simulé (comme `jouer()` de Tatou) ; le vrai réglage se fait en J9 et avec les chiffres du portail.
 
 ## Revenir le lendemain (repris de Tatou)
 
@@ -168,7 +172,7 @@ Pas de multijoueur, pas de vol entre joueurs, pas d'échange, pas de chat, pas d
 
 ## Sauvegarde (version 1)
 
-Pièces, panier (plante, mutations), graines en poche (dont hybrides), niveaux des améliorations et du hérisson, jardins ouverts, chaque parcelle (plante, heure de plantation, récoltes restantes, mutations tirées), numéro du dernier réassort et ce qu'il reste dans la boutique, attentes des pubs, album (récoltes et pastilles par plante, recettes trouvées, jardins complets payés), défis du jour, dernier jour du coffre et série, heure de la dernière sauvegarde.
+Écrite en entier dès J2 (les champs des croisements, de la météo, de l'album, des défis et des pubs vides) ; J4 les remplit sans changer de version, puisqu'aucune partie n'est publiée entre les deux. Contenu : pièces, panier (plante, mutations), graines en poche (dont hybrides), niveaux des améliorations et du hérisson, jardins ouverts, chaque parcelle (plante, heure de plantation, récoltes restantes, mutations tirées), numéro du dernier réassort et ce qu'il reste dans la boutique, attentes des pubs, album (récoltes et pastilles par plante, recettes trouvées, jardins complets payés), défis du jour, dernier jour du coffre et série, heure de la dernière sauvegarde.
 
 ## Contenu chaque semaine
 
