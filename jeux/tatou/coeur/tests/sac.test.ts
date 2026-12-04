@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
 import {
   creerPartie, capacite, remonter, redescendre, allerAuMarchand, partirAPied, avancerTemps, vendreSac, prixDeVente, filonDuJour,
-  peutDoublerVente, doublerProchaineVente,
+  peutDoublerVente, doublerProchaineVente, dureeTrajet, dureeCorde,
 } from "../index.ts";
 import { equilibrage } from "./outils.ts";
 
@@ -15,15 +15,18 @@ test("le sac a 8 places, +4 par niveau", () => {
   assert.equal(capacite(p, eq), 16);
 });
 
-test("remonter prend trajetSecondes, puis redescendre", () => {
+test("remonter va à la vitesse de la corde, puis redescendre prend trajetSecondes", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   p.y = 5;
+  const duree = dureeCorde(eq, 6);
+  assert.equal(dureeTrajet(eq, "montee", 5), duree);
+  assert.equal(dureeTrajet(eq, "montee", 500), eq.creusage.trajetSecondes); // très profond : jamais plus long qu'avant
   assert.ok(remonter(p, eq));
   assert.equal(redescendre(p, eq), false);
-  avancerTemps(p, eq, 1);
+  avancerTemps(p, eq, duree / 2);
   assert.equal(p.lieu, "montee");
-  avancerTemps(p, eq, 1);
+  avancerTemps(p, eq, duree / 2);
   assert.deepEqual([p.lieu, p.y, p.retour], ["fond", -1, 5]); // en haut, libre : pas encore chez le marchand
   assert.equal(redescendre(p, eq), false);
   p.x = 2;

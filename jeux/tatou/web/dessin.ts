@@ -183,6 +183,21 @@ export function dessinerSurface(scene: Phaser.Scene, eq: EquilibrageTatou): void
     const x = enImage("surface") ? apparence.images.marchandX : centreX(eq, eq.creusage.largeurPuits - 2);
     scene.add.image(x, 0, "marchand").setOrigin(0.5, 1).setDepth(enImage("surface") ? 0.6 : 0.45);
   }
+  dessinerPonton(scene, eq);
+}
+
+// La passerelle en planches sous le marchand (le cœur dit où) : par-dessus la terre, elle reste quand on creuse dessous.
+function dessinerPonton(scene: Phaser.Scene, eq: EquilibrageTatou): void {
+  const { debut, largeur } = eq.creusage.ponton;
+  const x0 = marge(eq) + debut * T;
+  const g = scene.add.graphics().setDepth(1.4);
+  for (let i = 0; i < largeur; i++) {
+    const x = x0 + i * T;
+    g.fillStyle(0x5a3a1e).fillRect(x + 2, -4, T - 4, 18);
+    g.fillStyle(0x9a6a3a).fillRect(x + 4, -2, T - 8, 12);
+    g.fillStyle(0xc89a5e).fillRect(x + 4, -2, T - 8, 3);
+    g.fillStyle(0x3a2412).fillCircle(x + 10, 4, 2.5).fillCircle(x + T - 10, 4, 2.5);
+  }
 }
 
 function dessinerEchoppe(scene: Phaser.Scene, x: number): void {

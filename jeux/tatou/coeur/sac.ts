@@ -1,5 +1,5 @@
 // Le sac (capacité, plein), le trajet vers la surface et retour, et la vente au marchand.
-import { quantite, ajouter, maximum, plancher } from "../../../commun/coeur/index.ts";
+import { quantite, ajouter, maximum, minimum, plancher } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { filonDuJour } from "./quotidien.ts";
@@ -28,8 +28,21 @@ export function ajouterAuSac(partie: Partie, eq: EquilibrageTatou, ressource: st
   return true;
 }
 
+// La durée d'un trajet depuis la rangée y : la remontée va à la vitesse de la corde (jamais plus que trajetSecondes),
+// la descente prend trajetSecondes.
+export function dureeTrajet(eq: EquilibrageTatou, lieu: "montee" | "descente", y: number): number {
+  if (y < 0) return 0; // déjà en haut : pas de trajet
+  if (lieu === "descente") return eq.creusage.trajetSecondes;
+  return minimum(eq.creusage.trajetSecondes, dureeCorde(eq, y + 1));
+}
+
+// Le temps de la corde pour monter de n rangées.
+export function dureeCorde(eq: EquilibrageTatou, rangees: number): number {
+  return eq.creusage.corde.baseSecondes + eq.creusage.corde.rangeeSecondes * rangees;
+}
+
 function partir(partie: Partie, eq: EquilibrageTatou, lieu: "montee" | "descente"): void {
-  partie.trajet = partie.y < 0 ? 0 : eq.creusage.trajetSecondes; // déjà en haut : pas de trajet
+  partie.trajet = dureeTrajet(eq, lieu, partie.y);
   partie.lieu = lieu;
   if (partie.trajet <= 0) arriver(partie);
 }
@@ -45,7 +58,7 @@ function arriver(partie: Partie): void {
   partie.trajet = 0;
 }
 
-// Tatou remonte en rappel (trajetSecondes). Il garde sa profondeur pour redescendre.
+// Tatou remonte en rappel, à la vitesse de la corde. Il garde sa profondeur pour redescendre.
 export function remonter(partie: Partie, eq: EquilibrageTatou): boolean {
   if (partie.lieu !== "fond") return false;
   partir(partie, eq, "montee");
