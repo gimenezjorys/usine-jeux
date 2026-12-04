@@ -57,3 +57,15 @@ export function doublerCoffre(partie: Partie, eq: EquilibrageZou, jour: number):
   ajouter(partie.etat.stock, eq.monnaie, gain);
   return gain;
 }
+
+// Pub de pause, après une vente (fiche, « Les pubs sur les portails ») : au plus toutes les 5 minutes, jamais dans
+// les 3 premières minutes de la partie.
+export function momentPubPause(partie: Partie, eq: EquilibrageZou): boolean {
+  const reglage = eq.jardin.pubs.pause;
+  return partie.tempsJeu >= reglage.debutSecondes && partie.attentes.pause >= reglage.intervalleSecondes;
+}
+
+// Une pub de pause vient d'être montrée : l'attente repart de zéro.
+export function notePubVue(partie: Partie): void {
+  partie.attentes.pause = 0;
+}

@@ -8,11 +8,11 @@
     { "id": "pomme", "prixVente": 25 },
     { "id": "myrtille", "prixVente": 30 },
     { "id": "piment", "prixVente": 80 },
-    { "id": "courge", "prixVente": 400 },
-    { "id": "champilune", "prixVente": 450 },
-    { "id": "fleurEtoile", "prixVente": 2200 },
-    { "id": "fruitBraise", "prixVente": 2600 },
-    { "id": "cactusDragon", "prixVente": 12000 },
+    { "id": "courge", "prixVente": 560 },
+    { "id": "champilune", "prixVente": 280 },
+    { "id": "fleurEtoile", "prixVente": 1800 },
+    { "id": "fruitBraise", "prixVente": 1100 },
+    { "id": "cactusDragon", "prixVente": 8000 },
     { "id": "tomarotte", "prixVente": 30 },
     { "id": "fraisetille", "prixVente": 70 },
     { "id": "pommePiment", "prixVente": 220 },
@@ -32,8 +32,8 @@
     { "id": "potager", "cout": 0 },
     { "id": "verger", "cout": 300 },
     { "id": "serre", "cout": 2500 },
-    { "id": "lunaire", "cout": 15000 },
-    { "id": "volcan", "cout": 80000 }
+    { "id": "lunaire", "cout": 60000 },
+    { "id": "volcan", "cout": 1000000 }
   ],
   "horsLigne": { "dureeMaxSecondes": 3600, "part": 0.5 },
   "jardin": {
@@ -48,10 +48,10 @@
       { "id": "myrtille", "zone": "verger", "prixGraine": 90, "pousseSecondes": 75, "recoltes": 4, "boutique": { "chance": 0.6, "min": 1, "max": 3, "sansLimite": false } },
       { "id": "piment", "zone": "serre", "prixGraine": 250, "pousseSecondes": 120, "recoltes": 4, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
       { "id": "courge", "zone": "serre", "prixGraine": 400, "pousseSecondes": 150, "recoltes": 1, "boutique": { "chance": 0.4, "min": 1, "max": 2, "sansLimite": false } },
-      { "id": "champilune", "zone": "lunaire", "prixGraine": 1500, "pousseSecondes": 180, "recoltes": 3, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
-      { "id": "fleurEtoile", "zone": "lunaire", "prixGraine": 2500, "pousseSecondes": 240, "recoltes": 1, "boutique": { "chance": 0.2, "min": 1, "max": 1, "sansLimite": false } },
-      { "id": "fruitBraise", "zone": "volcan", "prixGraine": 9000, "pousseSecondes": 300, "recoltes": 3, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
-      { "id": "cactusDragon", "zone": "volcan", "prixGraine": 15000, "pousseSecondes": 360, "recoltes": 1, "boutique": { "chance": 0.08, "min": 1, "max": 1, "sansLimite": false } }
+      { "id": "champilune", "zone": "lunaire", "prixGraine": 600, "pousseSecondes": 180, "recoltes": 3, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
+      { "id": "fleurEtoile", "zone": "lunaire", "prixGraine": 1200, "pousseSecondes": 240, "recoltes": 1, "boutique": { "chance": 0.2, "min": 1, "max": 1, "sansLimite": false } },
+      { "id": "fruitBraise", "zone": "volcan", "prixGraine": 2400, "pousseSecondes": 300, "recoltes": 3, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
+      { "id": "cactusDragon", "zone": "volcan", "prixGraine": 5000, "pousseSecondes": 360, "recoltes": 1, "boutique": { "chance": 0.08, "min": 1, "max": 1, "sansLimite": false } }
     ],
     "hybrides": [
       { "id": "tomarotte", "zone": "potager", "recette": ["carotte", "tomate"], "pousseSecondes": 50, "recoltes": 1 },

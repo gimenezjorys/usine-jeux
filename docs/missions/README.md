@@ -127,7 +127,7 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [x] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · élevé |
 | [x] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
 | [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, fait sauf la planche 10 (les fonds), qui n'est pas encore reçue | Opus 5.5 · moyen |
-| [ ] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
+| [x] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J11 : le Jardin des nuages](zou/J11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [J12 : 7 jours après, la décision](zou/J12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
