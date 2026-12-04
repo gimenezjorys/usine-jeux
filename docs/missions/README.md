@@ -12,12 +12,11 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 ## Qui colle quoi maintenant (4 décembre 2026)
 
-Tatou : B1 à B6, G, T1 à T4 finis et fusionnés (T4 sans test à trois, choix de Jorys le 4 déc.). Il reste R1, T5 (en même temps), puis R2 quand les planches arrivent ; ensuite seulement la publication (B7, sortie). Zou J1 à J8 : faits le 4 déc. Une session neuve par ligne, dans l'ordre.
+Tatou : B1 à B6, G, T1 à T4 finis et fusionnés (T4 sans test à trois, choix de Jorys le 4 déc.). Il reste R1, T5 (en même temps), puis R2 quand les planches arrivent ; ensuite seulement la publication (B7, sortie, et Sortie P du Royaume), mise de côté par Jorys le 4 déc. : les lignes « publication » ne se lancent pas encore. Zou J1 à J8 : faits le 4 déc. Une session neuve par ligne, dans l'ordre.
 
 | Qui | Dépôt | Réglage | Quand | À coller ou à faire |
 |---|---|---|---|---|
 | Jorys (humain) | — | — | quand tu peux | Refaire les planches ChatGPT `3-cases` et `8-couverture` et les envoyer dans le projet. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Le test à trois n'est pas fait (choix du 4 déc.). |
-| Paulin | jeu-du-royaume | Opus 5.5 · moyen | dès qu'il a 1 heure | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (le Royaume sur itch.io et CrazyGames ; pas encore faite) |
 | Romain | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Romain. Fais la retouche R1 (docs/missions/tatou/retouches/R1-fetes-une-a-la-fois.md).` |
 | Romain | usine-jeux | Sonnet 5.5 · moyen | les 2 planches reçues | `Je suis Romain. Fais la retouche R2 (docs/missions/tatou/retouches/R2-deux-planches.md).` |
 | Paulin | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission T5 (docs/missions/tatou/T5-reglage-final.md).` |
