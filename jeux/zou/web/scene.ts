@@ -23,12 +23,14 @@ import {
 import type {
   EquilibrageZou, EtatParcelle, EvenementsZou, HybrideNe, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute,
 } from "../coeur/index.ts";
+import type { EtatPlante } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import {
-  couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poussiere,
-  tailleMutation,
+  couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poserZou,
+  poussiere, tailleMutation,
 } from "./dessin.ts";
+import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
 import { Fetes } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
 import { Pubs } from "./pubs.ts";
@@ -54,6 +56,9 @@ const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
 interface VueParcelle {
   plante: Phaser.GameObjects.Container;
   dessin: Phaser.GameObjects.Graphics;
+  image: Phaser.GameObjects.Image;
+  halo: Phaser.GameObjects.Image;
+  sol: Phaser.GameObjects.Image | undefined;
   barre: Phaser.GameObjects.Graphics;
   cle: string;
 }
@@ -97,6 +102,10 @@ export class SceneZou extends Phaser.Scene {
     super("zou");
   }
 
+  preload(): void {
+    chargerImages(this);
+  }
+
   create(): void {
     this.ctx = contexte(this);
     const { t } = this.ctx.textes;
@@ -111,6 +120,7 @@ export class SceneZou extends Phaser.Scene {
     reveillerAuToucher(this.game);
     lancerMusique(this, () => this.jardinRegarde(), () => this.ctx.portail.lire(CLE_MUSIQUE) === "coupe");
     this.cameras.main.setBackgroundColor(apparence.fond);
+    if (aImage(this, "fond-potager")) this.add.image(0, 0, "fond-potager").setOrigin(0).setDisplaySize(L, H).setScrollFactor(0).setDepth(-1);
     this.monde = this.add.container(0, 0);
     this.construireJardins();
     this.etal = dessinerEtal(this);
@@ -188,34 +198,82 @@ export class SceneZou extends Phaser.Scene {
     const ouverts = jardinsOuverts(this.p, eq);
     const visibles = Math.min(ouverts + 1, eq.zones.length);
     const largeurMonde = J.gauche + visibles * J.largeur + 340;
-    const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
-    sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
-    this.monde.add(sol);
+    if (!aImage(this, "fond-potager")) {
+      const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
+      sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
+      this.monde.add(sol);
+    }
+    const sols: (Phaser.GameObjects.Image | undefined)[] = [];
     const { t } = this.ctx.textes;
     eq.zones.slice(0, visibles).forEach((jardin, j) => {
       const ouvert = j < ouverts;
       const x0 = J.gauche + j * J.largeur;
+      this.poserDallage(jardin.id, j, ouvert);
       const g = this.add.graphics().setAlpha(ouvert ? 1 : 0.4);
+      this.monde.add(g);
       for (let k = 0; k < PAR_JARDIN; k++) {
         const { x, y } = this.placeParcelle(j * PAR_JARDIN + k);
-        dessinerSol(g, x, y, (apparence.sols as Record<string, string>)[jardin.id] ?? "#8a5a35");
+        const cle = `sol-${jardin.id}-sec`;
+        if (aImage(this, cle)) {
+          const image = this.add.image(x, y, cle).setDisplaySize(apparence.images.sol, apparence.images.sol).setAlpha(ouvert ? 1 : 0.5)
+            .setData("jardin", jardin.id);
+          this.monde.add(image);
+          sols.push(image);
+        } else {
+          dessinerSol(g, x, y, (apparence.sols as Record<string, string>)[jardin.id] ?? "#8a5a35");
+          sols.push(undefined);
+        }
       }
       const titre = this.add.text(x0 + 2 * J.pas - 5, J.titreY, t(`jardins.${jardin.id}.nom`), {
         fontFamily: reglages.police, fontSize: "30px", color: "#fffbe8", fontStyle: "bold",
       }).setOrigin(0.5).setStroke(apparence.contour, 6);
-      this.monde.add([g, titre]);
+      this.monde.add(titre);
       if (!ouvert) this.dessinerCadenas(x0 + J.pas + 20, J.haut + J.pas + J.taille / 2, jardin.cout);
     });
     if (visibles === ouverts) this.cadenas = undefined;
     for (let i = 0; i < ouverts * PAR_JARDIN; i++) {
       const { x, y } = this.placeParcelle(i);
       const dessin = this.add.graphics();
-      const plante = this.add.container(x, y, [dessin]);
+      const image = this.add.image(0, apparence.images.planteBas, "__DEFAULT").setOrigin(0.5, 1).setVisible(false);
+      const halo = this.add.image(0, apparence.images.haloY, "__DEFAULT").setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+      const plante = this.add.container(x, y, [dessin, image, halo]);
       const barre = this.add.graphics();
       this.monde.add([plante, barre]);
-      this.vues.push({ plante, dessin, barre, cle: "" });
+      this.vues.push({ plante, dessin, image, halo, barre, sol: sols[i], cle: "" });
     }
     this.cameras.main.setBounds(0, 0, Math.max(L, largeurMonde), H);
+  }
+
+  // Le sol propre au jardin (dalles de la serre, roche de la lune, basalte du volcan), sous ses parcelles.
+  private poserDallage(id: string, j: number, ouvert: boolean): void {
+    const cle = `sol-${id}-bord`;
+    if (apparence.images.solsSansFond.includes(id) || !aImage(this, cle)) return;
+    for (let k = 0; k < 4 * Math.ceil(PAR_JARDIN / 4); k++) {
+      const x = J.gauche + j * J.largeur + (k % 4) * J.pas + J.taille / 2;
+      const y = J.haut + Math.floor(k / 4) * J.pas + J.taille / 2;
+      this.monde.add(this.add.image(x, y, cle).setDisplaySize(J.pas + 2, J.pas + 2).setAlpha(ouvert ? 1 : 0.5));
+    }
+  }
+
+  // La plante en image si elle existe (et son halo de mutation), sinon en formes simples ; la terre s'assombrit quand on arrose.
+  private peindrePlante(vue: VueParcelle, etat: EtatPlante, id: string, progres: number, mutations: string[]): void {
+    const I = apparence.images;
+    const cle = clePlante(this, etat, id, progres);
+    const halo = cle === undefined ? undefined : cleHalo(this, mutations);
+    vue.image.setVisible(cle !== undefined);
+    vue.halo.setVisible(halo !== undefined);
+    if (cle === undefined) dessinerPlante(vue.dessin, etat, id, progres, mutations);
+    else {
+      vue.dessin.clear();
+      vue.image.setTexture(cle).setScale(I.planteHauteur / 250);
+      if (mutations.includes("doree")) vue.image.setTint(couleur(I.teinteDoree));
+      else vue.image.clearTint();
+    }
+    if (halo !== undefined) vue.halo.setTexture(halo).setScale(I.haloTaille / Math.max(vue.halo.width, vue.halo.height));
+    if (!vue.sol) return;
+    const jardin = vue.sol.getData("jardin") as string;
+    const arrose = etat === "graine" || etat === "pousse";
+    if (aImage(this, `sol-${jardin}-arrose`)) vue.sol.setTexture(`sol-${jardin}-${arrose ? "arrose" : "sec"}`);
   }
 
   private dessinerCadenas(x: number, y: number, prix: number): void {
@@ -238,7 +296,7 @@ export class SceneZou extends Phaser.Scene {
       const mutations = vu.etat === "mure" ? vu.mutations : [];
       const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.avancement * 6) : 0}.${mutations.join("+")}`;
       if (cle !== vue.cle) {
-        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.avancement, mutations);
+        this.peindrePlante(vue, vu.etat, vu.plante, vu.avancement, mutations);
         const mure = vu.etat === "mure";
         if (mure && vue.cle !== "" && !vue.cle.startsWith("mure")) this.sons.mur();
         if (cle.split(".")[3] !== vue.cle.split(".")[3] || mure !== vue.cle.startsWith("mure")) {
@@ -263,12 +321,12 @@ export class SceneZou extends Phaser.Scene {
   private creerHaut(): void {
     const piece = couleur(apparence.couleurs.piece);
     this.compteurs = creerBarreCompteurs(this, [
-      { id: "pieces", x: 16, largeur: 240, couleur: piece },
+      { id: "pieces", x: 16, largeur: 240, couleur: piece, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-piece", x, y, () => g.fillStyle(piece).fillCircle(x, y, 22).lineStyle(3, 0x6b4a2b).strokeCircle(x, y, 22)) },
       {
-        id: "panier", x: 270, largeur: 200, couleur: 0, dessiner: (g, x, y) => {
+        id: "panier", x: 270, largeur: 200, couleur: 0, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-panier", x, y, () => {
           g.fillStyle(0xc98b4a).fillRoundedRect(x - 20, y - 6, 40, 24, 6).lineStyle(4, 0x6b4a2b).strokeRoundedRect(x - 20, y - 6, 40, 24, 6)
             .beginPath().arc(x, y - 6, 15, Math.PI, 0).strokePath();
-        },
+        }),
       },
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
@@ -289,6 +347,12 @@ export class SceneZou extends Phaser.Scene {
     const traits = this.add.graphics().fillStyle(0xffffff);
     for (const dy of [-16, 0, 16]) traits.fillRoundedRect(-22, dy - 4, 44, 8, 4);
     this.boutonReglages.conteneur.add(traits).setScrollFactor(0).setDepth(30);
+  }
+
+  // L'icône d'un compteur en image (posée par-dessus sa barre), ou son dessin si l'image manque.
+  private iconeCompteur(g: Phaser.GameObjects.Graphics, cle: string, x: number, y: number, dessin: () => void): void {
+    if (aImage(this, cle)) icone(this, cle, x, y, apparence.images.compteurIcone, g.depth + 1);
+    else dessin();
   }
 
   private iconeJour: { g: Phaser.GameObjects.Graphics; x: number; y: number } | undefined;
@@ -325,12 +389,17 @@ export class SceneZou extends Phaser.Scene {
       const fond = this.add.graphics()
         .fillStyle(0x000000, 0.25).fillRoundedRect(-l / 2, -BARRE.hauteur / 2 + 5, l, BARRE.hauteur, 18)
         .fillStyle(choisie ? couleur(apparence.couleurs.choisie) : 0xfff6e2).fillRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18)
-        .lineStyle(choisie ? 6 : 3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18)
-        .fillStyle(couleurPlante(id)).fillCircle(0, -8, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(0, -8, 22);
+        .lineStyle(choisie ? 6 : 3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -BARRE.hauteur / 2, l, BARRE.hauteur, 18);
+      const image = clePlante(this, "mure", id, 1);
+      if (image === undefined) fond.fillStyle(couleurPlante(id)).fillCircle(0, -8, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(0, -8, 22);
       const style = { fontFamily: reglages.police, color: "#3b2a1a", fontStyle: "bold" };
       const nombre = this.add.text(l / 2 - 8, BARRE.hauteur / 2 - 6, String(quantite(this.p.poche, id)), { ...style, fontSize: "26px" }).setOrigin(1, 1);
       const touche = this.add.text(-l / 2 + 8, -BARRE.hauteur / 2 + 4, String(i + 1), { ...style, fontSize: "18px", color: "#7a6450" });
       const conteneur = this.add.container(x, BARRE.y, [fond, nombre, touche]).setSize(l, BARRE.hauteur).setScrollFactor(0).setDepth(30);
+      if (image !== undefined) {
+        const plante = this.add.image(0, -6, image);
+        conteneur.addAt(plante.setScale(apparence.images.graineIcone / Math.max(plante.width, plante.height)), 1);
+      }
       conteneur.setInteractive({ useHandCursor: true }).on("pointerup", () => this.choisir(id));
       if (choisie) conteneur.setScale(1.06);
       return { id, conteneur };
@@ -430,6 +499,7 @@ export class SceneZou extends Phaser.Scene {
       const r = planter(this.p, eq, i, this.choisie);
       if (r.ok) {
         poussiere(this, place.x, place.y);
+        poserZou(this, this.zou, "planter");
         this.sons.planter();
         this.bulles.etapeFaite(0);
       }
@@ -445,6 +515,7 @@ export class SceneZou extends Phaser.Scene {
     if (r.mutations.length > 0) this.montrerPrixMutee(ecran, r.plante, r.mutations);
     this.evenements(r);
     this.compteurs.sauter("panier");
+    poserZou(this, this.zou, r.mutations.includes("doree") || r.mutations.includes("arcEnCiel") ? "doree" : "recolter");
     this.sons.recolter();
     this.bulles.etapeFaite(1);
     this.apres(r);
@@ -500,6 +571,7 @@ export class SceneZou extends Phaser.Scene {
         const n = Math.min(14, 4 + Math.floor(r.pieces / 10));
         pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), n);
         this.sons.vendre();
+        poserZou(this, this.zou, "vendre");
         for (let i = 0; i < n; i++) this.time.delayedCall(700 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
@@ -565,6 +637,7 @@ export class SceneZou extends Phaser.Scene {
     for (const i of ev.eclair ?? []) {
       const place = this.placeParcelle(i);
       this.meteo.eclair(place.x - this.cameras.main.scrollX, place.y);
+      poserZou(this, this.zou, "eclair");
       this.sons.eclair();
     }
     for (const h of ev.hybride ?? []) this.butiner(h);
@@ -599,7 +672,7 @@ export class SceneZou extends Phaser.Scene {
     const [a, b] = h.parcelles.map((i) => this.placeParcelle(i));
     if (a && b && !this.enVol) {
       const sx = this.cameras.main.scrollX;
-      this.voler(a.x - sx, a.y - 40, () => this.voler(b.x - sx, b.y - 40));
+      this.voler(a.x - sx, a.y - 40, () => this.voler(b.x - sx, b.y - 40, () => poserZou(this, this.zou, "butiner")));
     }
     const nom = t(`plantes.${h.hybride}.nom`);
     const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;

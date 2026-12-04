@@ -4,6 +4,7 @@ Les lignes sorties de `journal/jorys.md` (il en garde 10), la plus récente en h
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-03 | Jeu n°2 préparé (Jorys B) | Jardin à mutations retenu (n°2 de la grille, 7,8/10) avec notre angle : les croisements par l'abeille Zou. Fiche, 9 textes ChatGPT, missions J1 à J10 pour Paulin, Romain et Jorys B. | Jorys valide la fiche ; images ChatGPT ; puis vague 1 (J1, J3) après Tatou. |
 | 2026-12-03 | B3 les mots (Jorys B) | Textes FR et EN de l'album, des défis, des coffres, du record, du combo et des nouvelles pubs, plus 2 bulles de tutoriel ; boutons anglais raccourcis à 12 caractères. DEMANDE joystick de Romain retirée (déjà dans la fiche). | B4, B5, B6 lisent ces clés. |
 | 2026-12-03 | Fournée « Tatou : casse, collection, sons et pubs » (Jorys B, pour les 3 voies) | Missions B1 à B7 écrites (`docs/missions/tatou/`), fiche : collection, défis, coffres, record, 4 pubs récompensées et règles CrazyGames. Mouvements et planches d'animation écartés par Jorys ; compte Max en pause. | Vague 1 : B1, B2, B3 ; vague 2 : B4, B5, B6 ; puis test à trois, T4, T5, B7, sortie. |
 | 2026-12-03 | Images Tatou style Roblox (Jorys B) | `images-chatgpt.md` : 8 textes réécrits entre Roblox et jeux web (blocs arrondis, cartoon, couleurs vives, gros contour, fond blanc découpable), planche 1 sans référence ; `style.md` : direction Roblox. Pages abandonné : tests par artefact Claude sur demande. | Jorys fait les 8 images, puis mission G (Romain). |

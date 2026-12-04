@@ -41,8 +41,8 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | Paulin | J2 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J4 (docs/missions/zou/J4-coeur-mutations.md).` |
 | Jorys B | J5 fusionnée | Opus · moyen | `Je suis Jorys B. Fais la mission Zou J6 (docs/missions/zou/J6-sons.md).` |
 | Romain | J3, J4 et J5 fusionnées | Opus · moyen | `Je suis Romain. Fais la mission Zou J7 (docs/missions/zou/J7-web-vie.md).` |
-| Romain | J7 fusionnée (planches 1 à 9 déjà là) | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
-| Vous trois | J8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/zou-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
+| Romain | la planche 10 reçue (le reste de J8 est fait) | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
+| Vous trois | dès maintenant (images dans le jeu le 4 déc.) | version jouable demandée au projet Claude | Le test de `docs/tests/zou-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
 | Paulin | les trois tests notés | Sonnet · moyen | `Je suis Paulin. Fais la mission Zou J9 (docs/missions/zou/J9-reglage.md).` |
 | Jorys B | J9 fusionnée et la B7 de Tatou faite | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J10 (docs/missions/zou/J10-sortie.md).` |
 | Le parent | J10 fusionnée | — | Les clics « Publier » écrits par J10 dans `journal/demandes.md`. |

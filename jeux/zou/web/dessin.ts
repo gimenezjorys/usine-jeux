@@ -12,8 +12,29 @@ export function couleurPlante(id: string): number {
   return couleur((apparence.plantes as Record<string, string>)[id] ?? "#ffffff");
 }
 
-// Zou : une abeille ronde, rayée, deux ailes qui battent, un chapeau de paille.
+// Zou en image (planche 1, 8 poses) si elle est chargée, sinon en formes simples. Elle regarde à gauche, comme le dessin.
 export function dessinerZou(scene: Phaser.Scene): Phaser.GameObjects.Container {
+  if (!scene.textures.exists("zou-0")) return zouDessinee(scene);
+  const image = scene.add.image(0, 0, "zou-0").setFlipX(true);
+  image.setScale(apparence.images.zouHauteur / image.height);
+  const dedans = scene.add.container(0, -10, [image]);
+  const zou = scene.add.container(0, 0, [dedans]).setDepth(28).setScrollFactor(0).setData("image", image);
+  scene.tweens.add({ targets: dedans, y: -18, duration: 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  scene.tweens.add({ targets: image, angle: 3, duration: 900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+  return zou;
+}
+
+// Une pose de Zou pour un moment (planter, récolter…), puis retour au vol ; rien si Zou est en formes simples.
+export function poserZou(scene: Phaser.Scene, zou: Phaser.GameObjects.Container, moment: string): void {
+  const n = (apparence.images.poses as Record<string, number>)[moment];
+  const image = zou.getData("image") as Phaser.GameObjects.Image | undefined;
+  if (n === undefined || !image || !scene.textures.exists(`zou-${n}`)) return;
+  image.setTexture(`zou-${n}`);
+  scene.time.delayedCall(apparence.images.posesMs, () => image.setTexture("zou-0"));
+}
+
+// Zou en formes simples : une abeille ronde, rayée, deux ailes qui battent, un chapeau de paille.
+function zouDessinee(scene: Phaser.Scene): Phaser.GameObjects.Container {
   const Z = apparence.zou;
   const aile = (x: number): Phaser.GameObjects.Ellipse =>
     scene.add.ellipse(x, -26, 30, 40, couleur(Z.aile), 0.8).setStrokeStyle(2, CONTOUR);
@@ -120,9 +141,16 @@ export function etincelles(scene: Phaser.Scene, x: number, y: number, nombre: nu
   }
 }
 
-// L'étal à droite des jardins : un comptoir sous une toile rayée.
+// L'étal à droite des jardins. Sans images : un comptoir sous une toile rayée.
+// Avec les images : le panier de légumes (planche 7) posé dans le pré, là où Zou vend.
 export function dessinerEtal(scene: Phaser.Scene): Phaser.GameObjects.Container {
   const E = apparence.etal;
+  if (scene.textures.exists("objet-panier")) {
+    const ombre = scene.add.ellipse(0, 46, 130, 26, 0x000000, 0.22);
+    const panier = scene.add.image(0, 0, "objet-panier");
+    panier.setScale(apparence.images.panierEtal / Math.max(panier.width, panier.height));
+    return scene.add.container(E.x, E.y, [ombre, panier]).setSize(170, 170).setScrollFactor(0).setDepth(20);
+  }
   const g = scene.add.graphics()
     .fillStyle(couleur(E.bois)).fillRect(-62, -70, 10, 130).fillRect(52, -70, 10, 130)
     .fillRoundedRect(-74, 0, 148, 60, 8).lineStyle(3, CONTOUR).strokeRoundedRect(-74, 0, 148, 60, 8);
