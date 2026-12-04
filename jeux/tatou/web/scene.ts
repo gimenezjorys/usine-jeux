@@ -122,6 +122,7 @@ export class SceneTatou extends Phaser.Scene {
     this.boutique = creerBoutique(this, textes, () => this.p, eq, (id) => this.ameliorer(id), (ouverte) => {
       if (ouverte) this.ecran.cacherMessage();
       this.tutoriel.cacher(ouverte);
+      this.fx.derriere = ouverte;
       this.majPartie();
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
