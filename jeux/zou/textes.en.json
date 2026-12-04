@@ -1,0 +1,303 @@
+{
+  "titre": "Zou's Wild Garden",
+  "accroche": "Plant, crossbreed, harvest: what wild plant will you grow?",
+  "boutons": {
+    "jouer": "Play",
+    "toucherPourJouer": "Tap to play",
+    "vendre": "Sell",
+    "boutique": "Shop",
+    "ameliorer": "Upgrade",
+    "album": "Album",
+    "defis": "Challenges",
+    "acheter": "Buy",
+    "recuperer": "Collect",
+    "ouvrirCoffre": "Open chest",
+    "reglages": "Settings",
+    "fermer": "Close",
+    "langue": "Français",
+    "langueCourt": "FR"
+  },
+  "affichage": {
+    "pieces": "{n} coins",
+    "panier": "{n}/{max}",
+    "prix": "{n} coins",
+    "niveau": "Level {n}",
+    "niveauMax": "Max level",
+    "secondes": "{n} s",
+    "recoltesRestantes": "{n} harvest(s) left"
+  },
+  "etats": {
+    "graine": "Seed",
+    "pousse": "Sprout",
+    "mure": "Ripe",
+    "fanee": "Wilted"
+  },
+  "plantes": {
+    "carotte": {
+      "nom": "Carrot",
+      "phrase": "Crunchy, orange and never late."
+    },
+    "tomate": {
+      "nom": "Tomato",
+      "phrase": "Fruit or veggie? It doesn't care. It just grows."
+    },
+    "fraise": {
+      "nom": "Strawberry",
+      "phrase": "Its seeds are on the outside. Sneaky!"
+    },
+    "pomme": {
+      "nom": "Apple",
+      "phrase": "One a day keeps the tired gardener away."
+    },
+    "myrtille": {
+      "nom": "Blueberry",
+      "phrase": "Tiny, blue and very proud of it."
+    },
+    "piment": {
+      "nom": "Chili",
+      "phrase": "Zou sneezes every time she picks one."
+    },
+    "courge": {
+      "nom": "Pumpkin",
+      "phrase": "It takes up the whole plot and rocks it."
+    },
+    "champilune": {
+      "nom": "Moon Cap",
+      "phrase": "It glows at night to guide the snails."
+    },
+    "fleurEtoile": {
+      "nom": "Starflower",
+      "phrase": "It opens up when nobody's looking."
+    },
+    "fruitBraise": {
+      "nom": "Emberfruit",
+      "phrase": "Hot stuff! Oven mitts, please."
+    },
+    "cactusDragon": {
+      "nom": "Dragon Cactus",
+      "phrase": "It sneezes sparks when you tickle it."
+    },
+    "tomarotte": {
+      "nom": "Tomarrot",
+      "phrase": "Half tomato, half carrot, 100% silly."
+    },
+    "fraisetille": {
+      "nom": "Strawblue",
+      "phrase": "Red outside, blue inside: it can't pick a side."
+    },
+    "pommePiment": {
+      "nom": "Pepple",
+      "phrase": "Sweet up front, spicy at the back."
+    },
+    "citrouilleBonbon": {
+      "nom": "Gumdrop Pumpkin",
+      "phrase": "Tastes like candy and is as big as an armchair."
+    },
+    "myrtilleDeLune": {
+      "nom": "Lunaberry",
+      "phrase": "It only ripens by moonlight. Mostly."
+    },
+    "champiEtoile": {
+      "nom": "Star Cap",
+      "phrase": "A mushroom dreaming of a home in the sky."
+    },
+    "pommeBraise": {
+      "nom": "Ember Apple",
+      "phrase": "Already baked before you pick it!"
+    },
+    "fleurDragon": {
+      "nom": "Dragon Bloom",
+      "phrase": "The rarest in the garden. It breathes glitter."
+    },
+    "hybride": "Hybrid",
+    "ingredients": "{a} + {b}"
+  },
+  "jardins": {
+    "potager": {
+      "nom": "Veggie Patch",
+      "phrase": "Where it all begins: brown soil and carrots."
+    },
+    "verger": {
+      "nom": "Orchard",
+      "phrase": "Grass, apples and blueberries."
+    },
+    "serre": {
+      "nom": "Greenhouse",
+      "phrase": "Warm and steamy: chilis love it."
+    },
+    "lunaire": {
+      "nom": "Moon Garden",
+      "phrase": "The soil sparkles under the stars."
+    },
+    "volcan": {
+      "nom": "Volcano Garden",
+      "phrase": "Hot! Ash, embers and dragons."
+    },
+    "ouvrir": "Open: {n}",
+    "ouvert": "{nom} open!",
+    "glisser": "Swipe to see the other gardens."
+  },
+  "ameliorations": {
+    "arrosoir": {
+      "nom": "Watering Can",
+      "effet": "+{n}% growth speed"
+    },
+    "panier": {
+      "nom": "Basket",
+      "effet": "+{n} basket slots"
+    },
+    "ruche": {
+      "nom": "Beehive",
+      "effet": "+{n}% crossbreed chance"
+    },
+    "engrais": {
+      "nom": "Golden Fertilizer",
+      "effet": "+{n}% golden plant chance"
+    },
+    "herisson": {
+      "nom": "Picker Hedgehog",
+      "effet": "+{n} coins per second, even when you're away"
+    }
+  },
+  "mutations": {
+    "geante": {
+      "nom": "Giant",
+      "phrase": "Huge! Zou needs a wheelbarrow."
+    },
+    "mouillee": {
+      "nom": "Wet",
+      "phrase": "Soaked by the rain and loving it."
+    },
+    "electrique": {
+      "nom": "Electric",
+      "phrase": "Lightning struck it: now it's sparkling!"
+    },
+    "doree": {
+      "nom": "Golden",
+      "phrase": "It shines so bright you can see it from the stall."
+    },
+    "arcEnCiel": {
+      "nom": "Rainbow",
+      "phrase": "All the colors at once. Super rare!"
+    },
+    "prix": "× {n}",
+    "nouvelle": "{nom} mutation!"
+  },
+  "meteo": {
+    "pluie": {
+      "nom": "Rain",
+      "annonce": "Rain in {n} s!",
+      "encours": "It's raining: everything grows faster!"
+    },
+    "orage": {
+      "nom": "Storm",
+      "annonce": "Storm in {n} s!",
+      "encours": "Thunderstorm: watch out for lightning!"
+    },
+    "soleil": {
+      "nom": "Sunshine",
+      "annonce": "Sunshine in {n} s!",
+      "encours": "Clear skies. Zou is enjoying it."
+    },
+    "arcEnCiel": {
+      "nom": "Rainbow",
+      "annonce": "Rainbow in {n} s!",
+      "encours": "Rainbow! Rainbow plants are more likely."
+    },
+    "eclair": "ZZZAP!"
+  },
+  "boutique": {
+    "titre": "Seed shop",
+    "reassort": "Restock in {m}",
+    "reassortFait": "The shop just restocked!",
+    "stock": "{n} left",
+    "epuise": "Sold out",
+    "vide": "Empty shelf: come back after the restock!",
+    "hybride": "Hybrids aren't for sale: grow your own!"
+  },
+  "panier": {
+    "titre": "Basket",
+    "plein": "Basket full! Zou's off to sell.",
+    "vide": "The basket is empty.",
+    "vendu": "Zou sold everything for {n} coins!"
+  },
+  "croisement": {
+    "butine": "Zou is buzzing around…",
+    "reussi": "New hybrid: {plante}!",
+    "graine": "Seed: {plante}!"
+  },
+  "album": {
+    "titre": "Garden album",
+    "bouton": "Album",
+    "inconnu": "???",
+    "recetteInconnue": "? + ?",
+    "recoltes": "Harvested {n} times",
+    "nouvelle": "New plant!",
+    "nouvelleRecette": "New hybrid!",
+    "pastille": "{nom} mutation found!",
+    "bonus": "+{n}% sell price",
+    "jardinComplet": "{nom} complete! +{n}",
+    "complet": "Album complete: great gardening, Zou!"
+  },
+  "defis": {
+    "titre": "Daily challenges",
+    "bouton": "Challenges",
+    "recolter": "Harvest {n} plants",
+    "mutations": "Get {n} mutations",
+    "croisement": "Make {n} hybrid(s)",
+    "vendre": "Sell {n} coins' worth at once",
+    "geantes": "Harvest {n} giant plant(s)",
+    "fait": "Challenge done!",
+    "reclamer": "Claim",
+    "coffreDore": "All 3 done: golden chest!",
+    "demain": "New challenges tomorrow"
+  },
+  "coffre": {
+    "titre": "Daily chest",
+    "contenu": "{n} coins",
+    "serie": "Streak: {n} day(s)",
+    "graineTitre": "Seed of the day",
+    "graine": "Seed of the day: {plante} sells for double!",
+    "graineCourt": "{plante} × {n}",
+    "revenir": "Come back tomorrow for a new chest."
+  },
+  "retour": {
+    "titre": "Welcome back!",
+    "horsLigne": "While you were away, the hedgehog earned {n} coins.",
+    "pousse": "Your garden kept growing while you were away!"
+  },
+  "pubs": {
+    "pluieMagique": "Magic rain\n(ad)",
+    "reassort": "Restock\n(ad)",
+    "venteDouble": "Sell × {n}\n(ad)",
+    "herissonDouble": "Hedgehog × 2",
+    "coffreDouble": "Chest × 2",
+    "merci": "Thanks! Here's your reward.",
+    "indisponible": "No ad right now, try again later.",
+    "regarder": "Watch video",
+    "bloquee": "No video right now"
+  },
+  "messages": {
+    "pasAssez": "You need {n} more coins.",
+    "plusDeGraine": "Out of those seeds. Zip over to the shop!",
+    "vente": "+{n} coins",
+    "sauvegardeImpossible": "Your game can't be saved on this device.",
+    "tourner": "Turn your phone sideways to play"
+  },
+  "reglages": {
+    "titre": "Settings",
+    "son": "Sound",
+    "musique": "Music",
+    "langue": "Language",
+    "oui": "On",
+    "non": "Off"
+  },
+  "tutoriel": [
+    "Pick a seed at the bottom, then tap an empty plot to plant it.",
+    "When a plant is ripe, tap it: the harvest flies into your basket.",
+    "Basket full? Tap \"Sell\": Zou flies to the stall and sells everything.",
+    "Two ripe plants side by side? Zou buzzes over and may create a hybrid!",
+    "Rain, storms and rainbows make plants mutate: they're worth way more!",
+    "Every plant and mutation goes into your album. Find them all!"
+  ]
+}

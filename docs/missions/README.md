@@ -123,7 +123,7 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
 | [ ] | Paulin | [J1 : le cœur commun grandit](zou/J1-coeur-commun.md) : jour, coffre, album, défis pour tous les jeux | 1, la fiche validée | Opus 5.5 · moyen |
-| [ ] | Jorys B | [J3 : les mots et le nom](zou/J3-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
+| [x] | Jorys B | [J3 : les mots et le nom](zou/J3-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J2 : le cœur du jardin](zou/J2-coeur-jardin.md) | 2, après J1 | Opus 5.5 · élevé |
 | [ ] | Romain | [J5 : le jardin à l'écran](zou/J5-web-jardin.md) | 2, après J1 | Opus 5.5 · moyen |
 | [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Opus 5.5 · moyen |
