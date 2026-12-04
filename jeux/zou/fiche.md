@@ -1,6 +1,6 @@
 # Zou et le jardin fou (Zou's Wild Garden) : la fiche du jeu n°2
 
-**Statut : proposée le 3 décembre 2026, à valider par Jorys.** Deuxième jeu du top 5 (« Jardin à mutations », `docs/idees/grille.md`). Aucune mission de ce jeu ne démarre avant la validation. Chiffres : `equilibrage.json` (écrit par J2 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (J3). Le nom anglais est vérifié par J3 (aucun jeu des portails ni de Roblox du même nom).
+**Statut : validée par Jorys le 4 décembre 2026.** Deuxième jeu du top 5 (« Jardin à mutations », `docs/idees/grille.md`). Les missions démarrent quand celles de Tatou de la même voie attendent (le test à trois). Chiffres : `equilibrage.json` (écrit par J2 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (J3). Le nom anglais est vérifié par J3 (aucun jeu des portails ni de Roblox du même nom).
 
 ## En une phrase
 

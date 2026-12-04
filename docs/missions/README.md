@@ -112,7 +112,7 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 
 ## Zou et le jardin fou : le jeu n°2 (préparé le 3 décembre)
 
-Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md](zou/README.md). **Rien ne démarre avant que Jorys valide la fiche.** Ces missions passent **après celles de Tatou** : tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Même phrase qu'avant : `Je suis <prénom>. Fais ma prochaine mission.` (ou la phrase exacte de chaque mission : « Qui colle quoi » dans [zou/README.md](zou/README.md)).
+Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md](zou/README.md). **Fiche validée le 4 décembre.** Ces missions passent **après celles de Tatou** : tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Même phrase qu'avant : `Je suis <prénom>. Fais ma prochaine mission.` (ou la phrase exacte de chaque mission : « Qui colle quoi » dans [zou/README.md](zou/README.md)).
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|

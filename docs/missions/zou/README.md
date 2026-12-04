@@ -1,6 +1,6 @@
 # Zou et le jardin fou : de la fiche à la sortie
 
-Le jeu n°2 (fiche : `jeux/zou/fiche.md`). **Rien ne démarre avant que Jorys valide la fiche** (son statut passe à « validée »). Ces missions passent **après celles de Tatou** : dans ta voie, une mission Tatou qui peut se faire passe d'abord ; tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
+Le jeu n°2 (fiche : `jeux/zou/fiche.md`). **Fiche validée par Jorys le 4 décembre.** Ces missions passent **après celles de Tatou** : dans ta voie, une mission Tatou qui peut se faire passe d'abord ; tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
 
 Ce qui se réutilise de Tatou : le cœur commun (`commun/coeur/`), le web commun (`commun/web/` : bouton, textes, sauvegarde, sons en code, zip), les portails et leurs pubs (`commun/portails/`), la découpe d'images (`outils/images/`), et les idées déjà codées dans `jeux/tatou/` (coffre et filon du jour, album, défis, fenêtres, tutoriel), que J1 et J5 font monter dans le commun pour ce jeu et les suivants. **Tatou n'est jamais rebranché ni modifié par ces missions.**
 
