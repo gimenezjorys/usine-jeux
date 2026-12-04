@@ -35,22 +35,22 @@ Chaque jardin ajoute 12 parcelles (4 x 3) à droite du précédent. Le premier e
 | **Potager** | ouvert | terre brune | carotte, tomate, fraise |
 | **Verger** | 300 | herbe et terre | pomme, myrtille |
 | **Serre** | 2 500 | dalles sous verre | piment, courge |
-| **Jardin lunaire** | 15 000 | sol bleu étoilé | champilune, fleur-étoile |
-| **Jardin volcan** | 80 000 | cendre et braises | fruit-braise, cactus-dragon |
+| **Jardin lunaire** | 60 000 | sol bleu étoilé | champilune, fleur-étoile |
+| **Jardin volcan** | 1 000 000 | cendre et braises | fruit-braise, cactus-dragon |
 
 | Plante | Graine | Pousse | Récoltes | Prix de vente | Présente à la boutique |
 |---|---|---|---|---|---|
 | Carotte | 2 | 20 s | 1 | 5 | toujours, sans limite |
 | Tomate | 10 | 40 s | 3 (une toutes les 20 s) | 7 | toujours, 3 à 6 |
 | Fraise | 25 | 60 s | 4 | 12 | 80 %, 2 à 4 |
-| Pomme | 60 | 90 s | 5 | 25 | toujours, sans limite |
+| Pomme | 30 | 60 s | 5 | 25 | toujours, sans limite |
 | Myrtille | 90 | 75 s | 4 | 30 | 60 %, 1 à 3 |
 | Piment | 250 | 120 s | 4 | 80 | toujours, sans limite |
-| Courge | 400 | 150 s | 1 | 400 | 40 %, 1 à 2 |
-| Champilune | 1 500 | 180 s | 3 | 450 | toujours, sans limite |
-| Fleur-étoile | 2 500 | 240 s | 1 | 2 200 | 20 %, 1 |
-| Fruit-braise | 9 000 | 300 s | 3 | 2 600 | toujours, sans limite |
-| Cactus-dragon | 15 000 | 360 s | 1 | 12 000 | 8 %, 1 |
+| Courge | 400 | 150 s | 1 | 560 | 40 %, 1 à 2 |
+| Champilune | 600 | 180 s | 3 | 280 | toujours, sans limite |
+| Fleur-étoile | 1 200 | 240 s | 1 | 1 800 | 20 %, 1 |
+| Fruit-braise | 2 400 | 300 s | 3 | 1 100 | toujours, sans limite |
+| Cactus-dragon | 5 000 | 360 s | 1 | 8 000 | 8 %, 1 |
 
 Une plante à plusieurs récoltes redonne une récolte toutes les « pousse / 2 » secondes, puis fane et libère la parcelle.
 

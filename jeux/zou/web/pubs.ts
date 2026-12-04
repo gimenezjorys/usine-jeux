@@ -2,7 +2,7 @@
 // Récompensées, toujours choisies (bouton vert, icône vidéo ▶) : « Pluie magique » et « Vente × 2 » dans une seule
 // bulle de proposition au-dessus de l'étal (une à la fois, jamais deux de suite) ; « Réassort » dans la boutique ;
 // « Hérisson × 2 » et « Coffre × 2 » dans leur fenêtre. Jamais sur un toucher de parcelle. De pause : un jardin qui
-// s'ouvre, et après une vente (provisoire.ts). itch.io : aucun bouton. Pub en échec : le bouton disparaît, une ligne
+// s'ouvre, et après une vente (momentPubPause du cœur). itch.io : aucun bouton. Pub en échec : le bouton disparaît, une ligne
 // discrète le dit, aucune récompense. Pendant la pub, le portail coupe le son et arrête l'horloge (lancer.ts).
 import Phaser from "phaser";
 import { creerBouton } from "../../../commun/web/bouton.ts";
@@ -12,12 +12,11 @@ import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   capacitePanier, doublerCoffre, doublerHerisson, doublerProchaineVente, peutDoublerCoffre, peutDoublerHerisson, peutDoublerVente,
-  peutPluieMagique, peutReassort, pluieMagique, reassortir, remplissagePanier,
+  peutPluieMagique, peutReassort, pluieMagique, reassortir, remplissagePanier, momentPubPause, notePubVue,
 } from "../coeur/index.ts";
 import type { EquilibrageZou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur } from "./dessin.ts";
-import { momentPubPause, notePubVue } from "./provisoire.ts";
 
 const P = apparence.pubs;
 const L = reglages.largeur;

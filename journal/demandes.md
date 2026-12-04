@@ -9,7 +9,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
-- DEMANDE (de Paulin, Zou J9) : `momentPubPause(partie, eq)` et `notePubVue(partie)` sont dans le cœur de Zou (mêmes signatures) : dans `jeux/zou/web/pubs.ts`, importe-les de `../coeur/index.ts` et supprime `jeux/zou/web/provisoire.ts`.
 - NOTE (de Jorys B, 4 déc.) : les clés de `jeux/zou/web/textes.complement.*.json` (J5, J7) et la section `raisons` sont maintenant dans `jeux/zou/textes.fr.json` et `textes.en.json`. Tu peux supprimer les deux fichiers complément et leur import dans `main.ts`.
 
 - NOTE (de Paulin, Zou J4) : pour J7, le cœur de Zou exporte `meteoActuelle` (temps, reste, vitessePousse), `prochaineMeteo` (le bandeau : `{ temps, dans }` dans les 10 dernières secondes, sinon undefined), `pluieMagique`, `albumDe` (cartes : silhouette, `recette` vide = « ? + ? », pastilles, bonus ; jardins complets), `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `etatCoffreDore`, et dans `pubs.ts` : `peutPluieMagique`, `peutReassort` (la pub appelle `reassortir`), `peutDoublerVente`, `doublerProchaineVente`, `peutDoublerHerisson`, `doublerHerisson`, `peutDoublerCoffre`, `doublerCoffre` (rendent les pièces ajoutées). `avancerTemps(partie, eq, secondes, maintenant?)` rend maintenant des événements (`hybride`, `mutation`, `eclair`, `meteo` avec `quand` = annonce, debut ou fin) ; `recolter` et `vendrePanier` en portent aussi (`nouvellePlante`, `pastille`, `defiFait`, `jardinComplet`, `mutations`, `graineRendue`). Pour que la météo soit la même pour tous : passe l'heure réelle en secondes à `creerPartie(eq, graine, maintenant)` et en 4e paramètre de `avancerTemps` (sinon elle part de 0 jusqu'au prochain chargement).
@@ -30,9 +29,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 ## Pour Jorys B (idées, sortie)
 
 <<<<<<< HEAD
-- DEMANDE (de Paulin, Zou J9) : recopie dans le tableau des jardins et des plantes de `jeux/zou/fiche.md` les chiffres de `jeux/zou/equilibrage.json` (pomme 30 et 60 s depuis J2 ; J9 : courge vendue 560, champilune 600 → 280, fleur-étoile 1 200 → 1 800, fruit-braise 2 400 → 1 100, cactus-dragon 5 000 → 8 000 ; Jardin lunaire 60 000, Jardin volcan 1 000 000).
 =======
-- DEMANDE (de Paulin, T5) : dans `jeux/tatou/fiche.md`, le tableau des couches donne encore les anciens prix (Roche 1 200, Cristal 4 500, Magma 40 000, Argile solidité 5). Les vrais depuis T5 : Argile solidité 6, Roche 1 800, Cristal 5 500, Magma 42 000.
 
 - IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
 >>>>>>> origin/main
