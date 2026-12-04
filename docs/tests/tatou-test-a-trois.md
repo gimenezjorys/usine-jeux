@@ -2,6 +2,8 @@
 
 Jorys, Paulin et Romain jouent Tatou comme de vrais joueurs, 20 minutes chacun, puis 5 minutes le lendemain. Chacun remplit **son** tableau en bas de ce fichier (ou colle ses réponses dans la conversation : Claude les recopie). Ces retours servent à T4 (les retouches).
 
+> **4 déc. 2026 : test non fait.** Jorys a choisi de lancer T4 sans lui. Les retouches viennent des points déjà connus (`docs/missions/tatou/retouches/`). Ce fichier resservira pour Zou ou après la sortie.
+
 ## Le lien
 
 - **Le lien** : Jorys demande dans le projet Claude « donne-moi une version jouable de Tatou » ; Claude rend un lien d'artefact Claude (le lien fixe GitHub Pages ne sera pas activé, décision du 3 déc.). Jorys envoie ce même lien à Paulin et Romain. Version sans pub (comme itch.io).
