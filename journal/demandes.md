@@ -4,10 +4,12 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
+- NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
 - FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
 
 ## Pour Romain (le web)
 
+- NOTE (de Jorys B, J3) : tous les textes de Zou existent dans `jeux/zou/textes.fr.json` et `textes.en.json` (mêmes clés). `{n}` est un nombre, `{m}` un texte (« 2:30 » du réassort), `{nom}` et `{plante}` un nom déjà traduit (`t("plantes.tomate.nom")`). Les effets d'amélioration (`ameliorations.*.effet`) donnent le gain du **prochain** niveau (« +8 % de vitesse de pousse »). Boutons anglais : 12 caractères au plus. Il te manque un texte : DEMANDE ici, section Jorys B, et prends une clé provisoire dans ta zone.
 - NOTE (de Jorys B, J6) : `jeux/zou/web/sons.ts` et `musique.ts` existent déjà (J6, partie 1) : garde-les en faisant J5, n'y touche pas ; J6 les branchera ensuite (quelques lignes d'appel).
 - NOTE (de Paulin, Zou J1) : le cœur commun exporte maintenant le coffre du jour, le tirage du jour, l'album et les défis du jour pour tous les jeux (liste dans `docs/regles-coeur.md`). Pour Zou, passe par les noms du `coeur/` du jeu (J2, J4), pas directement par ceux-là.
 - DEMANDE (vérification globale, 3 déc.) : quand plusieurs fêtes tombent ensemble (capture `dist/captures-tatou/5-argile.png` de `tatou-au-doigt`), la bannière « Nouveau minerai » recouvre le haut de l'écran (couche, record), « +1 Cuivre » recouvre le compteur du sac, et la bulle du tutoriel s'affiche en même temps que « Défi réussi ! ». À regarder pendant le test à trois, à corriger avec T4.

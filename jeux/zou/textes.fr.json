@@ -1,0 +1,303 @@
+{
+  "titre": "Zou et le jardin fou",
+  "accroche": "Plante, croise, récolte : quelle plante folle va naître ?",
+  "boutons": {
+    "jouer": "Jouer",
+    "toucherPourJouer": "Touche pour jouer",
+    "vendre": "Vendre",
+    "boutique": "Boutique",
+    "ameliorer": "Améliorer",
+    "album": "Album",
+    "defis": "Défis",
+    "acheter": "Acheter",
+    "recuperer": "Récupérer",
+    "ouvrirCoffre": "Ouvrir le coffre",
+    "reglages": "Réglages",
+    "fermer": "Fermer",
+    "langue": "English",
+    "langueCourt": "EN"
+  },
+  "affichage": {
+    "pieces": "{n} pièces",
+    "panier": "{n}/{max}",
+    "prix": "{n} pièces",
+    "niveau": "Niveau {n}",
+    "niveauMax": "Niveau max",
+    "secondes": "{n} s",
+    "recoltesRestantes": "{n} récolte(s) restante(s)"
+  },
+  "etats": {
+    "graine": "Graine",
+    "pousse": "Pousse",
+    "mure": "Mûre",
+    "fanee": "Fanée"
+  },
+  "plantes": {
+    "carotte": {
+      "nom": "Carotte",
+      "phrase": "Croquante, orange et jamais en retard."
+    },
+    "tomate": {
+      "nom": "Tomate",
+      "phrase": "Fruit ou légume ? Elle s'en fiche, elle pousse."
+    },
+    "fraise": {
+      "nom": "Fraise",
+      "phrase": "Ses graines sont dehors : quelle tricheuse !"
+    },
+    "pomme": {
+      "nom": "Pomme",
+      "phrase": "Une par jour éloigne le jardinier fatigué."
+    },
+    "myrtille": {
+      "nom": "Myrtille",
+      "phrase": "Petite, bleue et très fière de l'être."
+    },
+    "piment": {
+      "nom": "Piment",
+      "phrase": "Zou éternue à chaque cueillette."
+    },
+    "courge": {
+      "nom": "Courge",
+      "phrase": "Elle prend toute la place, et ça lui va bien."
+    },
+    "champilune": {
+      "nom": "Champilune",
+      "phrase": "Elle brille la nuit pour guider les escargots."
+    },
+    "fleurEtoile": {
+      "nom": "Fleur-étoile",
+      "phrase": "Elle s'ouvre quand personne ne regarde."
+    },
+    "fruitBraise": {
+      "nom": "Fruit-braise",
+      "phrase": "Chaud devant ! Prévois des maniques."
+    },
+    "cactusDragon": {
+      "nom": "Cactus-dragon",
+      "phrase": "Il crache des étincelles quand on le chatouille."
+    },
+    "tomarotte": {
+      "nom": "Tomarotte",
+      "phrase": "Moitié tomate, moitié carotte, 100 % rigolote."
+    },
+    "fraisetille": {
+      "nom": "Fraisetille",
+      "phrase": "Rouge dehors, bleue dedans : elle n'a pas choisi son camp."
+    },
+    "pommePiment": {
+      "nom": "Pomme-piment",
+      "phrase": "Sucrée devant, piquante derrière."
+    },
+    "citrouilleBonbon": {
+      "nom": "Citrouille-bonbon",
+      "phrase": "Elle a le goût du bonbon et la taille d'un fauteuil."
+    },
+    "myrtilleDeLune": {
+      "nom": "Myrtille de lune",
+      "phrase": "Elle ne mûrit qu'au clair de lune. Presque."
+    },
+    "champiEtoile": {
+      "nom": "Champi-étoile",
+      "phrase": "Un champignon qui rêve d'habiter dans le ciel."
+    },
+    "pommeBraise": {
+      "nom": "Pomme-braise",
+      "phrase": "Elle est déjà cuite avant d'être cueillie !"
+    },
+    "fleurDragon": {
+      "nom": "Fleur-dragon",
+      "phrase": "La plus rare du jardin. Elle souffle des paillettes."
+    },
+    "hybride": "Hybride",
+    "ingredients": "{a} + {b}"
+  },
+  "jardins": {
+    "potager": {
+      "nom": "Potager",
+      "phrase": "Là où tout commence : terre brune et carottes."
+    },
+    "verger": {
+      "nom": "Verger",
+      "phrase": "De l'herbe, des pommes et des myrtilles."
+    },
+    "serre": {
+      "nom": "Serre",
+      "phrase": "Chaud et humide : les piments adorent."
+    },
+    "lunaire": {
+      "nom": "Jardin lunaire",
+      "phrase": "Le sol brille sous les étoiles."
+    },
+    "volcan": {
+      "nom": "Jardin volcan",
+      "phrase": "Chaud devant ! Cendre, braises et dragons."
+    },
+    "ouvrir": "Ouvrir : {n}",
+    "ouvert": "{nom} ouvert !",
+    "glisser": "Glisse pour voir les autres jardins."
+  },
+  "ameliorations": {
+    "arrosoir": {
+      "nom": "Arrosoir",
+      "effet": "+{n} % de vitesse de pousse"
+    },
+    "panier": {
+      "nom": "Panier",
+      "effet": "+{n} places dans le panier"
+    },
+    "ruche": {
+      "nom": "Ruche",
+      "effet": "+{n} % de chance de croisement"
+    },
+    "engrais": {
+      "nom": "Engrais doré",
+      "effet": "+{n} % de chance de plante dorée"
+    },
+    "herisson": {
+      "nom": "Hérisson cueilleur",
+      "effet": "+{n} pièces par seconde, même jeu fermé"
+    }
+  },
+  "mutations": {
+    "geante": {
+      "nom": "Géante",
+      "phrase": "Gigantesque ! Zou a besoin d'une brouette."
+    },
+    "mouillee": {
+      "nom": "Mouillée",
+      "phrase": "Trempée par la pluie, et fière de l'être."
+    },
+    "electrique": {
+      "nom": "Électrique",
+      "phrase": "Un éclair l'a frappée : elle fait des étincelles !"
+    },
+    "doree": {
+      "nom": "Dorée",
+      "phrase": "Elle brille tant qu'on la voit depuis l'étal."
+    },
+    "arcEnCiel": {
+      "nom": "Arc-en-ciel",
+      "phrase": "Toutes les couleurs d'un coup. Rarissime !"
+    },
+    "prix": "× {n}",
+    "nouvelle": "Mutation {nom} !"
+  },
+  "meteo": {
+    "pluie": {
+      "nom": "Pluie",
+      "annonce": "Pluie dans {n} s !",
+      "encours": "Il pleut : tout pousse plus vite !"
+    },
+    "orage": {
+      "nom": "Orage",
+      "annonce": "Orage dans {n} s !",
+      "encours": "Orage : gare aux éclairs !"
+    },
+    "soleil": {
+      "nom": "Soleil",
+      "annonce": "Soleil dans {n} s !",
+      "encours": "Grand soleil. Zou en profite."
+    },
+    "arcEnCiel": {
+      "nom": "Arc-en-ciel",
+      "annonce": "Arc-en-ciel dans {n} s !",
+      "encours": "Arc-en-ciel ! Les plantes arc-en-ciel sont plus fréquentes."
+    },
+    "eclair": "ZZZAP !"
+  },
+  "boutique": {
+    "titre": "Boutique de graines",
+    "reassort": "Réassort dans {m}",
+    "reassortFait": "La boutique s'est remplie !",
+    "stock": "{n} en stock",
+    "epuise": "Épuisé",
+    "vide": "Rayon vide : reviens au prochain réassort !",
+    "hybride": "Les hybrides ne se vendent pas : à toi de les créer !"
+  },
+  "panier": {
+    "titre": "Panier",
+    "plein": "Panier plein ! Zou file vendre.",
+    "vide": "Le panier est vide.",
+    "vendu": "Zou a tout vendu pour {n} pièces !"
+  },
+  "croisement": {
+    "butine": "Zou butine…",
+    "reussi": "Nouvel hybride : {plante} !",
+    "graine": "Graine : {plante} !"
+  },
+  "album": {
+    "titre": "Album du jardin",
+    "bouton": "Album",
+    "inconnu": "???",
+    "recetteInconnue": "? + ?",
+    "recoltes": "Récoltée {n} fois",
+    "nouvelle": "Nouvelle plante !",
+    "nouvelleRecette": "Nouvel hybride !",
+    "pastille": "Mutation {nom} trouvée !",
+    "bonus": "+{n} % au prix",
+    "jardinComplet": "{nom} complet ! +{n}",
+    "complet": "Album complet : bravo, grande jardinière !"
+  },
+  "defis": {
+    "titre": "Défis du jour",
+    "bouton": "Défis",
+    "recolter": "Récolte {n} plantes",
+    "mutations": "Obtiens {n} mutations",
+    "croisement": "Réussis {n} croisement(s)",
+    "vendre": "Vends pour {n} pièces d'un coup",
+    "geantes": "Récolte {n} plante(s) géante(s)",
+    "fait": "Défi réussi !",
+    "reclamer": "Récupérer",
+    "coffreDore": "Les 3 défis : coffre doré !",
+    "demain": "De nouveaux défis demain"
+  },
+  "coffre": {
+    "titre": "Coffre du jour",
+    "contenu": "{n} pièces",
+    "serie": "Série : {n} jour(s)",
+    "graineTitre": "Graine du jour",
+    "graine": "Graine du jour : {plante} se vend 2 fois plus cher !",
+    "graineCourt": "{plante} × {n}",
+    "revenir": "Reviens demain pour un nouveau coffre."
+  },
+  "retour": {
+    "titre": "Bon retour !",
+    "horsLigne": "Pendant ton absence, le hérisson a gagné {n} pièces.",
+    "pousse": "Ton jardin a continué de pousser pendant ton absence !"
+  },
+  "pubs": {
+    "pluieMagique": "Pluie magique\n(pub)",
+    "reassort": "Réassort\n(pub)",
+    "venteDouble": "Vente × {n}\n(pub)",
+    "herissonDouble": "Hérisson × 2",
+    "coffreDouble": "Coffre × 2",
+    "merci": "Merci ! Ta récompense est là.",
+    "indisponible": "Aucune pub pour l'instant, réessaie plus tard.",
+    "regarder": "Regarde une vidéo",
+    "bloquee": "Vidéo indisponible pour l'instant"
+  },
+  "messages": {
+    "pasAssez": "Il te manque {n} pièces.",
+    "plusDeGraine": "Plus de graine de ce type. File à la boutique !",
+    "vente": "+{n} pièces",
+    "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil.",
+    "tourner": "Tourne ton téléphone pour jouer"
+  },
+  "reglages": {
+    "titre": "Réglages",
+    "son": "Sons",
+    "musique": "Musique",
+    "langue": "Langue",
+    "oui": "Activé",
+    "non": "Coupé"
+  },
+  "tutoriel": [
+    "Choisis une graine en bas, puis touche une parcelle vide pour la planter.",
+    "Quand la plante est mûre, touche-la : la récolte file dans ton panier.",
+    "Panier plein ? Touche « Vendre » : Zou vole à l'étal et vend tout.",
+    "Deux plantes mûres côte à côte ? Zou butine et peut créer un hybride !",
+    "La pluie, l'orage et l'arc-en-ciel font muter tes plantes : elles valent bien plus !",
+    "Chaque plante et chaque mutation rejoint ton album. Trouve-les toutes !"
+  ]
+}
