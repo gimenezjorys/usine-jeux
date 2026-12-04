@@ -16,7 +16,7 @@ Tout ce qui précède le test à trois est fini et fusionné (B1 à B6, G, T1 à
 
 | Qui | Dépôt | Réglage | Quand | À coller ou à faire |
 |---|---|---|---|---|
-| Jorys (humain) | — | — | maintenant | Demander dans le projet Claude « donne-moi une version jouable de Tatou », l'envoyer à Paulin et Romain, puis suivre `docs/tests/tatou-test-a-trois.md`. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Refaire les planches ChatGPT `3-cases` et `8-couverture`. |
+| Jorys (humain) | — | — | maintenant | Zou : faire la **planche 10** (`10-fonds.png`) dans ChatGPT, texte dans `jeux/zou/promo/images-chatgpt.md` (les 9 autres sont reçues). Demander dans le projet Claude « donne-moi une version jouable de Tatou », l'envoyer à Paulin et Romain, puis suivre `docs/tests/tatou-test-a-trois.md`. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Refaire les planches ChatGPT `3-cases` et `8-couverture`. |
 | Paulin, Romain (humains) | — | — | maintenant | Jouer 15 minutes, puis 5 minutes le lendemain, et remplir son tableau du test à trois. |
 | Paulin | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission J1 (docs/missions/zou/J1-coeur-commun.md).` |
 | Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Jorys B. Fais la mission J3 (docs/missions/zou/J3-textes.md).` |
@@ -129,7 +129,7 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Opus 5.5 · moyen |
 | [ ] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · élevé |
 | [ ] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
-| [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, après J7 et les 10 images | Opus 5.5 · moyen |
+| [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, après J7 (planches 1 à 9 reçues, la 10 attendue) | Opus 5.5 · moyen |
 | [ ] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J11 : le Jardin des nuages](zou/J11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |

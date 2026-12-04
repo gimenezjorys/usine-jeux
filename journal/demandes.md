@@ -24,7 +24,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 15 ÉCHEC depuis le 4 déc. (19 avant ; les 4 « PLANTE » sont corrigés), pas une régression : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
-- DEMANDE (de Jorys B, 4 déc.) : fiche de Zou validée. Quand tu as du quota ChatGPT, fais les 10 planches de `jeux/zou/promo/images-chatgpt.md` dans une conversation neuve, et envoie-les dans le projet Claude (J8 les attend).
+- DEMANDE (de Jorys B, 4 déc.) : **il manque la planche 10 de Zou** (`10-fonds.png`, les fonds du verger, de la serre, de la lune et du volcan). Texte prêt dans `jeux/zou/promo/images-chatgpt.md` (style 3D réaliste) : même conversation ChatGPT que les 9 autres, joins `8-decor.png`, colle le texte, puis envoie l'image dans le projet Claude. Sans elle, J8 garde un fond simple pour ces 4 jardins.
+- FAIT (4 déc.) : planches 1 à 9 de Zou reçues, style 3D réaliste, dans `jeux/zou/promo/images/recues/` ; découpe essayée, bon nombre de cases partout. Elles entrent dans le jeu avec J8 (Romain), quand le web de Zou existe (J5, J7).
 
 - DEMANDE (de Jorys B, B6) : écoute Tatou 2 minutes, au casque puis sur le téléphone (version jouable demandée à Claude), et coche :
   - [ ] les coups et les casses sonnent différemment dans chaque couche (Prairie doux, Argile mat, Roche claquant, Cristal qui tinte, Magma grave) ;

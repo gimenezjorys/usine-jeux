@@ -33,7 +33,7 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | Qui | Quand | Réglage | À coller |
 |---|---|---|---|
 | Jorys | maintenant | — | Lire la fiche, puis dire « fiche de Zou validée » (ou ce qu'il faut changer) dans le projet Claude. |
-| Jorys | quand il a du quota ChatGPT (≈ 15 min) | ChatGPT, conversation neuve | Les 10 planches de [images-chatgpt.md](../../../jeux/zou/promo/images-chatgpt.md), dans l'ordre, puis les envoyer dans le projet Claude. |
+| Jorys | dès qu'il a du quota ChatGPT (≈ 2 min) | ChatGPT, même conversation | Planches 1 à 9 reçues le 4 déc. **Reste la planche 10** (`10-fonds.png`) de [images-chatgpt.md](../../../jeux/zou/promo/images-chatgpt.md), à envoyer dans le projet Claude. |
 | Paulin | fiche validée, et ses missions Tatou attendent | Opus · moyen | `Je suis Paulin. Fais la mission Zou J1 (docs/missions/zou/J1-coeur-commun.md).` |
 | Jorys B | fiche validée, et ses missions Tatou attendent | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J3 (docs/missions/zou/J3-textes.md).` |
 | Paulin | J1 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J2 (docs/missions/zou/J2-coeur-jardin.md).` |
@@ -41,7 +41,7 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | Paulin | J2 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J4 (docs/missions/zou/J4-coeur-mutations.md).` |
 | Jorys B | J5 fusionnée | Opus · moyen | `Je suis Jorys B. Fais la mission Zou J6 (docs/missions/zou/J6-sons.md).` |
 | Romain | J3, J4 et J5 fusionnées | Opus · moyen | `Je suis Romain. Fais la mission Zou J7 (docs/missions/zou/J7-web-vie.md).` |
-| Romain | J7 fusionnée et les 10 images reçues | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
+| Romain | J7 fusionnée (planches 1 à 9 déjà là) | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
 | Vous trois | J8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/zou-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
 | Paulin | les trois tests notés | Sonnet · moyen | `Je suis Paulin. Fais la mission Zou J9 (docs/missions/zou/J9-reglage.md).` |
 | Jorys B | J9 fusionnée et la B7 de Tatou faite | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J10 (docs/missions/zou/J10-sortie.md).` |
