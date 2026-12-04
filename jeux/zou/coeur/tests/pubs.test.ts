@@ -4,7 +4,7 @@ import { quantite } from "../../../../commun/coeur/index.ts";
 import {
   creerPartie, avancerTemps, pluieMagique, peutPluieMagique, peutReassort, peutDoublerVente, doublerProchaineVente,
   peutDoublerHerisson, doublerHerisson, peutDoublerCoffre, doublerCoffre, ouvrirCoffre, vendrePanier, ameliorerZou,
-  sauvegarderPartie, chargerPartie,
+  sauvegarderPartie, chargerPartie, momentPubPause, notePubVue,
 } from "../index.ts";
 import type { SauvegardeZouBrute } from "../index.ts";
 import { equilibrage } from "./outils.ts";
@@ -67,4 +67,19 @@ test("une partie de J2 (sans les champs de J4) s'ouvre toujours", () => {
   assert.equal(p.meteo.vues, 1);
   assert.equal(p.hasard.etat, 3);
   assert.deepEqual(avancerTemps(p, eq, 1).meteo, undefined);
+});
+
+test("pub de pause : jamais dans les 3 premières minutes, puis au plus toutes les 5 minutes", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  avancerTemps(p, eq, 179);
+  assert.equal(momentPubPause(p, eq), false, "les 3 premières minutes");
+  avancerTemps(p, eq, 121);
+  assert.ok(momentPubPause(p, eq));
+  notePubVue(p);
+  assert.equal(momentPubPause(p, eq), false);
+  avancerTemps(p, eq, 299);
+  assert.equal(momentPubPause(p, eq), false, "5 minutes pas encore passées");
+  avancerTemps(p, eq, 1);
+  assert.ok(momentPubPause(p, eq));
 });

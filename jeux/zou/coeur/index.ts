@@ -27,5 +27,5 @@ export type { CarteZou, AlbumZou, DefiZou, ResultatDefi, EtatCoffreDore } from "
 export { albumDe, defisDuJour, reclamerDefi, reclamerCoffreDore, etatCoffreDore } from "./revenir.ts";
 export {
   peutPluieMagique, peutReassort, peutDoublerVente, doublerProchaineVente, peutDoublerHerisson, doublerHerisson,
-  peutDoublerCoffre, doublerCoffre,
+  peutDoublerCoffre, doublerCoffre, momentPubPause, notePubVue,
 } from "./pubs.ts";

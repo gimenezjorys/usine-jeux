@@ -117,7 +117,7 @@ Paysage 16:9 (et une version carrée). Au centre, Zou, chapeau de paille, qui po
 | 5 à 8 | Ruche et hérisson ; première mutation dorée ou électrique |
 | 8 à 10 | La Serre (2 500) s'ouvre (pub de pause à ce moment calme) |
 
-Ensuite : le Jardin lunaire au 2e jour, le Jardin volcan au 4e ou 5e jour avec 2 parties par jour (le hors ligne, le coffre et les plantes qui poussent la nuit aident). J2 vérifie ces cibles avec un joueur simulé (comme `jouer()` de Tatou) ; le vrai réglage se fait en J9 et avec les chiffres du portail.
+Ensuite : le Jardin lunaire (60 000) au 2e jour, le Jardin volcan (1 000 000) au 4e ou 5e jour avec 2 parties de 10 minutes par jour (le hors ligne, le coffre et les plantes qui poussent la nuit aident). Vérifié en J9 par `tests/dix-minutes.test.ts` et `tests/vie-de-joueur.test.ts` (joueur simulé croiseur) ; le vrai réglage se fait avec les chiffres du portail.
 
 ## Revenir le lendemain (repris de Tatou)
 
