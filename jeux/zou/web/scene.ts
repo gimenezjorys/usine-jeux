@@ -17,12 +17,22 @@ import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
-  graineDuJour, jardinsOuverts, ouvrirCoffre, panierPlein, pieces, planter, recolter, remplissagePanier, sauvegarderPartie, vendrePanier,
+  defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
+  remplissagePanier, sauvegarderPartie, vendrePanier,
 } from "../coeur/index.ts";
-import type { EquilibrageZou, EtatParcelle, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute } from "../coeur/index.ts";
+import type {
+  EquilibrageZou, EtatParcelle, EvenementsZou, HybrideNe, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute,
+} from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
-import { couleur, couleurPlante, dessinerEtal, dessinerPlante, dessinerSol, dessinerZou, flottant, pluiePieces, poussiere } from "./dessin.ts";
+import {
+  couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poussiere,
+  tailleMutation,
+} from "./dessin.ts";
+import { Fetes } from "./fetes.ts";
+import { MeteoEcran } from "./meteo.ts";
+import { Pubs } from "./pubs.ts";
+import type { GenrePub } from "./pubs.ts";
 import { CLE_MUSIQUE, Fenetres } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
@@ -62,6 +72,9 @@ export class SceneZou extends Phaser.Scene {
   private compteurs!: BarreCompteurs;
   private actions = {} as Record<NomAction, Bouton>;
   private boutonReglages!: Bouton;
+  private boutonAlbum!: Bouton;
+  private boutonDefis!: Bouton;
+  private pointDefis!: Phaser.GameObjects.Arc;
   private graines: Array<{ id: string; conteneur: Phaser.GameObjects.Container }> = [];
   private clesGraines = "";
   private choisie = "carotte";
@@ -74,6 +87,11 @@ export class SceneZou extends Phaser.Scene {
   private cacheDepuis: number | undefined;
   private figee = false; // la sauvegarde a été vieillie (test) : plus d'écriture avant le rechargement
   private dernierRafraichi = 0;
+  private meteo!: MeteoEcran;
+  private pubs!: Pubs;
+  private fetes!: Fetes;
+  private panierVu!: Phaser.GameObjects.Graphics;
+  private clePanier = "";
 
   constructor() {
     super("zou");
@@ -103,6 +121,8 @@ export class SceneZou extends Phaser.Scene {
     this.message = this.add.text(500, BAS_JARDIN - 26, "", {
       fontFamily: reglages.police, fontSize: `${apparence.tailles.message}px`, color: "#fffbe8", fontStyle: "bold", align: "center",
     }).setOrigin(0.5).setStroke(apparence.contour, 7).setScrollFactor(0).setDepth(42).setAlpha(0);
+    this.meteo = new MeteoEcran(this, this.ctx);
+    this.fetes = new Fetes(this, this.ctx.portail);
     this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
@@ -114,6 +134,19 @@ export class SceneZou extends Phaser.Scene {
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
       jardinOuvert: () => this.jardinOuvert(),
+      jour: () => aujourdhui(),
+      ligneReassort: () => this.pubs.ligneReassort(),
+      gagne: (n) => {
+        pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), Math.min(14, 6 + Math.floor(n / 50)));
+        this.sons.coffre();
+      },
+    });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p,
+      jour: () => aujourdhui(),
+      dire: (texte) => this.dire(texte),
+      recompense: (genre, ok) => this.apresPub(genre, ok),
+      bloque: () => this.fenetres.ouverte() !== undefined,
     });
     this.brancherToucher();
     this.brancherClavier();
@@ -130,7 +163,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   update(_temps: number, delta: number): void {
-    avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000));
+    this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= apparence.rafraichirMs) {
       this.dernierRafraichi = 0;
@@ -202,14 +235,17 @@ export class SceneZou extends Phaser.Scene {
   private dessinerParcelles(): void {
     this.vues.forEach((vue, i) => {
       const vu = this.etat(i);
-      const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.avancement * 6) : 0}`;
+      const mutations = vu.etat === "mure" ? vu.mutations : [];
+      const cle = `${vu.etat}.${vu.plante}.${vu.etat === "pousse" ? Math.floor(vu.avancement * 6) : 0}.${mutations.join("+")}`;
       if (cle !== vue.cle) {
-        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.avancement);
+        dessinerPlante(vue.dessin, vu.etat, vu.plante, vu.avancement, mutations);
         const mure = vu.etat === "mure";
-        if (mure !== vue.cle.startsWith("mure")) {
+        if (mure && vue.cle !== "" && !vue.cle.startsWith("mure")) this.sons.mur();
+        if (cle.split(".")[3] !== vue.cle.split(".")[3] || mure !== vue.cle.startsWith("mure")) {
           this.tweens.killTweensOf(vue.plante);
-          vue.plante.setScale(1);
-          if (mure) this.tweens.add({ targets: vue.plante, scaleX: 1.1, scaleY: 0.92, duration: 320, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+          const taille = tailleMutation(mutations);
+          vue.plante.setScale(taille);
+          if (mure) this.tweens.add({ targets: vue.plante, scaleX: taille * 1.1, scaleY: taille * 0.92, duration: 320, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
         }
         vue.cle = cle;
       }
@@ -236,6 +272,16 @@ export class SceneZou extends Phaser.Scene {
       },
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
+    const { t } = this.ctx.textes;
+    const petit = (x: number, texte: string, teinte: string, rappel: () => void): Bouton => {
+      const b = creerBouton(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte, taille: 24, rappel });
+      b.conteneur.setScrollFactor(0).setDepth(30);
+      return b;
+    };
+    this.boutonAlbum = petit(apparence.haut.album.x, t("boutons.album"), "#c2577a", () => this.ouvrirVie("album"));
+    this.boutonDefis = petit(apparence.haut.defis.x, t("boutons.defis"), "#3a9b8f", () => this.ouvrirVie("defis"));
+    this.pointDefis = this.add.circle(apparence.haut.largeur / 2 - 8, -apparence.haut.hauteur / 2 + 8, 11, 0xe23b3b).setStrokeStyle(3, 0xffffff);
+    this.boutonDefis.conteneur.add(this.pointDefis);
     this.boutonReglages = creerBouton(this, {
       x: L - 54, y: 48, largeur: 88, hauteur: 84, couleur: couleur(apparence.couleurs.reglages), texte: "", taille: 1,
       rappel: () => this.fenetres.ouvrir("reglages"),
@@ -310,6 +356,11 @@ export class SceneZou extends Phaser.Scene {
       g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
     }
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
+    this.meteo.afficher(meteoActuelle(this.p, eq), prochaineMeteo(this.p, eq));
+    const dore = etatCoffreDore(this.p, eq, aujourdhui());
+    this.pointDefis.setVisible(defisDuJour(this.p, eq, aujourdhui()).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
+    this.dessinerPanier();
+    this.pubs.afficher();
     this.actions.vendre.activer(remplissagePanier(this.p) > 0);
     this.fenetres.rafraichir();
   }
@@ -323,7 +374,7 @@ export class SceneZou extends Phaser.Scene {
 
   // Une partie neuve : sa graine de hasard (croisements et météo, J4) vient de l'heure.
   private partieNeuve(): Partie {
-    return creerPartie(eq, Math.floor(Date.now() % 1000000007));
+    return creerPartie(eq, Math.floor(Date.now() % 1000000007), maintenant());
   }
 
   // --- Les gestes ------------------------------------------------------------------------------------------
@@ -391,6 +442,8 @@ export class SceneZou extends Phaser.Scene {
       return;
     }
     flottant(this, ecran.x, ecran.y - 50, t("affichage.recolte", { plante: t(`plantes.${r.plante}.nom`) }));
+    if (r.mutations.length > 0) this.montrerPrixMutee(ecran, r.plante, r.mutations);
+    this.evenements(r);
     this.compteurs.sauter("panier");
     this.sons.recolter();
     this.bulles.etapeFaite(1);
@@ -443,6 +496,7 @@ export class SceneZou extends Phaser.Scene {
       this.enVol = false;
       const r = vendrePanier(this.p, eq, aujourdhui());
       if (r.ok) {
+        this.evenements(r);
         const n = Math.min(14, 4 + Math.floor(r.pieces / 10));
         pluiePieces(this, { x: this.etal.x, y: this.etal.y - 40 }, this.compteurs.place("pieces"), n);
         this.sons.vendre();
@@ -450,6 +504,7 @@ export class SceneZou extends Phaser.Scene {
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
         this.bulles.etapeFaite(2);
+        this.time.delayedCall(1600, () => this.pubs.pauseVente());
       }
       this.apres(r);
     });
@@ -463,14 +518,14 @@ export class SceneZou extends Phaser.Scene {
     const bouton = this.actions.coffre.conteneur;
     pluiePieces(this, { x: bouton.x, y: bouton.y }, this.compteurs.place("pieces"), 12);
     this.sons.coffre();
-    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })]);
+    this.fenetres.info(t("coffre.titre"), [t("coffre.contenu", { n: nombre(r.pieces) }), t("coffre.serie", { n: this.p.coffre.serie })], this.pubs.ligneCoffre());
   }
 
   private montrerRetour(gain: number, absence: number): void {
     const { t, nombre } = this.ctx.textes;
     const lignes = absence >= 60 ? [t("retour.pousse")] : [];
     if (gain >= 1) lignes.unshift(t("retour.horsLigne", { n: nombre(gain) }));
-    this.fenetres.info(t("retour.titre"), lignes);
+    this.fenetres.info(t("retour.titre"), lignes, this.pubs.ligneHerisson());
   }
 
   private jardinOuvert(): void {
@@ -479,6 +534,7 @@ export class SceneZou extends Phaser.Scene {
     const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.sons.jardinOuvert();
     this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
+    this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
   }
 
@@ -493,11 +549,107 @@ export class SceneZou extends Phaser.Scene {
     this.choisie = "carotte";
     this.clesGraines = "";
     this.bulles.effacer();
+    this.fetes.effacer();
     this.cameras.main.setScroll(0, 0);
     this.construireJardins();
     this.enregistrer();
     this.rafraichir();
     this.dire(this.ctx.textes.t("reglages.efface"));
+  }
+
+  // --- La vie du jardin : ce que le cœur rend (événements) devient fête, éclair, butinage -------------------
+
+  private evenements(ev: EvenementsZou): void {
+    const { t, nombre } = this.ctx.textes;
+    for (const m of ev.meteo ?? []) this.changementMeteo(m.temps, m.quand);
+    for (const i of ev.eclair ?? []) {
+      const place = this.placeParcelle(i);
+      this.meteo.eclair(place.x - this.cameras.main.scrollX, place.y);
+      this.sons.eclair();
+    }
+    for (const h of ev.hybride ?? []) this.butiner(h);
+    for (const m of ev.mutation ?? []) {
+      const place = this.placeParcelle(m.parcelle);
+      etincelles(this, place.x - this.cameras.main.scrollX, place.y - 14, 10, 0xfff6a0);
+      this.sons.mutation(m.mutations[m.mutations.length - 1] ?? "");
+      this.fetes.premiere("mutation", t("premieres.mutation"));
+    }
+    if (ev.nouvellePlante !== undefined) this.fetes.feter(t("album.nouvelle"), "#ffe066", () => this.sons.hybride());
+    for (const m of ev.pastille ?? []) {
+      this.fetes.feter(t("album.pastille", { nom: t(`mutations.${m}.nom`) }), "#ffd0f0", () => this.sons.mutation(m));
+    }
+    for (const _ of ev.defiFait ?? []) this.fetes.feter(t("defis.fait"), "#b8f28a", () => this.sons.coffre());
+    if (ev.jardinComplet) {
+      const nom = t(`jardins.${ev.jardinComplet.jardin}.nom`);
+      this.fetes.feter(t("album.jardinComplet", { nom, n: nombre(ev.jardinComplet.pieces) }), "#ffe066", () => this.sons.coffre());
+    }
+  }
+
+  private changementMeteo(temps: string, quand: string): void {
+    const { t } = this.ctx.textes;
+    if (quand === "annonce" && (temps === "pluie" || temps === "orage")) this.sons.pluie();
+    if (quand !== "debut") return;
+    if (temps === "pluie") this.fetes.premiere("pluie", t("premieres.pluie"));
+    if (temps === "orage") this.fetes.premiere("orage", t("premieres.orage"));
+  }
+
+  // Zou butine entre les deux voisines, puis la fête de l'hybride (la carte « ? + ? » se retourne si la recette est neuve).
+  private butiner(h: HybrideNe): void {
+    const { t } = this.ctx.textes;
+    const [a, b] = h.parcelles.map((i) => this.placeParcelle(i));
+    if (a && b && !this.enVol) {
+      const sx = this.cameras.main.scrollX;
+      this.voler(a.x - sx, a.y - 40, () => this.voler(b.x - sx, b.y - 40));
+    }
+    const nom = t(`plantes.${h.hybride}.nom`);
+    const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
+    this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
+    this.fetes.premiere("croisement", t("tutoriel.3"));
+  }
+
+  // Après une pub récompensée (ok : la récompense est donnée) : la fenêtre se ferme ou se refait.
+  private apresPub(genre: GenrePub, ok: boolean): void {
+    if (genre === "herisson" || genre === "coffre") this.fenetres.f.info.fermer();
+    if (genre === "reassort") this.fenetres.rafraichir("boutique");
+    if (!ok) return;
+    this.sons.acheter();
+    if (genre === "reassort") this.dire(this.ctx.textes.t("boutique.reassortFait"));
+    if (genre === "herisson" || genre === "coffre") pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+    this.enregistrer();
+    this.rafraichir();
+  }
+
+  // L'album ou les défis : la fenêtre, et la première fois une bulle qui explique (au-dessus de la fenêtre).
+  private ouvrirVie(nom: "album" | "defis"): void {
+    const { t } = this.ctx.textes;
+    this.sons.clic();
+    this.fenetres.ouvrir(nom);
+    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
+    else this.fetes.premiere("defis", t("premieres.defis"), 52);
+  }
+
+  // Une récolte mutée : ses mutations et ce qu'elle vaudra à l'étal.
+  private montrerPrixMutee(ecran: { x: number; y: number }, plante: string, mutations: string[]): void {
+    const { t, nombre } = this.ctx.textes;
+    const noms = mutations.map((m) => t(`mutations.${m}.nom`)).join(" + ");
+    const prix = prixRecolte(this.p, eq, { plante, mutations }, aujourdhui());
+    this.time.delayedCall(250, () => flottant(this, ecran.x, ecran.y - 100, `${noms} · ${t("affichage.prix", { n: nombre(prix) })}`, "#ffd23f"));
+  }
+
+  // Le panier sous son compteur : une bille par récolte, avec son halo si elle est mutée, plus grosse si géante.
+  private dessinerPanier(): void {
+    const cle = this.p.panier.map((r) => `${r.plante}:${r.mutations.join("+")}`).join(",");
+    if (cle === this.clePanier) return;
+    this.clePanier = cle;
+    if (!this.panierVu) this.panierVu = this.add.graphics().setScrollFactor(0).setDepth(31);
+    const g = this.panierVu.clear();
+    const { x } = this.compteurs.place("panier");
+    this.p.panier.slice(-12).forEach((r, i) => {
+      const px = x - 6 + i * 17;
+      const rayon = 7 * tailleMutation(r.mutations);
+      dessinerHalo(g, r.mutations.filter((m) => m !== "geante"), px, 96, rayon + 3);
+      g.fillStyle(couleurPlante(r.plante)).fillCircle(px, 96, rayon).lineStyle(2, couleur(apparence.contour)).strokeCircle(px, 96, rayon);
+    });
   }
 
   private dire(texte: string): void {
@@ -548,6 +700,9 @@ export class SceneZou extends Phaser.Scene {
       scrollX: Math.round(this.cameras.main.scrollX),
       actions: Object.fromEntries(Object.entries(this.actions).map(([nom, b]) => [nom, place(b.conteneur)])),
       reglages: place(this.boutonReglages.conteneur),
+      album: place(this.boutonAlbum.conteneur),
+      defis: place(this.boutonDefis.conteneur),
+      pub: this.pubs.proposition(),
       graines: Object.fromEntries(this.graines.map((g) => [g.id, place(g.conteneur)])),
       parcelles: this.vues.map((_, i) => {
         const p = this.placeParcelle(i);

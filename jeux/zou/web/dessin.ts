@@ -42,7 +42,8 @@ export function dessinerSol(g: Phaser.GameObjects.Graphics, x: number, y: number
 }
 
 // La plante, dessinée autour de (0, 0) : graine (une butte), pousse (une tige qui grandit), mûre (le fruit).
-export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante, id: string, progres: number): void {
+// mutations : la plante mûre mutée brille (halo de sa couleur, fruit doré ou arc-en-ciel) ; « géante » se voit à la taille.
+export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante, id: string, progres: number, mutations: string[] = []): void {
   g.clear();
   if (etat === "vide" || etat === "fanee") return;
   if (etat === "graine") {
@@ -54,7 +55,8 @@ export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante,
   g.lineStyle(6, tige).lineBetween(0, 26, 0, 26 - hauteur);
   g.fillStyle(tige).fillEllipse(-12, 20 - hauteur / 2, 22, 10).fillEllipse(12, 14 - hauteur / 2, 22, 10);
   if (etat !== "mure") return;
-  const c = couleurPlante(id);
+  dessinerHalo(g, mutations, 0, -14, 40);
+  const c = couleurFruit(id, mutations);
   g.fillStyle(c).lineStyle(3, CONTOUR);
   if (id === "carotte") {
     g.fillTriangle(-16, -12, 16, -12, 0, 30).strokeTriangle(-16, -12, 16, -12, 0, 30);
@@ -69,6 +71,52 @@ export function dessinerPlante(g: Phaser.GameObjects.Graphics, etat: EtatPlante,
     const grand = id === "courge" || id === "cactusDragon" ? 32 : 24;
     g.fillCircle(0, -14, grand).strokeCircle(0, -14, grand);
     g.fillStyle(0xffffff, 0.45).fillCircle(-grand / 3, -14 - grand / 3, grand / 4);
+  }
+}
+
+// Les couleurs d'une mutation (la meilleure couleur gagne : la dernière de la liste de l'équilibrage).
+const M = apparence.mutations as Record<string, { halo?: string; fruit?: string; taille?: number }>;
+const ARC = [0xff4d4d, 0xffa53b, 0xffe14d, 0x5fd35f, 0x4da6ff, 0x9b6bff];
+
+function couleurFruit(id: string, mutations: string[]): number {
+  const arc = M.arcEnCiel?.halo;
+  if (mutations.includes("arcEnCiel") && arc) return couleur(arc);
+  const dore = M.doree?.fruit;
+  if (mutations.includes("doree") && dore) return couleur(dore);
+  return couleurPlante(id);
+}
+
+// La taille d'une plante (géante : plus grande).
+export function tailleMutation(mutations: string[]): number {
+  return mutations.includes("geante") ? M.geante?.taille ?? 1 : 1;
+}
+
+// Un halo derrière une plante ou une récolte mutée, autour de (x, y).
+export function dessinerHalo(g: Phaser.GameObjects.Graphics, mutations: string[], x: number, y: number, rayon: number): void {
+  const couleurs = mutations.map((m) => M[m]?.halo).filter((h): h is string => h !== undefined);
+  if (mutations.includes("arcEnCiel")) {
+    ARC.forEach((c, i) => g.lineStyle(4, c, 0.9).strokeCircle(x, y, rayon - i * 4));
+    return;
+  }
+  couleurs.forEach((h, i) => {
+    g.fillStyle(couleur(h), 0.28).fillCircle(x, y, rayon + 6 - i * 6);
+    g.lineStyle(4, couleur(h), 0.95).strokeCircle(x, y, rayon - i * 6);
+  });
+  if (mutations.includes("electrique")) {
+    g.lineStyle(4, couleur(M.electrique?.halo ?? "#fff04a"));
+    for (const s of [-1, 1]) g.lineBetween(x + s * rayon, y - 10, x + s * (rayon - 10), y).lineBetween(x + s * (rayon - 10), y, x + s * rayon, y + 10);
+  }
+}
+
+// Des étincelles qui jaillissent autour de (x, y), en coordonnées d'écran.
+export function etincelles(scene: Phaser.Scene, x: number, y: number, nombre: number, teinte = 0xffe066): void {
+  for (let i = 0; i < nombre; i++) {
+    const angle = (i / nombre) * Math.PI * 2;
+    const point = scene.add.star(x, y, 4, 4, 10, teinte).setScrollFactor(0).setDepth(46);
+    scene.tweens.add({
+      targets: point, x: x + Math.cos(angle) * 90, y: y + Math.sin(angle) * 70, alpha: 0, angle: 180, scale: 0.4,
+      duration: 650, ease: "Quad.easeOut", onComplete: () => point.destroy(),
+    });
   }
 }
 

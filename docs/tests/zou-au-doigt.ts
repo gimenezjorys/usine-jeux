@@ -21,6 +21,10 @@ process.env.JEU = "zou";
 const vite = await createServer({ root: join(depot, "jeux/zou/web"), configFile: join(depot, "vite.config.ts"), server: { port: 0 }, logLevel: "error" });
 await vite.listen();
 const adresse = `${vite.resolvedUrls!.local[0]}?debug=1`;
+// Le même jeu en mode itch.io (pilote itch, sans pubs, sans panneau de test).
+const viteItch = await createServer({ root: join(depot, "jeux/zou/web"), configFile: join(depot, "vite.config.ts"), mode: "itch", server: { port: 0 }, logLevel: "error" });
+await viteItch.listen();
+const adresseItch = viteItch.resolvedUrls!.local[0]!;
 const navigateur = await chromium.launch();
 const eq = JSON.parse(readFileSync(join(depot, "jeux/zou/equilibrage.json"), "utf8"));
 const poussePomme: number = eq.jardin.plantes.find((p: any) => p.id === "pomme").pousseSecondes;
@@ -37,7 +41,7 @@ const ok = (nom: string, vrai: boolean, detail = ""): void => {
 
 type Page = any;
 // Une partie posée avant le chargement (une seule fois : un rechargement garde la partie du jeu).
-async function ouvrir(donnees?: object): Promise<{ page: Page; erreurs: string[]; fermer: () => Promise<void> }> {
+async function ouvrir(donnees?: object, url = adresse): Promise<{ page: Page; erreurs: string[]; fermer: () => Promise<void> }> {
   const contexte = await navigateur.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: "fr-FR" });
   const page = await contexte.newPage();
   const erreurs: string[] = [];
@@ -48,11 +52,12 @@ async function ouvrir(donnees?: object): Promise<{ page: Page; erreurs: string[]
       if (sessionStorage.getItem("posee")) return;
       localStorage.setItem("usine.zou", s);
       localStorage.setItem("usine.zou.tutoriel", "9");
+      localStorage.setItem("usine.zou.premieres", "album,defis");
       sessionStorage.setItem("posee", "1");
     }, JSON.stringify({ version: 1, donnees: { version: 1, ...donnees, instant: Date.now() / 1000 } }));
   }
-  await page.goto(adresse);
-  await pret(page);
+  await page.goto(url);
+  if (url === adresse) await pret(page);
   return { page, erreurs, fermer: () => contexte.close() };
 }
 const pret = async (page: Page): Promise<void> => {
@@ -171,6 +176,70 @@ try {
     ok("retour : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
   }
+  // 5. La vie du jardin : la première pluie (script de la première partie, vers 3 min), un hybride né de deux voisines
+  // mûres, une récolte mutée, l'album et les défis.
+  {
+    const mure = (plante: string, mutations: string[] = []): object => ({ ...vide, plante, pousse: 999, recoltes: 3, mutations });
+    const parcelles = [mure("carotte"), mure("tomate"), mure("tomate", ["doree"]), ...Array.from({ length: 57 }, () => vide)];
+    const { page, erreurs, fermer } = await ouvrir({ pieces: 100, poche: { carotte: 3 }, tempsJeu: 170, parcelles });
+    await vitesse(page, 60);
+    const pluie = await attendre(page, "window.__usine.partie.meteo.temps === 'pluie'");
+    await vitesse(page, 1);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: join(captures, "8-pluie.png") });
+    ok("météo : la première pluie tombe", pluie);
+    ok("pluie : sa bulle « première fois » est montrée une fois", (await page.evaluate(() => localStorage.getItem("usine.zou.premieres") ?? "")).includes("pluie"));
+    await vitesse(page, 60);
+    const ne = await attendre(page, "window.__usine.partie.recettes.length > 0", 15000);
+    await vitesse(page, 1);
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(captures, "9-hybride.png") });
+    let e = await partie(page);
+    ok("croisement : Zou a fait naître un hybride (graine en poche)", ne && (e.poche.tomarotte ?? 0) > 0, e.recettes.join(", "));
+    await page.waitForTimeout(6000); // la file des fêtes se vide
+    await toucher(page, e.ecran.parcelles[2], 500);
+    e = await partie(page);
+    const doree = e.panier.find((r: any) => r.mutations.includes("doree"));
+    ok("mutation : la tomate dorée va au panier, sa pastille s'allume dans l'album", doree !== undefined && (e.album.marques.tomate ?? []).includes("doree"));
+    await page.screenshot({ path: join(captures, "10-mutation.png") });
+    await toucher(page, e.ecran.album, 500);
+    let ec = await ecran(page);
+    await page.screenshot({ path: join(captures, "11-album.png") });
+    ok("album ouvert d'un toucher", ec.fenetre === "album");
+    await toucher(page, ec.fermer);
+    await toucher(page, ec.defis, 500);
+    ec = await ecran(page);
+    await page.screenshot({ path: join(captures, "12-defis.png") });
+    ok("défis du jour : 3 défis et le coffre doré", ec.fenetre === "defis" && ec.boutonsFenetre.length === 4);
+    await toucher(page, ec.fermer);
+    ok("vie du jardin : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
+  // 6. Une pub récompensée sur le portail local : « Vente × 2 » au-dessus de l'étal, le panier à moitié plein.
+  {
+    const panier = Array.from({ length: 8 }, () => ({ plante: "carotte", mutations: [] }));
+    const { page, erreurs, fermer } = await ouvrir({ pieces: 20, tempsJeu: 100, panier });
+    const ec = await ecran(page);
+    ok("pub : la proposition « Vente × 2 » est là", ec.pub.genre === "vente", ec.pub.genre);
+    await toucher(page, ec.pub.place, 200);
+    const vue = await attendre(page, "window.__usine.partie.venteDouble === true", 8000);
+    await page.screenshot({ path: join(captures, "13-pub.png") });
+    ok("pub vue jusqu'au bout : la prochaine vente compte double", vue);
+    ok("pub : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
+  // 7. itch.io : aucun bouton de pub, même panier plein et boutique ouverte.
+  {
+    const panier = Array.from({ length: 8 }, () => ({ plante: "carotte", mutations: [] }));
+    const { page, erreurs, fermer } = await ouvrir({ pieces: 20, tempsJeu: 100, panier }, adresseItch);
+    await attendre(page, "document.body.dataset.pubsProposees !== undefined", 20000);
+    await page.waitForTimeout(800);
+    await toucher(page, [1190, 244], 600); // la boutique
+    await page.screenshot({ path: join(captures, "14-itch.png") });
+    ok("itch.io : aucun bouton de pub proposé", await page.evaluate(() => document.body.dataset.pubsProposees) === "0");
+    ok("itch.io : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
   // 4. Le téléphone tenu en hauteur.
   {
     const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "fr-FR" });
@@ -187,6 +256,7 @@ try {
 } finally {
   await navigateur.close();
   await vite.close();
+  await viteItch.close();
 }
 console.log(lignes.join("\n"));
 console.log(`\n${fautes === 0 ? "Tout est OK" : `${fautes} FAUX`} ; captures dans ${captures}`);

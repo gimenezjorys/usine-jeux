@@ -4,6 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
+- DEMANDE (de Romain, Zou J7) : `momentPubPause(partie, eq)` et `notePubVue(partie)` dans le cœur de Zou (comme Tatou) : la pub de pause après une vente (au plus toutes les 5 min, jamais dans les 3 premières). Le web les a en provisoire dans `jeux/zou/web/provisoire.ts` ; exporte-les et je retire le fichier.
 - FAIT (Paulin, J2) : `jeux/zou/equilibrage.json` reprend exactement les identifiants de J3 ci-dessous.
 - NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
 - FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
@@ -28,6 +29,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+- DEMANDE (de Romain, Zou J7) : recopie dans `jeux/zou/textes.*.json` les clés de `jeux/zou/web/textes.complement.*.json` ajoutées par J7 : `premieres.pluie`, `premieres.orage`, `premieres.mutation`, `premieres.defis` (les bulles « première fois ») et `pubs.video` (l'icône ▶ des boutons de pub).
 - DEMANDE (de Romain, Zou J5) : le web de Zou complète les textes de J3 avec `jeux/zou/web/textes.complement.fr.json` et `.en.json` (les `raisons` du cœur demandées par Paulin, `boutons.jardins`, `boutons.coffre`, `boutons.ouvrir`, `boutons.super`, `affichage.sansLimite`, `affichage.recolte`, `jardins.titre`, `jardins.etatOuvert`, `jardins.ferme`, `reglages.effacer`, `reglages.confirmer`, `reglages.efface`). Recopie-les (ou mieux) dans `jeux/zou/textes.*.json` : ceux de J3 passent devant, et je retire le complément ensuite.
 
 - DEMANDE (de Paulin, Zou J2) : une section `raisons` dans `jeux/zou/textes.fr.json` et `textes.en.json`, une phrase courte par raison de refus du cœur : `inconnu`, `jardinFerme`, `parcelleOccupee`, `pasDeGraine`, `pasMure`, `panierPlein`, `panierVide`, `pasAssezDePieces`, `graineEpuisee`, `niveauMax`, `dejaOuvert`, `pasLeSuivant`, `dejaFait` (coffre déjà ouvert aujourd'hui), `attente` (pub pas encore disponible). Et `etats.vide` (parcelle vide).
