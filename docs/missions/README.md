@@ -10,21 +10,27 @@ Le tableau de bord. Les règles : [CLAUDE.md](../../CLAUDE.md). Choisir un jeu :
 
 Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps : un nom qui n'est pas encore dans main se remplace par un `provisoire.ts`. L'auteur coche sa case dans la pull request de sa mission.
 
-## Fournée 2 (2 décembre 2026) : qui colle quoi, dans l'ordre
+## Qui colle quoi maintenant (4 décembre 2026)
 
-Fournée 1 : tout est fusionné (U1 : PR #3, R4 : PR #15) ; Sortie P (Paulin) se suit dans le dépôt jeu-du-royaume. Chacun ouvre Claude Code sur le bon dépôt, une session neuve par ligne, règle le modèle et l'effort, puis colle la phrase.
+Tout ce qui précède le test à trois est fini et fusionné (B1 à B6, G, T1 à T3 ; vérifié le 4 déc., PR #66). Tatou attend maintenant **vous trois**. Pendant ce temps, chacun avance Zou (fiche validée le 4 déc.). Une session neuve par ligne, dans l'ordre.
 
-| Compte | Dépôt | Réglage | À coller |
-|---|---|---|---|
-| Paulin | usine-jeux | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Tatou cœur (docs/missions/jeux/tatou-coeur.md).` |
-| Paulin | jeu-du-royaume | Opus 5.5 · moyen | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (si pas encore faite) |
-| Paulin | usine-jeux | Sonnet 5.5 · moyen | `Je suis Paulin. Fais la mission R4 (docs/missions/recherche/R4-apprendre-ts.md).` (si pas encore faite) |
-| Romain | usine-jeux | Sonnet 5.5 · moyen | `Je suis Romain. Fais la mission Tatou web (docs/missions/jeux/tatou-web.md).` (le cœur de Tatou en provisoire s'il n'est pas encore dans main) |
-| Jorys, Max | usine-jeux | Sonnet 5.5 · faible | `Je suis Jorys A. Traite ta section de journal/demandes.md.` (après la fusion de la PR #3) |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · faible | `Je suis Jorys B. Traite ta section de journal/demandes.md.` (après la fusion de la PR #3) |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` (quand Tatou web est fusionnée) |
+| Qui | Dépôt | Réglage | Quand | À coller ou à faire |
+|---|---|---|---|---|
+| Jorys (humain) | — | — | maintenant | Demander dans le projet Claude « donne-moi une version jouable de Tatou », l'envoyer à Paulin et Romain, puis suivre `docs/tests/tatou-test-a-trois.md`. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Refaire les planches ChatGPT `3-cases` et `8-couverture`. |
+| Paulin, Romain (humains) | — | — | maintenant | Jouer 15 minutes, puis 5 minutes le lendemain, et remplir son tableau du test à trois. |
+| Paulin | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission J1 (docs/missions/zou/J1-coeur-commun.md).` |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Jorys B. Fais la mission J3 (docs/missions/zou/J3-textes.md).` |
+| Paulin | jeu-du-royaume | Opus 5.5 · moyen | dès qu'il a 1 heure | `Je suis Paulin. Fais la mission Sortie P (docs/missions/sortie/P-portails.md).` (le Royaume sur itch.io et CrazyGames ; pas encore faite) |
+| Jorys, Pro | usine-jeux | Opus 5.5 · moyen | les 3 tableaux remplis | `Je suis Jorys B. Fais la mission T4 (docs/missions/tatou/T4-retours.md).` |
+| Chacun | usine-jeux | ce que dit la retouche | après T4 | Les phrases des retouches que T4 donne. |
+| Paulin | usine-jeux | Sonnet 5.5 · moyen | après T4 | `Je suis Paulin. Fais la mission T5 (docs/missions/tatou/T5-reglage-final.md).` |
+| Romain | usine-jeux | Opus 5.5 · moyen | après J1 | `Je suis Romain. Fais la mission J5 (docs/missions/zou/J5-web-jardin.md).` |
+| Romain | usine-jeux | Opus 5.5 · moyen | après T5 | `Je suis Romain. Fais la mission B7 (docs/missions/tatou/B7-crazygames.md).` |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | après les retouches, T5 et B7 | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` Puis le parent clique « Publier ». |
+| Paulin | usine-jeux | Sonnet 5.5 · faible | après la sortie | `Je suis Paulin. Fais la mission T6 (docs/missions/tatou/T6-semaine-2.md).` |
+| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | 7 jours en ligne | `Je suis Jorys B. Fais la mission T7 (docs/missions/tatou/T7-decision-roblox.md).` |
 
-Fournée 1, ce qui avait changé par rapport au pack de prompts : les prompts 1, 2 et 3 (trois dépôts) sont devenus U1, U2 et U3 dans ce seul dépôt ; le prompt 6 (12 jeux web) est remplacé par la grille et le top 5 (`docs/idees/grille.md`) et la mission U4 ; le prompt 9 (vos 2 autres jeux) attend que ces jeux soient sur GitHub. Les prompts 4, 5, 7 et 8 sont R1, R2, R3 et R4 : ils se font dans Claude Code pour que le résultat reste dans le dépôt.
+Les fournées 1 et 2 (2 décembre) sont finies : leur détail est dans l'historique de ce fichier.
 
 ## Socle : l'usine (à faire une fois)
 
