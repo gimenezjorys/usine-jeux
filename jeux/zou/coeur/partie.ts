@@ -1,13 +1,19 @@
 // L'état complet d'une partie de Zou, le temps qui passe (en jeu et hors ligne), et la sauvegarde version 1.
-// La version 1 est complète (contenu : la fiche) : les champs de J4 (mutations, météo, croisements) existent déjà, vides.
+// La version 1 est complète (contenu : la fiche) ; J4 a rempli ses champs (mutations, météo, croisements) et ajouté
+// le hasard et les attentes du hérisson et du coffre, absents d'une partie de J2 : ils prennent leur valeur neuve.
 import {
-  creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
+  creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini, creerHasard,
 } from "../../../commun/coeur/index.ts";
-import type { Etat, Stock, Niveaux } from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux, Hasard } from "../../../commun/coeur/index.ts";
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { pousseDe } from "./equilibrage.ts";
 import type { Parcelle } from "./jardin.ts";
-import { creerParcelles, fairePousser } from "./jardin.ts";
+import { creerParcelles, fairePousser, etatDe } from "./jardin.ts";
+import type { EvenementsZou } from "./evenements.ts";
+import { ajouterMutation } from "./evenements.ts";
+import { tirerMutations } from "./mutations.ts";
+import { prochainTemps, avancerMeteo, meteoActuelle, heureValide } from "./meteo.ts";
+import { avancerCroisements } from "./croisements.ts";
 import type { Recolte } from "./panier.ts";
 import type { Boutique } from "./boutique.ts";
 import { creerBoutique, tirerStock, avancerBoutique } from "./boutique.ts";
@@ -20,6 +26,8 @@ export interface AttentesPubs {
   reassort: number;
   vente: number;
   pause: number; // depuis la dernière pub de pause
+  retour: number; // le gain du hérisson au dernier retour, que la pub peut doubler (0 : rien)
+  coffre: number; // le coffre du jour ouvert, que la pub peut doubler (0 : rien)
 }
 
 // La météo en cours (J4). temps "" : aucun ; vues : nombre de temps déjà passés (les deux premiers sont fixés).
@@ -46,18 +54,26 @@ export interface Partie {
   butinage: number; // secondes avant le prochain butinage de Zou (J4)
   tempsJeu: number; // secondes jouées depuis le début de la partie
   graine: number;
+  hasard: Hasard; // croisements, mutations, éclairs : la même graine rejoue la même partie
+  heure: number; // l'heure réelle en secondes (donnée par l'affichage), pour la météo commune ; non sauvée
 }
 
-export function creerPartie(eq: EquilibrageZou, graine = 0): Partie {
+function attentesNeuves(): AttentesPubs {
+  return { pluie: 0, reassort: 0, vente: 0, pause: 0, retour: 0, coffre: 0 };
+}
+
+// maintenant : l'heure réelle en secondes (la météo commune en dépend).
+export function creerPartie(eq: EquilibrageZou, graine = 0, maintenant = 0): Partie {
   const ameliorations: Niveaux = {};
   for (const a of eq.jardin.ameliorations) ameliorations[a.id] = a.niveauDepart;
   const poche = creerStock();
   encaisser(poche, eq.jardin.poche);
   const partie: Partie = {
     etat: creerEtat(eq), poche, panier: [], ameliorations, parcelles: creerParcelles(eq), boutique: creerBoutique(eq),
-    coffre: creerCoffre(), venteDouble: false, attentes: { pluie: 0, reassort: 0, vente: 0, pause: 0 },
+    coffre: creerCoffre(), venteDouble: false, attentes: attentesNeuves(),
     album: creerAlbum(), recettes: [], defis: creerDefis(), meteo: { temps: "", reste: 0, vues: 0 },
     butinage: eq.jardin.croisements.intervalleSecondes, tempsJeu: 0, graine: estFini(graine) ? graine : 0,
+    hasard: creerHasard(estFini(graine) ? graine : 0), heure: heureValide(maintenant),
   };
   partie.boutique.stock = tirerStock(partie, eq, 0);
   return partie;
@@ -67,30 +83,71 @@ function attendre(n: number, secondes: number): number {
   return maximum(0, n - secondes);
 }
 
-// Le temps de jeu passe : les plantes poussent, le hérisson rapporte, la boutique se remplit, les pubs reviennent.
-export function avancerTemps(partie: Partie, eq: EquilibrageZou, secondes: number): void {
-  if (!estFini(secondes) || secondes <= 0) return;
-  collecter(partie.etat, eq, secondes);
-  fairePousser(partie, eq, secondes);
-  avancerBoutique(partie, eq, secondes);
+// Au plus ce nombre de pas par appel (une seconde par pas, sauf pour un très long appel).
+const PAS_MAXIMUM = 3600;
+
+function pasMures(partie: Partie, eq: EquilibrageZou): boolean[] {
+  return partie.parcelles.map((p) => etatDe(eq, p) !== "mure");
+}
+
+// Les plantes qui viennent de mûrir tirent leurs mutations sous ce temps ("" : aucun, comme hors ligne).
+function tirerSiMure(partie: Partie, eq: EquilibrageZou, avant: boolean[], temps: string, ev: EvenementsZou): void {
+  partie.parcelles.forEach((p, i) => {
+    if (avant[i] !== true || etatDe(eq, p) !== "mure") return;
+    p.mutations = tirerMutations(partie, eq, temps);
+    if (p.mutations[0] !== undefined) ajouterMutation(ev, { parcelle: i, mutations: p.mutations.filter(() => true) });
+  });
+}
+
+function avancerPas(partie: Partie, eq: EquilibrageZou, pas: number, ev: EvenementsZou): void {
+  const avant = pasMures(partie, eq);
+  const prochain = prochainTemps(partie, eq);
+  collecter(partie.etat, eq, pas);
+  fairePousser(partie, eq, pas, meteoActuelle(partie, eq).vitessePousse);
+  tirerSiMure(partie, eq, avant, partie.meteo.temps, ev);
+  avancerBoutique(partie, eq, pas);
+  partie.tempsJeu += pas;
+  partie.heure += pas;
+  avancerMeteo(partie, eq, pas, prochain, ev);
+  avancerCroisements(partie, eq, pas, ev);
   const a = partie.attentes;
-  a.pluie = attendre(a.pluie, secondes);
-  a.reassort = attendre(a.reassort, secondes);
-  a.vente = attendre(a.vente, secondes);
-  a.pause += secondes;
-  partie.tempsJeu += secondes;
+  a.pluie = attendre(a.pluie, pas);
+  a.reassort = attendre(a.reassort, pas);
+  a.vente = attendre(a.vente, pas);
+  a.pause += pas;
+}
+
+// Le temps de jeu passe, seconde par seconde : les plantes poussent (plus vite sous la pluie) et tirent leurs
+// mutations en mûrissant, la météo change, Zou butine, le hérisson rapporte, la boutique se remplit, les pubs
+// reviennent. maintenant (facultatif) : l'heure réelle en secondes, pour recaler la météo commune.
+export function avancerTemps(partie: Partie, eq: EquilibrageZou, secondes: number, maintenant?: number): EvenementsZou {
+  const ev: EvenementsZou = {};
+  if (!estFini(secondes) || secondes <= 0) return ev;
+  const pasMax = maximum(1, secondes / PAS_MAXIMUM);
+  let reste = secondes;
+  while (reste > 0) {
+    const pas = minimum(reste, pasMax);
+    avancerPas(partie, eq, pas, ev);
+    reste -= pas;
+  }
+  if (maintenant !== undefined && estFini(maintenant)) partie.heure = maintenant;
+  return ev;
 }
 
 // L'absence : les plantes poussent (sans météo), la boutique se remplit ; le hérisson rapporte, plafonné.
 // Une horloge qui recule compte comme aucune absence : on ne perd rien. Renvoie les pièces du hérisson.
+// Les plantes qui mûrissent tirent leurs mutations sans météo ; le gain est gardé pour la pub « Hérisson × 2 ».
 export function avancerHorsLigne(partie: Partie, eq: EquilibrageZou, absence: number): number {
   if (!estFini(absence) || absence <= 0) return 0;
+  const avant = pasMures(partie, eq);
   fairePousser(partie, eq, absence);
+  tirerSiMure(partie, eq, avant, "", {});
   avancerBoutique(partie, eq, absence);
   const gains = calculerHorsLigne(partie.etat, eq, absence);
   let gain = 0;
   for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
   encaisser(partie.etat.stock, gains);
+  partie.attentes.retour = gain >= eq.jardin.pubs.herissonDouble.minimum ? gain : 0;
   return gain;
 }
 
@@ -115,6 +172,7 @@ export interface SauvegardeZou {
   butinage: number;
   tempsJeu: number;
   graine: number;
+  hasard: number; // l'état du hasard de la partie
   instant: number; // l'heure de la sauvegarde, en secondes (donnée par l'affichage)
 }
 
@@ -130,7 +188,7 @@ export interface SauvegardeZouBrute {
   boutique?: { numero?: number; avant?: number; stock?: { [id: string]: number } };
   coffre?: { dernierJour?: number; serie?: number };
   venteDouble?: boolean;
-  attentes?: { pluie?: number; reassort?: number; vente?: number; pause?: number };
+  attentes?: { pluie?: number; reassort?: number; vente?: number; pause?: number; retour?: number; coffre?: number };
   album?: { trouves?: { [id: string]: number }; marques?: { [id: string]: string[] }; familles?: string[] };
   recettes?: string[];
   defis?: { jour?: number; liste?: { id?: string; cible?: number; avance?: number; paye?: boolean; recompense?: number }[]; coffreDorePaye?: boolean };
@@ -138,6 +196,7 @@ export interface SauvegardeZouBrute {
   butinage?: number;
   tempsJeu?: number;
   graine?: number;
+  hasard?: number;
   instant?: number;
 }
 
@@ -184,7 +243,7 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageZou, maintenant
     recettes: copier(partie.recettes),
     defis: { jour: d.jour, liste: d.liste.map((x) => ({ ...x })), coffreDorePaye: d.coffreDorePaye },
     meteo: { ...partie.meteo }, butinage: partie.butinage, tempsJeu: partie.tempsJeu, graine: partie.graine,
-    instant: estFini(maintenant) ? maintenant : 0,
+    hasard: partie.hasard.etat, instant: estFini(maintenant) ? maintenant : 0,
   };
 }
 
@@ -248,7 +307,9 @@ export interface ChargementZou {
 // Relit une sauvegarde (undefined : partie neuve) et fait passer l'absence. Une valeur abîmée garde sa valeur neuve.
 export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | undefined, maintenant: number): ChargementZou | undefined {
   if (brute === undefined || brute.version !== VERSION_ZOU) return undefined;
-  const partie = creerPartie(eq, brute.graine ?? 0);
+  const partie = creerPartie(eq, brute.graine ?? 0, maintenant);
+  const hasard = entierPositif(brute.hasard);
+  if (hasard !== undefined) partie.hasard = creerHasard(hasard);
   const ids = idsGraines(eq);
   const mutations = eq.jardin.mutations.map((m) => m.id);
   const pieces = positif(brute.pieces);
@@ -289,6 +350,8 @@ export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | un
     reassort: minimum(positif(brute.attentes?.reassort) ?? 0, pubs.reassort.attenteSecondes),
     vente: minimum(positif(brute.attentes?.vente) ?? 0, pubs.venteDouble.attenteSecondes),
     pause: minimum(positif(brute.attentes?.pause) ?? 0, pubs.pause.intervalleSecondes),
+    retour: 0, // le hérisson de ce retour le remplit (avancerHorsLigne)
+    coffre: positif(brute.attentes?.coffre) ?? 0,
   };
   for (const id of ids) {
     const n = entierPositif(brute.album?.trouves?.[id]);
