@@ -25,10 +25,10 @@ Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou a
 | # | Nom | Ce qu'il fait | Prix |
 |---|---|---|---|
 | 1 | Couche **Prairie** | Terre tendre (solidité 2), galets et cuivre | ouverte |
-| 2 | Couche **Argile** | Solidité 5, cuivre, ambre, fossiles | 150 pièces |
-| 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 200 |
-| 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 4 500 |
-| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 40 000 |
+| 2 | Couche **Argile** | 55 rangées, solidité 6, cuivre, ambre, fossiles | 150 pièces |
+| 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 800 |
+| 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 5 500 |
+| 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 42 000 |
 | 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
 | 7 | **Sac** | 8 places, +4 par niveau | 25 × 1,25^niveau |
 | 8 | **Lampe frontale** | Chance de pépite géante : +0,2 point par niveau (1 % au départ) | 150 × 1,35^niveau |
