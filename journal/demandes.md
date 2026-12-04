@@ -31,7 +31,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-
 - IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
