@@ -21,8 +21,31 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 | 3 | [J8 : les images ChatGPT dans le jeu](J8-images.md) | Romain | J7, les 9 images |
 | 4 | **Vous trois jouez** 15 minutes, puis 5 minutes le lendemain (comme pour Tatou) | humains | J8 |
 | 4 | [J9 : le réglage après le test](J9-reglage.md) | Paulin | vos retours |
-| 5 | [J10 : prêt pour les portails](J10-sortie.md) | Jorys B | J9 |
+| 5 | [J10 : prêt pour les portails](J10-sortie.md) | Jorys B | J9, la B7 de Tatou |
 | 5 | **Le parent clique « Publier »** | humain | J10 |
+
+## Qui colle quoi, dans l'ordre
+
+Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, règle le modèle et l'effort (`/model opus` ou `/model sonnet`, puis `/effort medium` ou `/effort high`), et colle la phrase. Une ligne ne se lance que quand la colonne « Quand » est vraie.
+
+| Qui | Quand | Réglage | À coller |
+|---|---|---|---|
+| Jorys | maintenant | — | Lire la fiche, puis dire « fiche de Zou validée » (ou ce qu'il faut changer) dans le projet Claude. |
+| Jorys | quand il a du quota ChatGPT (≈ 15 min) | ChatGPT, conversation neuve | Les 9 planches de [images-chatgpt.md](../../../jeux/zou/promo/images-chatgpt.md), dans l'ordre, puis les envoyer dans le projet Claude. |
+| Paulin | fiche validée, et ses missions Tatou attendent | Opus · moyen | `Je suis Paulin. Fais la mission Zou J1 (docs/missions/zou/J1-coeur-commun.md).` |
+| Jorys B | fiche validée, et ses missions Tatou attendent | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J3 (docs/missions/zou/J3-textes.md).` |
+| Paulin | J1 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J2 (docs/missions/zou/J2-coeur-jardin.md).` |
+| Romain | J1 fusionnée (en même temps que J2) | Opus · moyen | `Je suis Romain. Fais la mission Zou J5 (docs/missions/zou/J5-web-jardin.md).` |
+| Paulin | J2 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Zou J4 (docs/missions/zou/J4-coeur-mutations.md).` |
+| Jorys B | J5 fusionnée | Opus · moyen | `Je suis Jorys B. Fais la mission Zou J6 (docs/missions/zou/J6-sons.md).` |
+| Romain | J3, J4 et J5 fusionnées | Opus · moyen | `Je suis Romain. Fais la mission Zou J7 (docs/missions/zou/J7-web-vie.md).` |
+| Romain | J7 fusionnée et les 9 images reçues | Opus · moyen | `Je suis Romain. Fais la mission Zou J8 (docs/missions/zou/J8-images.md).` |
+| Vous trois | J8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/zou-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
+| Paulin | les trois tests notés | Sonnet · moyen | `Je suis Paulin. Fais la mission Zou J9 (docs/missions/zou/J9-reglage.md).` |
+| Jorys B | J9 fusionnée et la B7 de Tatou faite | Sonnet · moyen | `Je suis Jorys B. Fais la mission Zou J10 (docs/missions/zou/J10-sortie.md).` |
+| Le parent | J10 fusionnée | — | Les clics « Publier » écrits par J10 dans `journal/demandes.md`. |
+
+Total : 10 sessions de Claude (Paulin 4, Romain 3, Jorys B 3), environ 2 à 3 soirées par personne, plus les images et le test. Une mission ratée : session neuve, un cran au-dessus (Sonnet → Opus, moyen → élevé), jamais extra ni max.
 
 ## Ce que chaque mission respecte
 

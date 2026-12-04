@@ -112,7 +112,7 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 
 ## Zou et le jardin fou : le jeu n°2 (préparé le 3 décembre)
 
-Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md](zou/README.md). **Rien ne démarre avant que Jorys valide la fiche.** Ces missions passent **après celles de Tatou** : tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Même phrase qu'avant : `Je suis <prénom>. Fais ma prochaine mission.`
+Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md](zou/README.md). **Rien ne démarre avant que Jorys valide la fiche.** Ces missions passent **après celles de Tatou** : tu ne prends une mission J que si toutes tes missions Tatou restantes attendent quelque chose (le test à trois, T4…). Même phrase qu'avant : `Je suis <prénom>. Fais ma prochaine mission.` (ou la phrase exacte de chaque mission : « Qui colle quoi » dans [zou/README.md](zou/README.md)).
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
@@ -120,12 +120,12 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [ ] | Jorys B | [J3 : les mots et le nom](zou/J3-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J2 : le cœur du jardin](zou/J2-coeur-jardin.md) | 2, après J1 | Opus 5.5 · élevé |
 | [ ] | Romain | [J5 : le jardin à l'écran](zou/J5-web-jardin.md) | 2, après J1 | Opus 5.5 · moyen |
-| [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · moyen |
+| [ ] | Jorys B | [J6 : les sons, et le test préparé](zou/J6-sons.md) | 2, après J5 | Opus 5.5 · moyen |
+| [ ] | Paulin | [J4 : croisements, mutations, météo](zou/J4-coeur-mutations.md) | 3, après J2 | Opus 5.5 · élevé |
 | [ ] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
 | [ ] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, après J7 et les 9 images | Opus 5.5 · moyen |
 | [ ] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 | Sonnet 5.5 · moyen |
+| [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 
