@@ -130,3 +130,11 @@ test("les charges relues ne dépassent pas ce que le jeu peut donner, les 3 de l
   const q = chargerPartie(eq, sauvegarderPartie(p, eq, 0), 0)!.partie;
   assert.equal(q.charges, 3);
 });
+
+test("une vieille sauvegarde dont les couches sont un nombre ne plante pas", () => {
+  const eq = equilibrage();
+  const brute = { version: 1, pieces: 50, couches: 3, couchesCompletes: 2 } as unknown as SauvegardeTatouBrute;
+  const q = chargerPartie(eq, brute, 0)!.partie;
+  assert.equal(quantite(q.etat.stock, eq.monnaie), 50);
+  assert.deepEqual(q.etat.zones, ["prairie"]);
+});

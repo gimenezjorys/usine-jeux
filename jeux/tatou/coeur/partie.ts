@@ -183,6 +183,13 @@ function copierAlbum(album: Stock | undefined, eq: EquilibrageTatou): Stock {
   return copie;
 }
 
+// Une liste de la sauvegarde, ou une liste vide si le champ manque ou a une autre forme (l'ancien provisoire
+// du web écrivait `couches` comme un nombre) : une sauvegarde abîmée ne fait jamais planter le chargement.
+function listeOuVide(liste: string[] | undefined): string[] {
+  // Un nombre n'a pas de premier élément : il compte comme une liste vide (sans typeof, absent de roblox-ts).
+  return liste !== undefined && liste[0] !== undefined ? liste : [];
+}
+
 function copierDefis(defis: EtatDefis): EtatDefis {
   return { ...defis, liste: defis.liste.map((d) => ({ ...d })) };
 }
@@ -230,7 +237,7 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
     const n = entierPositif(brute.niveaux?.[objet.id]);
     if (n !== undefined) partie.etat.niveaux[objet.id] = minimum(n, objet.niveauMax);
   }
-  const couches = brute.couches ?? [];
+  const couches = listeOuVide(brute.couches);
   for (const zone of eq.zones) {
     if (couches.includes(zone.id) && !partie.etat.zones.includes(zone.id)) partie.etat.zones.push(zone.id);
   }
@@ -262,7 +269,7 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
   partie.serie = entierPositif(brute.serie) ?? 0;
   partie.album = copierAlbum(brute.album, eq);
   const zones = eq.creusage.couches.map((c) => c.zone);
-  partie.couchesCompletes = (brute.couchesCompletes ?? []).filter((z) => zones.includes(z));
+  partie.couchesCompletes = listeOuVide(brute.couchesCompletes).filter((z) => zones.includes(z));
   partie.defis = lireDefis(eq, brute.defis);
   partie.recordPaye = maximum(entierPositif(brute.recordPaye) ?? 0, 0);
   partie.recordVu = partie.record;

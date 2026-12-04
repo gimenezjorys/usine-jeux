@@ -4,7 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
-- DEMANDE (vérification globale, 3 déc.) : `chargerPartie` plante (TypeError « couches.includes is not a function », `jeux/tatou/coeur/partie.ts` vers la ligne 233) sur une sauvegarde version 1 dont `couches` est un nombre (forme de l'ancien `provisoire.ts`). Le web s'en sort en repartant d'une partie neuve, mais le cœur devrait ignorer un champ de mauvaise forme au lieu de planter. Reproduire : `node docs/tests/audit-2/partie.ts`, lignes « PLANTE ». À glisser dans T5.
+- FAIT (vérification du 4 déc.) : `chargerPartie` ne plante plus sur une sauvegarde dont `couches` est un nombre (liste vide à la place, test ajouté). Plus rien à glisser dans T5 pour ce point.
 
 ## Pour Romain (le web)
 
@@ -22,7 +22,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 19 ÉCHEC, **les mêmes avant et après la vague 2** (pas une régression) : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
+- NOTE (vérification globale, 3 déc.) : `node docs/tests/audit-2/partie.ts` donne 15 ÉCHEC depuis le 4 déc. (19 avant ; les 4 « PLANTE » sont corrigés), pas une régression : le script de l'audit est dépassé par le joystick et les nouvelles règles (rappel, dynamite, pubs). À rafraîchir ou à marquer « archive » au prochain audit. Tout le reste est vert sur main : `npm run verifier` (130 tests, build, zips, roblox-ts) et `tatou-au-doigt` (16 OK sur 16).
 
 - DEMANDE (de Jorys B, 3 déc.) : jeu n°2 « Zou et le jardin fou » préparé (`jeux/zou/fiche.md`, missions J1 à J10). 1) Lis la fiche et dis « validée » (ou ce qu'il faut changer) dans le projet Claude : rien ne démarre avant. 2) Quand tu as du quota ChatGPT, fais les 9 planches de `jeux/zou/promo/images-chatgpt.md` dans une conversation neuve, et envoie-les dans le projet.
 
