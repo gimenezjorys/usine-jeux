@@ -17,3 +17,5 @@ export { VERSION_SAUVEGARDE, sauvegarder, migrer, charger } from "./sauvegarde.t
 export type { Sauvegarde, SauvegardeBrute } from "./sauvegarde.ts";
 export { creerCoffre, coffreDuJour, tirageDuJour } from "./quotidien.ts";
 export type { EtatCoffre, ReglageCoffre } from "./quotidien.ts";
+export { creerAlbum, noterDansAlbum, etoilesDe, bonusAlbum, familleComplete } from "./album.ts";
+export type { Album, NouveauDansAlbum, ReglageBonusAlbum } from "./album.ts";
