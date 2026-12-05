@@ -9,7 +9,8 @@
     "taille": 118,
     "pas": 130,
     "haut": 200,
-    "titreY": 122
+    "titreY": 122,
+    "tapeMs": 280
   },
   "sols": {
     "potager": "#8a5a35",
@@ -45,7 +46,16 @@
     "rayure": "#5a3a1a",
     "aile": "#e8f6ff",
     "chapeau": "#e9c46a",
-    "vitesse": 900
+    "vitesse": 900,
+    "vitessePilote": 560,
+    "margeGauche": 50,
+    "margeDroite": 30,
+    "margeHaut": 60,
+    "margeBas": 40,
+    "suiviGauche": 0.3,
+    "suiviDroite": 0.6,
+    "dessousY": 40,
+    "rayonEtal": 95
   },
   "etal": {
     "x": 1010,
@@ -73,14 +83,16 @@
     ]
   },
   "couleurs": {
-    "vendre": "#f0a020",
-    "boutique": "#3fa45b",
-    "ameliorer": "#3b82c4",
-    "jardins": "#8a5cc2",
-    "coffre": "#e0a800",
-    "reglages": "#55606e",
+    "vendre": "#ff8c1a",
+    "boutique": "#4cc93a",
+    "ameliorer": "#3a9bff",
+    "jardins": "#9b5cf0",
+    "coffre": "#ffc22e",
+    "reglages": "#b07a45",
     "choisie": "#ffe066",
-    "piece": "#ffc83d"
+    "piece": "#ffc83d",
+    "album": "#ff4f8b",
+    "defis": "#2fc4b2"
   },
   "tailles": {
     "message": 30,
@@ -124,15 +136,15 @@
   },
   "haut": {
     "album": {
-      "x": 910,
-      "y": 48
+      "x": 886,
+      "y": 46
     },
     "defis": {
-      "x": 1040,
-      "y": 48
+      "x": 1036,
+      "y": 46
     },
-    "largeur": 120,
-    "hauteur": 76
+    "largeur": 140,
+    "hauteur": 66
   },
   "pubs": {
     "proposition": {
@@ -292,5 +304,18 @@
       "fond-lunaire",
       "fond-volcan"
     ]
+  },
+  "joystick": {
+    "zone": 0.42,
+    "repos": {
+      "x": 170,
+      "y": 470
+    },
+    "couleurs": {
+      "fond": "rgba(74, 50, 32, 0.42)",
+      "bord": "#fff6e2",
+      "pouce": "#ffc23d",
+      "accent": "#ffe066"
+    }
   }
 }
