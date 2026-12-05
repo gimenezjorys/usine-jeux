@@ -55,6 +55,7 @@ export interface Guide {
   cacher(raison: string, oui: boolean): void;
   rejouer(): void;
   actif(): boolean; // une étape est à l'écran
+  rejoue(): boolean; // le tutoriel est rejoué (alors chaque étape a « Suite » : une étape à `quand` ne doit pas bloquer)
   fini(): boolean;
   etapeEnCours(): string | undefined; // l'id de l'étape en cours (même cachée)
 }
@@ -149,6 +150,7 @@ export function creerGuide(scene: Phaser.Scene, portail: Portail, options: Optio
       sauver();
     },
     actif: () => vues.boite.visible,
+    rejoue: () => etat.rejoue,
     fini: () => etat.fini,
     etapeEnCours: () => courante()?.id,
   };
