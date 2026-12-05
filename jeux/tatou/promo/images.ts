@@ -145,6 +145,27 @@ const image = (cle: string, x: number, y: number, l: number, h: number, extra = 
 const fredoka = readFileSync(join(depot, "jeux/tatou/web/public/polices/fredoka-600.woff2")).toString("base64");
 const MINERAIS = [["galet", "cuivre"], ["cuivre", "ambre"], ["quartz", "argent"], ["amethyste", "jade"], ["obsidienne", "rubis"]];
 
+// La couverture refaite (planche 8, Tatou qui brandit la pépite) : l'image remplit le cadre, centrée sur Tatou,
+// et le titre, seul texte, est posé dans la bande de lave en bas.
+const planche8 = join(sortie, "recues/8-couverture.png");
+function couvertureImage(L: number, H: number, titre: string[], taille: number): string {
+  const [LI, HI] = [1536, 1024];
+  const k = Math.max(L / LI, H / HI);
+  const [w, h] = [LI * k, HI * k];
+  const x = Math.min(0, Math.max(L - w, L / 2 - 0.5 * w)); // Tatou est au milieu de la planche
+  const y = Math.min(0, Math.max(H - h, -(h - H) * 0.3)); // on garde le haut (pépite, casque)
+  const hauteurLigne = taille * 1.02;
+  const bas = H - taille * 0.55 - (titre.length - 1) * hauteurLigne;
+  let corps = `<image href="data:image/png;base64,${readFileSync(planche8).toString("base64")}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  titre.forEach((ligne, i) => {
+    const yl = bas + i * hauteurLigne;
+    corps += `<text x="${L / 2}" y="${yl + taille * 0.07}" class="t" fill="#3a2410" stroke="#3a2410" stroke-width="${taille * 0.16}">${ligne}</text>`;
+    corps += `<text x="${L / 2}" y="${yl}" class="t" fill="#fff4e0" stroke="${apparence.contour}" stroke-width="${taille * 0.11}" paint-order="stroke">${ligne}</text>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${L}" height="${H}" viewBox="0 0 ${L} ${H}">` +
+    `<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${fredoka})}.t{font-family:F;font-size:${taille}px;text-anchor:middle;stroke-linejoin:round}</style>${corps}</svg>`;
+}
+
 // L : largeur, H : hauteur, t : taille d'une case, ciel : hauteur du ciel, titre : lignes du titre.
 function couverture(L: number, H: number, t: number, ciel: number, titre: string[], taille: number): string {
   const c = apparence.ciel;
@@ -201,7 +222,7 @@ const couvertures: Array<[string, number, number, number, number, string[], numb
 const page = await navigateur.newPage();
 for (const [nom, L, H, t, ciel, lignes, taille] of couvertures) {
   await page.setViewportSize({ width: L, height: H });
-  await page.setContent(`<html><body style="margin:0">${couverture(L, H, t, ciel, lignes, taille)}</body></html>`);
+  await page.setContent(`<html><body style="margin:0">${existsSync(planche8) ? couvertureImage(L, H, lignes, taille) : couverture(L, H, t, ciel, lignes, taille)}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(sortie, nom) });
