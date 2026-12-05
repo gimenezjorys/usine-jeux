@@ -3,7 +3,9 @@
 // d'action à droite. On joue dès le premier toucher : aucun écran titre.
 import Phaser from "phaser";
 import { avancer, quantite } from "../../../commun/coeur/index.ts";
-import { creerBouton } from "../../../commun/web/bouton.ts";
+import { poserSurBouton } from "../../../commun/web/bouton.ts";
+import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
+import type { Joystick } from "../../../commun/web/joystick.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
 import { creerBulles } from "../../../commun/web/bulles.ts";
 import type { Bulles } from "../../../commun/web/bulles.ts";
@@ -30,6 +32,7 @@ import {
   couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poserZou,
   poussiere, tailleMutation,
 } from "./dessin.ts";
+import { creerBoutonZou } from "./boutons.ts";
 import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
 import { Fetes } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
@@ -50,6 +53,7 @@ const L = reglages.largeur;
 const H = reglages.hauteur;
 const HAUT_JARDIN = 92; // sous la barre des compteurs
 const BAS_JARDIN = BARRE.y - BARRE.hauteur / 2 - 4;
+const CONTOUR = parseInt(apparence.contour.slice(1), 16);
 const maintenant = (): number => Date.now() / 1000;
 const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
 
@@ -64,6 +68,10 @@ interface VueParcelle {
 }
 
 type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre";
+// L'icône peinte de chaque bouton de la colonne.
+const ICONES: Record<NomAction, string> = {
+  vendre: "objet-piece", boutique: "objet-graines", ameliorations: "objet-arrosoir", jardins: "plante-pomme-2", coffre: "objet-coffre",
+};
 
 export class SceneZou extends Phaser.Scene {
   private ctx!: Contexte;
@@ -87,7 +95,9 @@ export class SceneZou extends Phaser.Scene {
   private bulles!: Bulles;
   private fenetres!: Fenetres;
   private fonds: Phaser.GameObjects.Image[] = [];
-  private glisse = { x: 0, scroll: 0, actif: false, bouge: false };
+  private glisse = { x: 0, y: 0, scroll: 0, actif: false, bouge: false, pouce: false, quand: 0 };
+  private joystick!: Joystick;
+  private pilote = false; // le joystick (ou les flèches) guide Zou en ce moment
   private enVol = false;
   private sons!: Sons;
   private cacheDepuis: number | undefined;
@@ -166,6 +176,7 @@ export class SceneZou extends Phaser.Scene {
     });
     this.brancherToucher();
     this.brancherClavier();
+    this.creerJoystick();
     this.brancherDebug();
     this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
     this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
@@ -179,6 +190,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   update(_temps: number, delta: number): void {
+    this.piloter(delta);
     this.fondre();
     this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
     this.dernierRafraichi += delta;
@@ -338,22 +350,24 @@ export class SceneZou extends Phaser.Scene {
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
     const { t } = this.ctx.textes;
-    const petit = (x: number, texte: string, teinte: string, rappel: () => void): Bouton => {
-      const b = creerBouton(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte, taille: 24, rappel });
+    const petit = (x: number, icone: string, teinte: string, rappel: () => void): Bouton => {
+      const b = creerBoutonZou(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte: "", icone, taille: 1, rappel });
       b.conteneur.setScrollFactor(0).setDepth(30);
       return b;
     };
-    this.boutonAlbum = petit(apparence.haut.album.x, t("boutons.album"), "#c2577a", () => this.ouvrirVie("album"));
-    this.boutonDefis = petit(apparence.haut.defis.x, t("boutons.defis"), "#3a9b8f", () => this.ouvrirVie("defis"));
+    const K = apparence.couleurs;
+    this.boutonAlbum = petit(apparence.haut.album.x, "objet-album", K.album, () => this.ouvrirVie("album"));
+    this.boutonDefis = petit(apparence.haut.defis.x, "objet-defis", K.defis, () => this.ouvrirVie("defis"));
     this.pointDefis = this.add.circle(apparence.haut.largeur / 2 - 8, -apparence.haut.hauteur / 2 + 8, 11, 0xe23b3b).setStrokeStyle(3, 0xffffff);
     this.boutonDefis.conteneur.add(this.pointDefis);
-    this.boutonReglages = creerBouton(this, {
-      x: L - 54, y: 48, largeur: 88, hauteur: 84, couleur: couleur(apparence.couleurs.reglages), texte: "", taille: 1,
+    this.boutonReglages = creerBoutonZou(this, {
+      x: L - 50, y: 46, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(K.reglages), texte: "", taille: 1,
       rappel: () => this.fenetres.ouvrir("reglages"),
     });
-    const traits = this.add.graphics().fillStyle(0xffffff);
-    for (const dy of [-16, 0, 16]) traits.fillRoundedRect(-22, dy - 4, 44, 8, 4);
-    this.boutonReglages.conteneur.add(traits).setScrollFactor(0).setDepth(30);
+    const traits = this.add.graphics();
+    for (const dy of [-13, 0, 13]) traits.fillStyle(CONTOUR).fillRoundedRect(-20, dy - 4, 40, 8, 4);
+    poserSurBouton(this.boutonReglages, traits);
+    this.boutonReglages.conteneur.setScrollFactor(0).setDepth(30);
   }
 
   // L'icône d'un compteur en image (posée par-dessus sa barre), ou son dessin si l'image manque.
@@ -368,7 +382,7 @@ export class SceneZou extends Phaser.Scene {
   private creerColonne(): void {
     const { t } = this.ctx.textes;
     const ajouter = (nom: NomAction, i: number, texte: string, teinte: string, rappel: () => void): void => {
-      const b = creerBouton(this, { x: C.x, y: C.ys[i] ?? 0, largeur: C.largeur, hauteur: C.hauteur, couleur: couleur(teinte), texte, taille: 28, rappel });
+      const b = creerBoutonZou(this, { x: C.x, y: C.ys[i] ?? 0, largeur: C.largeur, hauteur: C.hauteur, couleur: couleur(teinte), texte, taille: 24, icone: ICONES[nom], rappel });
       b.conteneur.setScrollFactor(0).setDepth(30);
       this.actions[nom] = b;
     };
@@ -458,7 +472,9 @@ export class SceneZou extends Phaser.Scene {
   private brancherToucher(): void {
     const cam = this.cameras.main;
     this.input.on("pointerdown", (pointer: Phaser.Input.Pointer, dessous: Phaser.GameObjects.GameObject[]) => {
-      this.glisse = { x: pointer.x, scroll: cam.scrollX, actif: dessous.length === 0 && this.dansLeJardin(pointer), bouge: false };
+      const libre = dessous.length === 0 && this.dansLeJardin(pointer);
+      const pouce = pointer.wasTouch && this.zoneDuPouce(pointer.x, pointer.y); // le pouce gauche est au joystick : pas de glisser
+      this.glisse = { x: pointer.x, y: pointer.y, scroll: cam.scrollX, actif: libre && !pouce, bouge: false, pouce: libre && pouce, quand: this.time.now };
     });
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       if (!this.glisse.actif || !pointer.isDown) return;
@@ -468,8 +484,11 @@ export class SceneZou extends Phaser.Scene {
     });
     this.input.on("pointerup", (pointer: Phaser.Input.Pointer, dessous: Phaser.GameObjects.GameObject[]) => {
       const etait = this.glisse;
-      this.glisse = { ...etait, actif: false };
-      if (!etait.actif || etait.bouge || dessous.length > 0) return;
+      this.glisse = { ...etait, actif: false, pouce: false };
+      // Dans la zone du joystick, un toucher bref et immobile reste un toucher de parcelle.
+      const tape = etait.pouce && this.time.now - etait.quand < J.tapeMs && Math.hypot(pointer.x - etait.x, pointer.y - etait.y) < apparence.glisserSeuil;
+      if (!tape && (!etait.actif || etait.bouge)) return;
+      if (dessous.length > 0) return;
       this.toucherJardin(pointer.x + cam.scrollX, pointer.y);
     });
   }
@@ -493,14 +512,21 @@ export class SceneZou extends Phaser.Scene {
   }
 
   private toucherParcelle(i: number): void {
+    const place = this.placeParcelle(i);
+    this.voler(place.x - this.cameras.main.scrollX, place.y - 40);
+    this.agir(i, false);
+  }
+
+  // Planter la graine choisie sur une parcelle libre, ou récolter. auto : Zou guidée au joystick passe dessus,
+  // elle ne fait que ce qui réussit (planter si elle a la graine, récolter si c'est mûr), sans message d'erreur.
+  private agir(i: number, auto: boolean): void {
     const { t } = this.ctx.textes;
     const vu = this.etat(i);
     const place = this.placeParcelle(i);
     const ecran = { x: place.x - this.cameras.main.scrollX, y: place.y };
-    this.voler(ecran.x, ecran.y - 40);
     if (vu.etat === "vide" || vu.etat === "fanee") {
       if (quantite(this.p.poche, this.choisie) <= 0) {
-        this.dire(t("raisons.pasDeGraine"));
+        if (!auto) this.dire(t("raisons.pasDeGraine"));
         return;
       }
       const r = planter(this.p, eq, i, this.choisie);
@@ -513,6 +539,7 @@ export class SceneZou extends Phaser.Scene {
       this.apres(r);
       return;
     }
+    if (auto && vu.etat !== "mure") return;
     const r = recolter(this.p, eq, i);
     if (!r.ok) {
       this.apres(r, { n: Math.ceil(vu.secondesRestantes) });
@@ -527,6 +554,75 @@ export class SceneZou extends Phaser.Scene {
     this.bulles.etapeFaite(1);
     this.apres(r);
     if (panierPlein(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
+  }
+
+  // --- Le joystick : Zou vole au pouce (ou aux flèches, ZQSD, manette), comme Tatou --------------------------
+  // Elle plante et récolte en passant sur les parcelles, vend en passant sur l'étal ; la caméra la suit d'un jardin à l'autre.
+
+  private zoneDuPouce(x: number, y: number): boolean {
+    return x < L * apparence.joystick.zone && y > HAUT_JARDIN && y < BAS_JARDIN;
+  }
+
+  private creerJoystick(): void {
+    const toile = this.game.canvas;
+    this.joystick = creerJoystick({
+      peutDemarrer: (point) => {
+        const p = versLeJeu(toile, L, H, point);
+        return this.zoneDuPouce(p.x, p.y);
+      },
+      repos: () => versLaFenetre(toile, L, H, apparence.joystick.repos),
+      tactile: this.ctx.tactile,
+      couleurs: apparence.joystick.couleurs,
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.joystick.fermer());
+  }
+
+  private piloter(delta: number): void {
+    const enJeu = this.fenetres.ouverte() === undefined && !this.ctx.horloge.enPause;
+    this.joystick.activer(enJeu);
+    const c = this.joystick.lire();
+    if (!enJeu || c.force <= 0 || this.enVol) {
+      this.pilote = false;
+      return;
+    }
+    if (!this.pilote) this.tweens.killTweensOf(this.zou); // le pouce reprend la main sur un vol en cours
+    this.pilote = true;
+    const Z = apparence.zou;
+    const pas = (Z.vitessePilote * c.force * delta) / 1000;
+    const droite = C.x - C.largeur / 2 - Z.margeDroite;
+    let x = Phaser.Math.Clamp(this.zou.x + c.x * pas, Z.margeGauche, droite);
+    const y = Phaser.Math.Clamp(this.zou.y + c.y * pas, HAUT_JARDIN + Z.margeHaut, BAS_JARDIN - Z.margeBas);
+    if (Math.abs(c.x) > 0.15) this.zou.setScale(c.x < 0 ? 1 : -1, 1);
+    // La caméra suit : Zou reste dans le tiers du milieu tant qu'il reste du jardin à voir.
+    const cam = this.cameras.main;
+    const max = Math.max(0, cam.getBounds().right - L);
+    const [g, d] = [L * Z.suiviGauche, L * Z.suiviDroite];
+    if (x > d && cam.scrollX < max) {
+      const s = Math.min(max, cam.scrollX + x - d);
+      x -= s - cam.scrollX;
+      cam.setScroll(s, 0);
+    } else if (x < g && cam.scrollX > 0) {
+      const s = Math.max(0, cam.scrollX - (g - x));
+      x += cam.scrollX - s;
+      cam.setScroll(s, 0);
+    }
+    this.zou.setPosition(x, y);
+    this.agirSous();
+  }
+
+  // Ce qu'il y a sous Zou : une parcelle (planter, récolter) ou l'étal (vendre).
+  private agirSous(): void {
+    const sx = this.cameras.main.scrollX;
+    const x = this.zou.x + sx;
+    const y = this.zou.y + apparence.zou.dessousY;
+    const demi = J.taille / 2;
+    const i = this.vues.findIndex((_, n) => {
+      const place = this.placeParcelle(n);
+      return Math.abs(x - place.x) <= demi && Math.abs(y - place.y) <= demi;
+    });
+    if (i >= 0) this.agir(i, true);
+    const pres = (a: number, b: number, r: number): boolean => Math.abs(a) < r && Math.abs(b) < r;
+    if (pres(this.zou.x - this.etal.x, y - this.etal.y, apparence.zou.rayonEtal) && remplissagePanier(this.p) > 0) this.vendre();
   }
 
   private brancherClavier(): void {
