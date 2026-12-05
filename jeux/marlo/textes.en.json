@@ -1,31 +1,111 @@
 {
   "titre": "Marlo's Lucky Catch",
   "poissons": {
-    "gardon": { "nom": "Roach", "phrase": "Been swimming in circles since Tuesday." },
-    "perchette": { "nom": "Little Perch", "phrase": "Tiny, but thinks it's a shark." },
-    "carpeRonde": { "nom": "Round Carp", "phrase": "Round as a ball and proud of it." },
-    "moustachu": { "nom": "Whiskerfish", "phrase": "Its whiskers have their own fan club." },
-    "koiCouronnee": { "nom": "Crowned Koi", "phrase": "Queen of the pond. She knows it.", "indice": "Only comes out when it rains." },
-    "goujon": { "nom": "Prankster Gudgeon", "phrase": "Tickles hooks just for laughs." },
-    "truite": { "nom": "Speckled Trout", "phrase": "Every speckle is a travel memory." },
-    "saumon": { "nom": "Leaping Salmon", "phrase": "Jumps even when there's no need." },
-    "brochet": { "nom": "Toothy Pike", "phrase": "Big smile, teeth included." },
-    "esturgeon": { "nom": "Silver Sturgeon", "phrase": "Shiny as a brand-new spoon.", "indice": "Only comes out after dark." },
-    "omble": { "nom": "Blue Char", "phrase": "Blue from the cold, blue with joy." },
-    "lotte": { "nom": "Ice Burbot", "phrase": "Loves ice cubes. Basically is one." },
-    "coregone": { "nom": "Pearly Whitefish", "phrase": "Shimmers like a pearl." },
-    "brochetNeiges": { "nom": "Snow Pike", "phrase": "Builds snowmen underwater." },
-    "poissonCristal": { "nom": "Crystal Fish", "phrase": "You can see its tiny heart beat.", "indice": "Only comes out when the sky rumbles." },
-    "perroquet": { "nom": "Parrotfish", "phrase": "Repeats everything you say. Blub." },
-    "ballon": { "nom": "Pufferfish", "phrase": "Don't upset it. It puffs." },
-    "raie": { "nom": "Spotted Ray", "phrase": "Flies underwater, totally chill." },
-    "requinMarteau": { "nom": "Hammerhead", "phrase": "Always looking for a nail." },
-    "hippocampeOr": { "nom": "Golden Seahorse", "phrase": "A treasure that swims standing up.", "indice": "Loves the colors of the sky and shrimp that glow." },
-    "lanterne": { "nom": "Lanternfish", "phrase": "Lights the way for its friends." },
-    "anguille": { "nom": "Electric Eel", "phrase": "Don't touch it with wet hands." },
-    "calmar": { "nom": "Giant Squid", "phrase": "Eight arms for extra hugs." },
-    "baudroie": { "nom": "Glowing Anglerfish", "phrase": "Its lamp never runs out." },
-    "serpentAbysses": { "nom": "Abyss Serpent", "phrase": "Some say it circles the whole sea.", "indice": "Only comes out at night, when the sky rumbles." }
+    "gardon": {
+      "nom": "Roach",
+      "phrase": "Been swimming in circles since Tuesday."
+    },
+    "perchette": {
+      "nom": "Little Perch",
+      "phrase": "Tiny, but thinks it's a shark."
+    },
+    "carpeRonde": {
+      "nom": "Round Carp",
+      "phrase": "Round as a ball and proud of it."
+    },
+    "moustachu": {
+      "nom": "Whiskerfish",
+      "phrase": "Its whiskers have their own fan club."
+    },
+    "koiCouronnee": {
+      "nom": "Crowned Koi",
+      "phrase": "Queen of the pond. She knows it.",
+      "indice": "Only comes out when it rains."
+    },
+    "goujon": {
+      "nom": "Prankster Gudgeon",
+      "phrase": "Tickles hooks just for laughs."
+    },
+    "truite": {
+      "nom": "Speckled Trout",
+      "phrase": "Every speckle is a travel memory."
+    },
+    "saumon": {
+      "nom": "Leaping Salmon",
+      "phrase": "Jumps even when there's no need."
+    },
+    "brochet": {
+      "nom": "Toothy Pike",
+      "phrase": "Big smile, teeth included."
+    },
+    "esturgeon": {
+      "nom": "Silver Sturgeon",
+      "phrase": "Shiny as a brand-new spoon.",
+      "indice": "Only comes out after dark."
+    },
+    "omble": {
+      "nom": "Blue Char",
+      "phrase": "Blue from the cold, blue with joy."
+    },
+    "lotte": {
+      "nom": "Ice Burbot",
+      "phrase": "Loves ice cubes. Basically is one."
+    },
+    "coregone": {
+      "nom": "Pearly Whitefish",
+      "phrase": "Shimmers like a pearl."
+    },
+    "brochetNeiges": {
+      "nom": "Snow Pike",
+      "phrase": "Builds snowmen underwater."
+    },
+    "poissonCristal": {
+      "nom": "Crystal Fish",
+      "phrase": "You can see its tiny heart beat.",
+      "indice": "Only comes out when the sky rumbles."
+    },
+    "perroquet": {
+      "nom": "Parrotfish",
+      "phrase": "Repeats everything you say. Blub."
+    },
+    "ballon": {
+      "nom": "Pufferfish",
+      "phrase": "Don't upset it. It puffs."
+    },
+    "raie": {
+      "nom": "Spotted Ray",
+      "phrase": "Flies underwater, totally chill."
+    },
+    "requinMarteau": {
+      "nom": "Hammerhead",
+      "phrase": "Always looking for a nail."
+    },
+    "hippocampeOr": {
+      "nom": "Golden Seahorse",
+      "phrase": "A treasure that swims standing up.",
+      "indice": "Loves the colors of the sky and shrimp that glow."
+    },
+    "lanterne": {
+      "nom": "Lanternfish",
+      "phrase": "Lights the way for its friends."
+    },
+    "anguille": {
+      "nom": "Electric Eel",
+      "phrase": "Don't touch it with wet hands."
+    },
+    "calmar": {
+      "nom": "Giant Squid",
+      "phrase": "Eight arms for extra hugs."
+    },
+    "baudroie": {
+      "nom": "Glowing Anglerfish",
+      "phrase": "Its lamp never runs out."
+    },
+    "serpentAbysses": {
+      "nom": "Abyss Serpent",
+      "phrase": "Some say it circles the whole sea.",
+      "indice": "Only comes out at night, when the sky rumbles."
+    }
   },
   "eaux": {
     "etang": "Pond",
@@ -41,20 +121,44 @@
   },
   "appats": {
     "titre": "Bait",
-    "ver": { "nom": "Worm", "effet": "Free, unlimited" },
-    "grillon": { "nom": "Cricket", "effet": "Rares × 2" },
-    "crevette": { "nom": "Glow Shrimp", "effet": "Legendaries × 3" },
+    "ver": {
+      "nom": "Worm",
+      "effet": "Free, unlimited"
+    },
+    "grillon": {
+      "nom": "Cricket",
+      "effet": "Rares × 2"
+    },
+    "crevette": {
+      "nom": "Glow Shrimp",
+      "effet": "Legendaries × 3"
+    },
     "lot": "{n} for {prix}",
     "enPoche": "{n} left",
     "plusRien": "Out of bait: back to worms"
   },
   "ameliorations": {
     "titre": "Upgrades",
-    "canne": { "nom": "Rod", "effet": "Bigger green zone (lv. {n})" },
-    "moulinet": { "nom": "Reel", "effet": "Faster bites (lv. {n})" },
-    "seau": { "nom": "Bucket", "effet": "{n} bucket slots" },
-    "aquarium": { "nom": "Aquarium", "effet": "{n} aquarium slots" },
-    "porteBonheur": { "nom": "Lucky Charm", "effet": "More rares and golds (lv. {n})" },
+    "canne": {
+      "nom": "Rod",
+      "effet": "Bigger green zone"
+    },
+    "moulinet": {
+      "nom": "Reel",
+      "effet": "Faster bites"
+    },
+    "seau": {
+      "nom": "Bucket",
+      "effet": "{n} bucket slots"
+    },
+    "aquarium": {
+      "nom": "Aquarium",
+      "effet": "{n} aquarium slots"
+    },
+    "porteBonheur": {
+      "nom": "Lucky Charm",
+      "effet": "More rares and golds"
+    },
     "max": "Maxed out"
   },
   "variantes": {

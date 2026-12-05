@@ -215,8 +215,13 @@ export function chargerPartie(eq: EquilibrageMarlo, s: SauvegardeMarloBrute | un
   };
   // L'horloge qui recule ne fait rien perdre : l'absence compte pour 0.
   const absence = maximum(0, nombre(maintenant, 0) - nombre(s.instant, nombre(maintenant, 0)));
-  const duree = minimum(absence, eq.horsLigne.dureeMaxSecondes);
-  const gainHorsLigne = gainAquarium(partie, eq) * duree * eq.horsLigne.part;
-  partie.pieces += gainHorsLigne;
-  return { partie, gainHorsLigne, absence };
+  return { partie, gainHorsLigne: avancerHorsLigne(partie, eq, absence), absence };
+}
+
+// Le jeu fermé ou caché pendant `absence` secondes : l'aquarium rapporte (2 h au plus, à moitié). Rend le gain.
+export function avancerHorsLigne(partie: Partie, eq: EquilibrageMarlo, absence: number): number {
+  if (!estFini(absence) || absence <= 0) return 0;
+  const gain = gainAquarium(partie, eq) * minimum(absence, eq.horsLigne.dureeMaxSecondes) * eq.horsLigne.part;
+  partie.pieces += gain;
+  return gain;
 }
