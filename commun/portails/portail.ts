@@ -6,6 +6,14 @@ export type NomPortail = "local" | "crazygames" | "itch";
 export type TypePub = "recompensee" | "pause";
 export type Evenement = "chargementDebut" | "chargementFin" | "partieDebut" | "partieFin" | "momentFort";
 
+// Ce que le portail sait de l'appareil du joueur (CrazyGames : systemInfo du SDK).
+// langue et tactile absents : le jeu les devine lui-même (navigateur).
+export interface Appareil {
+  langue?: string;
+  tactile?: boolean;
+  pleinEcran: boolean; // faux : le portail fournit déjà son bouton plein écran, le jeu cache le sien
+}
+
 // Ce que le jeu fait quand une pub commence et finit (arrêter l'horloge, couper le son).
 export interface CrochetsPub {
   debutPub(): void;
@@ -23,6 +31,7 @@ export interface Pilote {
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
+  appareil(): Appareil;
 }
 
 export interface Portail {
@@ -39,6 +48,7 @@ export interface Portail {
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
+  appareil(): Appareil;
 }
 
 export interface OptionsPortail {
@@ -107,5 +117,6 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
     lire: (cle) => pilote.lire(cle),
     ecrire: (cle, valeur) => pilote.ecrire(cle, valeur),
     ecouterSon: (rappel) => pilote.ecouterSon(rappel),
+    appareil: () => pilote.appareil(),
   };
 }

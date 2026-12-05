@@ -101,7 +101,7 @@ L'ordre complet et les dépendances : [tatou/README.md](tatou/README.md). Une se
 | [x] | Romain | [R1 : les fêtes une à la fois](tatou/retouches/R1-fetes-une-a-la-fois.md) | T4 | Opus 5.5 · moyen |
 | [x] | Romain | [R2 : les deux planches refaites](tatou/retouches/R2-deux-planches.md) | les 2 planches de Jorys | Sonnet 5.5 · moyen |
 | [x] | Paulin | [T5 : le réglage final](tatou/T5-reglage-final.md) | T4 | Sonnet 5.5 · moyen |
-| [ ] | Romain | [B7 : prêt pour CrazyGames](tatou/B7-crazygames.md) | T5 | Opus 5.5 · moyen |
+| [x] | Romain | [B7 : prêt pour CrazyGames](tatou/B7-crazygames.md) | T5 | Opus 5.5 · moyen |
 | [ ] | Jorys B | [Tatou sortie](jeux/tatou-sortie.md) | les retouches, T5, B7 | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [T6 : la couche de la semaine 2](tatou/T6-semaine-2.md) | la sortie | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [T7 : 7 jours après, la décision Roblox](tatou/T7-decision-roblox.md) | 7 jours en ligne | Sonnet 5.5 · moyen |

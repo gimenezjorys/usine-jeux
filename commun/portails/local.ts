@@ -26,5 +26,6 @@ export function piloteLocal(dureePub: number): Pilote {
     lire: stockage.lire,
     ecrire: stockage.ecrire,
     ecouterSon: () => {},
+    appareil: () => ({ pleinEcran: true }),
   };
 }

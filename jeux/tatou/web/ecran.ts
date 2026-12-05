@@ -105,10 +105,11 @@ export class Ecran {
       c.visible && Math.abs(x - c.x) <= c.displayWidth / 2 && Math.abs(y - c.y) <= c.displayHeight / 2);
   }
 
-  // Le son (gardé par le portail) et le plein écran (absent si l'appareil ne sait pas faire, comme sur iPhone).
+  // Le son (gardé par le portail) et le plein écran (absent si l'appareil ne sait pas faire, comme sur iPhone,
+  // ou si le portail a déjà le sien, comme CrazyGames).
   private creerBoutonsRonds(): void {
     const scene = this.scene;
-    const pleinEcran = scene.sys.game.device.fullscreen.available;
+    const pleinEcran = scene.sys.game.device.fullscreen.available && this.ctx.pleinEcran;
     const son = this.ctx.son;
     const boutonSon = creerBoutonRond(scene, pleinEcran ? L - 118 : L - 44, Y, (g) => dessinerHautParleur(g, son.coupe()), () => {
       son.basculer();
