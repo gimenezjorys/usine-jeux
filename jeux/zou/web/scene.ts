@@ -143,7 +143,10 @@ export class SceneZou extends Phaser.Scene {
         if (r.ok) this.sons.acheter();
         this.apres(r);
       },
-      quandChange: () => this.bulles.cacher(this.fenetres.ouverte() !== undefined),
+      quandChange: () => {
+        this.bulles.cacher(this.fenetres.ouverte() !== undefined);
+        this.majPartie();
+      },
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
       jardinOuvert: () => this.jardinOuvert(),
@@ -171,7 +174,7 @@ export class SceneZou extends Phaser.Scene {
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
     this.rafraichir();
     this.ctx.portail.chargementFin();
-    this.ctx.portail.partieDebut();
+    this.majPartie();
     if (charge.gainHorsLigne >= 1 || charge.absence >= 60) this.montrerRetour(charge.gainHorsLigne, charge.absence);
   }
 
@@ -609,6 +612,7 @@ export class SceneZou extends Phaser.Scene {
     this.rafraichir();
     const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.sons.jardinOuvert();
+    this.ctx.portail.momentFort();
     this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
     this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
@@ -657,6 +661,7 @@ export class SceneZou extends Phaser.Scene {
       this.sons.mutation(m.mutations[m.mutations.length - 1] ?? "");
       this.fetes.premiere("mutation", t("premieres.mutation"));
     }
+    if (ev.nouvellePlante !== undefined || ev.jardinComplet) this.ctx.portail.momentFort(); // happytime de CrazyGames
     if (ev.nouvellePlante !== undefined) this.fetes.feter(t("album.nouvelle"), "#ffe066", () => this.sons.hybride());
     for (const m of ev.pastille ?? []) {
       this.fetes.feter(t("album.pastille", { nom: t(`mutations.${m}.nom`) }), "#ffd0f0", () => this.sons.mutation(m));
@@ -686,6 +691,7 @@ export class SceneZou extends Phaser.Scene {
     }
     const nom = t(`plantes.${h.hybride}.nom`);
     const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
+    if (h.nouvelle) this.ctx.portail.momentFort();
     this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
     this.fetes.premiere("croisement", t("tutoriel.3"));
   }
@@ -748,14 +754,23 @@ export class SceneZou extends Phaser.Scene {
     this.sauvegarde.enregistrer(sauvegarderPartie(this.p, eq, maintenant()));
   }
 
+  // gameplayStart et gameplayStop du portail : en partie seulement sans fenêtre ouverte et onglet visible
+  // (pendant une pub, le portail s'en charge).
+  private majPartie(): void {
+    if (this.fenetres.ouverte() === undefined && !document.hidden) this.ctx.portail.partieDebut();
+    else this.ctx.portail.partieFin();
+  }
+
   // Onglet caché : lancer.ts arrête l'horloge et coupe le son ; on sauvegarde et on note l'heure.
   private cacher(): void {
+    this.ctx.portail.partieFin();
     this.enregistrer();
     this.cacheDepuis = maintenant();
   }
 
   // Au retour, le jardin a poussé pendant l'absence (comme jeu fermé).
   private revenir(): void {
+    this.majPartie();
     if (this.cacheDepuis === undefined) return;
     const absence = maintenant() - this.cacheDepuis;
     this.cacheDepuis = undefined;

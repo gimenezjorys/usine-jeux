@@ -187,4 +187,9 @@ Semaine 2 : un 6e jardin (Jardin des nuages) avec 2 graines et 2 hybrides. Semai
 
 ## En ligne
 
-(Liens et dates après la mission de sortie.)
+Prêt le 5 déc. 2026 (J10) : fiches `promo/crazygames.md` et `promo/itchio.md`, contrôle `promo/crazygames-controle.md`, suivi des 7 jours `promo/retours.md`. À remplir après le clic « Publier » :
+
+| Portail | Lien | Mis en ligne le | Statut (Draft, Public, Basic launch, Full launch) |
+|---|---|---|---|
+| itch.io | | | |
+| CrazyGames | | | |

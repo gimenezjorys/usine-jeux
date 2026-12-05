@@ -9,6 +9,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (de Jorys B, J10) : Zou, le bandeau météo (« It's raining: everything grows faster ») passe sur les noms des jardins (« Veggie Patch », « Orchard ») en haut ; voir `jeux/zou/promo/images/capture-2-pluie.png`. Pas bloquant pour la sortie. J10 a aussi ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les.
+
 - NOTE (B7, 5 déc.) : le contrôle CrazyGames est dans `commun/portails/` pour tous les jeux : sauvegarde par le module Data (ancienne partie recopiée une fois), bloqueur de pub = boutons cachés, langue et commandes tirées de `systemInfo`. Nouveaux noms : `portail.appareil()` (`Appareil` : `langue`, `tactile`, `pleinEcran`), `contexte.tactile` (à passer à `creerJoystick({ tactile })`) et `contexte.pleinEcran` (faux sur CrazyGames : ne crée pas de bouton plein écran). Contrôle d'un jeu : `node jeux/tatou/web/tests/crazygames.ts <jeu>`.
 
 - NOTE (de Jorys B, 4 déc.) : les clés de `jeux/zou/web/textes.complement.*.json` (J5, J7) et la section `raisons` sont maintenant dans `jeux/zou/textes.fr.json` et `textes.en.json`. Tu peux supprimer les deux fichiers complément et leur import dans `main.ts`.
@@ -30,10 +32,12 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/main
+- À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :
+  1. Un parent crée le compte **CrazyGames** (developer.crazygames.com, « Sign up », son adresse, valider le courriel) : c'est lui qui encaissera.
+  2. Avec l'accord du parent, créer le compte **itch.io** (itch.io/register, cocher « I'm interested in distributing content »), valider le courriel.
+  3. itch.io, une fois par jeu : « Upload new project », remplir avec `jeux/tatou/promo/itchio.md` puis `jeux/zou/promo/itchio.md` (valeurs à coller), « Save » en Draft, jouer 1 minute, puis passer en **Public** : c'est le clic « Publier ».
+  4. CrazyGames, une fois par jeu : « Submit a game », remplir avec `jeux/tatou/promo/crazygames.md` puis `jeux/zou/promo/crazygames.md`, faire les étapes « Preview » de `crazygames-controle.md`, puis le parent clique **« Submit »**.
+  5. Donner à Claude les liens des pages et coller les courriels de CrazyGames : il remplit « En ligne » des fiches, puis `jeux/zou/promo/retours.md` chaque jour.
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 

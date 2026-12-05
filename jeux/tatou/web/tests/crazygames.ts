@@ -121,7 +121,9 @@ const appels = (page: any): Promise<string[]> => page.evaluate(() => (window as 
   await page.waitForTimeout(300);
   ok("aucun bouton plein écran à nous", (await page.evaluate(() => (window as any).__cg.pleinEcran)) === 0);
   await page.screenshot({ path: join(captures, "844x390-doigt.png") });
-  // Le choix du son vient d'être gardé : il doit être dans le module Data, pas dans le navigateur.
+  // Ce que le jeu garde (son, partie) doit aller au module Data, jamais dans le navigateur : on attend une sauvegarde.
+  await page.waitForFunction(() => Object.keys((window as any).__cg.donnees).some((c) => c.startsWith("usine.")), null, { timeout: 15000 })
+    .catch(() => page.evaluate(() => window.dispatchEvent(new Event("pagehide"))));
   const donnees = await page.evaluate(() => Object.keys((window as any).__cg.donnees));
   const locales = await page.evaluate(() => Object.keys(localStorage));
   ok("ce que le jeu garde va au module Data du SDK", donnees.some((c: string) => c.startsWith("usine.")) && !locales.some((c: string) => c.startsWith("usine.")), `Data : ${donnees.join(", ")}`);

@@ -12,7 +12,7 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 ## Qui colle quoi maintenant (5 décembre 2026)
 
-**Tatou et Zou sont construits** : toutes les missions de construction sont fusionnées (Tatou R1, R2, T5 ; Zou J8, J9 ; planches 3, 8 et 10 dans le jeu). Vérifié le 5 déc. : `verifier` vert (195 tests), `tatou-au-doigt` et `zou-au-doigt` OK. Il ne reste que la publication (B7, Tatou sortie, J10, puis T6, T7, J11, J12), mise de côté par Jorys le 4 déc. : ces lignes ne se lancent pas encore.
+**Tatou et Zou sont construits** : toutes les missions de construction sont fusionnées (Tatou R1, R2, T5 ; Zou J8, J9 ; planches 3, 8 et 10 dans le jeu). Vérifié le 5 déc. : `verifier` vert (195 tests), `tatou-au-doigt` et `zou-au-doigt` OK. **5 déc. : B7 et J10 faits, les deux jeux sont prêts à envoyer** (fiches, zips, images, contrôle CrazyGames). Reste le clic humain (comptes tenus par un parent, « Publier » et « Submit » : `journal/demandes.md`, section Jorys B), puis, une fois en ligne : Tatou sortie (liens dans la fiche), T6, T7, J11, J12.
 
 | Qui | À faire |
 |---|---|
@@ -121,7 +121,7 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [x] | Romain | [J7 : météo, album, défis et pubs à l'écran](zou/J7-web-vie.md) | 3, après J4, J5, J3 | Opus 5.5 · moyen |
 | [x] | Romain | [J8 : les images ChatGPT dans le jeu](zou/J8-images.md) | 3, fait | Opus 5.5 · moyen |
 | [x] | Paulin | [J9 : le réglage après le test](zou/J9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
+| [x] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J11 : le Jardin des nuages](zou/J11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [J12 : 7 jours après, la décision](zou/J12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
 
