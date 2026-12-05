@@ -8,6 +8,7 @@ Zones : voir le tableau de CLAUDE.md.
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-05 | Marlo : la base (P1 à P4, faites en une session à la demande de Jorys) | Fiche validée ; météo, jour/nuit et attentes des pubs dans le cœur commun ; textes FR/EN ; cœur de la pêche (18 tests, Roblox OK) ; jeu jouable au doigt en formes simples, `marlo-au-doigt` tout OK. Rivière à 150 (au lieu de 300) pour l'ouvrir vers 3 min. | Les 9 images (Jorys), puis P5 sons, P6 collection, P7 écran de la vie, P8 images. |
 | 2026-12-05 | Zou J10 : prêt pour les portails | Fiches CrazyGames et itch.io, contrôle `crazygames-controle.md` (19 OK), couvertures et captures (`promo/images.ts`), vidéo 15 s (fichiers du projet), `retours.md` ; Zou dit `gameplayStop`/`happytime` (prêté). Fiches de Tatou remises à jour (commandes, zip). | Les clics humains : « Pour Jorys B » dans `demandes.md`. |
 | 2026-12-05 | Fiche du jeu n°3 (Jorys B) | « Marlo et la pêche miraculeuse » (Marlo's Lucky Catch, nom cherché libre) : pêche à collection, angle aquarium qui rapporte + carnet d'indices, score 7,5 ; 9 textes ChatGPT en style blocs ; missions P1 à P12. | Jorys valide la fiche ; puis les 9 images. |
 | 2026-12-04 | T4 sans test à trois (Jorys B) | Choix de Jorys : pas de test. Retouches R1 (fêtes une à la fois, Romain) et R2 (2 planches refaites, Romain, quand elles arrivent) ; T5 réglera sur la fiche ; vieux script d'audit archivé. | R1 et T5, puis R2 ; ensuite la publication. |
