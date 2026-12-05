@@ -97,6 +97,7 @@ export class SceneZou extends Phaser.Scene {
   private fonds: Phaser.GameObjects.Image[] = [];
   private glisse = { x: 0, y: 0, scroll: 0, actif: false, bouge: false, pouce: false, quand: 0 };
   private joystick!: Joystick;
+  private sensCamera = 0; // le dernier sens où la caméra a bougé sous le pouce : 1 droite, -1 gauche
   private pilote = false; // le joystick (ou les flèches) guide Zou en ce moment
   private enVol = false;
   private sons!: Sons;
@@ -191,6 +192,7 @@ export class SceneZou extends Phaser.Scene {
 
   update(_temps: number, delta: number): void {
     this.piloter(delta);
+    this.caler(delta);
     this.fondre();
     this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
     this.dernierRafraichi += delta;
@@ -216,7 +218,7 @@ export class SceneZou extends Phaser.Scene {
     this.vues = [];
     const ouverts = jardinsOuverts(this.p, eq);
     const visibles = Math.min(ouverts + 1, eq.zones.length);
-    const largeurMonde = J.gauche + visibles * J.largeur + 340;
+    const largeurMonde = (visibles - 1) * J.largeur + L; // un jardin par écran : le dernier visible se cale comme les autres
     if (!aImage(this, "fond-potager")) {
       const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
       sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
@@ -247,7 +249,7 @@ export class SceneZou extends Phaser.Scene {
         fontFamily: reglages.police, fontSize: "30px", color: "#fffbe8", fontStyle: "bold",
       }).setOrigin(0.5).setStroke(apparence.contour, 6);
       this.monde.add(titre);
-      if (!ouvert) this.dessinerCadenas(x0 + J.pas + 20, J.haut + J.pas + J.taille / 2, jardin.cout);
+      if (!ouvert) this.dessinerCadenas(x0 + (3 * J.pas + J.taille) / 2, J.haut + J.pas + J.taille / 2, jardin.cout);
     });
     if (visibles === ouverts) this.cadenas = undefined;
     for (let i = 0; i < ouverts * PAR_JARDIN; i++) {
@@ -480,7 +482,10 @@ export class SceneZou extends Phaser.Scene {
       if (!this.glisse.actif || !pointer.isDown) return;
       const dx = pointer.x - this.glisse.x;
       if (Math.abs(dx) > apparence.glisserSeuil) this.glisse.bouge = true;
-      if (this.glisse.bouge) cam.setScroll(this.glisse.scroll - dx, 0);
+      if (this.glisse.bouge) {
+        this.sensCamera = this.glisse.scroll - dx > cam.scrollX ? 1 : -1;
+        cam.setScroll(this.glisse.scroll - dx, 0);
+      }
     });
     this.input.on("pointerup", (pointer: Phaser.Input.Pointer, dessous: Phaser.GameObjects.GameObject[]) => {
       const etait = this.glisse;
@@ -601,10 +606,12 @@ export class SceneZou extends Phaser.Scene {
       const s = Math.min(max, cam.scrollX + x - d);
       x -= s - cam.scrollX;
       cam.setScroll(s, 0);
+      this.sensCamera = 1;
     } else if (x < g && cam.scrollX > 0) {
       const s = Math.max(0, cam.scrollX - (g - x));
       x += cam.scrollX - s;
       cam.setScroll(s, 0);
+      this.sensCamera = -1;
     }
     this.zou.setPosition(x, y);
     this.agirSous();
@@ -709,21 +716,37 @@ export class SceneZou extends Phaser.Scene {
     const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.sons.jardinOuvert();
     this.ctx.portail.momentFort();
-    this.cameras.main.pan(J.gauche + nouveau * J.largeur + 2 * J.pas + 200, H / 2, 700, "Sine.easeInOut");
+    this.cameras.main.pan(nouveau * J.largeur + L / 2, H / 2, 700, "Sine.easeInOut");
     this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
   }
 
-  // Le jardin au milieu de l'écran (0 = le Potager) : la musique suit celui qu'on regarde.
-  // Le fond du jardin regardé : le suivant monte de 0 à 1 pendant qu'on glisse de l'un à l'autre.
+  // Un jardin par écran, centré dans la place de jeu : la caméra est à n × largeur quand on regarde le jardin n.
+  // Doigt levé et joystick lâché, elle se cale en douceur sur le jardin le plus proche ; Zou garde sa place dans le jardin.
+  private caler(delta: number): void {
+    const cam = this.cameras.main;
+    if (this.pilote || this.glisse.actif || cam.panEffect.isRunning || this.tweens.isTweening(this.zou)) return;
+    const max = Math.max(0, cam.getBounds().right - L);
+    const n = cam.scrollX / J.largeur;
+    const part = n - Math.floor(n);
+    // On finit le trajet commencé : un peu vers la droite suffit pour passer au jardin suivant, et pareil vers la gauche.
+    const sens = this.sensCamera > 0 && part > J.basculer ? 1 : this.sensCamera < 0 && part < 1 - J.basculer ? 0 : Math.round(part);
+    const cible = Math.min(max, (Math.floor(n) + sens) * J.largeur);
+    const ecart = cible - cam.scrollX;
+    if (Math.abs(ecart) < 0.5) return;
+    const pas = Math.abs(ecart) < 2 ? ecart : ecart * Math.min(1, delta * J.calage);
+    cam.setScroll(cam.scrollX + pas, 0);
+    this.zou.x = Phaser.Math.Clamp(this.zou.x - pas, apparence.zou.margeGauche, C.x - C.largeur / 2 - apparence.zou.margeDroite);
+  }
+
+  // Le fond du jardin regardé : le suivant monte de 0 à 1 pendant qu'on passe de l'un à l'autre.
   private fondre(): void {
-    const g = (this.cameras.main.scrollX + L / 2 - J.gauche) / J.largeur - 0.5;
+    const g = this.cameras.main.scrollX / J.largeur;
     this.fonds.forEach((f, k) => f.setAlpha(k === 0 ? 1 : Math.max(0, Math.min(1, g - (k - 1)))));
   }
 
   private jardinRegarde(): number {
-    const milieu = this.cameras.main.scrollX + L / 2 - J.gauche;
-    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.floor(milieu / J.largeur)));
+    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.round(this.cameras.main.scrollX / J.largeur)));
   }
 
   private effacer(): void {

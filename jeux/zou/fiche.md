@@ -24,7 +24,7 @@ Zou, une petite abeille jardinière, plante des graines, regarde pousser, récol
 
 ## Commandes
 
-Tout au doigt (ou à la souris), paysage, jouable dès 844 x 390. Toucher une parcelle vide : planter la graine choisie. Toucher une plante mûre : récolter. Glisser : faire défiler les jardins (côte à côte, de gauche à droite). **Joystick** (pouce gauche, comme Tatou ; flèches, ZQSD ou manette) : Zou vole où on la guide, plante la graine choisie et récolte en passant sur les parcelles, vend en passant sur l'étal ; la caméra la suit d'un jardin à l'autre. Un toucher bref dans la zone du pouce reste un toucher de parcelle. Barre des graines en bas, compteurs en haut, boutons d'action (Vendre, Boutique, Améliorer, Album, Défis) à droite. Clavier : 1 à 9 choisissent la graine, Espace vend.
+Tout au doigt (ou à la souris), paysage, jouable dès 844 x 390. Toucher une parcelle vide : planter la graine choisie. Toucher une plante mûre : récolter. Un jardin par écran, centré ; glisser ou aller à droite avec Zou : le jardin suivant (côte à côte, de gauche à droite), la caméra se cale dessus. **Joystick** (pouce gauche, comme Tatou ; flèches, ZQSD ou manette) : Zou vole où on la guide, plante la graine choisie et récolte en passant sur les parcelles, vend en passant sur l'étal ; la caméra la suit d'un jardin à l'autre. Un toucher bref dans la zone du pouce reste un toucher de parcelle. Barre des graines en bas, compteurs en haut, boutons d'action (Vendre, Boutique, Améliorer, Album, Défis) à droite. Clavier : 1 à 9 choisissent la graine, Espace vend.
 
 ## Les jardins, les graines et les améliorations
 
