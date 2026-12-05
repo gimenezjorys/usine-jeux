@@ -30,6 +30,8 @@ export interface LiensFenetres {
   jour(): number;
   ligneReassort(): LigneFenetre | undefined; // la pub « Réassort » (pubs.ts), si elle peut être proposée
   gagne(pieces: number): void; // un défi ou le coffre doré payé : la pluie de pièces
+  geste(nom: string): void; // un geste du joueur pour le guide (ouvrir.boutique, acheter…)
+  revoirGuide(): void; // « Revoir le tutoriel » des réglages
 }
 
 export const CLE_MUSIQUE = "usine.zou.musique";
@@ -71,6 +73,7 @@ export class Fenetres {
     this.confirmer = false;
     this.rafraichir(nom);
     this.f[nom].ouvrir();
+    this.liens.geste(`ouvrir.${nom}`);
   }
 
   // Le retour hors ligne ou le coffre du jour : un titre et une ou deux lignes.
@@ -156,7 +159,9 @@ export class Fenetres {
         bouton: t("boutons.acheter"),
         actif: (a.sansLimite || a.quantite > 0) && pieces(p, this.eq) >= a.prix,
         rappel: () => {
-          this.liens.resultat(acheterGraine(this.liens.partie(), this.eq, a.plante));
+          const r = acheterGraine(this.liens.partie(), this.eq, a.plante);
+          this.liens.resultat(r);
+          if (r.ok) this.liens.geste("acheter");
           this.remplirBoutique();
         },
       };
@@ -238,6 +243,10 @@ export class Fenetres {
       {
         texte: t("reglages.langue"), bouton: t("boutons.langue"),
         rappel: () => { this.liens.enregistrer(); changerLangue(portail, autre); },
+      },
+      {
+        texte: t("reglages.revoir"), bouton: t("reglages.revoirBouton"),
+        rappel: () => { this.f.reglages.fermer(); this.liens.revoirGuide(); },
       },
       {
         texte: t("reglages.effacer"), bouton: this.confirmer ? t("reglages.confirmer") : t("reglages.effacer"),

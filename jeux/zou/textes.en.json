@@ -303,7 +303,9 @@
     "non": "Off",
     "effacer": "Erase save",
     "confirmer": "Sure? Tap again",
-    "efface": "Save erased"
+    "efface": "Save erased",
+    "revoir": "Replay the tutorial",
+    "revoirBouton": "Replay"
   },
   "tutoriel": [
     "Pick a seed below, then tap an empty plot or fly Zou over it (joystick on the left).",
@@ -313,6 +315,36 @@
     "Rain, storms and rainbows make plants mutate: they're worth way more!",
     "Every plant and mutation goes into your album. Find them all!"
   ],
+  "guide": {
+    "suite": "Next",
+    "passer": "Skip",
+    "confirmer": "Sure?",
+    "compteur": "Step {n}/{total}",
+    "etapes": {
+      "bienvenue": "Welcome to Zou's garden! We'll learn everything step by step. It's easy.",
+      "graine": "Tap a seed in the bar at the bottom to pick it.",
+      "planter": "Tap an empty plot: your seed gets planted there!",
+      "voler": "Slide your thumb in the circle: Zou flies! (Arrow keys on a computer.)",
+      "pousse": "Your plant grows by itself. Watch the bar under it, and wait a little!",
+      "recolter": "It's ripe! Tap it, or fly Zou over it, to harvest.",
+      "panier": "Your harvest is in the basket. When it's full, Zou goes and sells it all.",
+      "vendre": "Tap Sell: Zou flies to the stall and sells your whole basket for coins.",
+      "boutique": "You have coins! Tap Shop to buy new seeds.",
+      "acheter": "Tap Buy to get a seed, then close the shop.",
+      "planter2": "Pick a different seed at the bottom, then plant it right next to the first one.",
+      "croisement": "Two ripe plants side by side? Zou buzzes over and may create a brand new hybrid seed!",
+      "ameliorations": "Tap Upgrade: watering can, basket, hive, hedgehog… every level helps!",
+      "jardins": "Tap Gardens: with enough coins, unlock a bigger, richer garden.",
+      "meteo": "Rain, storms and rainbows make your plants mutate: they sell for much more!",
+      "graineDuJour": "This counter shows the seed of the day: it sells for more all day long!",
+      "album": "Tap Album: every plant, hybrid and mutation you find is collected there.",
+      "defis": "Tap Challenges: three a day. All three open the golden chest!",
+      "retour": "Come back daily: daily chest, and the garden (and hedgehog) work even when closed!",
+      "pubs": "Sometimes you can watch a video for a bonus. It's your choice, never required.",
+      "reglages": "To see this tutorial again, open Settings and tap \"Replay the tutorial\".",
+      "fin": "That's everything! Now it's your turn: grow the best garden ever!"
+    }
+  },
   "raisons": {
     "inconnu": "Can't do that here",
     "jardinFerme": "This garden is locked",

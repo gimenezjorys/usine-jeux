@@ -7,8 +7,8 @@ import { poserSurBouton } from "../../../commun/web/bouton.ts";
 import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
-import { creerBulles } from "../../../commun/web/bulles.ts";
-import type { Bulles } from "../../../commun/web/bulles.ts";
+import { creerGuide, rectMonde } from "../../../commun/web/guide.ts";
+import type { Guide, Rect } from "../../../commun/web/guide.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
 import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
 import { contexte } from "../../../commun/web/lancer.ts";
@@ -35,6 +35,8 @@ import {
 import { creerBoutonZou } from "./boutons.ts";
 import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
 import { Fetes } from "./fetes.ts";
+import { ETAPES_EN_FENETRE, etapesZou } from "./guide-etapes.ts";
+import type { NomBouton } from "./guide-etapes.ts";
 import { MeteoEcran } from "./meteo.ts";
 import { Pubs } from "./pubs.ts";
 import type { GenrePub } from "./pubs.ts";
@@ -53,6 +55,9 @@ const L = reglages.largeur;
 const H = reglages.hauteur;
 const HAUT_JARDIN = 92; // sous la barre des compteurs
 const BAS_JARDIN = BARRE.y - BARRE.hauteur / 2 - 4;
+// Les pastilles de la barre du haut (aussi visées par le guide).
+const PASTILLES = { pieces: { x: 16, largeur: 240 }, panier: { x: 270, largeur: 200 }, jour: { x: 484, largeur: 330 } };
+const CLE_ANCIEN_TUTORIEL = "usine.zou.tutoriel"; // l'ancien tutoriel à 3 bulles : 3 et plus = fini
 const CONTOUR = parseInt(apparence.contour.slice(1), 16);
 const maintenant = (): number => Date.now() / 1000;
 const aujourdhui = (): number => Math.floor(Date.now() / 86400000);
@@ -92,7 +97,7 @@ export class SceneZou extends Phaser.Scene {
   private clesGraines = "";
   private choisie = "carotte";
   private message!: Phaser.GameObjects.Text;
-  private bulles!: Bulles;
+  private guide!: Guide;
   private fenetres!: Fenetres;
   private fonds: Phaser.GameObjects.Image[] = [];
   private glisse = { x: 0, y: 0, scroll: 0, actif: false, bouge: false, pouce: false, quand: 0 };
@@ -147,17 +152,15 @@ export class SceneZou extends Phaser.Scene {
     }).setOrigin(0.5).setStroke(apparence.contour, 7).setScrollFactor(0).setDepth(42).setAlpha(0);
     this.meteo = new MeteoEcran(this, this.ctx);
     this.fetes = new Fetes(this, this.ctx.portail);
-    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
       resultat: (r) => {
         if (r.ok) this.sons.acheter();
         this.apres(r);
       },
-      quandChange: () => {
-        this.bulles.cacher(this.fenetres.ouverte() !== undefined);
-        this.majPartie();
-      },
+      quandChange: () => this.majPartie(),
+      geste: (nom) => this.guide.signal(nom),
+      revoirGuide: () => this.guide.rejouer(),
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
       jardinOuvert: () => this.jardinOuvert(),
@@ -175,6 +178,7 @@ export class SceneZou extends Phaser.Scene {
       recompense: (genre, ok) => this.apresPub(genre, ok),
       bloque: () => this.fenetres.ouverte() !== undefined,
     });
+    this.creerGuide();
     this.brancherToucher();
     this.brancherClavier();
     this.creerJoystick();
@@ -192,6 +196,7 @@ export class SceneZou extends Phaser.Scene {
 
   update(_temps: number, delta: number): void {
     this.piloter(delta);
+    this.cacherGuide();
     this.caler(delta);
     this.fondre();
     this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
@@ -320,6 +325,7 @@ export class SceneZou extends Phaser.Scene {
         this.peindrePlante(vue, vu.etat, vu.plante, vu.avancement, mutations);
         const mure = vu.etat === "mure";
         if (mure && vue.cle !== "" && !vue.cle.startsWith("mure")) this.sons.mur();
+        if (mure) this.guide.signal("mure");
         if (cle.split(".")[3] !== vue.cle.split(".")[3] || mure !== vue.cle.startsWith("mure")) {
           this.tweens.killTweensOf(vue.plante);
           const taille = tailleMutation(mutations);
@@ -342,14 +348,14 @@ export class SceneZou extends Phaser.Scene {
   private creerHaut(): void {
     const piece = couleur(apparence.couleurs.piece);
     this.compteurs = creerBarreCompteurs(this, [
-      { id: "pieces", x: 16, largeur: 240, couleur: piece, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-piece", x, y, () => g.fillStyle(piece).fillCircle(x, y, 22).lineStyle(3, 0x6b4a2b).strokeCircle(x, y, 22)) },
+      { id: "pieces", ...PASTILLES.pieces, couleur: piece, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-piece", x, y, () => g.fillStyle(piece).fillCircle(x, y, 22).lineStyle(3, 0x6b4a2b).strokeCircle(x, y, 22)) },
       {
-        id: "panier", x: 270, largeur: 200, couleur: 0, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-panier", x, y, () => {
+        id: "panier", ...PASTILLES.panier, couleur: 0, dessiner: (g, x, y) => this.iconeCompteur(g, "objet-panier", x, y, () => {
           g.fillStyle(0xc98b4a).fillRoundedRect(x - 20, y - 6, 40, 24, 6).lineStyle(4, 0x6b4a2b).strokeRoundedRect(x - 20, y - 6, 40, 24, 6)
             .beginPath().arc(x, y - 6, 15, Math.PI, 0).strokePath();
         }),
       },
-      { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
+      { id: "jour", ...PASTILLES.jour, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
     const { t } = this.ctx.textes;
     const petit = (x: number, icone: string, teinte: string, rappel: () => void): Bouton => {
@@ -430,6 +436,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   private choisir(id: string): void {
+    this.guide.signal("choisir");
     this.choisie = id;
     this.dessinerGraines();
   }
@@ -539,7 +546,7 @@ export class SceneZou extends Phaser.Scene {
         poussiere(this, place.x, place.y);
         poserZou(this, this.zou, "planter");
         this.sons.planter();
-        this.bulles.etapeFaite(0);
+        this.signalerPlantation();
       }
       this.apres(r);
       return;
@@ -556,9 +563,88 @@ export class SceneZou extends Phaser.Scene {
     this.compteurs.sauter("panier");
     poserZou(this, this.zou, r.mutations.includes("doree") || r.mutations.includes("arcEnCiel") ? "doree" : "recolter");
     this.sons.recolter();
-    this.bulles.etapeFaite(1);
+    this.guide.signal("recolter");
     this.apres(r);
     if (panierPlein(this.p, eq)) this.vendre(); // panier plein : Zou va vendre
+  }
+
+  // --- Le tutoriel guidé (commun/web/guide.ts) ---------------------------------------------------------------
+
+  // Après une plantation : la première, puis la deuxième plante différente (le geste « planter à côté »).
+  private signalerPlantation(): void {
+    this.guide.signal("planter");
+    const genres = new Set(this.vues.map((_, i) => this.etat(i)).filter((v) => v.etat !== "vide" && v.etat !== "fanee").map((v) => v.plante));
+    if (genres.size >= 2) this.guide.signal("planter2");
+  }
+
+  // Le guide se cache pendant une fête, une pub, ou une fenêtre qui n'est pas celle de son étape.
+  private cacherGuide(): void {
+    const fenetre = this.fenetres.ouverte();
+    const etape = this.guide.etapeEnCours() ?? "";
+    this.guide.cacher("fete", this.fetes.occupee());
+    this.guide.cacher("pub", this.pubs.occupee());
+    this.guide.cacher("fenetre", fenetre !== undefined && ETAPES_EN_FENETRE[etape] !== fenetre);
+  }
+
+  private rectParcelle(i: number): Rect {
+    const { x, y } = this.placeParcelle(i);
+    return rectMonde(this.cameras.main, { x: x - J.taille / 2, y: y - J.taille / 2, largeur: J.taille, hauteur: J.taille });
+  }
+
+  // La première parcelle dans cet état (vide : la première libre) ; sinon la toute première, pour viser quand même.
+  private parcelleGuide(etat: "vide" | "pousse" | "mure"): Rect {
+    const ok = (i: number): boolean => {
+      const e = this.etat(i).etat;
+      return etat === "vide" ? e === "vide" || e === "fanee" : etat === "mure" ? e === "mure" : e === "graine" || e === "pousse";
+    };
+    const jardin = this.jardinRegarde() * PAR_JARDIN;
+    const dans = this.vues.findIndex((_, i) => i >= jardin && i < jardin + PAR_JARDIN && ok(i));
+    return this.rectParcelle(dans >= 0 ? dans : Math.max(0, this.vues.findIndex((_, i) => ok(i))));
+  }
+
+  private rectBouton(b: Bouton | undefined): Rect | undefined {
+    const c = b?.conteneur;
+    if (c === undefined || !c.visible) return undefined;
+    return { x: c.x - c.width / 2, y: c.y - c.height / 2, largeur: c.width, hauteur: c.height };
+  }
+
+  private boutonGuide(nom: NomBouton): Rect | undefined {
+    const boutons: Record<NomBouton, Bouton> = { ...this.actions, album: this.boutonAlbum, defis: this.boutonDefis, reglages: this.boutonReglages };
+    return this.rectBouton(boutons[nom]);
+  }
+
+  private creerGuide(): void {
+    const { t } = this.ctx.textes;
+    const portail = this.ctx.portail;
+    const M = apparence.meteo.bandeau;
+    const v = {
+      texte: (id: string) => t(`guide.etapes.${id}`),
+      rejoue: () => this.guide.rejoue(),
+      fenetre: () => this.fenetres.ouverte(),
+      parcelle: (etat: "vide" | "pousse" | "mure") => this.parcelleGuide(etat),
+      graine: () => {
+        const c = this.graines[0]?.conteneur;
+        return c ? { x: c.x - c.width / 2, y: c.y - c.height / 2, largeur: c.width, hauteur: c.height } : undefined;
+      },
+      joystick: () => ({ x: apparence.joystick.repos.x - 110, y: apparence.joystick.repos.y - 110, largeur: 220, hauteur: 220 }),
+      compteur: (id: "pieces" | "panier" | "jour") => ({ x: PASTILLES[id].x, y: 14, largeur: PASTILLES[id].largeur, hauteur: 64 }),
+      bouton: (nom: NomBouton) => this.boutonGuide(nom),
+      achat: () => {
+        const boutons = this.fenetres.f.boutique.boutons();
+        return this.rectBouton(boutons.find((b) => b.conteneur.alpha >= 1) ?? boutons[0]);
+      },
+      bandeauMeteo: () => (this.meteo.bandeauVisible() ? { x: M.x - M.largeur / 2, y: M.y - M.hauteur / 2, largeur: M.largeur, hauteur: M.hauteur } : undefined),
+      aMure: () => this.vues.some((_, i) => this.etat(i).etat === "mure"),
+      panierPlein: () => remplissagePanier(this.p) > 0,
+      assezPourGraine: () => pieces(this.p, eq) >= Math.min(...eq.jardin.plantes.filter((pl) => pl.prixGraine > 0).map((pl) => pl.prixGraine)),
+      pubs: () => portail.pubsDisponibles(),
+    };
+    this.guide = creerGuide(this, portail, {
+      cle: "usine.zou.guide",
+      dejaFini: Number(portail.lire(CLE_ANCIEN_TUTORIEL) ?? 0) >= 3,
+      etapes: etapesZou(v),
+      textes: { suite: t("guide.suite"), passer: t("guide.passer"), confirmer: t("guide.confirmer"), compteur: t("guide.compteur") },
+    });
   }
 
   // --- Le joystick : Zou vole au pouce (ou aux flèches, ZQSD, manette), comme Tatou --------------------------
@@ -592,6 +678,7 @@ export class SceneZou extends Phaser.Scene {
     }
     if (!this.pilote) this.tweens.killTweensOf(this.zou); // le pouce reprend la main sur un vol en cours
     this.pilote = true;
+    this.guide.signal("voler");
     const Z = apparence.zou;
     const pas = (Z.vitessePilote * c.force * delta) / 1000;
     const droite = C.x - C.largeur / 2 - Z.margeDroite;
@@ -685,7 +772,7 @@ export class SceneZou extends Phaser.Scene {
         for (let i = 0; i < n; i++) this.time.delayedCall(700 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
-        this.bulles.etapeFaite(2);
+        this.guide.signal("vendre");
         this.time.delayedCall(1600, () => this.pubs.pauseVente());
       }
       this.apres(r);
@@ -753,7 +840,7 @@ export class SceneZou extends Phaser.Scene {
     this.p = this.partieNeuve();
     this.choisie = "carotte";
     this.clesGraines = "";
-    this.bulles.effacer();
+    this.guide.rejouer();
     this.fetes.effacer();
     this.cameras.main.setScroll(0, 0);
     this.construireJardins();
@@ -832,7 +919,8 @@ export class SceneZou extends Phaser.Scene {
     const { t } = this.ctx.textes;
     this.sons.clic();
     this.fenetres.ouvrir(nom);
-    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
+    if (!this.guide.fini()) this.fetes.marquer(nom); // le guide explique déjà l'album et les défis
+    else if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
     else this.fetes.premiere("defis", t("premieres.defis"), 52);
   }
 

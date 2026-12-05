@@ -51,6 +51,13 @@ export class Fetes {
     this.ajouter({ texte, bulle: true, teinte: "#3b2a1a", y });
   }
 
+  // Le guide a déjà expliqué ce moment : sa bulle ne reviendra pas.
+  marquer(nom: Premiere): void {
+    if (this.vues.includes(nom)) return;
+    this.vues.push(nom);
+    this.portail.ecrire(CLE, this.vues.join(","));
+  }
+
   dejaVue(nom: Premiere): boolean {
     return this.vues.includes(nom);
   }
