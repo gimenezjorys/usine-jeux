@@ -4,13 +4,15 @@
   "herbeSombre": "#5ea544",
   "contour": "#4a3220",
   "jardin": {
-    "largeur": 600,
-    "gauche": 40,
+    "largeur": 1072,
+    "gauche": 282,
     "taille": 118,
     "pas": 130,
     "haut": 200,
     "titreY": 122,
-    "tapeMs": 280
+    "tapeMs": 280,
+    "calage": 0.008,
+    "basculer": 0.12
   },
   "sols": {
     "potager": "#8a5a35",
@@ -49,11 +51,11 @@
     "vitesse": 900,
     "vitessePilote": 560,
     "margeGauche": 50,
-    "margeDroite": 30,
+    "margeDroite": 70,
     "margeHaut": 60,
     "margeBas": 40,
-    "suiviGauche": 0.3,
-    "suiviDroite": 0.6,
+    "suiviGauche": 0.17,
+    "suiviDroite": 0.66,
     "dessousY": 40,
     "rayonEtal": 95
   },
