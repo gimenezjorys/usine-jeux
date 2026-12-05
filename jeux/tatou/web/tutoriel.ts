@@ -72,7 +72,9 @@ export function creerTutoriel(scene: Phaser.Scene, ctx: Contexte, l: LiensTutori
     { id: "autres", texte: texte("autres"), evenement: "boutiqueFermee", quand: moment(enBoutique), cible: () => rectDe(l.boutique().fermerBouton()), boite: "haut" },
     { id: "defis", texte: texte("defis"), evenement: "defis", quand: moment(() => surface() && pastille("defis") !== undefined), cible: () => pastille("defis") },
     {
-      id: "coffre", texte: texte("coffre"), evenement: "coffre", quand: moment(() => surface() && coffreDisponible(p(), aujourdhui())),
+      // Coffre déjà pris aujourd'hui en arrivant ici : l'étape se saute (sinon tout attendrait demain).
+      id: "coffre", texte: texte("coffre"), evenement: "coffre", dejaFait: () => !coffreDisponible(p(), aujourdhui()),
+      quand: moment(() => surface() && coffreDisponible(p(), aujourdhui())),
       cible: () => bouton("coffre"),
     },
     {
@@ -80,12 +82,13 @@ export function creerTutoriel(scene: Phaser.Scene, ctx: Contexte, l: LiensTutori
       quand: moment(() => auFond() && p().charges > 0), cible: () => bouton("dynamite"),
     },
     {
-      id: "robot", texte: texte("robot"), evenement: "achat.robot", dejaFait: () => niveau("robot") > 0 || couchesOuvertes(p(), eq) > 1,
-      quand: moment(() => (surface() || enBoutique()) && assez("robot")), cible: () => (enBoutique() ? carte("robot") : bouton("boutique")),
-    },
-    {
       id: "dalle", texte: texte("dalle"), evenement: "dalle", dejaFait: () => couchesOuvertes(p(), eq) > 1,
       quand: moment(() => auFond() && devantDalle(p(), eq)), cible: () => bouton("dalle"),
+    },
+    {
+      // Une étape de parole (« Suite ») : le robot coûte cher, le guide ne l'attend pas pour la suite.
+      id: "robot", texte: texte("robot"), dejaFait: () => niveau("robot") > 0,
+      quand: moment(() => surface() || enBoutique()), cible: () => (enBoutique() ? carte("robot") : bouton("boutique")),
     },
     { id: "coffresEnterres", texte: texte("coffresEnterres") },
     { id: "record", texte: texte("record") },
