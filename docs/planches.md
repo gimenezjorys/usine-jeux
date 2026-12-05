@@ -23,11 +23,11 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 8-couverture | à refaire | 3 déc. (#41) | — | le personnage est une taupe, pas Tatou (retouche R2) ; texte corrigé le 4 déc. (« armadillo, pas taupe ») |
+| 8-couverture | reçue | 5 déc. (refaite, ChatGPT) | — | vrai tatou avec carapace, 5 couches ; à intégrer par R2 |
 | 7-surface | dans le jeu | 4 déc. (#63) | 4 déc. (#63) | nouveau fond de surface, sans la poulie |
 | 6-personnages | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 5-icones | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 4-minerais | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
-| 3-cases | à refaire | 3 déc. (#41) | — | un « G » sur la dalle, trop réaliste ; le jeu garde le dessin en code (retouche R2) ; texte corrigé le 4 déc. (« pas de lettre ») |
+| 3-cases | reçue | 5 déc. (refaite, ChatGPT) | — | plus de lettre ; 6 cases en 3 x 2 ; à intégrer par R2 |
 | 2-terre | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 1-tatou | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
