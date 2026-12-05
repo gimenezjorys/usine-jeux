@@ -14,7 +14,6 @@ import { T, centreX, centreY, marge } from "./dessin.ts";
 import { pluieDePieces } from "./effets.ts";
 import type { Effets } from "./effets.ts";
 import { PLACE_DYNAMITE, PLACE_VENDRE, aujourdhui } from "./ecran.ts";
-import type { Tutoriel } from "./tutoriel.ts";
 
 const R = apparence.revenir;
 const B = apparence.bois;
@@ -22,17 +21,15 @@ const C = apparence.interface.boutons;
 const L = reglages.largeur;
 const H = reglages.hauteur;
 const CLE_ALBUM_VU = "usine.tatou.albumVu";
-// Les phrases du tutoriel (B3) montrées la première fois qu'une pastille apparaît.
-const BULLE_ALBUM = 5;
-const BULLE_DEFIS = 6;
 type Point = { x: number; y: number };
-type Fenetre = "album" | "defis";
+export type Fenetre = "album" | "defis";
 
 // Ce que la scène prête.
 export interface LiensRevenir {
   partie: () => Partie;
   fx: Effets;
-  tutoriel: Tutoriel;
+  fete: (oui: boolean) => void; // une fête est à l'écran ou en file : le tutoriel se tait
+  fenetreOuverte: (nom: Fenetre) => void; // le joueur ouvre l'album ou les défis (un geste du tutoriel)
   ecranDe: (x: number, y: number) => Point; // un point du monde sur l'écran
   son: (nom: "clic" | "vente" | "minerai" | "defi" | "coffre" | "record") => void;
   enregistrer: () => void;
@@ -165,13 +162,11 @@ export class Revenir {
     const { t } = this.ctx.textes;
     const album = this.pastilles.album;
     const montrerAlbum = trouvees > 0;
-    if (montrerAlbum && !album.conteneur.visible) this.l.tutoriel.uneFois(BULLE_ALBUM);
     album.conteneur.setVisible(montrerAlbum);
     this.ecrire(album, `${t("album.bouton")} ${trouvees}/${cartes.length}`);
     this.pointRouge.setVisible(this.vus(cartes) > Number(this.ctx.portail.lire(CLE_ALBUM_VU) ?? 0));
     const defi = this.pastilles.defis;
     const montrerDefis = trouvees >= R.pastilles.defisApres && defis.length > 0;
-    if (montrerDefis && !defi.conteneur.visible) this.l.tutoriel.uneFois(BULLE_DEFIS);
     defi.conteneur.setVisible(montrerDefis).setScale(aReclamer ? 1 + R.pastilles.pulse * Math.sin(temps / R.pastilles.pulseMs) : 1);
     this.ecrire(defi, `${t("defis.bouton")} ${faits}/${defis.length}`);
 
@@ -274,11 +269,11 @@ export class Revenir {
     const debut = Math.max(maintenant, this.prochaineBanniere);
     this.prochaineBanniere = debut + duree;
     this.enFile++;
-    this.l.tutoriel.enFete(true);
+    this.l.fete(true);
     this.scene.time.delayedCall(debut - maintenant, jouer);
     this.scene.time.delayedCall(debut + duree - maintenant, () => {
       this.enFile--;
-      this.l.tutoriel.enFete(this.enFile > 0);
+      this.l.fete(this.enFile > 0);
     });
   }
 
@@ -381,8 +376,14 @@ export class Revenir {
     this.ouvrir(nom);
   }
 
+  // La pastille d'une fenêtre, pour que le tutoriel la montre.
+  pastille(nom: Fenetre): Phaser.GameObjects.Container {
+    return this.pastilles[nom].conteneur;
+  }
+
   ouvrir(nom: Fenetre): void {
     this.ouverte_ = nom;
+    this.l.fenetreOuverte(nom);
     if (nom === "album") this.ctx.portail.ecrire(CLE_ALBUM_VU, String(this.vus(albumDe(this.l.partie(), this.eq))));
     this.remplir();
     this.panneau.setVisible(true);

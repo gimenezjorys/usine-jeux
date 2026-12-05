@@ -14,6 +14,7 @@
     "briserDalle": "Break slab",
     "ouvrirCoffre": "Open chest",
     "langue": "Français",
+    "tutoriel": "? Tutorial",
     "langueCourt": "FR"
   },
   "affichage": {
@@ -146,13 +147,33 @@
     "pepite": "GIANT NUGGET!",
     "niveau": "Level {n}!"
   },
-  "tutoriel": [
-    "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
-    "Ores go into your bag.",
-    "Bag full? Tap \"Go up\" and sell everything to the trader.",
-    "Upgrade your claws to dig faster.",
-    "At the bottom of each layer, a slab: break it to dig deeper.",
-    "Every new ore goes into your album: collect them all for stars and coins.",
-    "3 new challenges every day: beat them all to open the golden chest!"
-  ]
+  "guide": {
+    "suite": "Next",
+    "passer": "Skip",
+    "confirmer": "Really?",
+    "compteur": "Step {n}/{total}",
+    "etapes": {
+      "bienvenue": "Hi! This is Tatou, the mining armadillo. You will dig, sell and get rich. Let me show you how!",
+      "creuser": "Push the joystick (bottom left) down, or press the down arrow: Tatou digs the ground on his own.",
+      "cote": "Nice! Push sideways too: Tatou digs left and right.",
+      "sac": "A broken block sometimes drops an ore. It goes into your bag, up here.",
+      "remonter": "Tap Go up: Tatou climbs back to the trader. Do it when your bag is full.",
+      "vendre": "You are at the trader! Tap Sell all to turn your ores into coins.",
+      "pieces": "These are your coins. You need {n} for the claws: dig, sell, and come back!",
+      "album": "Every ore you find joins your album. Tap Album to see it.",
+      "boutique": "You have enough coins! Open the Shop to upgrade.",
+      "griffes": "In the shop, tap Upgrade on the Claws: Tatou will dig faster.",
+      "autres": "The bag, the lamp, the dynamite and the robot are sold here too. Tap Close when you are done.",
+      "defis": "3 challenges wait for you every day. Tap Challenges: beat them all to win the golden chest!",
+      "coffre": "A daily chest is waiting! Tap it to grab your coins, and come back every day.",
+      "dynamite": "Down below, tap Dynamite (or Space): boom, a 3 by 3 square at once! It recharges by itself.",
+      "robot": "The digging robot earns coins for you, even when you are away. Buy it in the shop!",
+      "dalle": "A slab blocks the bottom of the layer. Tap Break slab: the next layer is richer!",
+      "coffresEnterres": "Chests sometimes shine in the ground. Dig them up: coins, dynamite or a sale x2!",
+      "record": "The line in the shaft shows your record. Beat it: you win coins every 25 meters!",
+      "pubs": "Sometimes a button with a camera offers an ad for a bonus. It is your choice, never forced.",
+      "revoir": "You can watch this tutorial again any time with this button.",
+      "fin": "You know it all! Your turn: dig as deep as you can!"
+    }
+  }
 }

@@ -19,6 +19,9 @@ const H = reglages.hauteur;
 const Y = U.barreHaut; // le milieu de la barre du haut
 export const ICONE_PIECES = { x: 48, y: Y };
 export const ICONE_SAC = { x: 268, y: Y };
+// Les pastilles de la barre du haut, en rectangles de l'écran (le tutoriel les montre du doigt).
+export const ZONE_PIECES = { x: 14, y: Y - 30, largeur: 200, hauteur: 60 };
+export const ZONE_SAC = { x: 230, y: Y - 30, largeur: 210, hauteur: 60 };
 // Les boutons d'action : une colonne en bas à droite, et une seconde à sa gauche (surface).
 const COL = L - 130;
 const RANG = [H - 66, H - 172, H - 278, H - 384];
@@ -26,7 +29,7 @@ export const PLACE_COFFRE = { x: L - 100 - 3 * 182, y: H - 150 };
 export const PLACE_DYNAMITE = { x: COL, y: H - 66 }; // la dynamite d'un coffre enterré vole jusque-là (revenir.ts)
 export const PLACE_VENDRE = { x: L - 100 - 2 * 182, y: H - 58 }; // le « × 2 » d'un coffre s'y pose (revenir.ts)
 
-export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "langue";
+export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "langue" | "tutoriel";
 export type Actions = Record<NomBouton, () => void>;
 
 export class Ecran {
@@ -56,8 +59,8 @@ export class Ecran {
     };
     // La barre du haut : quatre pastilles.
     const fond = fixe(scene.add.graphics()).setDepth(10);
-    dessinerPastille(fond, 14, Y - 30, 200, 60);
-    dessinerPastille(fond, 230, Y - 30, 210, 60);
+    dessinerPastille(fond, ZONE_PIECES.x, ZONE_PIECES.y, ZONE_PIECES.largeur, ZONE_PIECES.hauteur);
+    dessinerPastille(fond, ZONE_SAC.x, ZONE_SAC.y, ZONE_SAC.largeur, ZONE_SAC.hauteur);
     dessinerPastille(fond, 456, Y - 30, 270, 60);
     this.iconePieces = fixe(scene.add.image(ICONE_PIECES.x, ICONE_PIECES.y, "icone-piece").setScale(1.1));
     this.hud.pieces = fixe(texteBois(scene, 78, Y, "", 32, B.or).setOrigin(0, 0.5));
@@ -88,6 +91,8 @@ export class Ecran {
     bouton("vendre", ligne(2), bas, t("boutons.vendre"), C.or, 170, 82);
     bouton("coffre", PLACE_COFFRE.x, PLACE_COFFRE.y, t("boutons.ouvrirCoffre"), C.or, 170, 82);
     bouton("langue", L - 250, Y, t("boutons.langueCourt"), C.sombre, 84, 52);
+    bouton("tutoriel", 14 + 85, Y + 64, t("boutons.tutoriel"), C.sombre, 170, 48); // revoir le tutoriel, discret sous les pièces
+    this.boutons.tutoriel.conteneur.setAlpha(0.8);
     this.creerBoutonsRonds();
 
     this.message = scene.add.text(L / 2, 210, "", { ...this.styleMessage(), align: "center", wordWrap: { width: 820 } })
@@ -96,6 +101,11 @@ export class Ecran {
 
   private styleMessage(): Phaser.Types.GameObjects.Text.TextStyle {
     return { fontFamily: apparence.police, fontSize: `${apparence.tailles.message}px`, color: B.texte, fontStyle: "700" };
+  }
+
+  // Le bouton d'un nom, pour que le tutoriel le montre.
+  bouton(nom: NomBouton): Phaser.GameObjects.Container {
+    return this.boutons[nom].conteneur;
   }
 
   // Un point de l'écran tombe-t-il sur un bouton affiché, ou sur la barre du haut ? Le joystick ne s'ouvre pas dessus.
