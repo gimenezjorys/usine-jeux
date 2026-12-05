@@ -54,6 +54,7 @@ export interface OptionsJoystick {
   manette?: boolean; // stick gauche et croix (oui par défaut)
   souris?: boolean; // la souris l'ouvre aussi (non par défaut, comme sur Roblox)
   fantome?: boolean; // le rond de repos avant le premier toucher, sur écran tactile (oui par défaut)
+  tactile?: boolean; // écran tactile, dit par le portail (contexte.tactile) ; sinon deviné ici
   couleurs?: Couleurs;
 }
 
@@ -114,7 +115,7 @@ export function creerJoystick(options: OptionsJoystick = {}): Joystick {
   racine.append(sonde, fantome.rond, base.rond);
   document.body.append(racine);
 
-  const tactile = matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
+  const tactile = o.tactile ?? (matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0);
   const touches = new Set<string>();
   let rayon = 0;
   let cadre: Cadre = { gauche: 0, haut: 0, droite: innerWidth, bas: innerHeight };

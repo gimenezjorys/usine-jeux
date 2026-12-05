@@ -10,7 +10,7 @@ import { piloteCrazyGames } from "../portails/crazygames.ts";
 import { piloteItch } from "../portails/itch.ts";
 import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
-import { adresseSdkCrazyGames, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
+import { adresseSdkCrazyGames, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
 import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
@@ -21,6 +21,8 @@ export interface Contexte {
   horloge: Horloge; // le temps du cœur : arrêté pendant une pub
   textes: Traducteur;
   son: SonDuJoueur; // le bouton son du jeu : le choix du joueur, gardé par le portail
+  tactile: boolean; // commandes au doigt : dit par le portail (CrazyGames : systemInfo), sinon deviné
+  pleinEcran: boolean; // faux : le portail a son propre bouton plein écran, le jeu cache le sien
   debug?: Debug; // seulement avec ?debug=1 sur le portail local : le jeu y branche sa partie (relier)
 }
 
@@ -38,7 +40,7 @@ export interface OptionsLancement {
 // Le mode de Vite (vite build --mode crazygames) est remplacé à la construction :
 // le zip d'un portail ne garde que son pilote.
 function piloteDuPortail(): Pilote {
-  if (import.meta.env.MODE === "crazygames") return piloteCrazyGames(adresseSdkCrazyGames);
+  if (import.meta.env.MODE === "crazygames") return piloteCrazyGames(adresseSdkCrazyGames, { languesParPays, langueSecours });
   if (import.meta.env.MODE === "itch") return piloteItch();
   return piloteLocal(dureePubLocale);
 }
@@ -100,14 +102,18 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
     },
   };
 
-  // La langue choisie par le joueur (changerLangue) passe avant celle du navigateur.
+  // La langue choisie par le joueur (changerLangue) passe avant celle du portail, puis du navigateur.
+  const appareil = portail.appareil();
   const choisie = portail.lire(CLE_LANGUE);
-  const navigateur = navigator.languages?.length ? navigator.languages : [navigator.language];
-  const preferees = choisie ? [choisie, ...navigateur] : navigateur;
+  const navigateur = appareil.langue ? [appareil.langue] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  const preferees = choisie ? [choisie, ...navigateur] : [...navigateur];
   const langue = choisirLangue(Object.keys(options.textes), preferees, reglages.langueParDefaut);
   document.documentElement.lang = langue;
   const debug = await brancherDebug(horloge, portail);
-  const contexte: Contexte = { portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])), son, debug };
+  const tactile = appareil.tactile ?? devinerTactile();
+  const contexte: Contexte = {
+    portail, horloge, textes: creerTraducteur(langue, aplatir(options.textes[langue])), son, debug, tactile, pleinEcran: appareil.pleinEcran,
+  };
 
   return new Phaser.Game({
     type: Phaser.AUTO,
@@ -141,6 +147,11 @@ function bloquerGestesDuNavigateur(): void {
   document.addEventListener("contextmenu", empecher);
   document.addEventListener("gesturestart", empecher);
   document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+}
+
+// Hors CrazyGames (local, itch.io) : l'écran dit lui-même s'il se touche.
+function devinerTactile(): boolean {
+  return matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0;
 }
 
 const CLE_LANGUE = "usine.langue";

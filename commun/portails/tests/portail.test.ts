@@ -19,6 +19,7 @@ function faux(resultatPub: boolean | "erreur") {
     lire: () => undefined,
     ecrire: () => {},
     ecouterSon: () => {},
+    appareil: () => ({ pleinEcran: true }),
   };
   return { journal, pilote };
 }

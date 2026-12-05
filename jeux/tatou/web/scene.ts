@@ -303,6 +303,7 @@ export class SceneTatou extends Phaser.Scene {
       repos: () => versLaFenetre(toile, L, H, { x: 170, y: H - 150 }),
       quatreDirections: true,
       clavier: true,
+      tactile: this.ctx.tactile,
       couleurs: apparence.joystick.couleurs,
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.joystick.fermer());
