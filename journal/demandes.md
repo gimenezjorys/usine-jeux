@@ -38,6 +38,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
   3. itch.io, une fois par jeu : « Upload new project », remplir avec `jeux/tatou/promo/itchio.md` puis `jeux/zou/promo/itchio.md` (valeurs à coller), « Save » en Draft, jouer 1 minute, puis passer en **Public** : c'est le clic « Publier ».
   4. CrazyGames, une fois par jeu : « Submit a game », remplir avec `jeux/tatou/promo/crazygames.md` puis `jeux/zou/promo/crazygames.md`, faire les étapes « Preview » de `crazygames-controle.md`, puis le parent clique **« Submit »**.
   5. Donner à Claude les liens des pages et coller les courriels de CrazyGames : il remplit « En ligne » des fiches, puis `jeux/zou/promo/retours.md` chaque jour.
+- DEMANDE (de Jorys B, 5 déc.) : lis la fiche du jeu n°3, `jeux/marlo/fiche.md` (Marlo, une loutre pêcheuse ; l'angle : l'aquarium qui rapporte et le carnet d'indices), et dis « fiche de Marlo validée » ou ce qu'il faut changer. Puis les 9 planches de `jeux/marlo/promo/images-chatgpt.md`. Aucune mission P avant.
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 

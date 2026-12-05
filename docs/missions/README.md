@@ -17,6 +17,7 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 | Qui | À faire |
 |---|---|
 | Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
+| Jorys (humain) | Lire la fiche du jeu n°3, [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md), et dire « fiche de Marlo validée » (ou ce qu'il faut changer) dans le projet Claude. |
 
 Les fournées 1 et 2 (2 décembre) sont finies : leur détail est dans l'historique de ce fichier.
 
@@ -124,6 +125,25 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 | [x] | Jorys B | [J10 : prêt pour les portails](zou/J10-sortie.md) | 5, après J9 et la B7 de Tatou | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [J11 : le Jardin des nuages](zou/J11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [J12 : 7 jours après, la décision](zou/J12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
+
+## Marlo et la pêche miraculeuse : le jeu n°3 (préparé le 5 décembre)
+
+Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrases : [marlo/README.md](marlo/README.md). **Fiche à valider par Jorys : aucune de ces missions ne se lance avant.** Ensuite, elles passent après celles de Tatou et de Zou de la même voie.
+
+| Fait | Voie | Mission | Vague, après | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Paulin | [P1 : le cœur commun grandit](marlo/P1-coeur-commun.md) : météo, jour et nuit, attentes des pubs pour tous les jeux | 1, la fiche validée | Opus 5.5 · moyen |
+| [ ] | Jorys B | [P2 : les mots et le nom](marlo/P2-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [P3 : le cœur de la pêche](marlo/P3-coeur-peche.md) : ligne, combat, tirage, seau, aquarium | 2, après P1 | Opus 5.5 · élevé |
+| [ ] | Romain | [P4 : la pêche à l'écran](marlo/P4-web-peche.md) | 2, après P1 | Opus 5.5 · moyen |
+| [ ] | Jorys B | [P5 : les sons, et le test préparé](marlo/P5-sons.md) | 2, après P4 | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [P6 : légendaires, variantes, carnet, défis et pubs](marlo/P6-coeur-collection.md) | 3, après P3 | Opus 5.5 · élevé |
+| [ ] | Romain | [P7 : le temps, le carnet, les défis et les pubs à l'écran](marlo/P7-web-vie.md) | 3, après P6, P4, P2 | Opus 5.5 · moyen |
+| [ ] | Romain | [P8 : les images ChatGPT dans le jeu](marlo/P8-images.md) | 3, après P7 et les 9 images | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [P9 : le réglage après le test](marlo/P9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
+| [ ] | Jorys B | [P10 : prêt pour les portails](marlo/P10-sortie.md) | 5, après P9 et la J10 de Zou (publication en pause) | Sonnet 5.5 · moyen |
+| [ ] | Paulin | [P11 : la Grotte de cristal](marlo/P11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
+| [ ] | Jorys B | [P12 : 7 jours après, la décision](marlo/P12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 
