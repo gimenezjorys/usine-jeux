@@ -5,6 +5,8 @@
 // Un geste fait en avance saute son étape. Une étape d'action montre « Suite » au bout de secoursMs : personne ne reste
 // coincé. « Passer » (touché deux fois) finit le tutoriel. Il reprend à la même étape après fermeture du jeu, et se
 // rejoue (rejouer) depuis les réglages : alors rien ne se saute et chaque étape a « Suite ».
+// Mode obligatoire (par défaut) : tant qu'une étape est à l'écran, seuls le trou du halo et la boîte répondent au doigt
+// (guide-blocage.ts) ; une étape « libre » laisse tout l'écran. Une étape cachée (quand, cacher) ne bloque rien.
 // Mode d'emploi :
 //   const guide = creerGuide(scene, portail, { cle: "usine.zou.guide", textes: {...}, etapes: [
 //     { id: "planter", texte: t("guide.planter"), evenement: "planter", cible: () => rectDe(parcelle) },
@@ -15,6 +17,7 @@
 //   guide.rejouer();             // depuis le bouton « Revoir le tutoriel »
 import Phaser from "phaser";
 import type { Portail } from "../portails/portail.ts";
+import { brancherBlocage } from "./guide-blocage.ts";
 import { coteBoite, ecrireEtat, etapeAMontrer, lireEtat, placerFleche, remplir, signaler, type EtatGuide, type Rect } from "./guide-calcul.ts";
 import reglages from "./reglages.json" with { type: "json" };
 
@@ -29,6 +32,7 @@ export interface EtapeGuide {
   dejaFait?: () => boolean; // vrai : l'étape se saute (le joueur l'a déjà fait autrement)
   ombre?: boolean; // assombrir autour de la cible (vrai par défaut quand il y a une cible)
   boite?: "haut" | "bas"; // où mettre la boîte (sinon : du côté opposé à la cible)
+  libre?: boolean; // le joueur peut toucher tout l'écran pendant cette étape (sinon : seulement la cible)
 }
 
 export interface TextesGuide {
@@ -42,6 +46,7 @@ export interface OptionsGuide {
   cle: string;
   etapes: EtapeGuide[];
   textes: TextesGuide;
+  obligatoire?: boolean; // faux : rien n'est jamais bloqué (vrai par défaut)
   dejaFini?: boolean; // une partie d'avant le guide : il ne s'impose pas (il se rejoue depuis les réglages)
   profondeur?: number;
   secoursMs?: number; // une étape d'action montre « Suite » au bout de ce temps (20 s par défaut)
@@ -72,6 +77,7 @@ export function creerGuide(scene: Phaser.Scene, portail: Portail, options: Optio
   let debutEtape = scene.time.now;
   let montree = -1; // l'étape dont la boîte est prête
   let confirme = false;
+  let permises: Rect[] | undefined; // les zones qui répondent au doigt (undefined : tout l'écran)
 
   const sauver = (): void => portail.ecrire(options.cle, ecrireEtat(etat));
   const courante = (): EtapeGuide | undefined => (etat.fini ? undefined : options.etapes[etat.etape]);
@@ -121,6 +127,7 @@ export function creerGuide(scene: Phaser.Scene, portail: Portail, options: Optio
     const etape = courante();
     const visible = etape !== undefined && raisons.size === 0 && (etape.quand?.() ?? true);
     vues.tout.forEach((o) => o.setVisible(visible));
+    permises = undefined;
     if (!visible || etape === undefined) return;
     if (montree !== etat.etape) preparer(etape);
     const cible = etape.cible?.();
@@ -128,11 +135,16 @@ export function creerGuide(scene: Phaser.Scene, portail: Portail, options: Optio
     vues.suite.setVisible(suite);
     placerBoite(vues, coteBoite(cible, H, etape.boite));
     dessinerCible(vues, c, cible, etape.ombre ?? true, temps);
+    if (options.obligatoire !== false && etape.libre !== true) permises = zonesPermises(vues, cible);
   };
 
   const chaqueImage = (temps: number): void => dessiner(temps);
   scene.events.on(Phaser.Scenes.Events.UPDATE, chaqueImage);
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.UPDATE, chaqueImage));
+  const debrancher = brancherBlocage(scene.game.canvas, () => permises);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+    scene.events.off(Phaser.Scenes.Events.UPDATE, chaqueImage);
+    debrancher();
+  });
   caler();
 
   return {
@@ -211,11 +223,26 @@ function creerSuite(scene: Phaser.Scene, c: Couleurs, x: number, y: number): Pha
 // La phrase dans la boîte, sous le compteur : la police rapetisse tant qu'elle déborde.
 function ajusterTexte(texte: Phaser.GameObjects.Text, phrase: string): void {
   let taille = BOITE.police;
-  texte.setFontSize(taille).setText(phrase);
+  texte.setFontSize(taille).setText(insecable(phrase));
   while (texte.height > BOITE.hauteur - 44 && taille > BOITE.policeMin) {
     taille -= 2;
     texte.setFontSize(taille);
   }
+}
+
+// Ce qui répond au doigt en mode obligatoire : la boîte, et la cible avec la même marge que le trou de l'ombre.
+function zonesPermises(vues: Vues, cible: Rect | undefined): Rect[] {
+  const boite = { x: L / 2 - BOITE.largeur / 2, y: vues.boite.y - BOITE.hauteur / 2, largeur: BOITE.largeur, hauteur: BOITE.hauteur };
+  if (cible === undefined) return [boite];
+  const m = 10;
+  return [boite, { x: cible.x - m, y: cible.y - m, largeur: cible.largeur + 2 * m, hauteur: cible.hauteur + 2 * m }];
+}
+
+// Les espaces de la ponctuation française ne se coupent pas en fin de ligne (« plantée !» reste sur une ligne).
+function insecable(phrase: string): string {
+  let texte = phrase;
+  for (const signe of ["!", "?", ":", ";", "»"]) texte = texte.split(` ${signe}`).join(`\u00a0${signe}`);
+  return texte.split("« ").join("«\u00a0");
 }
 
 function placerBoite(vues: Vues, cote: "haut" | "bas"): void {

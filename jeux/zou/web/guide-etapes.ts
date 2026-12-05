@@ -44,7 +44,8 @@ export function etapesZou(v: VuesGuide): EtapeGuide[] {
     action("boutique", "ouvrir.boutique", { quand: ou(v.assezPourGraine), cible: bouton("boutique") }),
     // Dans la boutique : le bouton Acheter ; la fenêtre refermée, on remontre le bouton Boutique.
     action("acheter", "acheter", { cible: () => (v.fenetre() === "boutique" ? v.achat() : v.bouton("boutique")) }),
-    action("planter2", "planter2", { cible: () => v.parcelle("vide") }),
+    // Libre : il faut choisir une autre graine dans la barre du bas, puis la planter.
+    action("planter2", "planter2", { libre: true, cible: () => v.parcelle("vide") }),
     parole("croisement"),
     action("ameliorations", "ouvrir.ameliorations", { cible: bouton("ameliorations") }),
     action("jardins", "ouvrir.jardins", { cible: bouton("jardins") }),
