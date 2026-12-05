@@ -61,7 +61,7 @@ export interface Guide {
 
 const L = reglages.largeur;
 const H = reglages.hauteur;
-const BOITE = { largeur: 820, hauteur: 128, marge: 18 };
+const BOITE = { largeur: 840, hauteur: 150, marge: 14, police: 26, policeMin: 18 };
 
 export function creerGuide(scene: Phaser.Scene, portail: Portail, options: OptionsGuide): Guide {
   const c = { papier: 0xfffbe8, encre: 0x3b2a1a, contour: 0x6b4a2b, halo: 0xffd23f, bouton: 0x4caf50, ...options.couleurs };
@@ -110,7 +110,7 @@ export function creerGuide(scene: Phaser.Scene, portail: Portail, options: Optio
     debutEtape = scene.time.now;
     confirme = false;
     vues.passer.setText(options.textes.passer);
-    vues.texte.setText(etape.texte);
+    ajusterTexte(vues.texte, etape.texte);
     vues.compteur.setText(remplir(options.textes.compteur, { n: etat.etape + 1, total: options.etapes.length }));
     scene.tweens.add({ targets: vues.boite, scale: { from: 0.85, to: 1 }, duration: 220, ease: "Back.easeOut" });
     options.surEtape?.(etape.id);
@@ -182,7 +182,7 @@ function creerVues(scene: Phaser.Scene, c: Couleurs, profondeur: number): Vues {
     .lineStyle(5, c.contour).strokeRoundedRect(-lb / 2, -hb / 2, lb, hb, 22);
   const encre = `#${c.encre.toString(16).padStart(6, "0")}`;
   const style = { fontFamily: reglages.police, color: encre, fontStyle: "bold" };
-  const texte = scene.add.text(-lb / 2 + 28, 4, "", { ...style, fontSize: "26px", wordWrap: { width: lb - 230 } }).setOrigin(0, 0.5);
+  const texte = scene.add.text(-lb / 2 + 28, 14, "", { ...style, fontSize: `${BOITE.police}px`, wordWrap: { width: lb - 210 } }).setOrigin(0, 0.5);
   const compteur = scene.add.text(-lb / 2 + 28, -hb / 2 + 8, "", { ...style, fontSize: "17px", color: "#8a6a45" });
   const passer = scene.add.text(lb / 2 - 22, -hb / 2 + 8, "", { ...style, fontSize: "17px", color: "#8a6a45" }).setOrigin(1, 0)
     .setPadding(10, 6, 4, 10).setInteractive({ useHandCursor: true });
@@ -204,6 +204,16 @@ function creerSuite(scene: Phaser.Scene, c: Couleurs, x: number, y: number): Pha
   bouton.on("pointerup", () => bouton.setScale(1));
   bouton.setData("etiquette", etiquette);
   return bouton;
+}
+
+// La phrase dans la boîte, sous le compteur : la police rapetisse tant qu'elle déborde.
+function ajusterTexte(texte: Phaser.GameObjects.Text, phrase: string): void {
+  let taille = BOITE.police;
+  texte.setFontSize(taille).setText(phrase);
+  while (texte.height > BOITE.hauteur - 44 && taille > BOITE.policeMin) {
+    taille -= 2;
+    texte.setFontSize(taille);
+  }
 }
 
 function placerBoite(vues: Vues, cote: "haut" | "bas"): void {
