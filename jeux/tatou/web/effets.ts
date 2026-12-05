@@ -562,7 +562,8 @@ export function casePete(fx: Effets, x: number, y: number, dx: number, dy: numbe
   fx.effacerFissures(x, y);
   fx.figer(C.figerMs);
   const texture = fx.l.puits.textureEn(x, y);
-  if (texture) fx.jet(true, { x: cx, y: cy, texture, duree: C.gonfleMs, echelle: 1, echelleFin: C.gonfle, fondu: "lineaire", profondeur: 3 });
+  const largeur = texture ? fx.scene.textures.getFrame(texture).width : T;
+  if (texture) fx.jet(true, { x: cx, y: cy, texture, duree: C.gonfleMs, echelle: T / largeur, echelleFin: (C.gonfle * T) / largeur, fondu: "lineaire", profondeur: 3 });
   fx.jet(true, { x: cx, y: cy, texture: "fx-carre", duree: C.flashMs, echelle: T / 8, alpha: C.flashOpacite, fondu: "lineaire", profondeur: 3.1 });
   for (let i = 0; i < C.eclats; i++) {
     const a = (i / C.eclats) * Math.PI * 2 + hasard(-0.3, 0.3);

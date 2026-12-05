@@ -85,9 +85,10 @@ export class Puits {
     const cibles = [c.fond, c.minerai, c.niche, c.fissure];
     scene.tweens.killTweensOf(c.fond);
     for (const o of cibles) o.setPosition(cx, cy);
-    c.fond.setScale(1);
+    c.fond.setDisplaySize(T, T);
+    const echelle = c.fond.scaleX;
     scene.tweens.add({ targets: cibles, x: { from: cx + dx * recul, to: cx }, y: { from: cy + dy * recul, to: cy }, duration: apparence.effets.coup.reculMs, ease: "Elastic.Out" });
-    scene.tweens.add({ targets: c.fond, scale: 0.93, duration: 50, yoyo: true, ease: "Quad.Out" });
+    scene.tweens.add({ targets: c.fond, scaleX: echelle * 0.93, scaleY: echelle * 0.93, duration: 50, yoyo: true, ease: "Quad.Out" });
   }
 
   // L'image de la case (x, y) si elle est à l'écran : les effets en font une copie qui gonfle quand elle cède.
@@ -164,6 +165,9 @@ export class Puits {
       }
       if (fissure > 0) c.fissure.setTexture(`fissure-${couche}-${fissure}`).setVisible(true);
     }
+    // Les images n'ont pas toutes la taille d'une case (certaines font 128 px) : chacune est ramenée à une case.
+    for (const o of [c.fond, c.niche, c.fissure, c.runes]) o.setDisplaySize(T, T);
+    c.minerai.setDisplaySize(TAILLE_MINERAI, TAILLE_MINERAI);
   }
 }
 
