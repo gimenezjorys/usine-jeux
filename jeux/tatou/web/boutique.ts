@@ -14,6 +14,7 @@ export interface Boutique {
   fermer(): void;
   ouverte(): boolean;
   rafraichir(): void;
+  fermerBouton(): Phaser.GameObjects.Container; // le bouton « Fermer » (le tutoriel le montre)
   carte(id: string): Phaser.GameObjects.Container | undefined; // le bouton d'une amélioration (l'effet d'achat le fait sauter)
 }
 
@@ -81,6 +82,7 @@ export function creerBoutique(
     fermer,
     ouverte: () => panneau.visible,
     rafraichir,
+    fermerBouton: () => boutonFermer.conteneur,
     carte: (id) => lignes.find((l) => l.id === id)?.bouton.conteneur,
   };
 }

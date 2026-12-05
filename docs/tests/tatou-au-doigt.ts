@@ -93,6 +93,9 @@ try {
   // 1. Partie neuve : creuser vers le bas, sur les côtés.
   {
     const { page, erreurs, fermer } = await ouvrir();
+    // Le guide (mode obligatoire) : « Suite » sur l'accueil, puis il ne laisse que le joystick à gauche.
+    await toucher(page, 968, 647, 600);
+    ok("partie neuve : le guide passe à l'étape « creuser »", (await page.evaluate(() => localStorage.getItem("usine.tatou.guide")))?.includes('"etape":1') === true);
     await tenir(page, "bas", "window.__usine.partie.y > 3");
     await tenir(page, "gauche", "window.__usine.partie.x < 3", 2500);
     const e = await partie(page);

@@ -44,6 +44,10 @@ export class MeteoEcran {
     }
   }
 
+  bandeauVisible(): boolean {
+    return this.bandeau.visible;
+  }
+
   // Appelé à chaque rafraîchissement : le bandeau, et les effets du temps en cours.
   afficher(actuelle: MeteoActuelle, prochaine: ProchaineMeteo | undefined): void {
     const { t } = this.ctx.textes;

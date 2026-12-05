@@ -14,6 +14,7 @@
     "briserDalle": "Briser la dalle",
     "ouvrirCoffre": "Ouvrir le coffre",
     "langue": "English",
+    "tutoriel": "? Tutoriel",
     "langueCourt": "EN"
   },
   "affichage": {
@@ -146,13 +147,33 @@
     "pepite": "PÉPITE GÉANTE !",
     "niveau": "Niveau {n} !"
   },
-  "tutoriel": [
-    "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il creuse ou monte à la corde.",
-    "Les minerais vont dans ton sac.",
-    "Sac plein ? Touche « Remonter » et vends tout au marchand.",
-    "Améliore tes griffes pour creuser plus vite.",
-    "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas.",
-    "Chaque nouveau minerai rejoint ton album : trouve-les tous pour gagner des étoiles et des pièces.",
-    "Chaque jour, 3 défis t'attendent : réussis-les tous pour ouvrir le coffre doré !"
-  ]
+  "guide": {
+    "suite": "Suite",
+    "passer": "Passer",
+    "confirmer": "Vraiment ?",
+    "compteur": "Étape {n}/{total}",
+    "etapes": {
+      "bienvenue": "Salut ! Voici Tatou, le tatou mineur. Tu vas creuser, vendre et devenir riche. Je te montre comment !",
+      "creuser": "Pousse le joystick (en bas à gauche) vers le bas, ou la flèche du bas : Tatou creuse la terre tout seul.",
+      "cote": "Bien ! Pousse aussi sur le côté : Tatou creuse à gauche et à droite.",
+      "sac": "Une case cassée lâche parfois un minerai. Il va dans ton sac, ici en haut.",
+      "remonter": "Touche Remonter : Tatou grimpe chez le marchand. Fais-le quand ton sac est plein.",
+      "vendre": "Te voilà chez le marchand ! Touche Tout vendre pour changer tes minerais en pièces.",
+      "pieces": "Voici tes pièces. Il en faut {n} pour les griffes : creuse, vends, et reviens !",
+      "album": "Chaque minerai trouvé rejoint ton album. Touche Album pour le voir.",
+      "boutique": "Tu as assez de pièces ! Ouvre la Boutique pour t'améliorer.",
+      "griffes": "Dans la boutique, touche Améliorer sur les Griffes : Tatou creusera plus vite.",
+      "autres": "Le sac, la lampe, la dynamite et le robot s'achètent aussi ici. Touche Fermer quand tu as fini.",
+      "defis": "Chaque jour, 3 défis t'attendent. Touche Défis : réussis-les tous pour gagner le coffre doré !",
+      "coffre": "Un coffre du jour t'attend ! Touche-le pour prendre tes pièces, et reviens chaque jour.",
+      "dynamite": "Au fond, touche Dynamite (ou Espace) : boum, un carré de 3 cases d'un coup ! Elle se recharge seule.",
+      "robot": "Le robot fouisseur gagne des pièces pour toi, même quand tu n'es pas là. Achète-le à la boutique !",
+      "dalle": "Une dalle bloque le fond de la couche. Touche Briser la dalle : la couche suivante est plus riche !",
+      "coffresEnterres": "Des coffres brillent parfois dans la terre. Creuse dessus : pièces, dynamite ou vente × 2 !",
+      "record": "La ligne dans le puits montre ton record. Bats-le : tu gagnes des pièces tous les 25 mètres !",
+      "pubs": "Parfois, un bouton avec une caméra propose une pub pour gagner un bonus. C'est ton choix, jamais obligé.",
+      "revoir": "Tu peux revoir ce tutoriel quand tu veux avec ce bouton.",
+      "fin": "Tu sais tout ! À toi de jouer : creuse le plus profond possible !"
+    }
+  }
 }

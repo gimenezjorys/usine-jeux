@@ -14,6 +14,7 @@
 //   this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.joystick.fermer());
 //   dans update() : const c = this.joystick.lire();  // c.x, c.y, c.force (0 à 1), c.direction (4 directions)
 import "./joystick.css";
+import { toucherRefuse } from "./guide-blocage.ts";
 import reglages from "./reglages.json" with { type: "json" };
 import {
   REPOS, TOUCHES, angleDe, borner, centreDeDepart, dansLaZone, decalagePouce, direction4, positionDeRepos, rayonPourEcran, suivre,
@@ -179,7 +180,7 @@ export function creerJoystick(options: OptionsJoystick = {}): Joystick {
 
   const surAppui = (e: PointerEvent): void => {
     const p = { x: e.clientX, y: e.clientY };
-    if (!actif || doigt || !accepte(e) || !dansSaZone(p)) return;
+    if (!actif || doigt || !accepte(e) || !dansSaZone(p) || toucherRefuse(p.x, p.y)) return; // le guide peut le refuser
     doigt = { id: e.pointerId, centre: centreDeDepart(p, borner(p, rayon, cadre), rayon * R.departBord) };
     commande = REPOS;
     direction = undefined;
