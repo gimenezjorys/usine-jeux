@@ -303,7 +303,9 @@
     "non": "Coupé",
     "effacer": "Effacer la partie",
     "confirmer": "Vraiment ? Touche encore",
-    "efface": "Partie effacée"
+    "efface": "Partie effacée",
+    "revoir": "Revoir le tutoriel",
+    "revoirBouton": "Revoir"
   },
   "tutoriel": [
     "Choisis une graine en bas, puis touche une parcelle vide ou fais-la survoler par Zou (joystick à gauche).",
@@ -313,6 +315,36 @@
     "La pluie, l'orage et l'arc-en-ciel font muter tes plantes : elles valent bien plus !",
     "Chaque plante et chaque mutation rejoint ton album. Trouve-les toutes !"
   ],
+  "guide": {
+    "suite": "Suite",
+    "passer": "Passer",
+    "confirmer": "Vraiment ?",
+    "compteur": "Étape {n}/{total}",
+    "etapes": {
+      "bienvenue": "Bienvenue au jardin de Zou ! On va tout apprendre pas à pas, ça sera facile.",
+      "graine": "Touche une graine dans la barre du bas pour la choisir.",
+      "planter": "Touche une parcelle vide : ta graine y est plantée !",
+      "voler": "Glisse le pouce dans le cercle : Zou vole ! (Flèches du clavier sur ordinateur.)",
+      "pousse": "Ta plante pousse toute seule. Regarde la barre sous elle, et patiente un peu !",
+      "recolter": "Elle est mûre ! Touche-la, ou passe dessus avec Zou, pour la récolter.",
+      "panier": "Ta récolte est dans le panier. Quand il est plein, Zou va tout vendre toute seule.",
+      "vendre": "Touche Vendre : Zou file à l'étal et vend tout ton panier contre des pièces.",
+      "boutique": "Tu as des pièces ! Touche Boutique pour acheter de nouvelles graines.",
+      "acheter": "Touche Acheter pour prendre une graine, puis ferme la boutique.",
+      "planter2": "Choisis une autre graine en bas, puis plante-la juste à côté de la première.",
+      "croisement": "Deux plantes mûres côte à côte ? Zou butine et peut créer une graine hybride, toute nouvelle !",
+      "ameliorations": "Touche Améliorer : arrosoir, panier, ruche, hérisson… chaque niveau t'aide !",
+      "jardins": "Touche Jardins : avec assez de pièces, ouvre un jardin plus grand et plus riche.",
+      "meteo": "La pluie, l'orage et l'arc-en-ciel font muter tes plantes : elles valent bien plus cher !",
+      "graineDuJour": "Ce compteur montre la graine du jour : elle se vend plus cher toute la journée !",
+      "album": "Touche Album : chaque plante, hybride et mutation que tu trouves s'y range.",
+      "defis": "Touche Défis : trois défis par jour. Les trois ouvrent le coffre doré !",
+      "retour": "Reviens chaque jour : coffre du jour, et le jardin (et le hérisson) travaillent même jeu fermé !",
+      "pubs": "Parfois, tu peux regarder une vidéo pour un bonus. C'est ton choix, jamais obligé.",
+      "reglages": "Pour revoir ce tutoriel, ouvre les Réglages puis touche « Revoir le tutoriel ».",
+      "fin": "Voilà, tu sais tout ! À toi de jouer : fais pousser le plus beau jardin !"
+    }
+  },
   "raisons": {
     "inconnu": "Impossible ici",
     "jardinFerme": "Ce jardin est fermé",

@@ -51,7 +51,7 @@ async function ouvrir(donnees?: object, url = adresse): Promise<{ page: Page; er
     await page.addInitScript((s: string) => {
       if (sessionStorage.getItem("posee")) return;
       localStorage.setItem("usine.zou", s);
-      localStorage.setItem("usine.zou.tutoriel", "9");
+      localStorage.setItem("usine.zou.guide", JSON.stringify({ etape: 0, vus: [], fini: true, rejoue: false }));
       localStorage.setItem("usine.zou.premieres", "album,defis");
       sessionStorage.setItem("posee", "1");
     }, JSON.stringify({ version: 1, donnees: { version: 1, ...donnees, instant: Date.now() / 1000 } }));
@@ -148,12 +148,12 @@ try {
     await toucher(page, (await ecran(page)).reglages, 400);
     ec = await ecran(page);
     await page.screenshot({ path: join(captures, "6-reglages.png") });
-    ok("réglages ouverts (son, musique, langue, effacer)", ec.fenetre === "reglages" && ec.boutonsFenetre.length === 4);
+    ok("réglages ouverts (son, musique, langue, tutoriel, effacer)", ec.fenetre === "reglages" && ec.boutonsFenetre.length === 5);
     await toucher(page, ec.boutonsFenetre[0]);
     ok("réglages : son coupé", await page.evaluate(() => localStorage.getItem("usine.son")) === "coupe");
-    await toucher(page, ec.boutonsFenetre[3]);
+    await toucher(page, ec.boutonsFenetre[4]);
     ok("effacer : demande une confirmation", (await partie(page)).etat.zones.length === 2);
-    await toucher(page, ec.boutonsFenetre[3], 500);
+    await toucher(page, ec.boutonsFenetre[4], 500);
     e = await partie(page);
     ok("effacer confirmé : partie neuve", e.etat.zones.length === 1 && argent(e) === 0 && e.poche.carotte === 3);
     ok("partie avancée : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));

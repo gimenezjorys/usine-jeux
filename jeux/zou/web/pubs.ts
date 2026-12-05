@@ -62,6 +62,11 @@ export class Pubs {
     document.body.dataset.pubsProposees = "0";
   }
 
+  // Une pub est en train de passer (le guide se cache).
+  occupee(): boolean {
+    return this.enCours;
+  }
+
   private maintenant(): number {
     return this.scene.time.now / 1000;
   }
