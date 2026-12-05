@@ -28,10 +28,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/main
+- DEMANDE (de Jorys B, 5 déc.) : lis la fiche du jeu n°3, `jeux/marlo/fiche.md` (Marlo, une loutre pêcheuse ; l'angle : l'aquarium qui rapporte et le carnet d'indices), et dis « fiche de Marlo validée » ou ce qu'il faut changer. Puis les 9 planches de `jeux/marlo/promo/images-chatgpt.md`. Aucune mission P avant.
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 
