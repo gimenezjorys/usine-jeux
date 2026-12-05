@@ -41,7 +41,7 @@ const ok = (nom: string, vrai: boolean, detail = ""): void => {
 
 type Page = any;
 // Une partie posée avant le chargement (une seule fois : un rechargement garde la partie du jeu).
-async function ouvrir(donnees?: object, url = adresse): Promise<{ page: Page; erreurs: string[]; fermer: () => Promise<void> }> {
+async function ouvrir(donnees?: object, url = adresse, avecGuide = false): Promise<{ page: Page; erreurs: string[]; fermer: () => Promise<void> }> {
   const contexte = await navigateur.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: "fr-FR" });
   const page = await contexte.newPage();
   const erreurs: string[] = [];
@@ -51,11 +51,12 @@ async function ouvrir(donnees?: object, url = adresse): Promise<{ page: Page; er
     await page.addInitScript((s: string) => {
       if (sessionStorage.getItem("posee")) return;
       localStorage.setItem("usine.zou", s);
-      localStorage.setItem("usine.zou.guide", JSON.stringify({ etape: 0, vus: [], fini: true, rejoue: false }));
       localStorage.setItem("usine.zou.premieres", "album,defis");
       sessionStorage.setItem("posee", "1");
     }, JSON.stringify({ version: 1, donnees: { version: 1, ...donnees, instant: Date.now() / 1000 } }));
   }
+  // Le guide (mode obligatoire) est vérifié à part (0.) : ailleurs, il est déjà fini.
+  if (!avecGuide) await page.addInitScript(() => localStorage.setItem("usine.zou.guide", JSON.stringify({ etape: 0, vus: [], fini: true, rejoue: false })));
   await page.goto(url);
   if (url === adresse) await pret(page);
   return { page, erreurs, fermer: () => contexte.close() };
@@ -92,6 +93,20 @@ async function glisser(page: Page, de: number[], a: number[]): Promise<void> {
 }
 
 try {
+  // 0. Le guide d'une partie neuve : « Suite », puis seule la graine montrée répond (la boutique ne s'ouvre pas).
+  {
+    const { page, erreurs, fermer } = await ouvrir(undefined, adresse, true);
+    const etape = async (): Promise<number> => JSON.parse((await page.evaluate(() => localStorage.getItem("usine.zou.guide"))) ?? "{}").etape ?? -1;
+    await toucher(page, [968, 647], 600);
+    ok("guide : « Suite » passe à l'étape de la graine", (await etape()) === 1);
+    await toucher(page, (await partie(page)).ecran.actions.boutique, 400);
+    ok("guide : hors de la cible, rien ne répond (boutique fermée)", (await ecran(page)).fenetre === "" && (await etape()) === 1);
+    await page.screenshot({ path: join(captures, "0-guide.png") });
+    await toucher(page, [60, 668], 600);
+    ok("guide : la graine touchée, étape suivante (planter)", (await etape()) === 2);
+    ok("guide : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
   // 1. Partie neuve : on joue dès le premier toucher. Planter, attendre, récolter, vendre.
   {
     const { page, erreurs, fermer } = await ouvrir();
