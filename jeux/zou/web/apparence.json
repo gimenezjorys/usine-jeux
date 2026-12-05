@@ -58,7 +58,7 @@
     "rayonEtal": 95
   },
   "etal": {
-    "x": 1010,
+    "x": 985,
     "y": 520,
     "bois": "#b07a45",
     "toile": "#e85d75",
@@ -71,8 +71,8 @@
     "gauche": 16
   },
   "colonne": {
-    "x": 1190,
-    "largeur": 168,
+    "x": 1172,
+    "largeur": 200,
     "hauteur": 84,
     "ys": [
       150,
@@ -88,7 +88,7 @@
     "ameliorer": "#3a9bff",
     "jardins": "#9b5cf0",
     "coffre": "#ffc22e",
-    "reglages": "#b07a45",
+    "reglages": "#d9b07a",
     "choisie": "#ffe066",
     "piece": "#ffc83d",
     "album": "#ff4f8b",
@@ -136,15 +136,15 @@
   },
   "haut": {
     "album": {
-      "x": 886,
+      "x": 1046,
       "y": 46
     },
     "defis": {
-      "x": 1036,
+      "x": 1140,
       "y": 46
     },
-    "largeur": 140,
-    "hauteur": 66
+    "largeur": 84,
+    "hauteur": 70
   },
   "pubs": {
     "proposition": {
@@ -317,5 +317,13 @@
       "pouce": "#ffc23d",
       "accent": "#ffe066"
     }
+  },
+  "boutons": {
+    "rayon": 22,
+    "clair": 0.56,
+    "epaisseur": -0.05,
+    "icone": 0.74,
+    "iconeSeule": 0.86,
+    "texte": "#4a3220"
   }
 }

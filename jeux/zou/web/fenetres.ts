@@ -15,6 +15,7 @@ import {
 import type { EquilibrageZou, Partie, Resultat, ResultatDefi } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { CartesAlbum } from "./album.ts";
+import { creerBoutonZou } from "./boutons.ts";
 import { couleur } from "./dessin.ts";
 
 export type NomFenetre = "boutique" | "ameliorations" | "jardins" | "album" | "defis" | "info" | "reglages";
@@ -48,7 +49,7 @@ export class Fenetres {
     this.liens = liens;
     const { t } = ctx.textes;
     const nouvelle = (titre: string, fermer = t("boutons.fermer")): Fenetre =>
-      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange() });
+      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou });
     this.f = {
       boutique: nouvelle(t("boutique.titre")),
       ameliorations: nouvelle(t("boutons.ameliorer")),

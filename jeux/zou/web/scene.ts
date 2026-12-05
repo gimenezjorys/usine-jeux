@@ -3,7 +3,7 @@
 // d'action à droite. On joue dès le premier toucher : aucun écran titre.
 import Phaser from "phaser";
 import { avancer, quantite } from "../../../commun/coeur/index.ts";
-import { creerBouton, poserSurBouton } from "../../../commun/web/bouton.ts";
+import { poserSurBouton } from "../../../commun/web/bouton.ts";
 import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
@@ -32,6 +32,7 @@ import {
   couleur, couleurPlante, dessinerEtal, dessinerHalo, dessinerPlante, dessinerSol, dessinerZou, etincelles, flottant, pluiePieces, poserZou,
   poussiere, tailleMutation,
 } from "./dessin.ts";
+import { creerBoutonZou } from "./boutons.ts";
 import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
 import { Fetes } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
@@ -67,6 +68,10 @@ interface VueParcelle {
 }
 
 type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre";
+// L'icône peinte de chaque bouton de la colonne.
+const ICONES: Record<NomAction, string> = {
+  vendre: "objet-piece", boutique: "objet-graines", ameliorations: "objet-arrosoir", jardins: "plante-pomme-2", coffre: "objet-coffre",
+};
 
 export class SceneZou extends Phaser.Scene {
   private ctx!: Contexte;
@@ -345,22 +350,22 @@ export class SceneZou extends Phaser.Scene {
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
     const { t } = this.ctx.textes;
-    const petit = (x: number, texte: string, teinte: string, rappel: () => void): Bouton => {
-      const b = creerBouton(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), contour: CONTOUR, texte, taille: 22, rappel });
+    const petit = (x: number, icone: string, teinte: string, rappel: () => void): Bouton => {
+      const b = creerBoutonZou(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte: "", icone, taille: 1, rappel });
       b.conteneur.setScrollFactor(0).setDepth(30);
       return b;
     };
     const K = apparence.couleurs;
-    this.boutonAlbum = petit(apparence.haut.album.x, t("boutons.album"), K.album, () => this.ouvrirVie("album"));
-    this.boutonDefis = petit(apparence.haut.defis.x, t("boutons.defis"), K.defis, () => this.ouvrirVie("defis"));
+    this.boutonAlbum = petit(apparence.haut.album.x, "objet-album", K.album, () => this.ouvrirVie("album"));
+    this.boutonDefis = petit(apparence.haut.defis.x, "objet-defis", K.defis, () => this.ouvrirVie("defis"));
     this.pointDefis = this.add.circle(apparence.haut.largeur / 2 - 8, -apparence.haut.hauteur / 2 + 8, 11, 0xe23b3b).setStrokeStyle(3, 0xffffff);
     this.boutonDefis.conteneur.add(this.pointDefis);
-    this.boutonReglages = creerBouton(this, {
-      x: L - 50, y: 46, largeur: 80, hauteur: 72, couleur: couleur(K.reglages), contour: CONTOUR, texte: "", taille: 1,
+    this.boutonReglages = creerBoutonZou(this, {
+      x: L - 50, y: 46, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(K.reglages), texte: "", taille: 1,
       rappel: () => this.fenetres.ouvrir("reglages"),
     });
     const traits = this.add.graphics();
-    for (const dy of [-14, 0, 14]) traits.fillStyle(CONTOUR).fillRoundedRect(-22, dy - 6, 44, 12, 6).fillStyle(0xfff6e2).fillRoundedRect(-19, dy - 3, 38, 6, 3);
+    for (const dy of [-13, 0, 13]) traits.fillStyle(CONTOUR).fillRoundedRect(-20, dy - 4, 40, 8, 4);
     poserSurBouton(this.boutonReglages, traits);
     this.boutonReglages.conteneur.setScrollFactor(0).setDepth(30);
   }
@@ -377,7 +382,7 @@ export class SceneZou extends Phaser.Scene {
   private creerColonne(): void {
     const { t } = this.ctx.textes;
     const ajouter = (nom: NomAction, i: number, texte: string, teinte: string, rappel: () => void): void => {
-      const b = creerBouton(this, { x: C.x, y: C.ys[i] ?? 0, largeur: C.largeur, hauteur: C.hauteur, couleur: couleur(teinte), contour: CONTOUR, texte, taille: 28, rappel });
+      const b = creerBoutonZou(this, { x: C.x, y: C.ys[i] ?? 0, largeur: C.largeur, hauteur: C.hauteur, couleur: couleur(teinte), texte, taille: 24, icone: ICONES[nom], rappel });
       b.conteneur.setScrollFactor(0).setDepth(30);
       this.actions[nom] = b;
     };

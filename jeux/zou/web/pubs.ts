@@ -5,7 +5,6 @@
 // s'ouvre, et après une vente (momentPubPause du cœur). itch.io : aucun bouton. Pub en échec : le bouton disparaît, une ligne
 // discrète le dit, aucune récompense. Pendant la pub, le portail coupe le son et arrête l'horloge (lancer.ts).
 import Phaser from "phaser";
-import { creerBouton } from "../../../commun/web/bouton.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { LigneFenetre } from "../../../commun/web/fenetre.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
@@ -16,6 +15,7 @@ import {
 } from "../coeur/index.ts";
 import type { EquilibrageZou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
+import { creerBoutonZou } from "./boutons.ts";
 import { couleur } from "./dessin.ts";
 
 const P = apparence.pubs;
@@ -51,7 +51,7 @@ export class Pubs {
     this.eq = eq;
     this.liens = liens;
     const B = P.proposition;
-    this.bouton = creerBouton(scene, {
+    this.bouton = creerBoutonZou(scene, {
       x: B.x, y: B.y, largeur: B.largeur, hauteur: B.hauteur, couleur: couleur(P.couleur), texte: "", taille: 24,
       rappel: () => { if (this.montree) void this.regarder(this.montree); },
     });

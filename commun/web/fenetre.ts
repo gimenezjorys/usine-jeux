@@ -8,7 +8,7 @@
 // Tout est fixé à l'écran (la caméra peut défiler dessous) ; les boutons font 84 de haut (44 px sur un téléphone).
 import Phaser from "phaser";
 import { creerBouton } from "./bouton.ts";
-import type { Bouton } from "./bouton.ts";
+import type { Bouton, OptionsBouton } from "./bouton.ts";
 import reglages from "./reglages.json" with { type: "json" };
 
 export interface LigneFenetre {
@@ -38,6 +38,7 @@ export interface OptionsFenetre {
   profondeur?: number;
   couleurs?: Partial<CouleursFenetre>;
   quandChange?: (ouverte: boolean) => void;
+  bouton?: (scene: Phaser.Scene, options: OptionsBouton) => Bouton; // les boutons au style du jeu (creerBouton par défaut)
 }
 
 export interface Fenetre {
@@ -83,7 +84,8 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     conteneur.setVisible(false);
     options.quandChange?.(false);
   };
-  const boutonFermer = creerBouton(scene, {
+  const fabrique = options.bouton ?? creerBouton;
+  const boutonFermer = fabrique(scene, {
     x: L / 2, y: haut + hauteur - 56, largeur: 260, hauteur: 84, couleur: c.fermer, texte: options.fermer, taille: 30, rappel: fermer,
   });
   conteneur.add(boutonFermer.conteneur);
@@ -133,7 +135,7 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
         liste.add(vue.detail);
       }
       if (ligne.bouton === undefined) return;
-      const bouton = creerBouton(scene, {
+      const bouton = fabrique(scene, {
         x: droite - largeurBouton / 2, y, largeur: largeurBouton, hauteur: 84, couleur: ligne.couleur ?? c.bouton,
         texte: ligne.bouton, taille: colonnes === 3 ? 22 : 26, rappel: () => rappels[i]?.(),
       });
