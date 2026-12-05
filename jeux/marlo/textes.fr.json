@@ -1,0 +1,209 @@
+{
+  "titre": "Marlo et la pêche miraculeuse",
+  "poissons": {
+    "gardon": { "nom": "Gardon", "phrase": "Il nage en rond depuis mardi." },
+    "perchette": { "nom": "Perchette", "phrase": "Petite, mais elle se croit requin." },
+    "carpeRonde": { "nom": "Carpe ronde", "phrase": "Ronde comme un ballon, et fière de l'être." },
+    "moustachu": { "nom": "Moustachu", "phrase": "Ses moustaches ont leur propre fan-club." },
+    "koiCouronnee": { "nom": "Koï couronnée", "phrase": "La reine de l'étang. Elle le sait.", "indice": "Ne sort que quand il pleut." },
+    "goujon": { "nom": "Goujon farceur", "phrase": "Il chatouille les hameçons pour rire." },
+    "truite": { "nom": "Truite tachetée", "phrase": "Chaque tache est un souvenir de voyage." },
+    "saumon": { "nom": "Saumon sauteur", "phrase": "Il saute même quand ce n'est pas utile." },
+    "brochet": { "nom": "Brochet-dents", "phrase": "Sourire garanti, dents comprises." },
+    "esturgeon": { "nom": "Esturgeon d'argent", "phrase": "Il brille comme une cuillère neuve.", "indice": "Ne sort qu'à la nuit tombée." },
+    "omble": { "nom": "Omble bleu", "phrase": "Bleu de froid, bleu de joie." },
+    "lotte": { "nom": "Lotte des glaces", "phrase": "Elle adore les glaçons. Elle en est un." },
+    "coregone": { "nom": "Corégone nacré", "phrase": "Il a des reflets de perle." },
+    "brochetNeiges": { "nom": "Brochet des neiges", "phrase": "Il fait des bonshommes de neige sous l'eau." },
+    "poissonCristal": { "nom": "Poisson-cristal", "phrase": "On voit son petit cœur battre.", "indice": "Ne sort que quand le ciel gronde." },
+    "perroquet": { "nom": "Poisson-perroquet", "phrase": "Il répète tout ce que tu dis. Glouglou." },
+    "ballon": { "nom": "Poisson-ballon", "phrase": "Ne le vexe pas, il gonfle." },
+    "raie": { "nom": "Raie tachetée", "phrase": "Elle vole sous l'eau, tranquille." },
+    "requinMarteau": { "nom": "Requin-marteau", "phrase": "Il cherche toujours un clou." },
+    "hippocampeOr": { "nom": "Hippocampe d'or", "phrase": "Un trésor qui nage debout.", "indice": "Aime les couleurs du ciel et les crevettes qui brillent." },
+    "lanterne": { "nom": "Poisson-lanterne", "phrase": "Il éclaire le fond pour les copains." },
+    "anguille": { "nom": "Anguille électrique", "phrase": "Ne la touche pas avec les mains mouillées." },
+    "calmar": { "nom": "Calmar géant", "phrase": "Huit bras pour faire des câlins." },
+    "baudroie": { "nom": "Baudroie lumineuse", "phrase": "Sa lampe ne s'éteint jamais." },
+    "serpentAbysses": { "nom": "Serpent des abysses", "phrase": "On dit qu'il fait le tour de la mer.", "indice": "Ne sort que la nuit, quand le ciel gronde." }
+  },
+  "eaux": {
+    "etang": "Étang",
+    "riviere": "Rivière",
+    "lac": "Lac de montagne",
+    "recif": "Récif",
+    "abysses": "Abysses",
+    "ouvrir": "Ouvrir",
+    "prix": "{n} pièces",
+    "fermee": "Ouvre {nom} pour pêcher ici",
+    "suivante": "Eau suivante",
+    "ouverte": "{nom} est ouverte !"
+  },
+  "appats": {
+    "titre": "Appâts",
+    "ver": { "nom": "Ver", "effet": "Gratuit, à volonté" },
+    "grillon": { "nom": "Grillon", "effet": "Rares × 2" },
+    "crevette": { "nom": "Crevette lumineuse", "effet": "Légendaires × 3" },
+    "lot": "{n} pour {prix}",
+    "enPoche": "{n} en poche",
+    "plusRien": "Plus d'appât : retour au ver"
+  },
+  "ameliorations": {
+    "titre": "Améliorations",
+    "canne": { "nom": "Canne", "effet": "Zone verte plus grande (niv. {n})" },
+    "moulinet": { "nom": "Moulinet", "effet": "Ça mord plus vite (niv. {n})" },
+    "seau": { "nom": "Seau", "effet": "{n} places dans le seau" },
+    "aquarium": { "nom": "Aquarium", "effet": "{n} places dans l'aquarium" },
+    "porteBonheur": { "nom": "Porte-bonheur", "effet": "Plus de rares et de dorés (niv. {n})" },
+    "max": "Au maximum"
+  },
+  "variantes": {
+    "geant": "Géant",
+    "fantome": "Fantôme",
+    "dore": "Doré",
+    "arcEnCiel": "Arc-en-ciel"
+  },
+  "rarete": {
+    "commun": "Commun",
+    "peuCommun": "Peu commun",
+    "rare": "Rare",
+    "legendaire": "Légendaire",
+    "unSur": "1 sur {n}",
+    "bandeau": "Prise rare : 1 sur {n} !"
+  },
+  "peche": {
+    "toucher": "Touche l'eau pour lancer",
+    "patience": "Patience !",
+    "ferre": "Ferre !",
+    "tire": "Tire !",
+    "echappe": "Il s'est échappé…",
+    "rate": "Trop tard, il est parti",
+    "prise": "Belle prise !",
+    "taille": "{n} cm",
+    "nouveau": "Nouveau !",
+    "record": "Record !"
+  },
+  "meteo": {
+    "pluie": "Pluie",
+    "orage": "Orage",
+    "arcEnCiel": "Arc-en-ciel",
+    "annonce": "{temps} dans {n} s",
+    "commence": "{temps} !"
+  },
+  "journee": {
+    "jour": "Jour",
+    "nuit": "Nuit",
+    "nuitDans": "La nuit tombe dans {n} s",
+    "jourDans": "Le jour se lève dans {n} s",
+    "nuitTombe": "La nuit tombe…",
+    "jourSeLeve": "Le jour se lève !"
+  },
+  "seau": {
+    "titre": "Seau",
+    "garder": "Seau",
+    "plein": "Seau plein : vends !",
+    "vendre": "Vendre",
+    "vendu": "+{n} pièces",
+    "vide": "Le seau est vide"
+  },
+  "aquarium": {
+    "titre": "Aquarium",
+    "mettre": "Aquarium",
+    "gain": "{n} pièces par seconde",
+    "places": "{n} / {max} places",
+    "plein": "Aquarium plein : qui sort ?",
+    "sortir": "Sortir",
+    "vide": "Mets une belle prise ici : elle rapporte même jeu fermé.",
+    "sortieVendue": "{nom} vendu : +{n} pièces"
+  },
+  "carnet": {
+    "titre": "Carnet",
+    "inconnu": "???",
+    "record": "Record : {n} cm",
+    "pris": "Pêché {n} fois",
+    "eauComplete": "{eau} complète : +{n} pièces !",
+    "progres": "{n} / {total} poissons"
+  },
+  "defis": {
+    "titre": "Défis du jour",
+    "pecher": "Pêcher {n} poissons",
+    "rare": "Pêcher un poisson rare",
+    "variante": "Obtenir une variante",
+    "vendre": "Vendre pour {n} pièces d'un coup",
+    "record": "Battre un record de taille",
+    "reclamer": "Prendre",
+    "fait": "Fait",
+    "coffreDore": "Coffre doré"
+  },
+  "coffre": {
+    "titre": "Coffre du jour",
+    "ouvrir": "Ouvrir",
+    "gain": "+{n} pièces",
+    "serie": "Série : {n} jours",
+    "demain": "Reviens demain !"
+  },
+  "retour": {
+    "titre": "Bon retour !",
+    "texte": "Pendant ton absence, ton aquarium a gagné {n} pièces.",
+    "merci": "Super !"
+  },
+  "pubs": {
+    "rattraper": "Le rattraper",
+    "chance": "Coup de chance",
+    "pluieMagique": "Pluie magique",
+    "venteDouble": "Vente × 2",
+    "aquariumDouble": "Aquarium × 2",
+    "coffreDouble": "Coffre × 2",
+    "regarder": "Regarder une pub",
+    "bloquee": "Pub indisponible pour l'instant"
+  },
+  "tutoriel": [
+    "Touche l'eau pour lancer ta ligne !",
+    "Quand le « ! » apparaît, touche vite pour ferrer !",
+    "Touche quand l'aiguille est dans le vert !",
+    "Ton seau se remplit : touche Vendre !",
+    "Une belle prise ? Mets-la dans l'aquarium : elle rapporte toute seule.",
+    "Le Carnet garde tes poissons et les indices des légendaires."
+  ],
+  "reglages": {
+    "titre": "Réglages",
+    "son": "Son",
+    "musique": "Musique",
+    "langue": "Langue",
+    "effacer": "Effacer la partie",
+    "confirmer": "Vraiment tout effacer ?",
+    "oui": "Oui, effacer",
+    "active": "Activé",
+    "coupe": "Coupé"
+  },
+  "raisons": {
+    "pieces": "Pas assez de pièces",
+    "seauPlein": "Le seau est plein : vends d'abord",
+    "seauVide": "Le seau est vide",
+    "aquariumPlein": "L'aquarium est plein",
+    "eauFermee": "Cette eau n'est pas ouverte",
+    "dejaOuverte": "Déjà ouverte",
+    "max": "Déjà au maximum",
+    "occupe": "Marlo est déjà en train de pêcher",
+    "rien": "Rien à prendre",
+    "appat": "Plus de cet appât",
+    "inconnu": "Impossible pour l'instant"
+  },
+  "boutons": {
+    "vendre": "Vendre",
+    "boutique": "Boutique",
+    "aquarium": "Aquarium",
+    "carnet": "Carnet",
+    "defis": "Défis",
+    "fermer": "Fermer",
+    "acheter": "Acheter",
+    "choisir": "Choisir",
+    "choisi": "Choisi",
+    "ameliorer": "Améliorer",
+    "reglages": "Réglages",
+    "eaux": "Eaux"
+  },
+  "messages": {
+    "tourner": "Tourne ton téléphone pour pêcher avec Marlo !"
+  }
+}
