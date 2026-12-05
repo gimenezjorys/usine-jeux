@@ -13,7 +13,7 @@ import { T, centreX, centreY } from "./dessin.ts";
 import type { Puits, Tatou } from "./dessin.ts";
 import { ICONE_PIECES, ICONE_SAC } from "./ecran.ts";
 import type { Ecran } from "./ecran.ts";
-import { TAILLE_MINERAI } from "./textures.ts";
+import { TAILLE_MINERAI, enImage } from "./textures.ts";
 
 const E = apparence.effets;
 const L = reglages.largeur;
@@ -742,7 +742,7 @@ export function brisureDalle(fx: Effets, rangee: number, ensuite: () => void, qu
   const n = eq.creusage.largeurPuits;
   const gauche = centreX(eq, 0) - T / 2;
   const cy = centreY(rangee);
-  for (let x = 0; x < n; x++) fx.jet(true, { x: centreX(eq, x), y: cy, texture: "dalle", duree: D.fissuresMs, fondu: "aucun", profondeur: 1.4 });
+  for (let x = 0; x < n; x++) fx.jet(true, { x: centreX(eq, x), y: cy, texture: enImage("dalle-fendue") ? "dalle-fendue" : "dalle", duree: D.fissuresMs, fondu: "aucun", profondeur: 1.4 });
   // Un trait qui court de gauche à droite en zigzag, et des branches qui en partent.
   const points: Point[] = [{ x: gauche, y: cy + hasard(-0.2, 0.2) * T }];
   for (let i = 1; i <= n * 2; i++) points.push({ x: gauche + (i * T) / 2, y: cy + hasard(-0.3, 0.3) * T });

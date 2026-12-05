@@ -10,6 +10,9 @@ import { CENTRE_BOULE, TAILLE_MINERAI, VARIANTES, cleCase, enImage } from "./tex
 
 export const T = apparence.case;
 
+// Le tunnel brun de l'image prend la teinte de la couche (rien = tel quel) : gris, violet, lave.
+const TUNNEL_TEINTE: Record<number, number> = { 2: 0xb8bcc8, 3: 0xa890d8, 4: 0xd88060 };
+
 export function marge(eq: EquilibrageTatou): number {
   return (reglages.largeur - eq.creusage.largeurPuits * T) / 2;
 }
@@ -144,13 +147,17 @@ export class Puits {
       c.fond.setTexture(cleCase(couche, bruit(p.graine, x, y) % VARIANTES, y === 0)).setTint(0xb8aca0);
     } else if (etat.type === "vide") {
       c.fond.setTexture(`tunnel-${couche}`);
+      if (enImage(`tunnel-${couche}`) && TUNNEL_TEINTE[couche] !== undefined) c.fond.setTint(TUNNEL_TEINTE[couche]!);
     } else if (etat.type === "dalle") {
       c.fond.setTexture("dalle");
-      c.runes.setVisible(true);
+      c.runes.setVisible(!enImage("dalle")); // l'image a déjà ses lueurs
     } else {
       const h = bruit(p.graine, x, y);
       c.fond.setTexture(cleCase(couche, h % VARIANTES, y === 0)).setFlipX(y !== 0 && (h & 16) !== 0);
-      if (etat.type === "fermee") c.fond.setTint(0x5a5550);
+      if (etat.type === "fermee") {
+        if (enImage("fermee")) c.fond.setTexture("fermee").setFlipX(false); // la case aux chaînes, sans teinte
+        else c.fond.setTint(0x5a5550);
+      }
       if (etat.type === "terre" && etat.minerai !== undefined) {
         c.niche.setTexture(`niche-${couche}`).setVisible(true);
         c.minerai.setTexture(`minerai-${etat.minerai}`).setVisible(true);

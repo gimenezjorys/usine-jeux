@@ -23,11 +23,11 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 8-couverture | reçue | 5 déc. (refaite, ChatGPT) | — | vrai tatou avec carapace, 5 couches ; à intégrer par R2 |
+| 8-couverture | dans le jeu | 5 déc. (#93) | 5 déc. (R2) | vrai tatou avec carapace ; fond des 4 couvertures promo (`promo/images.ts`), titre par-dessus |
 | 7-surface | dans le jeu | 4 déc. (#63) | 4 déc. (#63) | nouveau fond de surface, sans la poulie |
 | 6-personnages | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 5-icones | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 4-minerais | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
-| 3-cases | reçue | 5 déc. (refaite, ChatGPT) | — | plus de lettre ; 6 cases en 3 x 2 ; à intégrer par R2 |
+| 3-cases | dans le jeu | 5 déc. (#93) | 5 déc. (R2) | herbe, tunnel (rognée, sans quadrillage), dalle, dalle fendue, case aux chaînes ; `dalle-finale` découpée mais pas encore utilisée |
 | 2-terre | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 1-tatou | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
