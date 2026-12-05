@@ -9,7 +9,7 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
 | 10-fonds | dans le jeu | 5 déc. (#91) | 5 déc. | 4 fonds en fondu selon le jardin regardé ; un peu doux (agrandis depuis 1024x576) |
-| 9-couverture | dans le jeu | 4 déc. (#79) | 5 déc. | miniatures 16:9 et carrée avec le titre en code (Fredoka) |
+| 9-couverture | dans le jeu | 4 déc. (#79) | 5 déc. | miniatures 16:9 et carrée avec le titre en code (Fredoka) ; couvertures des portails (1920x1080, 800x1200, 800x800, 630x500) le 5 déc. (J10, `promo/images.ts`) |
 | 8-decor | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | fond du potager et étal |
 | 7-objets | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | 10 objets |
 | 6-meteo | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | 4 halos, 4 temps |
