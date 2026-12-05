@@ -10,20 +10,13 @@ Le tableau de bord. Les règles : [CLAUDE.md](../../CLAUDE.md). Choisir un jeu :
 
 Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps : un nom qui n'est pas encore dans main se remplace par un `provisoire.ts`. L'auteur coche sa case dans la pull request de sa mission.
 
-## Qui colle quoi maintenant (4 décembre 2026)
+## Qui colle quoi maintenant (5 décembre 2026)
 
-Tatou : B1 à B6, G, T1 à T4 finis et fusionnés (T4 sans test à trois, choix de Jorys le 4 déc.). Il reste R1, T5 (en même temps), puis R2 quand les planches arrivent ; ensuite seulement la publication (B7, sortie, et Sortie P du Royaume), mise de côté par Jorys le 4 déc. : les lignes « publication » ne se lancent pas encore. Zou J1 à J8 : faits le 4 déc. Une session neuve par ligne, dans l'ordre.
+**Tatou et Zou sont construits** : toutes les missions de construction sont fusionnées (Tatou R1, R2, T5 ; Zou J8, J9 ; planches 3, 8 et 10 dans le jeu). Vérifié le 5 déc. : `verifier` vert (195 tests), `tatou-au-doigt` et `zou-au-doigt` OK. Il ne reste que la publication (B7, Tatou sortie, J10, puis T6, T7, J11, J12), mise de côté par Jorys le 4 déc. : ces lignes ne se lancent pas encore.
 
-| Qui | Dépôt | Réglage | Quand | À coller ou à faire |
-|---|---|---|---|---|
-| Jorys (humain) | — | — | quand tu peux | Refaire les planches ChatGPT `3-cases` et `8-couverture` et les envoyer dans le projet. Écouter les sons 2 minutes (cases dans `journal/demandes.md`). Le test à trois n'est pas fait (choix du 4 déc.). |
-| Romain | usine-jeux | Opus 5.5 · moyen | maintenant | `Je suis Romain. Fais la retouche R1 (docs/missions/tatou/retouches/R1-fetes-une-a-la-fois.md).` |
-| Romain | usine-jeux | Sonnet 5.5 · moyen | les 2 planches reçues | `Je suis Romain. Fais la retouche R2 (docs/missions/tatou/retouches/R2-deux-planches.md).` |
-| Paulin | usine-jeux | Sonnet 5.5 · moyen | maintenant | `Je suis Paulin. Fais la mission T5 (docs/missions/tatou/T5-reglage-final.md).` |
-| Romain | usine-jeux | Opus 5.5 · moyen | publication (pas maintenant), après R1 et T5 | `Je suis Romain. Fais la mission B7 (docs/missions/tatou/B7-crazygames.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | publication, après B7 | `Je suis Jorys B. Fais la mission Tatou sortie (docs/missions/jeux/tatou-sortie.md).` Puis le parent clique « Publier ». |
-| Paulin | usine-jeux | Sonnet 5.5 · faible | après la sortie | `Je suis Paulin. Fais la mission T6 (docs/missions/tatou/T6-semaine-2.md).` |
-| Jorys, Pro | usine-jeux | Sonnet 5.5 · moyen | 7 jours en ligne | `Je suis Jorys B. Fais la mission T7 (docs/missions/tatou/T7-decision-roblox.md).` |
+| Qui | À faire |
+|---|---|
+| Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
 
 Les fournées 1 et 2 (2 décembre) sont finies : leur détail est dans l'historique de ce fichier.
 

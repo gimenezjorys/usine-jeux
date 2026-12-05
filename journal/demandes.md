@@ -31,12 +31,10 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 <<<<<<< HEAD
 =======
 
-- IDÉE (de Paulin, Zou J2) : sans mutation, les plantes du Jardin lunaire et du Jardin volcan font perdre de l'argent (champilune : graine 1 500, 3 × 450 = 1 350 ; fleur-étoile, fruit-braise, cactus-dragon pareil), et la courge ne rapporte rien (400 → 400). À revoir en J9 avec les mutations de J4 et les chiffres des portails.
 >>>>>>> origin/main
 
 - DEMANDE (de Jorys B, J6) : écoute Zou 2 minutes au casque puis sur le téléphone : le « pop » en plantant, la gamme quand on récolte vite, les pièces, l'éclair, la musique de chaque jardin (jamais forte ?). Note ce qui gêne ici.
 
-- DEMANDE (de Jorys B, 4 déc.) : **il manque la planche 10 de Zou** (`10-fonds.png`, les fonds du verger, de la serre, de la lune et du volcan). Texte prêt dans `jeux/zou/promo/images-chatgpt.md` (style 3D réaliste) : même conversation ChatGPT que les 9 autres, joins `8-decor.png`, colle le texte, puis envoie l'image dans le projet Claude. Sans elle, J8 garde un fond simple pour ces 4 jardins.
 - FAIT (4 déc.) : planches 1 à 9 de Zou reçues, style 3D réaliste, dans `jeux/zou/promo/images/recues/` ; découpe essayée, bon nombre de cases partout. Elles sont **dans le jeu** depuis le 4 déc. (Zou, sols, plantes, hybrides, halos, météo, panier, pièce, fond du potager) ; le test à trois de Zou peut commencer. Miniatures des portails recadrées dans `jeux/zou/promo/images/` (titre à ajouter en J10).
 
 - DEMANDE (de Jorys B, B6) : écoute Tatou 2 minutes, au casque puis sur le téléphone (version jouable demandée à Claude), et coche :
@@ -48,8 +46,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
   Un son trop fort ou strident : dis lequel dans une session (« Je suis Jorys B. Le son … est trop fort »), les réglages sont dans `apparence.json`, section `sons`.
 - NOTE (3 déc.) : fournée « Tatou : casse, collection, sons et pubs » écrite (B1 à B7, `docs/missions/README.md`). Trois comptes : Paulin, Romain, Jorys B (compte Pro). Le test à trois se fait **après la vague 2** (B4, B5, B6), pour juger le nouveau jeu.
 
-- FAIT (3 déc.) : les 8 planches sont dans `jeux/tatou/promo/images/recues/`. Romain peut lancer la mission G.
-- DEMANDE (de Jorys B, 3 déc.) : refais 2 planches dans la même conversation ChatGPT, avec la phrase de correction donnée dans la session (PR « planches ChatGPT reçues ») : **3-cases** (un « G » sur la dalle, tunnel en perspective, style trop réaliste) et **8-couverture** (le personnage est la taupe, pas Tatou). En attendant, la mission G garde le dessin actuel pour ces cases.
 - NOTE (3 déc., Jorys) : le lien fixe GitHub Pages ne sera **pas** activé. Pour tester un jeu, demande dans le projet Claude « donne-moi une version jouable de Tatou » : Claude fournit un artefact Claude (seulement sur demande). Lance encore « Nettoyer les branches » une fois (onglet **Actions**, **Run workflow**).
 - DEMANDE (de Jorys, M1 et M5) : avant d'envoyer Tatou, une personne écoute le jeu 2 minutes (musique douce jouée en code, sons, bouton haut-parleur) : une session n'entend rien. Les images promo sont déjà refaites au nouveau look (`node jeux/tatou/promo/images.ts`).
 
