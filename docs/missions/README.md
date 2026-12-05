@@ -17,7 +17,7 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 | Qui | À faire |
 |---|---|
 | Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
-| Jorys (humain) | Lire la fiche du jeu n°3, [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md), et dire « fiche de Marlo validée » (ou ce qu'il faut changer) dans le projet Claude. |
+| Jorys (humain) | Marlo (jeu n°3) : fiche validée et base jouable faite le 5 déc. (P1 à P4). Faire les 9 planches de [images-chatgpt.md](../../jeux/marlo/promo/images-chatgpt.md) ; ensuite P5 (Jorys B) et P6 (Paulin) : [marlo/README.md](marlo/README.md). |
 
 Les fournées 1 et 2 (2 décembre) sont finies : leur détail est dans l'historique de ce fichier.
 

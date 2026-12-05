@@ -1,0 +1,29 @@
+{
+  "fond": "#a8e0ff",
+  "niveauEau": 300,
+  "marlo": { "x": 300, "y": 262, "pointeX": 430, "pointeY": 120 },
+  "flotteur": { "x": 700, "y": 312 },
+  "aquarium": { "x": 24, "y": 108, "l": 200, "h": 120 },
+  "etal": { "x": 990, "y": 250 },
+  "barre": { "x": 640, "y": 190, "l": 620, "h": 46 },
+  "colonne": { "x": 1180, "haut": 150, "pas": 96, "largeur": 180, "hauteur": 84 },
+  "appats": { "x": 100, "y": 666, "pas": 172, "largeur": 160, "hauteur": 76 },
+  "nav": { "gauche": 880, "droite": 1200, "y": 666 },
+  "rafraichirMs": 200,
+  "carteAutoSecondes": 2,
+  "raretes": { "commun": "#9aa5b1", "peuCommun": "#3fbf5b", "rare": "#3d8bfd", "legendaire": "#f5b301" },
+  "eaux": {
+    "etang": { "ciel": "#a8e0ff", "eau": "#3f9f6a", "fond": "#2f6e48", "decor": "#7cc96b" },
+    "riviere": { "ciel": "#b6e6ff", "eau": "#4aa8d8", "fond": "#7b8a96", "decor": "#6fbf5a" },
+    "lac": { "ciel": "#cdeeff", "eau": "#3cc6c9", "fond": "#2a8f95", "decor": "#7d8ea6" },
+    "recif": { "ciel": "#8fd8ff", "eau": "#1f7fd1", "fond": "#f3e2b0", "decor": "#56c2a0" },
+    "abysses": { "ciel": "#1b2550", "eau": "#0d2147", "fond": "#071330", "decor": "#2b3a6b" }
+  },
+  "poissons": {
+    "koiCouronnee": "#ff7a3d",
+    "esturgeon": "#c8d3dd",
+    "poissonCristal": "#bff4ff",
+    "hippocampeOr": "#ffcf33",
+    "serpentAbysses": "#5a3fb0"
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "monnaie": "pieces",
+  "zones": [
+    { "id": "etang", "prix": 0 },
+    { "id": "riviere", "prix": 150 },
+    { "id": "lac", "prix": 2500 },
+    { "id": "recif", "prix": 60000 },
+    { "id": "abysses", "prix": 1000000 }
+  ],
+  "raretes": [
+    { "id": "commun", "poids": 60, "allerRetour": 1.6, "touches": 1 },
+    { "id": "peuCommun", "poids": 28, "allerRetour": 1.3, "touches": 2 },
+    { "id": "rare", "poids": 10, "allerRetour": 1.0, "touches": 3 },
+    { "id": "legendaire", "poids": 2, "allerRetour": 0.8, "touches": 4 }
+  ],
+  "ressources": [
+    { "id": "gardon", "eau": "etang", "rarete": "commun", "prix": 4, "tailleMin": 10, "tailleMax": 25 },
+    { "id": "perchette", "eau": "etang", "rarete": "commun", "prix": 6, "tailleMin": 8, "tailleMax": 20 },
+    { "id": "carpeRonde", "eau": "etang", "rarete": "peuCommun", "prix": 15, "tailleMin": 30, "tailleMax": 60 },
+    { "id": "moustachu", "eau": "etang", "rarete": "rare", "prix": 45, "tailleMin": 40, "tailleMax": 90 },
+    { "id": "koiCouronnee", "eau": "etang", "rarete": "legendaire", "prix": 500, "tailleMin": 50, "tailleMax": 100, "condition": { "temps": "pluie" } },
+    { "id": "goujon", "eau": "riviere", "rarete": "commun", "prix": 20, "tailleMin": 8, "tailleMax": 18 },
+    { "id": "truite", "eau": "riviere", "rarete": "commun", "prix": 25, "tailleMin": 25, "tailleMax": 50 },
+    { "id": "saumon", "eau": "riviere", "rarete": "peuCommun", "prix": 70, "tailleMin": 50, "tailleMax": 90 },
+    { "id": "brochet", "eau": "riviere", "rarete": "rare", "prix": 220, "tailleMin": 60, "tailleMax": 120 },
+    { "id": "esturgeon", "eau": "riviere", "rarete": "legendaire", "prix": 2500, "tailleMin": 100, "tailleMax": 200, "condition": { "nuit": true } },
+    { "id": "omble", "eau": "lac", "rarete": "commun", "prix": 150, "tailleMin": 25, "tailleMax": 50 },
+    { "id": "lotte", "eau": "lac", "rarete": "commun", "prix": 190, "tailleMin": 30, "tailleMax": 60 },
+    { "id": "coregone", "eau": "lac", "rarete": "peuCommun", "prix": 450, "tailleMin": 35, "tailleMax": 70 },
+    { "id": "brochetNeiges", "eau": "lac", "rarete": "rare", "prix": 1400, "tailleMin": 70, "tailleMax": 140 },
+    { "id": "poissonCristal", "eau": "lac", "rarete": "legendaire", "prix": 18000, "tailleMin": 40, "tailleMax": 80, "condition": { "temps": "orage" } },
+    { "id": "perroquet", "eau": "recif", "rarete": "commun", "prix": 2000, "tailleMin": 30, "tailleMax": 70 },
+    { "id": "ballon", "eau": "recif", "rarete": "commun", "prix": 2600, "tailleMin": 20, "tailleMax": 45 },
+    { "id": "raie", "eau": "recif", "rarete": "peuCommun", "prix": 6000, "tailleMin": 80, "tailleMax": 180 },
+    { "id": "requinMarteau", "eau": "recif", "rarete": "rare", "prix": 20000, "tailleMin": 200, "tailleMax": 400 },
+    { "id": "hippocampeOr", "eau": "recif", "rarete": "legendaire", "prix": 250000, "tailleMin": 15, "tailleMax": 35, "condition": { "temps": "arcEnCiel", "appat": "crevette" } },
+    { "id": "lanterne", "eau": "abysses", "rarete": "commun", "prix": 25000, "tailleMin": 15, "tailleMax": 40 },
+    { "id": "anguille", "eau": "abysses", "rarete": "commun", "prix": 32000, "tailleMin": 100, "tailleMax": 250 },
+    { "id": "calmar", "eau": "abysses", "rarete": "peuCommun", "prix": 80000, "tailleMin": 300, "tailleMax": 900 },
+    { "id": "baudroie", "eau": "abysses", "rarete": "rare", "prix": 260000, "tailleMin": 50, "tailleMax": 120 },
+    { "id": "serpentAbysses", "eau": "abysses", "rarete": "legendaire", "prix": 3000000, "tailleMin": 800, "tailleMax": 2000, "condition": { "nuit": true, "temps": "orage" } }
+  ],
+  "appats": [
+    { "id": "ver", "rares": 1, "legendaires": 1, "lot": 0, "prixBase": 0 },
+    { "id": "grillon", "rares": 2, "legendaires": 1, "lot": 10, "prixBase": 30 },
+    { "id": "crevette", "rares": 1, "legendaires": 3, "lot": 5, "prixBase": 150 }
+  ],
+  "prixAppatParEau": 6,
+  "ameliorations": [
+    { "id": "canne", "base": 20, "facteur": 1.25, "max": 15 },
+    { "id": "moulinet", "base": 25, "facteur": 1.25, "max": 15 },
+    { "id": "seau", "base": 25, "facteur": 1.25, "max": 20 },
+    { "id": "aquarium", "base": 150, "facteur": 1.5, "max": 17 },
+    { "id": "porteBonheur", "base": 150, "facteur": 1.35, "max": 20 }
+  ],
+  "peche": {
+    "attenteMin": 3,
+    "attenteMax": 8,
+    "moulinetParNiveau": 0.06,
+    "pluieDivise": 1.5,
+    "fenetreFerrer": 1,
+    "zoneVerte": 0.22,
+    "zoneParNiveauCanne": 0.08,
+    "zoneMax": 0.6,
+    "ratesMax": 3,
+    "tailleMultMin": 0.7,
+    "tailleMultMax": 1.3,
+    "raresParPorteBonheur": 0.05,
+    "bandeauUnSur": 1000
+  },
+  "variantes": [
+    { "id": "geant", "prix": 3, "chance": 0.05, "tailleMin": 1.5, "tailleMax": 2 },
+    { "id": "fantome", "prix": 8, "chance": 0, "chanceNuit": 0.04 },
+    { "id": "dore", "prix": 20, "chance": 0.01, "parPorteBonheur": 0.002 },
+    { "id": "arcEnCiel", "prix": 50, "chance": 0.002, "chanceTemps": 0.03, "temps": "arcEnCiel" }
+  ],
+  "seau": { "base": 10, "parNiveau": 5 },
+  "aquarium": { "base": 3, "parNiveau": 1, "max": 20, "diviseur": 600 },
+  "horsLigne": { "dureeMaxSecondes": 7200, "part": 0.5 },
+  "meteo": {
+    "intervalleSecondes": 240,
+    "dureeSecondes": 60,
+    "annonceSecondes": 10,
+    "temps": [
+      { "id": "pluie", "poids": 50 },
+      { "id": "orage", "poids": 25 },
+      { "id": "", "poids": 25 }
+    ],
+    "suites": [{ "apres": "pluie", "temps": "arcEnCiel", "chance": 0.3333, "dureeSecondes": 30 }]
+  },
+  "premiereMeteo": [{ "temps": "pluie", "versSecondes": 180 }],
+  "premiereNuitSecondes": 360,
+  "journee": { "cycleSecondes": 720, "jourSecondes": 540, "annonceSecondes": 10 },
+  "quotidien": {
+    "coffre": { "base": 100, "bonusSerieParJour": 0.1, "serieMax": 7 },
+    "poissonDuJour": 2
+  },
+  "carnet": { "bonusParPastille": 0.02, "bonusMax": 0.08, "eauComplete": 50 }
+}

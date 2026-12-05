@@ -1,0 +1,632 @@
+// La scène de Marlo : une eau par écran (glisser ou flèches pour changer), Marlo sur son ponton à gauche, l'aquarium
+// au bord, l'étal à droite, les compteurs en haut, les boutons à droite, les appâts en bas. On joue dès le premier
+// toucher : toucher l'eau lance, ferre et tire. Le web ne décide jamais d'une prise : il passe les touchers au cœur.
+import Phaser from "phaser";
+import { avancer } from "../../../commun/coeur/index.ts";
+import { creerBouton } from "../../../commun/web/bouton.ts";
+import type { Bouton } from "../../../commun/web/bouton.ts";
+import { creerBulles } from "../../../commun/web/bulles.ts";
+import type { Bulles } from "../../../commun/web/bulles.ts";
+import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
+import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
+import { contexte } from "../../../commun/web/lancer.ts";
+import type { Contexte } from "../../../commun/web/lancer.ts";
+import reglages from "../../../commun/web/reglages.json" with { type: "json" };
+import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
+import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
+import {
+  VERSION_MARLO, creerPartie, avancerTemps, avancerHorsLigne, toucher, etatLigne, garderAuSeau, mettreEnAquarium, vendreSeau,
+  capaciteSeau, capaciteAquarium, choisirAppat, changerEau, ouvrirEau, prixEau, prochaineEau, ouvrirCoffre, coffreDisponible,
+  sauvegarderPartie, chargerPartie, meteoMarlo, momentMarlo, prochaineMeteoMarlo, poissonDuJour, seauPlein, prixVente,
+} from "../coeur/index.ts";
+import type { EquilibrageMarlo, Partie, Resultat, SauvegardeMarlo, SauvegardeMarloBrute, EtatLigne } from "../coeur/index.ts";
+import donnees from "../equilibrage.json" with { type: "json" };
+import apparence from "./apparence.json" with { type: "json" };
+import {
+  CONTOUR, couleurRarete, dessinerAquarium, dessinerDecor, dessinerEtal, dessinerMarlo, dessinerPoisson, flottant, pluiePieces,
+} from "./dessin.ts";
+import { Fenetres } from "./fenetres.ts";
+
+const eq = donnees as unknown as EquilibrageMarlo;
+const L = reglages.largeur;
+const H = reglages.hauteur;
+const A = apparence;
+const maintenant = (): number => Date.now() / 1000;
+const CLE = "usine.marlo";
+
+type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre";
+
+interface Nageur {
+  g: Phaser.GameObjects.Graphics;
+  vitesse: number;
+}
+
+export class SceneMarlo extends Phaser.Scene {
+  private ctx!: Contexte;
+  private p!: Partie;
+  private sauvegarde!: Sauvegarde<SauvegardeMarlo>;
+  private decor!: Phaser.GameObjects.Graphics;
+  private ciel!: Phaser.GameObjects.Graphics; // nuit, pluie, orage, arc-en-ciel
+  private ligne!: Phaser.GameObjects.Graphics;
+  private flotteur!: Phaser.GameObjects.Container;
+  private exclamation!: Phaser.GameObjects.Text;
+  private barre!: Phaser.GameObjects.Container;
+  private barreDessin!: Phaser.GameObjects.Graphics;
+  private carte!: Phaser.GameObjects.Container;
+  private carteDessin!: Phaser.GameObjects.Graphics;
+  private carteTextes!: { nom: Phaser.GameObjects.Text; detail: Phaser.GameObjects.Text; prix: Phaser.GameObjects.Text; unSur: Phaser.GameObjects.Text };
+  private carteBoutons!: { seau: Bouton; aquarium: Bouton };
+  private carteDepuis = 0;
+  private bandeau!: Phaser.GameObjects.Text;
+  private annonce!: Phaser.GameObjects.Text;
+  private nomEau!: Phaser.GameObjects.Text;
+  private cadenas!: Phaser.GameObjects.Container;
+  private boutonOuvrir!: Bouton;
+  private fleches!: { gauche: Bouton; droite: Bouton };
+  private compteurs!: BarreCompteurs;
+  private actions = {} as Record<NomAction, Bouton>;
+  private appats: Record<string, Bouton> = {};
+  private boutonReglages!: Bouton;
+  private message!: Phaser.GameObjects.Text;
+  private bulles!: Bulles;
+  private fenetres!: Fenetres;
+  private nageurs: Nageur[] = [];
+  private cleAquarium = "";
+  private eauVue = ""; // l'eau regardée : "" tant qu'elle est fermée (on regarde l'eau suivante, cadenassée)
+  private phaseAvant = "repos";
+  private glisse = { x: 0, y: 0, actif: false };
+  private cacheDepuis: number | undefined;
+  private figee = false;
+  private dernierRafraichi = 0;
+  private tempsAnnonce = "";
+
+  constructor() {
+    super("marlo");
+  }
+
+  create(): void {
+    this.ctx = contexte(this);
+    const { t } = this.ctx.textes;
+    const tourner = document.getElementById("tourner");
+    if (tourner) tourner.textContent = t("messages.tourner");
+    this.sauvegarde = creerSauvegarde<SauvegardeMarlo>(this.ctx.portail, { cle: CLE, version: VERSION_MARLO, migrer: (a) => a as SauvegardeMarlo });
+    const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeMarloBrute | undefined, maintenant())
+      ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0 };
+    this.p = charge.partie;
+    this.eauVue = this.p.eau;
+
+    this.decor = this.add.graphics().setDepth(0);
+    dessinerDecor(this.decor, this.p.eau, L, H);
+    this.ciel = this.add.graphics().setDepth(5);
+    const aquarium = this.add.graphics().setDepth(2);
+    dessinerAquarium(aquarium);
+    dessinerEtal(this.add.graphics().setDepth(2));
+    dessinerMarlo(this).conteneur.setDepth(3);
+    this.ligne = this.add.graphics().setDepth(4);
+    this.creerFlotteur();
+    this.creerBarre();
+    this.creerCarte();
+    this.creerInterface();
+    this.brancherToucher();
+    this.brancherClavier();
+    this.brancherDebug();
+    this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
+    this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
+    window.addEventListener("pagehide", () => this.enregistrer());
+    this.time.addEvent({ delay: reglages.intervalleSauvegarde * 1000, loop: true, callback: () => this.enregistrer() });
+    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
+    this.ctx.portail.chargementFin();
+    this.ctx.portail.partieDebut();
+    this.majEau();
+    this.rafraichir();
+    if (charge.gainHorsLigne >= 1) this.montrerRetour(charge.gainHorsLigne);
+    else this.proposerCoffre();
+  }
+
+  update(_temps: number, delta: number): void {
+    const gain = avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant());
+    if (gain > 0) this.compteurs.ecrire("pieces", this.ctx.textes.nombre(this.p.pieces));
+    this.majLigne();
+    this.majNageurs(delta);
+    this.dernierRafraichi += delta;
+    if (this.dernierRafraichi >= A.rafraichirMs) {
+      this.dernierRafraichi = 0;
+      this.rafraichir();
+    }
+  }
+
+  // --- La ligne : flotteur, « ! », barre du combat, carte de la prise -------------------------------------------
+
+  private creerFlotteur(): void {
+    const g = this.add.graphics();
+    g.fillStyle(0xffffff).fillCircle(0, 0, 14).fillStyle(0xe8505b).fillRect(-14, -14, 28, 14).lineStyle(4, CONTOUR).strokeCircle(0, 0, 14);
+    this.flotteur = this.add.container(A.flotteur.x, A.flotteur.y, [g]).setDepth(4).setVisible(false);
+    this.exclamation = this.add.text(A.flotteur.x, A.flotteur.y - 70, "!", { fontFamily: reglages.police, fontSize: "84px", color: "#ffe14d", fontStyle: "bold" })
+      .setOrigin(0.5).setStroke("#2b1d12", 10).setDepth(20).setVisible(false);
+  }
+
+  private creerBarre(): void {
+    const b = A.barre;
+    this.barreDessin = this.add.graphics();
+    this.barre = this.add.container(b.x, b.y, [this.barreDessin]).setDepth(25).setVisible(false);
+  }
+
+  private dessinerBarre(l: EtatLigne): void {
+    const b = A.barre;
+    const g = this.barreDessin.clear();
+    const gauche = -b.l / 2;
+    g.fillStyle(0x000000, 0.3).fillRoundedRect(gauche + 4, -b.h / 2 + 6, b.l, b.h, 14);
+    g.fillStyle(0xfff6e2).fillRoundedRect(gauche, -b.h / 2, b.l, b.h, 14);
+    g.fillStyle(0x3fbf5b).fillRect(gauche + l.zoneDebut * b.l, -b.h / 2 + 4, (l.zoneFin - l.zoneDebut) * b.l, b.h - 8);
+    g.lineStyle(6, couleurRarete(l.rarete)).strokeRoundedRect(gauche, -b.h / 2, b.l, b.h, 14);
+    const x = gauche + l.aiguille * b.l;
+    g.fillStyle(CONTOUR).fillRect(x - 5, -b.h / 2 - 12, 10, b.h + 24);
+    for (let i = 0; i < l.touches; i++) g.fillStyle(i < l.reussies ? 0x3fbf5b : 0xffffff).fillCircle(-((l.touches - 1) * 30) / 2 + i * 30, b.h / 2 + 24, 10).lineStyle(3, CONTOUR).strokeCircle(-((l.touches - 1) * 30) / 2 + i * 30, b.h / 2 + 24, 10);
+    for (let i = 0; i < l.ratesMax; i++) g.fillStyle(i < l.ratees ? 0xe8505b : 0xffffff, 0.9).fillRect(b.l / 2 - 30 - i * 28, -b.h / 2 - 36, 20, 20);
+    // la barre tremble au dernier tirage
+    this.barre.x = b.x + (l.reussies === l.touches - 1 && l.touches > 1 ? Phaser.Math.Between(-3, 3) : 0);
+  }
+
+  private majLigne(): void {
+    const l = etatLigne(this.p, eq);
+    const pointe = { x: A.marlo.pointeX, y: A.marlo.pointeY };
+    const enLigne = l.phase === "attente" || l.phase === "touche" || l.phase === "combat";
+    this.flotteur.setVisible(enLigne);
+    this.ligne.clear();
+    if (enLigne) {
+      const plonge = l.phase !== "attente";
+      const y = A.flotteur.y + (plonge ? 16 : Math.sin(this.time.now / 300) * 4);
+      this.flotteur.setPosition(A.flotteur.x + (l.phase === "combat" ? Math.sin(this.time.now / 60) * 6 : 0), y);
+      this.ligne.lineStyle(3, 0xffffff, 0.9).beginPath().moveTo(pointe.x, pointe.y).lineTo(this.flotteur.x, this.flotteur.y - 10).strokePath();
+    }
+    this.exclamation.setVisible(l.phase === "touche");
+    if (l.phase === "touche") this.exclamation.setScale(1 + Math.sin(this.time.now / 70) * 0.12);
+    this.barre.setVisible(l.phase === "combat");
+    if (l.phase === "combat") this.dessinerBarre(l);
+    if (l.phase !== this.phaseAvant) this.changementDePhase(this.phaseAvant, l);
+    this.phaseAvant = l.phase;
+    // La carte part toute seule au seau après 2 s (s'il a de la place).
+    if (this.p.prise !== undefined && !this.carte.visible) this.montrerCarte();
+    if (this.p.prise === undefined && this.carte.visible) this.carte.setVisible(false);
+    if (this.carte.visible && this.fenetres.ouverte() === undefined && this.time.now - this.carteDepuis > A.carteAutoSecondes * 1000 && !seauPlein(this.p, eq)) {
+      this.agir(garderAuSeau(this.p, eq));
+    }
+  }
+
+  private changementDePhase(avant: string, l: EtatLigne): void {
+    const { t } = this.ctx.textes;
+    if (l.phase === "attente") this.bulles.etapeFaite(0);
+    if (l.phase === "touche") {
+      this.dire(t("peche.ferre"));
+      this.tweens.add({ targets: this.exclamation, y: { from: A.flotteur.y - 40, to: A.flotteur.y - 74 }, duration: 160 });
+    }
+    if (l.phase === "combat") {
+      this.bulles.etapeFaite(1);
+      this.dire(t("peche.tire"));
+    }
+    if (l.phase === "fuite" && avant !== "fuite") {
+      this.dire(l.rate ? t("peche.rate") : t("peche.echappe"));
+      this.cameras.main.shake(120, 0.004);
+    }
+    if (l.phase === "prise") {
+      this.bulles.etapeFaite(2);
+      const c = l.carnet;
+      if (c?.nouveau) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.nouveau"), "#ffe14d");
+      else if (c?.record) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.record"), "#7dff8a");
+      if (c && c.eauComplete !== "") {
+        this.dire(t("carnet.eauComplete", { eau: t(`eaux.${c.eauComplete}`), n: this.ctx.textes.nombre(c.gain) }));
+        pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+      }
+      this.cameras.main.flash(120, 255, 255, 255);
+      if (l.prise && l.prise.unSur >= eq.peche.bandeauUnSur) this.montrerBandeau(l.prise.unSur);
+    }
+  }
+
+  private creerCarte(): void {
+    const { t } = this.ctx.textes;
+    this.carteDessin = this.add.graphics();
+    const style = (taille: number, teinte = "#2b1d12"): Phaser.Types.GameObjects.Text.TextStyle =>
+      ({ fontFamily: reglages.police, fontSize: `${taille}px`, color: teinte, fontStyle: "bold", align: "center" });
+    this.carteTextes = {
+      nom: this.add.text(0, -40, "", style(36)).setOrigin(0.5),
+      detail: this.add.text(0, 2, "", style(24, "#5b4636")).setOrigin(0.5),
+      unSur: this.add.text(0, 38, "", style(28, "#ffffff")).setOrigin(0.5).setStroke("#2b1d12", 6),
+      prix: this.add.text(0, 76, "", style(30, "#b07a00")).setOrigin(0.5),
+    };
+    this.carteBoutons = {
+      seau: creerBouton(this, { x: -125, y: 150, largeur: 220, hauteur: 80, couleur: 0x2f9bd6, texte: t("seau.garder"), taille: 28, rappel: () => this.agir(garderAuSeau(this.p, eq)) }),
+      aquarium: creerBouton(this, { x: 125, y: 150, largeur: 220, hauteur: 80, couleur: 0x3fbf5b, texte: t("aquarium.mettre"), taille: 28, rappel: () => this.versAquarium() }),
+    };
+    const t2 = this.carteTextes;
+    this.carte = this.add.container(L / 2 - 40, 340, [this.carteDessin, t2.nom, t2.detail, t2.unSur, t2.prix, this.carteBoutons.seau.conteneur, this.carteBoutons.aquarium.conteneur])
+      .setDepth(50).setVisible(false);
+  }
+
+  private montrerCarte(): void {
+    const prise = this.p.prise;
+    if (!prise) return;
+    const { t, nombre } = this.ctx.textes;
+    const poisson = eq.ressources.find((x) => x.id === prise.poisson);
+    const rarete = poisson?.rarete ?? "commun";
+    const g = this.carteDessin.clear();
+    g.fillStyle(0x000000, 0.3).fillRoundedRect(-286, -226, 580, 430, 26);
+    g.fillStyle(0xfff6e2).fillRoundedRect(-290, -230, 580, 430, 26).lineStyle(8, couleurRarete(rarete)).strokeRoundedRect(-290, -230, 580, 430, 26);
+    g.fillStyle(couleurRarete(rarete)).fillRoundedRect(-150, 20, 300, 36, 18);
+    dessinerPoisson(g, 0, -140, prise.variantes.includes("geant") ? 200 : 160, prise.poisson, prise.variantes);
+    const variantes = prise.variantes.map((v) => t(`variantes.${v}`)).join(" · ");
+    this.carteTextes.nom.setText(t(`poissons.${prise.poisson}.nom`));
+    this.carteTextes.detail.setText(`${t("peche.taille", { n: prise.taille })} · ${t(`rarete.${rarete}`)}${variantes ? ` · ${variantes}` : ""}`);
+    this.carteTextes.unSur.setText(t("rarete.unSur", { n: nombre(prise.unSur) }));
+    this.carteTextes.prix.setText(`🪙 ${nombre(prixVente(this.p, eq, prise))}${poissonDuJour(this.p, eq) === prise.poisson ? " × 2 !" : ""}`);
+    this.carteBoutons.seau.activer(!seauPlein(this.p, eq));
+    this.carteDepuis = this.time.now;
+    this.carte.setVisible(true).setScale(0.6);
+    this.tweens.add({ targets: this.carte, scale: 1, duration: 220, ease: "Back.easeOut" });
+    if (seauPlein(this.p, eq)) this.dire(t("seau.plein"));
+  }
+
+  private versAquarium(): void {
+    if (this.p.aquarium.length >= capaciteAquarium(this.p, eq)) {
+      this.fenetres.choisirQuiSort();
+      return;
+    }
+    this.agir(mettreEnAquarium(this.p, eq));
+    this.bulles.etapeFaite(4);
+  }
+
+  private montrerBandeau(unSur: number): void {
+    this.bandeau.setText(this.ctx.textes.t("rarete.bandeau", { n: this.ctx.textes.nombre(unSur) })).setVisible(true).setAlpha(1).setScale(0.5);
+    this.tweens.add({ targets: this.bandeau, scale: 1, duration: 260, ease: "Back.easeOut" });
+    this.tweens.add({ targets: this.bandeau, alpha: 0, delay: 2600, duration: 500, onComplete: () => this.bandeau.setVisible(false) });
+    this.ctx.portail.momentFort();
+  }
+
+  // --- L'interface : compteurs, boutons, appâts, eaux ----------------------------------------------------------
+
+  private creerInterface(): void {
+    const { t } = this.ctx.textes;
+    this.compteurs = creerBarreCompteurs(this, [
+      { id: "pieces", x: 250, largeur: 260, couleur: 0xffc83d },
+      { id: "seau", x: 524, largeur: 190, couleur: 0x8fb4c9 },
+      { id: "aquarium", x: 728, largeur: 230, couleur: 0x8fe3ff },
+    ]);
+    const c = A.colonne;
+    const actions: Array<[NomAction, number]> = [["vendre", 0xe0902f], ["boutique", 0x2f9bd6], ["aquarium", 0x3fbf5b], ["carnet", 0x9b6bd6], ["coffre", 0xd9a400]];
+    actions.forEach(([nom, teinte], i) => {
+      const texte = nom === "coffre" ? t("coffre.titre") : t(`boutons.${nom}`);
+      this.actions[nom] = creerBouton(this, { x: c.x, y: c.haut + i * c.pas, largeur: c.largeur, hauteur: c.hauteur, couleur: teinte, texte, taille: nom === "coffre" ? 22 : 28, rappel: () => this.action(nom) });
+      this.actions[nom].conteneur.setDepth(30);
+    });
+    this.boutonReglages = creerBouton(this, { x: 1220, y: 46, largeur: 84, hauteur: 64, couleur: 0x39424e, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
+    this.boutonReglages.conteneur.setDepth(30);
+    const a = A.appats;
+    eq.appats.forEach((ap, i) => {
+      this.appats[ap.id] = creerBouton(this, { x: a.x + i * a.pas, y: a.y, largeur: a.largeur, hauteur: a.hauteur, couleur: 0x8a5a33, texte: t(`appats.${ap.id}.nom`), taille: 22, rappel: () => this.choisirAppat(ap.id) });
+      this.appats[ap.id].conteneur.setDepth(30);
+    });
+    const n = A.nav;
+    this.fleches = {
+      gauche: creerBouton(this, { x: n.gauche, y: n.y, largeur: 84, hauteur: 76, couleur: 0x2f9bd6, texte: "◀", taille: 34, rappel: () => this.glisserEau(-1) }),
+      droite: creerBouton(this, { x: n.droite, y: n.y, largeur: 84, hauteur: 76, couleur: 0x2f9bd6, texte: "▶", taille: 34, rappel: () => this.glisserEau(1) }),
+    };
+    this.fleches.gauche.conteneur.setDepth(30);
+    this.fleches.droite.conteneur.setDepth(30);
+    const texte = (x: number, y: number, taille: number): Phaser.GameObjects.Text => this.add.text(x, y, "", {
+      fontFamily: reglages.police, fontSize: `${taille}px`, color: "#ffffff", fontStyle: "bold", align: "center",
+    }).setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
+    this.nomEau = texte((n.gauche + n.droite) / 2, n.y, 28);
+    this.annonce = texte(640, 112, 26);
+    this.message = texte(640, 260, 38).setDepth(60).setAlpha(0);
+    this.bandeau = texte(640, 120, 46).setColor("#ffe14d").setDepth(65).setVisible(false);
+    // L'eau suivante, fermée : un voile, un cadenas et « Ouvrir ».
+    const voile = this.add.rectangle(L / 2, (A.niveauEau + H) / 2, L, H - A.niveauEau, 0x000000, 0.45);
+    const nom = this.add.text(L / 2 - 60, 400, "", { fontFamily: reglages.police, fontSize: "34px", color: "#ffffff", fontStyle: "bold", align: "center" })
+      .setOrigin(0.5).setStroke("#2b1d12", 7);
+    this.boutonOuvrir = creerBouton(this, { x: L / 2 - 60, y: 500, largeur: 300, hauteur: 84, couleur: 0x3fbf5b, texte: "", taille: 28, rappel: () => this.ouvrirEauVue() });
+    this.cadenas = this.add.container(0, 0, [voile, nom, this.boutonOuvrir.conteneur]).setDepth(24).setVisible(false);
+    this.cadenas.setData("nom", nom);
+    this.bulles = creerBulles(this, this.ctx.portail, { cle: `${CLE}.tutoriel`, phrases: [0, 1, 2, 3, 4, 5].map((i) => t(`tutoriel.${i}`)), y: 560, largeur: 700, profondeur: 45 });
+    this.fenetres = new Fenetres(this, this.ctx, eq, {
+      partie: () => this.p,
+      apres: (r) => this.agir(r),
+      quandChange: () => {
+        this.bulles.cacher(this.fenetres.ouverte() !== undefined);
+        this.rafraichir();
+      },
+      effacer: () => this.effacer(),
+      enregistrer: () => this.enregistrer(),
+    });
+  }
+
+  private action(nom: NomAction): void {
+    if (nom === "vendre") {
+      const r = vendreSeau(this.p, eq);
+      this.agir(r);
+      if (r.ok) {
+        pluiePieces(this, { x: A.etal.x, y: A.etal.y }, this.compteurs.place("pieces"), Math.min(14, 5 + Math.floor(r.gain / 40)));
+        this.bulles.etapeFaite(3);
+      }
+      return;
+    }
+    if (nom === "coffre") {
+      this.proposerCoffre(true);
+      return;
+    }
+    if (nom === "carnet") this.bulles.etapeFaite(5);
+    this.fenetres.ouvrir(nom);
+  }
+
+  private choisirAppat(id: string): void {
+    const r = choisirAppat(this.p, eq, id);
+    if (!r.ok) {
+      this.fenetres.ouvrir("boutique");
+      return;
+    }
+    this.rafraichir();
+  }
+
+  // Glisser vers l'eau d'à côté : une eau ouverte se regarde ; la suivante, fermée, montre son cadenas.
+  private glisserEau(sens: number): void {
+    if (this.fenetres.ouverte()) return;
+    const ids = eq.zones.map((z) => z.id);
+    const ici = ids.indexOf(this.eauVue === "" ? (prochaineEau(this.p, eq) ?? this.p.eau) : this.eauVue);
+    const cible = ids[ici + sens];
+    if (cible === undefined) return;
+    if (this.p.eaux.includes(cible)) {
+      const r = changerEau(this.p, cible);
+      if (!r.ok) {
+        this.agir(r);
+        return;
+      }
+      this.eauVue = cible;
+    } else if (cible === prochaineEau(this.p, eq)) {
+      if (["attente", "touche", "combat"].includes(this.p.ligne.phase)) {
+        this.agir({ ok: false, raison: "occupe", gain: 0 });
+        return;
+      }
+      this.eauVue = "";
+    } else return;
+    this.majEau();
+  }
+
+  private ouvrirEauVue(): void {
+    const suivante = prochaineEau(this.p, eq);
+    if (!suivante) return;
+    const r = ouvrirEau(this.p, eq, suivante);
+    this.agir(r);
+    if (!r.ok) return;
+    this.eauVue = suivante;
+    this.dire(this.ctx.textes.t("eaux.ouverte", { nom: this.ctx.textes.t(`eaux.${suivante}`) }));
+    this.cameras.main.flash(200, 255, 255, 255);
+    this.majEau();
+    this.enregistrer();
+    void this.ctx.portail.pubPause();
+  }
+
+  private majEau(): void {
+    const { t, nombre } = this.ctx.textes;
+    const fermee = this.eauVue === "";
+    const montree = fermee ? (prochaineEau(this.p, eq) ?? this.p.eau) : this.eauVue;
+    dessinerDecor(this.decor, montree, L, H);
+    this.nomEau.setText(t(`eaux.${montree}`));
+    this.cadenas.setVisible(fermee);
+    if (fermee) {
+      (this.cadenas.getData("nom") as Phaser.GameObjects.Text).setText(`🔒 ${t(`eaux.${montree}`)}`);
+      this.boutonOuvrir.etiquette.setText(`${t("eaux.ouvrir")} · ${nombre(prixEau(eq, montree) ?? 0)}`);
+    }
+    const ids = eq.zones.map((z) => z.id);
+    const ici = ids.indexOf(montree);
+    this.fleches.gauche.conteneur.setVisible(ici > 0);
+    const suivante = ids[ici + 1];
+    this.fleches.droite.conteneur.setVisible(!fermee && suivante !== undefined && (this.p.eaux.includes(suivante) || suivante === prochaineEau(this.p, eq)));
+  }
+
+  // --- Toucher, clavier --------------------------------------------------------------------------------------
+
+  private brancherToucher(): void {
+    // Pendant que ça mord, le toucher compte dès que le doigt se pose (le ferrage se joue à la seconde) ;
+    // au repos, on attend que le doigt se lève pour savoir si c'est un lancer ou un glissement d'eau.
+    this.input.on("pointerdown", (ptr: Phaser.Input.Pointer, objets: Phaser.GameObjects.GameObject[]) => {
+      if (objets.length > 0 || this.fenetres.ouverte()) return;
+      this.glisse = { x: ptr.x, y: ptr.y, actif: true };
+      if (["attente", "touche", "combat"].includes(this.p.ligne.phase)) {
+        this.glisse.actif = false;
+        this.toucherEau();
+      }
+    });
+    this.input.on("pointerup", (ptr: Phaser.Input.Pointer) => {
+      if (!this.glisse.actif) return;
+      this.glisse.actif = false;
+      const dx = ptr.x - this.glisse.x;
+      if (Math.abs(dx) > 90 && Math.abs(dx) > Math.abs(ptr.y - this.glisse.y)) this.glisserEau(dx < 0 ? 1 : -1);
+      else if (ptr.y > A.niveauEau - 120 || this.p.ligne.phase !== "repos") this.toucherEau();
+    });
+  }
+
+  private brancherClavier(): void {
+    const clavier = this.input.keyboard;
+    if (!clavier) return;
+    clavier.on("keydown-SPACE", () => { if (!this.fenetres.ouverte()) this.toucherEau(); });
+    clavier.on("keydown-V", () => this.action("vendre"));
+    clavier.on("keydown-LEFT", () => this.glisserEau(-1));
+    clavier.on("keydown-RIGHT", () => this.glisserEau(1));
+    eq.appats.forEach((ap, i) => clavier.on(`keydown-${["ONE", "TWO", "THREE"][i]}`, () => this.choisirAppat(ap.id)));
+  }
+
+  private toucherEau(): void {
+    if (this.eauVue === "") return;
+    const r = toucher(this.p, eq);
+    if (!r.ok && r.raison === "patience") this.dire(this.ctx.textes.t("peche.patience"));
+    else if (!r.ok && r.raison !== "rien") this.agir(r);
+    else if (!r.ok) this.cameras.main.shake(80, 0.003);
+    if (r.gain > 0) this.rafraichir();
+    if (this.p.appat === "ver" && this.p.ligne.appat !== "ver" && (this.p.poche[this.p.ligne.appat] ?? 0) === 0) this.dire(this.ctx.textes.t("appats.plusRien"));
+  }
+
+  // --- Résultats, messages, rafraîchissement -------------------------------------------------------------------
+
+  private agir(r: Resultat): void {
+    if (!r.ok && r.raison) this.dire(this.ctx.textes.t(`raisons.${r.raison === "patience" ? "inconnu" : r.raison}`));
+    if (r.ok && r.gain > 0) flottant(this, 380, 120, `+${this.ctx.textes.nombre(r.gain)}`, "#ffe14d");
+    this.rafraichir();
+  }
+
+  private dire(texte: string): void {
+    this.tweens.killTweensOf(this.message);
+    this.message.setText(texte).setAlpha(1).setY(260);
+    this.tweens.add({ targets: this.message, alpha: 0, y: 230, delay: 1100, duration: 400 });
+  }
+
+  private rafraichir(): void {
+    const { t, nombre } = this.ctx.textes;
+    this.compteurs.ecrire("pieces", nombre(this.p.pieces));
+    this.compteurs.ecrire("seau", `${this.p.seau.length}/${capaciteSeau(this.p, eq)}`);
+    this.compteurs.ecrire("aquarium", `${this.p.aquarium.length}/${capaciteAquarium(this.p, eq)}`);
+    this.actions.vendre.activer(this.p.seau.length > 0);
+    this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p));
+    for (const ap of eq.appats) {
+      const b = this.appats[ap.id];
+      if (!b) continue;
+      const n = this.p.poche[ap.id] ?? 0;
+      b.etiquette.setText(ap.lot > 0 ? `${t(`appats.${ap.id}.nom`)} ${n}` : t(`appats.${ap.id}.nom`));
+      b.conteneur.setScale(this.p.appat === ap.id ? 1.08 : 0.92).setAlpha(this.p.appat === ap.id || n > 0 || ap.lot === 0 ? 1 : 0.55);
+    }
+    this.majCiel();
+    this.majAquarium();
+  }
+
+  // La nuit, la pluie, l'orage, l'arc-en-ciel et leurs annonces (cœur commun, heure réelle).
+  private majCiel(): void {
+    const { t } = this.ctx.textes;
+    const meteo = meteoMarlo(this.p, eq);
+    const moment = momentMarlo(this.p, eq);
+    const g = this.ciel.clear();
+    if (moment.nuit) g.fillStyle(0x0a1240, 0.45).fillRect(0, 0, L, H);
+    if (meteo.temps === "pluie" || meteo.temps === "orage") {
+      g.fillStyle(0x4a5a70, 0.25).fillRect(0, 0, L, H);
+      g.lineStyle(3, 0xd8ecff, 0.6);
+      const decal = (this.time.now / 4) % 60;
+      for (let i = 0; i < 40; i++) {
+        const x = (i * 97) % L;
+        const y = ((i * 53) % H) + decal;
+        g.lineBetween(x, y, x - 8, y + 24);
+      }
+      if (meteo.temps === "orage" && Math.random() < 0.05) this.cameras.main.flash(80, 255, 255, 230);
+    }
+    if (meteo.temps === "arcEnCiel") {
+      [0xff5a5a, 0xffa53b, 0xffe14d, 0x5fd35f, 0x4fa8ff, 0xa66bff].forEach((c, i) => g.lineStyle(10, c, 0.55).beginPath().arc(820, A.niveauEau, 300 - i * 10, Math.PI, 0).strokePath());
+    }
+    const prochaine = prochaineMeteoMarlo(this.p, eq);
+    let annonce = "";
+    if (meteo.temps !== "") annonce = t("meteo.commence", { temps: t(`meteo.${meteo.temps}`) });
+    else if (prochaine.annonce && prochaine.temps !== "") annonce = t("meteo.annonce", { temps: t(`meteo.${prochaine.temps}`), n: Math.ceil(prochaine.dans) });
+    if (moment.annonce) annonce = t(moment.nuit ? "journee.jourDans" : "journee.nuitDans", { n: Math.ceil(moment.reste) });
+    this.annonce.setText(annonce);
+    const cle = `${meteo.temps}|${moment.nuit}`;
+    if (cle !== this.tempsAnnonce && this.tempsAnnonce !== "") {
+      if (moment.nuit && !this.tempsAnnonce.endsWith("true")) this.dire(t("journee.nuitTombe"));
+    }
+    this.tempsAnnonce = cle;
+  }
+
+  // Les poissons de l'aquarium nagent dans le verre (redessinés quand l'aquarium change).
+  private majAquarium(): void {
+    const cle = this.p.aquarium.map((x) => `${x.poisson}${x.variantes.join("")}`).join(",");
+    if (cle === this.cleAquarium) return;
+    this.cleAquarium = cle;
+    for (const n of this.nageurs) n.g.destroy();
+    const a = A.aquarium;
+    this.nageurs = this.p.aquarium.map((prise, i) => {
+      const g = this.add.graphics().setDepth(2.5);
+      dessinerPoisson(g, 0, 0, prise.variantes.includes("geant") ? 44 : 34, prise.poisson, prise.variantes);
+      g.setPosition(a.x + 30 + ((i * 47) % (a.l - 60)), a.y + 24 + ((i * 29) % (a.h - 56)));
+      return { g, vitesse: (i % 2 ? -1 : 1) * (18 + (i % 3) * 8) };
+    });
+  }
+
+  private majNageurs(delta: number): void {
+    const a = A.aquarium;
+    for (const n of this.nageurs) {
+      n.g.x += (n.vitesse * delta) / 1000;
+      if (n.g.x > a.x + a.l - 24 || n.g.x < a.x + 24) n.vitesse = -n.vitesse;
+      n.g.setScale(n.vitesse < 0 ? -1 : 1, 1);
+    }
+  }
+
+  // --- Retour, coffre, sauvegarde ----------------------------------------------------------------------------
+
+  private montrerRetour(gain: number): void {
+    const { t, nombre } = this.ctx.textes;
+    this.fenetres.info(t("retour.titre"), t("retour.texte", { n: nombre(gain) }));
+  }
+
+  private proposerCoffre(demande = false): void {
+    if (!coffreDisponible(this.p) || (!demande && this.bulles.etape() < 4)) return;
+    const { t } = this.ctx.textes;
+    this.fenetres.info(t("coffre.titre"), t("coffre.serie", { n: this.p.coffre.serie + 1 }), t("coffre.ouvrir"), () => {
+      const r = ouvrirCoffre(this.p, eq);
+      this.agir(r);
+      if (r.ok) pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+      this.enregistrer();
+    });
+  }
+
+  private cacher(): void {
+    this.cacheDepuis = maintenant();
+    this.enregistrer();
+  }
+
+  private revenir(): void {
+    if (this.cacheDepuis === undefined) return;
+    const absence = maintenant() - this.cacheDepuis;
+    this.cacheDepuis = undefined;
+    const gain = avancerHorsLigne(this.p, eq, absence);
+    if (gain >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(gain) }));
+    this.rafraichir();
+  }
+
+  private enregistrer(): void {
+    if (this.figee) return;
+    this.sauvegarde.enregistrer(sauvegarderPartie(this.p, maintenant()));
+  }
+
+  private effacer(): void {
+    this.figee = true;
+    this.ctx.portail.ecrire(CLE, "");
+    this.bulles.effacer();
+    location.reload();
+  }
+
+  // window.__usine.partie (avec ?debug=1) : la partie, et les places à toucher pour les tests au doigt.
+  private brancherDebug(): void {
+    this.ctx.debug?.relier({
+      lirePartie: () => ({ ...this.p, ligneEtat: etatLigne(this.p, eq), ecran: this.placesPourTests() }),
+      reculerSauvegarde: (secondes) => {
+        this.figee = true;
+        this.sauvegarde.enregistrer(sauvegarderPartie(this.p, maintenant() - secondes));
+      },
+      // Le combat au ralenti (temps × 0,1) : un script de test touche l'aiguille malgré le délai d'un toucher simulé.
+      essais: { lent: () => { this.ctx.horloge.vitesse = 0.1; }, normal: () => { this.ctx.horloge.vitesse = 1; } },
+    });
+  }
+
+  private placesPourTests(): Record<string, unknown> {
+    const place = (c: Phaser.GameObjects.Container): number[] => [Math.round(c.x + (c.parentContainer?.x ?? 0)), Math.round(c.y + (c.parentContainer?.y ?? 0))];
+    const ouverte = this.fenetres.ouverte();
+    const fenetre = ouverte ? this.fenetres.f[ouverte] : undefined;
+    return {
+      eau: [700, 500],
+      actions: Object.fromEntries(Object.entries(this.actions).map(([nom, b]) => [nom, place(b.conteneur)])),
+      reglages: place(this.boutonReglages.conteneur),
+      appats: Object.fromEntries(Object.entries(this.appats).map(([id, b]) => [id, place(b.conteneur)])),
+      fleches: { gauche: place(this.fleches.gauche.conteneur), droite: place(this.fleches.droite.conteneur) },
+      ouvrirEau: this.cadenas.visible ? place(this.boutonOuvrir.conteneur) : [],
+      carte: this.carte.visible ? { seau: place(this.carteBoutons.seau.conteneur), aquarium: place(this.carteBoutons.aquarium.conteneur) } : undefined,
+      fenetre: ouverte ?? "",
+      boutonsFenetre: fenetre ? fenetre.boutons().map((b) => place(b.conteneur)) : [],
+      fermer: fenetre ? place(fenetre.boutonFermer.conteneur) : [],
+      message: this.message.alpha > 0 ? this.message.text : "",
+      eauVue: this.eauVue,
+    };
+  }
+}

@@ -1,6 +1,6 @@
 # Marlo et la pêche miraculeuse (Marlo's Lucky Catch) : la fiche du jeu n°3
 
-**Statut : à valider par Jorys.** Aucune mission de ce jeu ne démarre avant. Troisième jeu du top 5 (« Pêche à collection », `docs/idees/grille.md`). Il passe **après Tatou et Zou** : une mission P ne se prend que si les missions de Tatou et de Zou de la même voie attendent quelque chose. Chiffres : `equilibrage.json` (écrit par P3 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (P2).
+**Statut : validée par Jorys le 5 décembre 2026.** Troisième jeu du top 5 (« Pêche à collection », `docs/idees/grille.md`). Il passe **après Tatou et Zou** : une mission P ne se prend que si les missions de Tatou et de Zou de la même voie attendent quelque chose. Chiffres : `equilibrage.json` (écrit par P3 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (P2).
 
 **Le nom anglais** : **Marlo's Lucky Catch**, cherché le 5 décembre 2026 : aucun jeu de ce nom, ni « Marlo » en jeu de pêche (itch.io, CrazyGames, Roblox, Poki, recherche web). « Lucky Catch » seul existe (un jeu de société, un objet de Merge Mansion, « One Lucky Catch » sur itch.io), d'où le prénom devant. Écartés : Nilo (déjà une plateforme de jeux, nilo.io), Gloop (« Gloop Fishing » existe), un macareux (« Puffins Let's Fish » existe), Big Catch (déjà sur CrazyGames). En réserve : Marlo's Fish Club, Marlo and the Lucky Pond. P2 revérifie, P10 encore à la sortie.
 

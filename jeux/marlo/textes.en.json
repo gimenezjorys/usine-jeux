@@ -1,0 +1,313 @@
+{
+  "titre": "Marlo's Lucky Catch",
+  "poissons": {
+    "gardon": {
+      "nom": "Roach",
+      "phrase": "Been swimming in circles since Tuesday."
+    },
+    "perchette": {
+      "nom": "Little Perch",
+      "phrase": "Tiny, but thinks it's a shark."
+    },
+    "carpeRonde": {
+      "nom": "Round Carp",
+      "phrase": "Round as a ball and proud of it."
+    },
+    "moustachu": {
+      "nom": "Whiskerfish",
+      "phrase": "Its whiskers have their own fan club."
+    },
+    "koiCouronnee": {
+      "nom": "Crowned Koi",
+      "phrase": "Queen of the pond. She knows it.",
+      "indice": "Only comes out when it rains."
+    },
+    "goujon": {
+      "nom": "Prankster Gudgeon",
+      "phrase": "Tickles hooks just for laughs."
+    },
+    "truite": {
+      "nom": "Speckled Trout",
+      "phrase": "Every speckle is a travel memory."
+    },
+    "saumon": {
+      "nom": "Leaping Salmon",
+      "phrase": "Jumps even when there's no need."
+    },
+    "brochet": {
+      "nom": "Toothy Pike",
+      "phrase": "Big smile, teeth included."
+    },
+    "esturgeon": {
+      "nom": "Silver Sturgeon",
+      "phrase": "Shiny as a brand-new spoon.",
+      "indice": "Only comes out after dark."
+    },
+    "omble": {
+      "nom": "Blue Char",
+      "phrase": "Blue from the cold, blue with joy."
+    },
+    "lotte": {
+      "nom": "Ice Burbot",
+      "phrase": "Loves ice cubes. Basically is one."
+    },
+    "coregone": {
+      "nom": "Pearly Whitefish",
+      "phrase": "Shimmers like a pearl."
+    },
+    "brochetNeiges": {
+      "nom": "Snow Pike",
+      "phrase": "Builds snowmen underwater."
+    },
+    "poissonCristal": {
+      "nom": "Crystal Fish",
+      "phrase": "You can see its tiny heart beat.",
+      "indice": "Only comes out when the sky rumbles."
+    },
+    "perroquet": {
+      "nom": "Parrotfish",
+      "phrase": "Repeats everything you say. Blub."
+    },
+    "ballon": {
+      "nom": "Pufferfish",
+      "phrase": "Don't upset it. It puffs."
+    },
+    "raie": {
+      "nom": "Spotted Ray",
+      "phrase": "Flies underwater, totally chill."
+    },
+    "requinMarteau": {
+      "nom": "Hammerhead",
+      "phrase": "Always looking for a nail."
+    },
+    "hippocampeOr": {
+      "nom": "Golden Seahorse",
+      "phrase": "A treasure that swims standing up.",
+      "indice": "Loves the colors of the sky and shrimp that glow."
+    },
+    "lanterne": {
+      "nom": "Lanternfish",
+      "phrase": "Lights the way for its friends."
+    },
+    "anguille": {
+      "nom": "Electric Eel",
+      "phrase": "Don't touch it with wet hands."
+    },
+    "calmar": {
+      "nom": "Giant Squid",
+      "phrase": "Eight arms for extra hugs."
+    },
+    "baudroie": {
+      "nom": "Glowing Anglerfish",
+      "phrase": "Its lamp never runs out."
+    },
+    "serpentAbysses": {
+      "nom": "Abyss Serpent",
+      "phrase": "Some say it circles the whole sea.",
+      "indice": "Only comes out at night, when the sky rumbles."
+    }
+  },
+  "eaux": {
+    "etang": "Pond",
+    "riviere": "River",
+    "lac": "Mountain Lake",
+    "recif": "Reef",
+    "abysses": "Abyss",
+    "ouvrir": "Unlock",
+    "prix": "{n} coins",
+    "fermee": "Unlock {nom} to fish here",
+    "suivante": "Next water",
+    "ouverte": "{nom} unlocked!"
+  },
+  "appats": {
+    "titre": "Bait",
+    "ver": {
+      "nom": "Worm",
+      "effet": "Free, unlimited"
+    },
+    "grillon": {
+      "nom": "Cricket",
+      "effet": "Rares × 2"
+    },
+    "crevette": {
+      "nom": "Glow Shrimp",
+      "effet": "Legendaries × 3"
+    },
+    "lot": "{n} for {prix}",
+    "enPoche": "{n} left",
+    "plusRien": "Out of bait: back to worms"
+  },
+  "ameliorations": {
+    "titre": "Upgrades",
+    "canne": {
+      "nom": "Rod",
+      "effet": "Bigger green zone"
+    },
+    "moulinet": {
+      "nom": "Reel",
+      "effet": "Faster bites"
+    },
+    "seau": {
+      "nom": "Bucket",
+      "effet": "{n} bucket slots"
+    },
+    "aquarium": {
+      "nom": "Aquarium",
+      "effet": "{n} aquarium slots"
+    },
+    "porteBonheur": {
+      "nom": "Lucky Charm",
+      "effet": "More rares and golds"
+    },
+    "max": "Maxed out"
+  },
+  "variantes": {
+    "geant": "Giant",
+    "fantome": "Ghost",
+    "dore": "Golden",
+    "arcEnCiel": "Rainbow"
+  },
+  "rarete": {
+    "commun": "Common",
+    "peuCommun": "Uncommon",
+    "rare": "Rare",
+    "legendaire": "Legendary",
+    "unSur": "1 in {n}",
+    "bandeau": "Rare catch: 1 in {n}!"
+  },
+  "peche": {
+    "toucher": "Tap the water to cast",
+    "patience": "Easy there!",
+    "ferre": "Hook it!",
+    "tire": "Reel!",
+    "echappe": "It got away…",
+    "rate": "Too slow, it's gone",
+    "prise": "Nice catch!",
+    "taille": "{n} cm",
+    "nouveau": "New!",
+    "record": "Record!"
+  },
+  "meteo": {
+    "pluie": "Rain",
+    "orage": "Storm",
+    "arcEnCiel": "Rainbow",
+    "annonce": "{temps} in {n}s",
+    "commence": "{temps}!"
+  },
+  "journee": {
+    "jour": "Day",
+    "nuit": "Night",
+    "nuitDans": "Night falls in {n}s",
+    "jourDans": "Sunrise in {n}s",
+    "nuitTombe": "Night is falling…",
+    "jourSeLeve": "Good morning!"
+  },
+  "seau": {
+    "titre": "Bucket",
+    "garder": "Bucket",
+    "plein": "Bucket full: sell!",
+    "vendre": "Sell",
+    "vendu": "+{n} coins",
+    "vide": "Your bucket is empty"
+  },
+  "aquarium": {
+    "titre": "Aquarium",
+    "mettre": "Aquarium",
+    "gain": "{n} coins per second",
+    "places": "{n} / {max} slots",
+    "plein": "Aquarium full: who leaves?",
+    "sortir": "Let go",
+    "vide": "Put a great catch here: it earns coins even when you're away.",
+    "sortieVendue": "{nom} sold: +{n} coins"
+  },
+  "carnet": {
+    "titre": "Fishbook",
+    "inconnu": "???",
+    "record": "Record: {n} cm",
+    "pris": "Caught {n} times",
+    "eauComplete": "{eau} complete: +{n} coins!",
+    "progres": "{n} / {total} fish"
+  },
+  "defis": {
+    "titre": "Daily Quests",
+    "pecher": "Catch {n} fish",
+    "rare": "Catch a rare fish",
+    "variante": "Get a special fish",
+    "vendre": "Sell {n} coins in one go",
+    "record": "Beat a size record",
+    "reclamer": "Claim",
+    "fait": "Done",
+    "coffreDore": "Gold Chest"
+  },
+  "coffre": {
+    "titre": "Daily Chest",
+    "ouvrir": "Open",
+    "gain": "+{n} coins",
+    "serie": "Streak: {n} days",
+    "demain": "Come back tomorrow!"
+  },
+  "retour": {
+    "titre": "Welcome back!",
+    "texte": "While you were away, your aquarium earned {n} coins.",
+    "merci": "Awesome!"
+  },
+  "pubs": {
+    "rattraper": "Catch it!",
+    "chance": "Lucky Break",
+    "pluieMagique": "Magic Rain",
+    "venteDouble": "Sell × 2",
+    "aquariumDouble": "Aquarium × 2",
+    "coffreDouble": "Chest × 2",
+    "regarder": "Watch an ad",
+    "bloquee": "No ad available right now"
+  },
+  "tutoriel": [
+    "Tap the water to cast your line!",
+    "When the \"!\" pops up, tap fast to hook it!",
+    "Tap when the needle is in the green!",
+    "Your bucket is filling up: tap Sell!",
+    "Great catch? Put it in the aquarium: it earns coins by itself.",
+    "The Fishbook keeps your fish and the clues to legendaries."
+  ],
+  "reglages": {
+    "titre": "Settings",
+    "son": "Sound",
+    "musique": "Music",
+    "langue": "Language",
+    "effacer": "Reset game",
+    "confirmer": "Really erase everything?",
+    "oui": "Yes, erase",
+    "active": "On",
+    "coupe": "Off"
+  },
+  "raisons": {
+    "pieces": "Not enough coins",
+    "seauPlein": "Bucket full: sell first",
+    "seauVide": "Your bucket is empty",
+    "aquariumPlein": "The aquarium is full",
+    "eauFermee": "This water is locked",
+    "dejaOuverte": "Already unlocked",
+    "max": "Already maxed out",
+    "occupe": "Marlo is already fishing",
+    "rien": "Nothing to take",
+    "appat": "Out of that bait",
+    "inconnu": "Not possible right now"
+  },
+  "boutons": {
+    "vendre": "Sell",
+    "boutique": "Shop",
+    "aquarium": "Aquarium",
+    "carnet": "Fishbook",
+    "defis": "Quests",
+    "fermer": "Close",
+    "acheter": "Buy",
+    "choisir": "Use",
+    "choisi": "In use",
+    "ameliorer": "Upgrade",
+    "reglages": "Settings",
+    "eaux": "Waters"
+  },
+  "messages": {
+    "tourner": "Turn your phone sideways to fish with Marlo!"
+  }
+}

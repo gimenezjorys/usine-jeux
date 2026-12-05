@@ -1,6 +1,6 @@
 # Marlo et la pêche miraculeuse : de la fiche à la sortie
 
-Le jeu n°3 (fiche : `jeux/marlo/fiche.md`). **Fiche à valider par Jorys : aucune mission P ne démarre avant.** Ensuite, ces missions passent **après celles de Tatou et de Zou** : dans ta voie, tu ne prends une mission P que si tes missions Tatou et Zou restantes attendent quelque chose. Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
+Le jeu n°3 (fiche : `jeux/marlo/fiche.md`). **Fiche validée par Jorys le 5 décembre 2026. P1, P2, P3 et P4 faites le même soir en une session (la base jouable, formes simples) : la suite commence à P5 et P6.** Ensuite, ces missions passent **après celles de Tatou et de Zou** : dans ta voie, tu ne prends une mission P que si tes missions Tatou et Zou restantes attendent quelque chose. Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
 
 Ce qui se réutilise : le cœur commun (`commun/coeur/` : jour, coffre, album, défis, hors ligne ; P1 y monte la météo de Zou, le jour et la nuit, les attentes des pubs), le web commun (`commun/web/` : fenêtre, compteurs, bulles, textes, sauvegarde, son, zip), les portails et leurs pubs (`commun/portails/`), la découpe d'images (`outils/images/`), et la forme de Zou (`jeux/zou/`) qu'on imite sans l'importer. **Tatou et Zou ne sont jamais rebranchés ni modifiés par ces missions.**
 
@@ -11,10 +11,10 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 | Vague | Mission | Voie | Après |
 |---|---|---|---|
 | 0 | **Jorys valide la fiche**, puis fait les 9 images ChatGPT ([les textes](../../../jeux/marlo/promo/images-chatgpt.md)) | humain | — |
-| 1 | [P1 : le cœur commun grandit](P1-coeur-commun.md) | Paulin | la fiche validée |
-| 1 | [P2 : les mots et le nom](P2-textes.md) | Jorys B | la fiche validée |
-| 2 | [P3 : le cœur de la pêche](P3-coeur-peche.md) | Paulin | P1 |
-| 2 | [P4 : la pêche à l'écran](P4-web-peche.md) | Romain | P1 (P3 en `provisoire.ts` s'il n'est pas fusionné) |
+| 1 | ✅ [P1 : le cœur commun grandit](P1-coeur-commun.md) | Paulin | la fiche validée |
+| 1 | ✅ [P2 : les mots et le nom](P2-textes.md) | Jorys B | la fiche validée |
+| 2 | ✅ [P3 : le cœur de la pêche](P3-coeur-peche.md) | Paulin | P1 |
+| 2 | ✅ [P4 : la pêche à l'écran](P4-web-peche.md) | Romain | P1 (P3 en `provisoire.ts` s'il n'est pas fusionné) |
 | 2 | [P5 : les sons, et le test préparé](P5-sons.md) | Jorys B | P4 |
 | 3 | [P6 : légendaires, variantes, carnet, défis et pubs](P6-coeur-collection.md) | Paulin | P3 |
 | 3 | [P7 : le temps, le carnet, les défis et les pubs à l'écran](P7-web-vie.md) | Romain | P6, P4, P2 |
