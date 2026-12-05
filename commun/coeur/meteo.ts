@@ -1,7 +1,7 @@
 // La météo commune (copiée de Zou, qui garde la sienne) : toutes les `intervalleSecondes` de l'heure réelle, un temps
 // tiré avec le numéro de la tranche comme graine : le même pour tout le monde au même moment. Rien n'est gardé :
 // le temps se recalcule à chaque instant. Après certains temps (la pluie), une suite (l'arc-en-ciel) peut venir.
-// La première partie peut suivre un script donné par le jeu (en secondes de jeu) avant de passer à l'heure réelle.
+// La première partie peut suivre un scénario donné par le jeu (en secondes de jeu) avant de passer à l'heure réelle.
 // Rien ne connaît un jeu : les temps, les durées et les chances arrivent dans le réglage.
 import { creerHasard, tirer } from "./hasard.ts";
 import { plancher, estFini } from "./nombres.ts";
@@ -26,7 +26,7 @@ export interface ReglageMeteo {
   suites: SuiteMeteo[];
 }
 
-// Le script de la première partie : chaque temps commence à `versSecondes` de jeu, pour la durée du réglage.
+// Le scénario de la première partie : chaque temps commence à `versSecondes` de jeu, pour la durée du réglage.
 export interface ScriptMeteo {
   tempsJeu: number;
   premieres: Array<{ temps: string; versSecondes: number }>;
@@ -67,23 +67,23 @@ function suiteDeTranche(reglage: ReglageMeteo, k: number, temps: string): SuiteM
   return tirer(creerHasard(k * 7 + 3)) < suite.chance ? suite : undefined;
 }
 
-function finDuScript(reglage: ReglageMeteo, script: ScriptMeteo): number {
+function finDuScript(reglage: ReglageMeteo, scenario: ScriptMeteo): number {
   let fin = 0;
-  for (const p of script.premieres) if (p.versSecondes + reglage.dureeSecondes > fin) fin = p.versSecondes + reglage.dureeSecondes;
+  for (const p of scenario.premieres) if (p.versSecondes + reglage.dureeSecondes > fin) fin = p.versSecondes + reglage.dureeSecondes;
   return fin;
 }
 
-// Le script décide-t-il encore (la première partie, avant la fin de son dernier temps) ?
-function scriptActif(reglage: ReglageMeteo, script: ScriptMeteo | undefined): script is ScriptMeteo {
-  return script !== undefined && script.tempsJeu < finDuScript(reglage, script);
+// Le scenario décide-t-il encore (la première partie, avant la fin de son dernier temps) ?
+function scriptActif(reglage: ReglageMeteo, scenario: ScriptMeteo | undefined): scenario is ScriptMeteo {
+  return scenario !== undefined && scenario.tempsJeu < finDuScript(reglage, scenario);
 }
 
 // Le temps qu'il fait à l'heure `maintenant` (secondes), et combien de secondes il dure encore.
-export function meteoA(reglage: ReglageMeteo, maintenant: number, script?: ScriptMeteo): MeteoInstant {
-  if (scriptActif(reglage, script)) {
-    for (const p of script.premieres) {
+export function meteoA(reglage: ReglageMeteo, maintenant: number, scenario?: ScriptMeteo): MeteoInstant {
+  if (scriptActif(reglage, scenario)) {
+    for (const p of scenario.premieres) {
       const fin = p.versSecondes + reglage.dureeSecondes;
-      if (script.tempsJeu >= p.versSecondes && script.tempsJeu < fin) return { temps: p.temps, reste: fin - script.tempsJeu };
+      if (scenario.tempsJeu >= p.versSecondes && scenario.tempsJeu < fin) return { temps: p.temps, reste: fin - scenario.tempsJeu };
     }
     return { temps: "", reste: 0 };
   }
@@ -100,11 +100,11 @@ export function meteoA(reglage: ReglageMeteo, maintenant: number, script?: Scrip
 }
 
 // Le prochain temps (pas « aucun ») et dans combien de secondes ; annonce : vrai quand le bandeau doit le dire.
-export function prochaineMeteo(reglage: ReglageMeteo, maintenant: number, script?: ScriptMeteo): AnnonceMeteo {
-  if (scriptActif(reglage, script)) {
-    for (const p of script.premieres) {
-      if (p.versSecondes > script.tempsJeu) {
-        const dans = p.versSecondes - script.tempsJeu;
+export function prochaineMeteo(reglage: ReglageMeteo, maintenant: number, scenario?: ScriptMeteo): AnnonceMeteo {
+  if (scriptActif(reglage, scenario)) {
+    for (const p of scenario.premieres) {
+      if (p.versSecondes > scenario.tempsJeu) {
+        const dans = p.versSecondes - scenario.tempsJeu;
         return { temps: p.temps, dans, annonce: dans <= reglage.annonceSecondes };
       }
     }
