@@ -1,6 +1,6 @@
 # Marlo et la pêche miraculeuse : de la fiche à la sortie
 
-Le jeu n°3 (fiche : `jeux/marlo/fiche.md`). **Fiche à valider par Jorys : aucune mission P ne démarre avant.** Ensuite, ces missions passent **après celles de Tatou et de Zou** : dans ta voie, tu ne prends une mission P que si tes missions Tatou et Zou restantes attendent quelque chose. Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
+Le jeu n°3 (fiche : `jeux/marlo/fiche.md`). **Fiche validée par Jorys le 5 décembre 2026.** Ensuite, ces missions passent **après celles de Tatou et de Zou** : dans ta voie, tu ne prends une mission P que si tes missions Tatou et Zou restantes attendent quelque chose. Personne ne lance rien automatiquement : chacun colle sa phrase quand il a du temps.
 
 Ce qui se réutilise : le cœur commun (`commun/coeur/` : jour, coffre, album, défis, hors ligne ; P1 y monte la météo de Zou, le jour et la nuit, les attentes des pubs), le web commun (`commun/web/` : fenêtre, compteurs, bulles, textes, sauvegarde, son, zip), les portails et leurs pubs (`commun/portails/`), la découpe d'images (`outils/images/`), et la forme de Zou (`jeux/zou/`) qu'on imite sans l'importer. **Tatou et Zou ne sont jamais rebranchés ni modifiés par ces missions.**
 

@@ -21,3 +21,9 @@ export { creerAlbum, noterDansAlbum, etoilesDe, bonusAlbum, familleComplete } fr
 export type { Album, NouveauDansAlbum, ReglageBonusAlbum } from "./album.ts";
 export { creerDefis, tirerDefis, compterDefi, reclamerDefi, coffreDore, ouvrirCoffreDore } from "./defis.ts";
 export type { ModeleDefi, DefiDuJour, EtatDefis } from "./defis.ts";
+export { tempsDeTranche, meteoA, prochaineMeteo, heureValide } from "./meteo.ts";
+export type { ReglageMeteo, TempsPossible, SuiteMeteo, ScriptMeteo, MeteoInstant, AnnonceMeteo } from "./meteo.ts";
+export { momentA, placeDansCycle, decalagePourNuit } from "./journee.ts";
+export type { ReglageJournee, MomentJournee } from "./journee.ts";
+export { creerAttentesPubs, peutPub, notePub, attentePub, derniereFois } from "./pubs.ts";
+export type { AttentesPubs, PubVue, ReglagePub } from "./pubs.ts";
