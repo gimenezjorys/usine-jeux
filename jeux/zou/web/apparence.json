@@ -286,7 +286,11 @@
       "objet-coffre",
       "objet-album",
       "objet-defis",
-      "fond-potager"
+      "fond-potager",
+      "fond-verger",
+      "fond-serre",
+      "fond-lunaire",
+      "fond-volcan"
     ]
   }
 }

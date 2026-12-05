@@ -86,6 +86,7 @@ export class SceneZou extends Phaser.Scene {
   private message!: Phaser.GameObjects.Text;
   private bulles!: Bulles;
   private fenetres!: Fenetres;
+  private fonds: Phaser.GameObjects.Image[] = [];
   private glisse = { x: 0, scroll: 0, actif: false, bouge: false };
   private enVol = false;
   private sons!: Sons;
@@ -120,7 +121,9 @@ export class SceneZou extends Phaser.Scene {
     reveillerAuToucher(this.game);
     lancerMusique(this, () => this.jardinRegarde(), () => this.ctx.portail.lire(CLE_MUSIQUE) === "coupe");
     this.cameras.main.setBackgroundColor(apparence.fond);
-    if (aImage(this, "fond-potager")) this.add.image(0, 0, "fond-potager").setOrigin(0).setDisplaySize(L, H).setScrollFactor(0).setDepth(-1);
+    // Un fond par jardin, superposés : le suivant apparaît en fondu quand on glisse vers lui (voir fondre()).
+    this.fonds = eq.zones.map((z) => `fond-${z.id}`).filter((cle) => aImage(this, cle))
+      .map((cle) => this.add.image(0, 0, cle).setOrigin(0).setDisplaySize(L, H).setScrollFactor(0).setDepth(-1));
     this.monde = this.add.container(0, 0);
     this.construireJardins();
     this.etal = dessinerEtal(this);
@@ -173,6 +176,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   update(_temps: number, delta: number): void {
+    this.fondre();
     this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= apparence.rafraichirMs) {
@@ -611,6 +615,12 @@ export class SceneZou extends Phaser.Scene {
   }
 
   // Le jardin au milieu de l'écran (0 = le Potager) : la musique suit celui qu'on regarde.
+  // Le fond du jardin regardé : le suivant monte de 0 à 1 pendant qu'on glisse de l'un à l'autre.
+  private fondre(): void {
+    const g = (this.cameras.main.scrollX + L / 2 - J.gauche) / J.largeur - 0.5;
+    this.fonds.forEach((f, k) => f.setAlpha(k === 0 ? 1 : Math.max(0, Math.min(1, g - (k - 1)))));
+  }
+
   private jardinRegarde(): number {
     const milieu = this.cameras.main.scrollX + L / 2 - J.gauche;
     return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.floor(milieu / J.largeur)));
