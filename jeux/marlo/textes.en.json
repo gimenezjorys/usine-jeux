@@ -185,7 +185,9 @@
     "prise": "Nice catch!",
     "taille": "{n} cm",
     "nouveau": "New!",
-    "record": "Record!"
+    "record": "Record!",
+    "recordTaille": "New record: {n} cm!",
+    "legendaire": "LEGENDARY!"
   },
   "meteo": {
     "pluie": "Rain",
@@ -200,7 +202,8 @@
     "nuitDans": "Night falls in {n}s",
     "jourDans": "Sunrise in {n}s",
     "nuitTombe": "Night is falling…",
-    "jourSeLeve": "Good morning!"
+    "jourSeLeve": "Good morning!",
+    "nuitTombee": "Night"
   },
   "seau": {
     "titre": "Bucket",
@@ -226,7 +229,9 @@
     "record": "Record: {n} cm",
     "pris": "Caught {n} times",
     "eauComplete": "{eau} complete: +{n} coins!",
-    "progres": "{n} / {total} fish"
+    "progres": "{n} / {total} fish",
+    "bonus": "+{n}% price",
+    "nouveau": "New in the logbook!"
   },
   "defis": {
     "titre": "Daily Quests",
@@ -237,7 +242,11 @@
     "record": "Beat a size record",
     "reclamer": "Claim",
     "fait": "Done",
-    "coffreDore": "Gold Chest"
+    "coffreDore": "Gold Chest",
+    "reussi": "Challenge done!",
+    "progres": "{a} / {b}",
+    "coffrePret": "All 3 challenges done: open the golden chest!",
+    "coffreVide": "Finish the 3 challenges to open it"
   },
   "coffre": {
     "titre": "Daily Chest",
@@ -259,7 +268,11 @@
     "aquariumDouble": "Aquarium × 2",
     "coffreDouble": "Chest × 2",
     "regarder": "Watch an ad",
-    "bloquee": "No ad available right now"
+    "bloquee": "No ad available right now",
+    "video": "▶",
+    "merci": "Thanks!",
+    "chanceActive": "Lucky strike: {n} s",
+    "rattraperTexte": "It's getting away! Watch an ad to catch it"
   },
   "tutoriel": [
     "Tap the water to cast your line!",
@@ -311,5 +324,12 @@
   },
   "messages": {
     "tourner": "Turn your phone sideways to fish with Marlo!"
+  },
+  "premieres": {
+    "nuit": "Night falls: other fish come out, and some legendaries are waiting for it.",
+    "pluie": "It's raining: fish bite faster! Some fish only come out in the rain.",
+    "orage": "Thunder rumbles: rare fish love this weather.",
+    "legendaire": "The weather is perfect: a legendary from this water can bite now!",
+    "aquariumPlein": "The aquarium is full: choose who leaves to make room. Expand it in the shop."
   }
 }
