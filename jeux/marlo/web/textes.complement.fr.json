@@ -1,5 +1,4 @@
 {
-  "raisons": { "attente": "Pas encore : reviens dans un moment", "dejaFait": "Déjà pris" },
   "peche": { "recordTaille": "Nouveau record : {n} cm !", "legendaire": "LÉGENDAIRE !" },
   "journee": { "nuitTombee": "Nuit" },
   "carnet": { "bonus": "+{n} % de prix", "nouveau": "Nouveau dans le carnet !" },

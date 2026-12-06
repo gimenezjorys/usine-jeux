@@ -1,5 +1,4 @@
 {
-  "raisons": { "attente": "Not yet: come back in a moment", "dejaFait": "Already taken" },
   "peche": { "recordTaille": "New record: {n} cm!", "legendaire": "LEGENDARY!" },
   "journee": { "nuitTombee": "Night" },
   "carnet": { "bonus": "+{n}% price", "nouveau": "New in the logbook!" },

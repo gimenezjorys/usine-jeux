@@ -50,8 +50,8 @@ Chaque eau est un écran (on glisse de l'une à l'autre). La première est ouver
 | **Étang** | `etang` | ouverte | eau verte, nénuphars, roseaux |
 | **Rivière** | `riviere` | 150 | eau claire, galets, petite cascade |
 | **Lac de montagne** | `lac` | 2 500 | eau turquoise glacée, sapins, sommets enneigés |
-| **Récif** | `recif` | 60 000 | mer bleue, coraux, sable blanc |
-| **Abysses** | `abysses` | 1 000 000 | mer sombre la nuit, lueurs au fond |
+| **Récif** | `recif` | 1 000 000 | mer bleue, coraux, sable blanc |
+| **Abysses** | `abysses` | 50 000 000 | mer sombre la nuit, lueurs au fond |
 
 Rareté, et poids du tirage : commun 60, peu commun 28, rare 10, légendaire 2 (seulement si sa condition est remplie ; sinon il ne sort pas). Prix = prix de base × taille (de × 0,7 pour la plus petite à × 1,3 pour la plus grande) × variante × poisson du jour × bonus du carnet.
 
@@ -125,7 +125,7 @@ Tirées à la prise. Au plus **une couleur** (on garde la meilleure), plus éven
 
 - **Jour et nuit** : un cycle de 12 minutes réelles (9 minutes de jour, 3 de nuit), calculé sur l'**heure réelle** : la même nuit pour tout le monde au même moment.
 - **La météo** : celle de Zou, montée dans le cœur commun par P1 (Zou n'est pas rebranché). Toutes les 4 minutes, un temps de 60 s tiré avec le numéro de la tranche : pluie (50 % ; attente ÷ 1,5), orage (25 %), soleil sans rien (25 %) ; après une pluie, une fois sur trois, 30 s d'arc-en-ciel. Un bandeau annonce le temps 10 s avant, et la nuit 10 s avant.
-- **Première partie** : pour que le joueur voie tout en 10 minutes, la 1re météo est une pluie (vers la minute 3, la Koï couronnée devient possible) et la 1re nuit commence vers la minute 6 ; ensuite, l'heure réelle.
+- **Première partie** : pour que le joueur voie tout en 10 minutes, la 1re météo est une pluie (vers la minute 3, la Koï couronnée devient possible) et la 1re nuit commence vers la minute 6 ; ensuite, l'heure réelle. Le **premier légendaire est garanti** : tant qu'aucun n'est pêché, le premier dont la condition est vraie mord à coup sûr (la Koï sous la première pluie).
 - Jeu fermé : ni météo ni variante, seulement l'aquarium.
 
 ## Le moment à filmer (15 secondes)
@@ -146,7 +146,7 @@ Paysage 16:9 (et une version carrée). Au centre, Marlo sur son ponton, canne pl
 | 5 à 8 | Première nuit (variante fantôme, l'Esturgeon d'argent) ; aquarium amélioré |
 | 8 à 10 | Le Lac de montagne (2 500) s'ouvre (pub de pause à ce moment calme) |
 
-Ensuite : le Récif (60 000) au 2e jour, les Abysses (1 000 000) au 4e ou 5e jour avec 2 parties de 10 minutes par jour (l'aquarium et le coffre aident). Vérifié par les tests « 10 minutes » et « vie de joueur » (P3, P6, P9) ; le vrai réglage se fait avec les chiffres du portail.
+Ensuite : le Récif (1 000 000) et les Abysses (50 000 000) s'ouvrent après plusieurs jours de jeu, avec 2 parties de 10 minutes par jour (l'aquarium hors ligne et le coffre aident ; avec les anciens prix, 60 000 et 1 000 000, le joueur simulé ouvrait tout le 1er jour, l'aquarium rapportant 6 fois sa valeur). Vérifié par les tests « 10 minutes » et « vie de joueur » (P3, P6, P9) ; le vrai réglage se fait avec les chiffres du portail.
 
 ## Revenir le lendemain (repris de Tatou et Zou)
 
