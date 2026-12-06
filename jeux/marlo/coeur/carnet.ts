@@ -1,9 +1,10 @@
 // Le carnet : une page par poisson (combien de fois pêché, record de taille, pastilles des variantes obtenues).
 // Chaque pastille : +2 % au prix de ce poisson (8 % au plus). Une eau complète paie une fois 50 × (numéro)².
 import { minimum, puissance } from "../../../commun/coeur/index.ts";
-import type { EquilibrageMarlo } from "./equilibrage.ts";
+import type { EquilibrageMarlo, ConditionEq } from "./equilibrage.ts";
 import { poissonsDeLEau, numeroEau, poissonDe } from "./equilibrage.ts";
 import type { Partie, Prise } from "./partie.ts";
+import { emettre } from "./evenements.ts";
 
 export interface NouveauDansCarnet {
   nouveau: boolean; // premier de cette espèce
@@ -44,6 +45,11 @@ export function noterPrise(partie: Partie, eq: EquilibrageMarlo, prise: Prise): 
     resultat.gain = eq.carnet.eauComplete * puissance(numeroEau(eq, eau), 2);
     partie.pieces += resultat.gain;
   }
+  const ev = partie.evenements;
+  if (resultat.nouveau) emettre(ev, { type: "nouveauPoisson", poisson: prise.poisson });
+  if (resultat.record) emettre(ev, { type: "record", poisson: prise.poisson, taille: prise.taille });
+  for (const v of resultat.pastilles) emettre(ev, { type: "pastille", poisson: prise.poisson, variante: v });
+  if (resultat.eauComplete !== "") emettre(ev, { type: "eauComplete", eau: resultat.eauComplete, gain: resultat.gain });
   return resultat;
 }
 
@@ -56,4 +62,29 @@ export function progresCarnet(partie: Partie, eq: EquilibrageMarlo): { trouves: 
     if (partie.carnet[p.id] !== undefined) trouves += 1;
   }
   return { trouves, total };
+}
+
+// Une page du carnet pour l'affichage : silhouette tant que le poisson n'est pas pêché ; l'indice d'un légendaire
+// (sa condition) se lit toujours.
+export interface PageCarnet {
+  poisson: string;
+  eau: string;
+  rarete: string;
+  trouve: boolean;
+  pris: number;
+  record: number;
+  pastilles: string[];
+  bonus: number; // +2 % par pastille (8 % au plus)
+  indice?: ConditionEq;
+}
+
+export function carnetDe(partie: Partie, eq: EquilibrageMarlo): { pages: PageCarnet[]; eauxCompletes: string[] } {
+  const pages = eq.ressources.map((p) => {
+    const fiche = partie.carnet[p.id];
+    return {
+      poisson: p.id, eau: p.eau, rarete: p.rarete, trouve: fiche !== undefined, pris: fiche?.pris ?? 0,
+      record: fiche?.record ?? 0, pastilles: fiche?.pastilles ?? [], bonus: bonusCarnet(partie, eq, p.id), indice: p.condition,
+    };
+  });
+  return { pages, eauxCompletes: partie.eauxCompletes };
 }

@@ -94,6 +94,31 @@ export interface EquilibrageMarlo {
   journee: ReglageJournee;
   quotidien: { coffre: ReglageCoffre; poissonDuJour: number };
   carnet: { bonusParPastille: number; bonusMax: number; eauComplete: number };
+  defis: DefisEq;
+  pubs: PubsEq;
+}
+
+// Un modèle de défi du jour ; parEaux : la cible × (eaux ouvertes)², comme la récompense.
+export interface ModeleDefiEq {
+  id: string;
+  cible: number;
+  parEaux?: boolean;
+}
+
+export interface DefisEq {
+  nombre: number;
+  recompense: number; // × (eaux ouvertes)²
+  coffreDore: number; // × (eaux ouvertes)²
+  modeles: ModeleDefiEq[];
+}
+
+export interface PubsEq {
+  coupDeChance: { dureeSecondes: number; attenteSecondes: number };
+  pluieMagique: { dureeSecondes: number; attenteSecondes: number };
+  venteDouble: { multiplicateur: number; attenteSecondes: number };
+  aquariumDouble: { multiplicateur: number; minimum: number };
+  coffreDouble: { multiplicateur: number };
+  pause: { intervalleSecondes: number; debutSecondes: number; portailSecondes: number };
 }
 
 export function poissonDe(eq: EquilibrageMarlo, id: string): PoissonEq | undefined {

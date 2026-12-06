@@ -6,11 +6,13 @@ import type { EquilibrageMarlo, IdRarete } from "./equilibrage.ts";
 import { rareteDe, appatDe, poissonDe } from "./equilibrage.ts";
 import type { Partie, Prise, Resultat } from "./partie.ts";
 import { reussi, refuse } from "./partie.ts";
-import { tirerPrise, conditionsDe } from "./tirage.ts";
+import { tirerPrise, conditionsDe, legendaireDeLaPremiere } from "./tirage.ts";
 import { meteoMarlo } from "./temps.ts";
 import { garderAuSeau, capaciteSeau } from "./seau.ts";
 import { noterPrise } from "./carnet.ts";
 import type { NouveauDansCarnet } from "./carnet.ts";
+import { emettre } from "./evenements.ts";
+import { compterDefiMarlo } from "./defis.ts";
 
 export type Phase = "repos" | "attente" | "touche" | "combat" | "prise" | "fuite";
 
@@ -29,6 +31,7 @@ export interface Ligne {
   largeur: number; // la largeur de la zone verte
   rate: boolean; // fuite parce que le ferrage a été manqué (sinon : échappé pendant le combat)
   carnet?: NouveauDansCarnet; // ce que la prise a apporté au carnet (« Nouveau ! », « Record ! »)
+  rattrape: boolean; // la pub « Le rattraper » a déjà servi pour ce poisson
 }
 
 export interface EtatLigne {
@@ -49,7 +52,7 @@ export interface EtatLigne {
 export function ligneAuRepos(): Ligne {
   return {
     phase: "repos", debut: 0, mord: 0, appat: "ver", prise: undefined, rarete: "commun",
-    reussies: 0, ratees: 0, touches: 1, allerRetour: 1.6, zone: 0.5, largeur: 0.22, rate: false,
+    reussies: 0, ratees: 0, touches: 1, allerRetour: 1.6, zone: 0.5, largeur: 0.22, rate: false, rattrape: false,
   };
 }
 
@@ -75,7 +78,7 @@ export function aiguilleA(ligne: Ligne, tempsJeu: number): number {
   return part < 0.5 ? part * 2 : 2 - part * 2;
 }
 
-function placerZone(partie: Partie, ligne: Ligne): void {
+export function placerZone(partie: Partie, ligne: Ligne): void {
   const demi = ligne.largeur / 2;
   ligne.zone = demi + (1 - ligne.largeur) * tirer(partie.hasard);
 }
@@ -112,7 +115,8 @@ export function lancer(partie: Partie, eq: EquilibrageMarlo): Resultat {
 export function avancerLigne(partie: Partie, eq: EquilibrageMarlo): void {
   const l = partie.ligne;
   if (l.phase === "attente" && partie.tempsJeu >= l.mord) {
-    const prise = tirerPrise(eq, partie.eau, conditionsDe(partie, eq, l.appat), partie.hasard);
+    const c = conditionsDe(partie, eq, l.appat);
+    const prise = tirerPrise(eq, partie.eau, c, partie.hasard, legendaireDeLaPremiere(partie, eq, partie.eau, c));
     if (prise === undefined) {
       l.phase = "repos";
       return;
@@ -125,12 +129,14 @@ export function avancerLigne(partie: Partie, eq: EquilibrageMarlo): void {
     l.touches = rarete?.touches ?? 1;
     l.allerRetour = rarete?.allerRetour ?? 1.6;
     l.largeur = largeurZone(partie, eq);
+    emettre(partie.evenements, { type: "touche", rarete: l.rarete });
     return;
   }
   if (l.phase === "touche" && partie.tempsJeu > l.mord + eq.peche.fenetreFerrer) {
     l.phase = "fuite";
     l.rate = true;
     l.debut = partie.tempsJeu;
+    fuir(partie);
   }
 }
 
@@ -149,6 +155,23 @@ export function toucher(partie: Partie, eq: EquilibrageMarlo): Resultat {
   return lancer(partie, eq);
 }
 
+// Le poisson s'échappe : « fuite » (rattrapable par la pub si rare ou légendaire, une fois).
+function fuir(partie: Partie): void {
+  const l = partie.ligne;
+  const rattrapable = !l.rattrape && (l.rarete === "rare" || l.rarete === "legendaire");
+  emettre(partie.evenements, { type: "fuite", poisson: l.prise?.poisson ?? "", rarete: l.rarete, rate: l.rate, rattrapable });
+}
+
+// La prise : son événement et les défis du jour.
+function prendre(partie: Partie, eq: EquilibrageMarlo, prise: Prise, rarete: IdRarete, carnet: NouveauDansCarnet): void {
+  emettre(partie.evenements, { type: "prise", prise, rarete, bandeau: prise.unSur > eq.peche.bandeauUnSur });
+  if (rarete === "legendaire") partie.premiere.legendaire = true;
+  compterDefiMarlo(partie, eq, "pecher", 1);
+  if (rarete === "rare" || rarete === "legendaire") compterDefiMarlo(partie, eq, "rare", 1);
+  if (prise.variantes.some(() => true)) compterDefiMarlo(partie, eq, "variante", 1);
+  if (carnet.record) compterDefiMarlo(partie, eq, "record", 1);
+}
+
 function tirerLigne(partie: Partie, eq: EquilibrageMarlo): Resultat {
   const l = partie.ligne;
   const a = aiguilleA(l, partie.tempsJeu);
@@ -159,6 +182,7 @@ function tirerLigne(partie: Partie, eq: EquilibrageMarlo): Resultat {
       l.debut = partie.tempsJeu;
       partie.prise = l.prise;
       l.carnet = noterPrise(partie, eq, l.prise);
+      prendre(partie, eq, l.prise, l.rarete, l.carnet);
       return reussi(l.carnet.gain);
     }
     placerZone(partie, l);
@@ -169,6 +193,7 @@ function tirerLigne(partie: Partie, eq: EquilibrageMarlo): Resultat {
     l.phase = "fuite";
     l.rate = false;
     l.debut = partie.tempsJeu;
+    fuir(partie);
   }
   return refuse("rien");
 }

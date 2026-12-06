@@ -80,7 +80,8 @@ export function prixDeBase(eq: EquilibrageMarlo, p: PoissonEq, taille: number, v
 }
 
 // Tire le poisson, sa taille et ses variantes. undefined : rien ne mord dans cette eau (ne devrait pas arriver).
-export function tirerPrise(eq: EquilibrageMarlo, eau: string, c: Conditions, hasard: Hasard): Prise | undefined {
+// forcer : ce poisson mord à coup sûr s'il le peut (la rareté affichée reste la vraie).
+export function tirerPrise(eq: EquilibrageMarlo, eau: string, c: Conditions, hasard: Hasard, forcer = ""): Prise | undefined {
   const liste = poids(eq, eau, c);
   let total = 0;
   for (const x of liste) total += x.poids;
@@ -92,6 +93,7 @@ export function tirerPrise(eq: EquilibrageMarlo, eau: string, c: Conditions, has
     if (r < x.poids) break;
     r -= x.poids;
   }
+  choisi = liste.find((x) => x.poisson.id === forcer) ?? choisi;
   if (choisi === undefined) return undefined;
   const p = choisi.poisson;
   let chanceTotale = choisi.poids / total;
@@ -129,6 +131,14 @@ export function tirerPrise(eq: EquilibrageMarlo, eau: string, c: Conditions, has
     prix: prixDeBase(eq, p, taille, variantes),
     unSur: arrondiJoli(1 / chanceTotale),
   };
+}
+
+// La première partie : tant qu'aucun légendaire n'est pêché, le premier qui peut mordre mord (la Koï sous la
+// première pluie, l'Esturgeon la première nuit). "" sinon.
+export function legendaireDeLaPremiere(partie: Partie, eq: EquilibrageMarlo, eau: string, c: Conditions): string {
+  if (!partie.premiere.active || partie.premiere.legendaire === true) return "";
+  const p = poissonsDeLEau(eq, eau).find((x) => x.rarete === "legendaire" && conditionRemplie(x.condition, c));
+  return p?.id ?? "";
 }
 
 // Le prix d'un appât (le lot) selon le nombre d'eaux ouvertes.

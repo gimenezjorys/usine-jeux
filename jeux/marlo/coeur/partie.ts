@@ -7,13 +7,15 @@ import type { EquilibrageMarlo } from "./equilibrage.ts";
 import { avancerLigne, ligneAuRepos } from "./ligne.ts";
 import type { Ligne } from "./ligne.ts";
 import { gainAquarium } from "./seau.ts";
-import { finirPremiere } from "./temps.ts";
+import { finirPremiere, suivreTemps } from "./temps.ts";
+import type { Evenement } from "./evenements.ts";
+import { preparerJour } from "./defis.ts";
 
 export const VERSION_MARLO = 1;
 
 export type Raison =
   | "pieces" | "seauPlein" | "seauVide" | "aquariumPlein" | "eauFermee" | "dejaOuverte" | "max" | "occupe" | "rien"
-  | "appat" | "patience" | "inconnu";
+  | "appat" | "patience" | "inconnu" | "attente" | "dejaFait";
 
 export interface Resultat {
   ok: boolean;
@@ -61,12 +63,16 @@ export interface Partie {
   chance: number; // secondes de « Coup de chance » restantes (P6)
   pluieMagique: number; // secondes de « Pluie magique » restantes (P6)
   venteDouble: boolean; // P6
-  premiere: { active: boolean; decalageNuit: number };
+  premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
   hasard: Hasard;
   heure: number; // l'heure réelle en secondes, donnée par l'affichage ; non sauvée
   jour: number; // le numéro du jour réel ; non sauvé
   ligne: Ligne; // non sauvée : au retour, Marlo relance
+  evenements: Evenement[]; // non sauvés : lus par l'affichage (lireEvenements)
+  retour: number; // le gain hors ligne du dernier retour, que « Aquarium × 2 » peut doubler ; non sauvé
+  gainCoffre: number; // le coffre du jour ouvert, que « Coffre × 2 » peut doubler ; non sauvé
+  vu: { temps: string; nuit: boolean }; // le temps et la nuit déjà annoncés ; non sauvé
 }
 
 export interface SauvegardeMarlo {
@@ -89,7 +95,7 @@ export interface SauvegardeMarlo {
   chance: number;
   pluieMagique: number;
   venteDouble: boolean;
-  premiere: { active: boolean; decalageNuit: number };
+  premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
   hasard: number;
 }
@@ -101,7 +107,7 @@ export function jourDe(heure: number): number {
 // Une partie neuve : 0 pièce, des vers à volonté, l'étang ouvert. maintenant : l'heure réelle (secondes).
 export function creerPartie(eq: EquilibrageMarlo, graine: number, maintenant: number): Partie {
   const heure = estFini(maintenant) ? maintenant : 0;
-  return {
+  const partie: Partie = {
     pieces: 0,
     seau: [],
     prise: undefined,
@@ -125,10 +131,18 @@ export function creerPartie(eq: EquilibrageMarlo, graine: number, maintenant: nu
     heure,
     jour: jourDe(heure),
     ligne: ligneAuRepos(),
+    evenements: [],
+    retour: 0,
+    gainCoffre: 0,
+    vu: { temps: "", nuit: false },
   };
+  suivreTemps(partie, eq, false);
+  preparerJour(partie, eq);
+  return partie;
 }
 
-// Le temps passe : la ligne avance (le « ! », la fuite), l'aquarium rapporte. Rend les pièces de l'aquarium.
+// Le temps passe : le jour des défis, la météo et la nuit (événements), la ligne (le « ! », la fuite), l'aquarium.
+// Rend les pièces de l'aquarium ; le reste se lit avec lireEvenements.
 export function avancerTemps(partie: Partie, eq: EquilibrageMarlo, secondes: number, maintenant: number): number {
   if (estFini(maintenant)) {
     partie.heure = maintenant;
@@ -139,6 +153,8 @@ export function avancerTemps(partie: Partie, eq: EquilibrageMarlo, secondes: num
   partie.chance = maximum(0, partie.chance - secondes);
   partie.pluieMagique = maximum(0, partie.pluieMagique - secondes);
   finirPremiere(partie, eq);
+  preparerJour(partie, eq);
+  suivreTemps(partie, eq, true);
   avancerLigne(partie, eq);
   const gain = gainAquarium(partie, eq) * secondes;
   partie.pieces += gain;
@@ -213,6 +229,7 @@ export function chargerPartie(eq: EquilibrageMarlo, s: SauvegardeMarloBrute | un
     premiere: s.premiere ?? neuve.premiere,
     tempsJeu: nombre(s.tempsJeu, 0),
   };
+  suivreTemps(partie, eq, false);
   // L'horloge qui recule ne fait rien perdre : l'absence compte pour 0.
   const absence = maximum(0, nombre(maintenant, 0) - nombre(s.instant, nombre(maintenant, 0)));
   return { partie, gainHorsLigne: avancerHorsLigne(partie, eq, absence), absence };
@@ -223,5 +240,6 @@ export function avancerHorsLigne(partie: Partie, eq: EquilibrageMarlo, absence: 
   if (!estFini(absence) || absence <= 0) return 0;
   const gain = gainAquarium(partie, eq) * minimum(absence, eq.horsLigne.dureeMaxSecondes) * eq.horsLigne.part;
   partie.pieces += gain;
+  partie.retour = gain;
   return gain;
 }

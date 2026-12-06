@@ -7,6 +7,7 @@ import type { Partie, Prise, Resultat } from "./partie.ts";
 import { reussi, refuse } from "./partie.ts";
 import { bonusCarnet } from "./carnet.ts";
 import { estPoissonDuJour } from "./quotidien.ts";
+import { compterDefiMarlo } from "./defis.ts";
 
 function taille<T>(liste: T[]): number {
   let n = 0;
@@ -60,11 +61,12 @@ export function vendreSeau(partie: Partie, eq: EquilibrageMarlo): Resultat {
   let gain = 0;
   for (const p of partie.seau) gain += prixVente(partie, eq, p);
   if (partie.venteDouble) {
-    gain *= 2;
+    gain *= eq.pubs.venteDouble.multiplicateur;
     partie.venteDouble = false;
   }
   partie.seau = [];
   partie.pieces += gain;
+  compterDefiMarlo(partie, eq, "vendre", gain, true);
   return reussi(gain);
 }
 
