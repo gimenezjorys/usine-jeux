@@ -13,10 +13,10 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 | 7-objets | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
 | 6-variantes | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
 | 5-poissons-b | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 4-poissons-a | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 4-poissons-a | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
 | 3-fonds | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 2-etang | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 1-marlo | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 2-etang | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
+| 1-marlo | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
 
 ## Zou (`jeux/zou/`)
 
