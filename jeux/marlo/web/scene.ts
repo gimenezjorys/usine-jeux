@@ -130,8 +130,10 @@ export class SceneMarlo extends Phaser.Scene {
     this.game.events.on(Phaser.Core.Events.HIDDEN, () => this.cacher());
     this.game.events.on(Phaser.Core.Events.VISIBLE, () => this.revenir());
     window.addEventListener("pagehide", () => this.enregistrer());
-    this.time.addEvent({ delay: reglages.intervalleSauvegarde * 1000, loop: true, callback: () => this.enregistrer() });
-    this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
+    // Minuteries du navigateur, pas l'horloge de Phaser : celle-ci ralentit quand la page n'a pas le focus.
+    const sauver = window.setInterval(() => this.enregistrer(), reglages.intervalleSauvegarde * 1000);
+    const tic = window.setInterval(() => this.fenetres.tic(), 1000);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { window.clearInterval(sauver); window.clearInterval(tic); });
     this.ctx.portail.chargementFin();
     this.majEau();
     this.rafraichir();
@@ -148,8 +150,12 @@ export class SceneMarlo extends Phaser.Scene {
   }
 
   update(_temps: number, delta: number): void {
-    const gain = avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant());
-    if (gain > 0) this.compteurs.ecrire("pieces", this.ctx.textes.nombre(this.p.pieces));
+    // Le temps du cœur suit le vrai temps écoulé (rawDelta), pas le delta lissé de Phaser : celui-ci est plafonné
+    // à 1/60 s tant que la fenêtre n'a pas le focus (cadre d'un portail) et le jeu ralentissait d'autant sur un
+    // téléphone lent. Plafond d'un pas : un retour d'onglet ne fait pas sauter le temps.
+    const pas = Math.min(this.game.loop.rawDelta, A.pasMaxMs);
+    const gain = avancerTemps(this.p, eq, avancer(this.ctx.horloge, pas / 1000), maintenant());
+    if (gain > 0) this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.vie.lire();
     this.majLigne();
     this.majNageurs(delta);
@@ -242,8 +248,10 @@ export class SceneMarlo extends Phaser.Scene {
       this.bulles.etapeFaite(2);
       this.sons.prise(l.rarete);
       const c = l.carnet;
-      if (c?.nouveau) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.nouveau"), "#ffe14d");
-      else if (c?.record) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.recordTaille", { n: l.prise?.taille ?? 0 }), "#7dff8a", 38);
+      // « Nouveau ! » ou le record : au coin de la carte, pas sur le poisson
+      const coin = A.message.coinCarte;
+      if (c?.nouveau) flottant(this, coin.x, coin.y, t("peche.nouveau"), "#ffe14d");
+      else if (c?.record) flottant(this, coin.x, coin.y, t("peche.recordTaille", { n: l.prise?.taille ?? 0 }), "#7dff8a", 38);
       if (c && c.eauComplete !== "") {
         this.dire(t("carnet.eauComplete", { eau: t(`eaux.${c.eauComplete}`), n: this.ctx.textes.nombre(c.gain) }));
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
@@ -277,6 +285,8 @@ export class SceneMarlo extends Phaser.Scene {
     const prise = this.p.prise;
     if (!prise) return;
     const { t, nombre } = this.ctx.textes;
+    // « Tire ! » finissait de s'effacer par-dessus la carte
+    if (this.message.y > A.message.avecCarteY) { this.tweens.killTweensOf(this.message); this.message.setAlpha(0); }
     const poisson = eq.ressources.find((x) => x.id === prise.poisson);
     const rarete = poisson?.rarete ?? "commun";
     const g = this.carteDessin.clear();
@@ -360,7 +370,7 @@ export class SceneMarlo extends Phaser.Scene {
       fontFamily: reglages.police, fontSize: `${taille}px`, color: "#ffffff", fontStyle: "bold", align: "center",
     }).setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
     this.nomEau = texte((n.gauche + n.droite) / 2, n.y, 28);
-    this.message = texte(640, 260, 38).setDepth(60).setAlpha(0);
+    this.message = texte(640, A.message.y, 38).setDepth(60).setAlpha(0);
     this.bandeau = texte(640, 120, 46).setColor("#ffe14d").setDepth(65).setVisible(false);
     // L'eau suivante, fermée : un voile, un cadenas et « Ouvrir ».
     const voile = this.add.rectangle(L / 2, (A.niveauEau + H) / 2, L, H - A.niveauEau, 0x000000, 0.45);
@@ -565,15 +575,24 @@ export class SceneMarlo extends Phaser.Scene {
     this.rafraichir();
   }
 
+  // Le compteur de pièces : en milliards au-delà, sinon le nombre déborde de sa case.
+  private piecesCourtes(): string {
+    const { t, nombre } = this.ctx.textes;
+    const n = this.p.pieces;
+    return n >= A.milliard ? t("messages.milliards", { n: nombre(n / A.milliard) }) : nombre(n);
+  }
+
+  // Un message : au milieu de l'eau, ou au-dessus de la carte quand une prise est montrée (jamais sur la carte).
   private dire(texte: string): void {
+    const y = this.p.prise !== undefined ? A.message.avecCarteY : A.message.y;
     this.tweens.killTweensOf(this.message);
-    this.message.setText(texte).setAlpha(1).setY(260);
-    this.tweens.add({ targets: this.message, alpha: 0, y: 230, delay: 1100, duration: 400 });
+    this.message.setText(texte).setAlpha(1).setY(y);
+    this.tweens.add({ targets: this.message, alpha: 0, y: y - 30, delay: 1100, duration: 400 });
   }
 
   private rafraichir(): void {
     const { t, nombre } = this.ctx.textes;
-    this.compteurs.ecrire("pieces", nombre(this.p.pieces));
+    this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.compteurs.ecrire("seau", `${this.p.seau.length}/${capaciteSeau(this.p, eq)}`);
     this.compteurs.ecrire("aquarium", `${this.p.aquarium.length}/${capaciteAquarium(this.p, eq)}`);
     this.actions.vendre.activer(this.p.seau.length > 0);

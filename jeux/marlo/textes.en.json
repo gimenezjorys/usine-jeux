@@ -238,15 +238,15 @@
     "pecher": "Catch {n} fish",
     "rare": "Catch a rare fish",
     "variante": "Get a special fish",
-    "vendre": "Sell {n} coins in one go",
+    "vendre": "Sell fish worth {n} coins at once",
     "record": "Beat a size record",
     "reclamer": "Claim",
     "fait": "Done",
     "coffreDore": "Gold Chest",
-    "reussi": "Challenge done!",
+    "reussi": "Quest done!",
     "progres": "{a} / {b}",
-    "coffrePret": "All 3 challenges done: open the golden chest!",
-    "coffreVide": "Finish the 3 challenges to open it"
+    "coffrePret": "All 3 quests done: open the Gold Chest!",
+    "coffreVide": "Finish the 3 quests to open it"
   },
   "coffre": {
     "titre": "Daily Chest",
@@ -323,6 +323,7 @@
     "eaux": "Waters"
   },
   "messages": {
+    "milliards": "{n}B",
     "tourner": "Turn your phone sideways to fish with Marlo!"
   },
   "premieres": {

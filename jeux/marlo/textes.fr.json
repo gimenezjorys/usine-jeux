@@ -115,9 +115,9 @@
     "abysses": "Abysses",
     "ouvrir": "Ouvrir",
     "prix": "{n} pièces",
-    "fermee": "Ouvre {nom} pour pêcher ici",
+    "fermee": "Pour pêcher ici, ouvre : {nom}",
     "suivante": "Eau suivante",
-    "ouverte": "{nom} est ouverte !"
+    "ouverte": "Nouvelle eau ouverte : {nom} !"
   },
   "appats": {
     "titre": "Appâts",
@@ -221,14 +221,14 @@
     "plein": "Aquarium plein : qui sort ?",
     "sortir": "Sortir",
     "vide": "Mets une belle prise ici : elle rapporte même jeu fermé.",
-    "sortieVendue": "{nom} vendu : +{n} pièces"
+    "sortieVendue": "Vendu : {nom}, +{n} pièces"
   },
   "carnet": {
     "titre": "Carnet",
     "inconnu": "???",
     "record": "Record : {n} cm",
     "pris": "Pêché {n} fois",
-    "eauComplete": "{eau} complète : +{n} pièces !",
+    "eauComplete": "Eau complète : {eau}, +{n} pièces !",
     "progres": "{n} / {total} poissons",
     "bonus": "+{n} % de prix",
     "nouveau": "Nouveau dans le carnet !"
@@ -323,6 +323,7 @@
     "eaux": "Eaux"
   },
   "messages": {
+    "milliards": "{n} Md",
     "tourner": "Tourne ton téléphone pour pêcher avec Marlo !"
   },
   "premieres": {
