@@ -2,6 +2,9 @@
 
 Voie : Romain · Opus 5.5, moyen. Vague 3 : après P6, P4 et P2.
 
+
+> **Déjà là depuis la base (#103)** : une partie de ce but est faite. Avant chaque étape, cherche le nom (Grep) dans `jeux/marlo/coeur/` et `jeux/marlo/web/` : ce qui marche et est testé ne se refait pas ; complète seulement.
+
 ## But
 Ce qui donne envie de rester et de revenir se voit et se sent : la pluie tombe, l'orage gronde, la nuit tombe sur l'eau, le bandeau « 1 sur 50 000 » claque, le poisson doré brille dans l'aquarium, le carnet s'ouvre avec ses indices, et les 6 pubs récompensées et les moments de pub de pause marchent sans gêner. C'est ce qui fait gagner de l'argent : le joueur doit avoir **envie** de regarder la vidéo (« Le rattraper » d'abord).
 

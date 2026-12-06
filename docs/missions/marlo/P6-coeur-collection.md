@@ -2,6 +2,9 @@
 
 Voie : Paulin · Opus 5.5, élevé. Vague 3 : après P3.
 
+
+> **Déjà là depuis la base (#103)** : une partie de ce but est faite. Avant chaque étape, cherche le nom (Grep) dans `jeux/marlo/coeur/` et `jeux/marlo/web/` : ce qui marche et est testé ne se refait pas ; complète seulement.
+
 ## But
 Ce qui fait collectionner et revenir tourne et est testé : les conditions des légendaires (nuit, pluie, orage, arc-en-ciel, appât), les 4 variantes, la météo et la nuit (du commun, P1) avec la première partie scriptée, le carnet (indices, records de taille, pastilles, bonus, eau complète), les 3 défis du jour et le coffre doré, et les 6 pubs récompensées et les moments de pub de pause de la fiche, sans changer la version de la sauvegarde.
 

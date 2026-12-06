@@ -128,14 +128,14 @@ Fiche : [jeux/zou/fiche.md](../../jeux/zou/fiche.md) ; l'ordre : [zou/README.md]
 
 ## Marlo et la pêche miraculeuse : le jeu n°3 (préparé le 5 décembre)
 
-Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrases : [marlo/README.md](marlo/README.md). **Fiche à valider par Jorys : aucune de ces missions ne se lance avant.** Ensuite, elles passent après celles de Tatou et de Zou de la même voie.
+Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrases : [marlo/README.md](marlo/README.md). **Fiche validée par Jorys ; P1 à P4 faites le 5 déc. (#103), le jeu se joue au doigt en formes simples.** Ensuite, elles passent après celles de Tatou et de Zou de la même voie.
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Paulin | [P1 : le cœur commun grandit](marlo/P1-coeur-commun.md) : météo, jour et nuit, attentes des pubs pour tous les jeux | 1, la fiche validée | Opus 5.5 · moyen |
-| [ ] | Jorys B | [P2 : les mots et le nom](marlo/P2-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [P3 : le cœur de la pêche](marlo/P3-coeur-peche.md) : ligne, combat, tirage, seau, aquarium | 2, après P1 | Opus 5.5 · élevé |
-| [ ] | Romain | [P4 : la pêche à l'écran](marlo/P4-web-peche.md) | 2, après P1 | Opus 5.5 · moyen |
+| [x] | Paulin | [P1 : le cœur commun grandit](marlo/P1-coeur-commun.md) : météo, jour et nuit, attentes des pubs pour tous les jeux | 1, la fiche validée | Opus 5.5 · moyen |
+| [x] | Jorys B | [P2 : les mots et le nom](marlo/P2-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
+| [x] | Paulin | [P3 : le cœur de la pêche](marlo/P3-coeur-peche.md) : ligne, combat, tirage, seau, aquarium | 2, après P1 | Opus 5.5 · élevé |
+| [x] | Romain | [P4 : la pêche à l'écran](marlo/P4-web-peche.md) | 2, après P1 | Opus 5.5 · moyen |
 | [ ] | Jorys B | [P5 : les sons, et le test préparé](marlo/P5-sons.md) | 2, après P4 | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [P6 : légendaires, variantes, carnet, défis et pubs](marlo/P6-coeur-collection.md) | 3, après P3 | Opus 5.5 · élevé |
 | [ ] | Romain | [P7 : le temps, le carnet, les défis et les pubs à l'écran](marlo/P7-web-vie.md) | 3, après P6, P4, P2 | Opus 5.5 · moyen |

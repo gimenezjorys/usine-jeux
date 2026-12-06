@@ -4,6 +4,20 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 États : `attendue` (texte prêt, pas reçue), `reçue` (dans `promo/images/recues/`), `dans le jeu` (découpée dans `web/public/images/`), `à refaire` (reçue mais refusée, dire pourquoi).
 
+## Marlo (`jeux/marlo/`)
+
+| Planche | État | Reçue | Dans le jeu | Note |
+|---|---|---|---|---|
+| 9-couverture | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 8-aquarium | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 7-objets | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 6-variantes | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 5-poissons-b | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 4-poissons-a | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 3-fonds | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 2-etang | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 1-marlo | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+
 ## Zou (`jeux/zou/`)
 
 | Planche | État | Reçue | Dans le jeu | Note |
