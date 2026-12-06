@@ -10,6 +10,15 @@
   "appats": { "x": 100, "y": 666, "pas": 172, "largeur": 160, "hauteur": 76 },
   "nav": { "gauche": 880, "droite": 1200, "y": 666 },
   "rafraichirMs": 200,
+  "pubs": {
+    "barre": { "x": 945, "y": 46, "largeur": 184, "hauteur": 64 },
+    "vente": { "x": 965, "y": 150, "largeur": 230, "hauteur": 76 },
+    "rattraper": { "x": 640, "y": 430, "largeur": 400, "hauteur": 96 },
+    "ecartSecondes": 20, "venteDesQueSeau": 0.6, "apresSecondes": 60
+  },
+  "defis": { "x": 1110, "y": 46, "largeur": 130, "hauteur": 64 },
+  "premieres": { "y": 440, "largeur": 760, "hauteur": 110, "dureeMs": 5000 },
+  "orage": { "chance": 0.12, "ecartMs": 1500 },
   "carteAutoSecondes": 2,
   "raretes": { "commun": "#9aa5b1", "peuCommun": "#3fbf5b", "rare": "#3d8bfd", "legendaire": "#f5b301" },
   "eaux": {

@@ -64,12 +64,15 @@ async function toucher(page: Page, place: number[] | undefined, attente = 300): 
   await page.touchscreen.tap(decalage + place[0]! * echelle, place[1]! * echelle);
   await page.waitForTimeout(attente);
 }
-const attendre = (page: Page, test: string, maxMs = 12000): Promise<boolean> =>
+// 45 s au plus : sur une machine sans carte graphique, le jeu tourne parfois 5 fois moins vite que l'heure réelle.
+const attendre = (page: Page, test: string, maxMs = 45000): Promise<boolean> =>
   page.waitForFunction(test, null, { timeout: maxMs, polling: 10 }).then(() => true, () => false);
 const EAU = [700, 450];
 const phase = "window.__usine.partie.ligne.phase";
 // Le combat au ralenti (essai « lent » de scene.ts) : un toucher simulé arrive avec un délai que l'aiguille ne doit pas fausser.
-const ralenti = (page: Page, oui: boolean): Promise<void> =>
+const ralenti = (page: Page, oui: boolean): Promise<void> => essai(page, oui ? "lent" : "normal");
+// Un essai du panneau de test (scene.ts, brancherDebug) : lent, normal, pluie, nuit.
+const essai = (page: Page, nom: string): Promise<void> =>
   page.evaluate((nom: string) => {
     if (!document.querySelector(`[data-essai="${nom}"]`)) {
       const ouvrir = document.querySelector("#panneau-test > button") as HTMLButtonElement;
@@ -77,7 +80,7 @@ const ralenti = (page: Page, oui: boolean): Promise<void> =>
       ouvrir.click();
     }
     (document.querySelector(`[data-essai="${nom}"]`) as HTMLButtonElement).click();
-  }, oui ? "lent" : "normal");
+  }, nom);
 // L'aiguille au milieu de la zone verte (dedans) ou loin d'elle (dehors), puis un toucher.
 async function tirer(page: Page, dedans: boolean): Promise<void> {
   const test = dedans
@@ -175,7 +178,61 @@ try {
     ok("retour : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
   }
-  // 4. Le téléphone tenu en hauteur.
+  // 4. P7 : la pluie, le légendaire garanti de la 1re partie, « Le rattraper » (portail local), le carnet, la nuit, les défis.
+  {
+    const { page, erreurs, fermer } = await ouvrir({ coffre: { dernierJour: 1e9, serie: 1 } });
+    await essai(page, "pluie");
+    await page.waitForTimeout(600);
+    let e = await partie(page);
+    ok("pluie : le temps change et une bulle l'explique", e.temps.temps === "pluie" && e.ecran.bulle !== "", e.ecran.bulle);
+    await page.screenshot({ path: join(captures, "9-pluie.png") });
+    let legendaire = false;
+    let perdu = false;
+    for (let i = 0; i < 4 && !perdu; i++) {
+      if (!(await ferrer(page))) { await toucher(page, EAU, 1200); continue; }
+      legendaire = (await partie(page)).ligneEtat.rarete === "legendaire";
+      await ralenti(page, true);
+      for (let j = 0; j < 4 && (await partie(page)).ligne.phase === "combat"; j++) await tirer(page, false);
+      await ralenti(page, false);
+      perdu = (await partie(page)).ligne.phase === "fuite";
+    }
+    ok("sous la pluie, la 1re partie fait mordre la carpe koï légendaire", legendaire);
+    await page.waitForTimeout(400);
+    let ec = await ecran(page);
+    ok("il s'échappe : « Le rattraper » s'affiche", perdu && ec.pubs.rattraper.length === 2);
+    await page.screenshot({ path: join(captures, "10-rattraper.png") });
+    await toucher(page, ec.pubs.rattraper, 200);
+    const repris = await attendre(page, `${phase} === "combat"`, 6000);
+    ok("après la pub (portail local), le combat reprend", repris);
+    await ralenti(page, true);
+    for (let i = 0; i < 14 && (await partie(page)).ligne.phase === "combat"; i++) await tirer(page, true);
+    await ralenti(page, false);
+    e = await partie(page);
+    ok("le légendaire est pris", e.ligne.phase === "prise" && e.prise?.poisson === "koiCouronnee", `${e.ligne.phase} ${e.prise?.poisson}`);
+    await page.screenshot({ path: join(captures, "11-legendaire.png") });
+    await toucher(page, e.ecran.carte?.seau, 400);
+    ec = await ecran(page);
+    ok("du nouveau : point rouge sur le carnet", ec.points.carnet === true);
+    await toucher(page, ec.actions.carnet, 400);
+    ec = await ecran(page);
+    ok("le carnet s'ouvre, le point rouge s'en va", ec.fenetre === "carnet" && ec.points.carnet === false);
+    await page.screenshot({ path: join(captures, "12-carnet.png") });
+    await toucher(page, ec.fermer);
+    await essai(page, "nuit");
+    await page.waitForTimeout(800);
+    e = await partie(page);
+    const vues = await page.evaluate(() => localStorage.getItem("usine.marlo.premieres") ?? "");
+    ok("la nuit tombe, sa première fois est expliquée", e.temps.nuit === true && vues.includes("nuit"), vues);
+    await page.screenshot({ path: join(captures, "13-nuit.png") });
+    await toucher(page, e.ecran.actions.defis, 400);
+    ec = await ecran(page);
+    ok("défis du jour : 3 défis et le coffre doré", ec.fenetre === "defis" && ec.boutonsFenetre.length === 4, `${ec.boutonsFenetre.length} boutons`);
+    await page.screenshot({ path: join(captures, "14-defis.png") });
+    await toucher(page, ec.fermer);
+    ok("P7 : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
+  // 5. Le téléphone tenu en hauteur.
   {
     const contexte = await navigateur.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: "fr-FR" });
     const page = await contexte.newPage();

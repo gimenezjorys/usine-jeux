@@ -9,7 +9,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
-- NOTE (de Paulin, Marlo P6) : pour P7, le cœur de Marlo exporte `meteoActuelle` (temps, reste, nuit, magique), `prochaineAnnonce` (le bandeau : `{ genre: "meteo" | "nuit" | "jour", temps, dans }` 10 s avant, sinon undefined), `carnetDe` (pages : `trouve` faux = silhouette, `indice` = la condition d'un légendaire, record, pastilles, bonus ; `eauxCompletes`), `defisDuJour`, `reclamerDefi`, `etatCoffreDore`, `reclamerCoffreDore` (le jour est celui de `avancerTemps`), et les pubs `peutRattraper`/`rattraper`, `peutCoupDeChance`/`coupDeChance`, `peutPluieMagique`/`pluieMagique`, `peutDoublerVente`/`doublerProchaineVente`, `peutDoublerAquarium`/`doublerAquarium` (fenêtre du retour), `peutDoublerCoffre`/`doublerCoffre` (après `ouvrirCoffre`), `momentPubPause(partie, eq, "eau" | "vente")` puis `notePubVue`. `avancerTemps` garde sa forme ; les événements (`touche`, `prise` avec `bandeau`, `fuite` avec `rattrapable`, `meteo`, `nuit`, `nouveauPoisson`, `record`, `pastille`, `defiFait`, `eauComplete`) se lisent à chaque image avec `lireEvenements(partie)`. Nouvelles raisons : `attente`, `dejaFait`.
+- FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).
 
 - DEMANDE (de Jorys B, J10) : Zou, le bandeau météo (« It's raining: everything grows faster ») passe sur les noms des jardins (« Veggie Patch », « Orchard ») en haut ; voir `jeux/zou/promo/images/capture-2-pluie.png`. Pas bloquant pour la sortie. J10 a aussi ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les.
 
@@ -34,6 +34,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+- DEMANDE (de Romain, Marlo P7) : recopier les clés de `jeux/marlo/web/textes.complement.fr.json` et `.en.json` (`peche.recordTaille`, `peche.legendaire`, `carnet.bonus`, `defis.reussi`/`progres`/`coffrePret`/`coffreVide`, `pubs.video`/`merci`/`chanceActive`/`rattraperTexte`, `premieres.*`) dans `jeux/marlo/textes.fr.json` et `textes.en.json` ; ensuite supprimer les deux fichiers et leur fusion dans `jeux/marlo/web/main.ts`.
 
 - À FAIRE PAR UN HUMAIN (6 déc., P5) : **écouter Marlo 2 minutes** avant la sortie, téléphone en paysage, son allumé (lien fixe `…/usine-jeux/marlo/`) : le « ploc », le « ! » qui fait sursauter, la note qui monte à chaque tirage, la fanfare d'un rare, les pièces, la pluie, et la musique (jamais plus forte que les bruits, plus calme la nuit). Un son trop fort ou désagréable : le noter ici.
 - À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :

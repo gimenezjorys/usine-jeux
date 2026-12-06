@@ -18,7 +18,7 @@ import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_MARLO, creerPartie, avancerTemps, avancerHorsLigne, toucher, etatLigne, garderAuSeau, mettreEnAquarium, vendreSeau,
   capaciteSeau, capaciteAquarium, choisirAppat, changerEau, ouvrirEau, prixEau, prochaineEau, ouvrirCoffre, coffreDisponible,
-  sauvegarderPartie, chargerPartie, meteoMarlo, momentMarlo, prochaineMeteoMarlo, poissonDuJour, seauPlein, prixVente,
+  sauvegarderPartie, chargerPartie, momentMarlo, poissonDuJour, seauPlein, prixVente, meteoActuelle, defisDuJour, etatCoffreDore,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, SauvegardeMarlo, SauvegardeMarloBrute, EtatLigne } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -27,6 +27,8 @@ import {
   CONTOUR, couleurRarete, dessinerAquarium, dessinerDecor, dessinerEtal, dessinerMarlo, dessinerPoisson, flottant, pluiePieces,
 } from "./dessin.ts";
 import { Fenetres } from "./fenetres.ts";
+import { Pubs } from "./pubs.ts";
+import { Vie } from "./vie.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
@@ -35,10 +37,11 @@ const eq = donnees as unknown as EquilibrageMarlo;
 const L = reglages.largeur;
 const H = reglages.hauteur;
 const A = apparence;
-const maintenant = (): number => Date.now() / 1000;
+let decalageHeure = 0; // secondes ajoutées à l'heure réelle : seulement par l'essai « nuit » (?debug=1)
+const maintenant = (): number => Date.now() / 1000 + decalageHeure;
 const CLE = "usine.marlo";
 
-type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre";
+type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre" | "defis";
 
 interface Nageur {
   g: Phaser.GameObjects.Graphics;
@@ -51,7 +54,9 @@ export class SceneMarlo extends Phaser.Scene {
   private sauvegarde!: Sauvegarde<SauvegardeMarlo>;
   private decor!: Phaser.GameObjects.Graphics;
   private sons!: Sons;
-  private ciel!: Phaser.GameObjects.Graphics; // nuit, pluie, orage, arc-en-ciel
+  private vie!: Vie; // le temps à l'écran, les événements du cœur, les premières fois
+  private pubs!: Pubs;
+  private points!: { carnet: Phaser.GameObjects.Arc; defis: Phaser.GameObjects.Arc }; // les points rouges « du nouveau »
   private ligne!: Phaser.GameObjects.Graphics;
   private flotteur!: Phaser.GameObjects.Container;
   private exclamation!: Phaser.GameObjects.Text;
@@ -63,7 +68,6 @@ export class SceneMarlo extends Phaser.Scene {
   private carteBoutons!: { seau: Bouton; aquarium: Bouton };
   private carteDepuis = 0;
   private bandeau!: Phaser.GameObjects.Text;
-  private annonce!: Phaser.GameObjects.Text;
   private nomEau!: Phaser.GameObjects.Text;
   private cadenas!: Phaser.GameObjects.Container;
   private boutonOuvrir!: Bouton;
@@ -83,7 +87,6 @@ export class SceneMarlo extends Phaser.Scene {
   private cacheDepuis: number | undefined;
   private figee = false;
   private dernierRafraichi = 0;
-  private tempsAnnonce = "";
 
   constructor() {
     super("marlo");
@@ -105,7 +108,12 @@ export class SceneMarlo extends Phaser.Scene {
 
     this.decor = this.add.graphics().setDepth(0);
     dessinerDecor(this.decor, this.p.eau, L, H);
-    this.ciel = this.add.graphics().setDepth(5);
+    this.vie = new Vie(this, this.ctx, eq, this.sons, {
+      partie: () => this.p,
+      dire: (texte) => this.dire(texte),
+      eauOuverte: () => this.eauVue !== "",
+      carnetChange: () => this.majPoints(),
+    });
     const aquarium = this.add.graphics().setDepth(2);
     dessinerAquarium(aquarium);
     dessinerEtal(this.add.graphics().setDepth(2));
@@ -134,6 +142,7 @@ export class SceneMarlo extends Phaser.Scene {
   update(_temps: number, delta: number): void {
     const gain = avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant());
     if (gain > 0) this.compteurs.ecrire("pieces", this.ctx.textes.nombre(this.p.pieces));
+    this.vie.lire();
     this.majLigne();
     this.majNageurs(delta);
     this.dernierRafraichi += delta;
@@ -223,7 +232,7 @@ export class SceneMarlo extends Phaser.Scene {
       this.sons.prise(l.rarete);
       const c = l.carnet;
       if (c?.nouveau) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.nouveau"), "#ffe14d");
-      else if (c?.record) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.record"), "#7dff8a");
+      else if (c?.record) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.recordTaille", { n: l.prise?.taille ?? 0 }), "#7dff8a", 38);
       if (c && c.eauComplete !== "") {
         this.dire(t("carnet.eauComplete", { eau: t(`eaux.${c.eauComplete}`), n: this.ctx.textes.nombre(c.gain) }));
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
@@ -263,6 +272,8 @@ export class SceneMarlo extends Phaser.Scene {
     g.fillStyle(0x000000, 0.3).fillRoundedRect(-286, -226, 580, 430, 26);
     g.fillStyle(0xfff6e2).fillRoundedRect(-290, -230, 580, 430, 26).lineStyle(8, couleurRarete(rarete)).strokeRoundedRect(-290, -230, 580, 430, 26);
     g.fillStyle(couleurRarete(rarete)).fillRoundedRect(-150, 20, 300, 36, 18);
+    // une variante brille : un halo derrière le poisson
+    if (prise.variantes.length > 0) g.fillStyle(prise.variantes.includes("dore") ? 0xffe680 : 0xd8f4ff, 0.55).fillCircle(0, -140, prise.variantes.includes("geant") ? 125 : 105);
     dessinerPoisson(g, 0, -140, prise.variantes.includes("geant") ? 200 : 160, prise.poisson, prise.variantes);
     const variantes = prise.variantes.map((v) => t(`variantes.${v}`)).join(" · ");
     this.carteTextes.nom.setText(t(`poissons.${prise.poisson}.nom`));
@@ -278,6 +289,7 @@ export class SceneMarlo extends Phaser.Scene {
 
   private versAquarium(): void {
     if (this.p.aquarium.length >= capaciteAquarium(this.p, eq)) {
+      this.vie.premiere("aquariumPlein", this.ctx.textes.t("premieres.aquariumPlein"));
       this.fenetres.choisirQuiSort();
       return;
     }
@@ -310,6 +322,14 @@ export class SceneMarlo extends Phaser.Scene {
     });
     this.boutonReglages = creerBouton(this, { x: 1220, y: 46, largeur: 84, hauteur: 64, couleur: 0x39424e, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
     this.boutonReglages.conteneur.setDepth(30);
+    const d = A.defis;
+    this.actions.defis = creerBouton(this, { x: d.x, y: d.y, largeur: d.largeur, hauteur: d.hauteur, couleur: 0xd9566b, texte: t("boutons.defis"), taille: 24, rappel: () => this.action("defis") });
+    this.actions.defis.conteneur.setDepth(30);
+    const point = (x: number, y: number): Phaser.GameObjects.Arc => this.add.circle(x, y, 13, 0xe8303b).setStrokeStyle(3, CONTOUR).setDepth(32).setVisible(false);
+    this.points = {
+      carnet: point(c.x + c.largeur / 2 - 8, c.haut + 3 * c.pas - c.hauteur / 2 + 8),
+      defis: point(d.x + d.largeur / 2 - 6, d.y - d.hauteur / 2 + 6),
+    };
     const a = A.appats;
     eq.appats.forEach((ap, i) => {
       this.appats[ap.id] = creerBouton(this, { x: a.x + i * a.pas, y: a.y, largeur: a.largeur, hauteur: a.hauteur, couleur: 0x8a5a33, texte: t(`appats.${ap.id}.nom`), taille: 22, rappel: () => this.choisirAppat(ap.id) });
@@ -326,7 +346,6 @@ export class SceneMarlo extends Phaser.Scene {
       fontFamily: reglages.police, fontSize: `${taille}px`, color: "#ffffff", fontStyle: "bold", align: "center",
     }).setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
     this.nomEau = texte((n.gauche + n.droite) / 2, n.y, 28);
-    this.annonce = texte(640, 112, 26);
     this.message = texte(640, 260, 38).setDepth(60).setAlpha(0);
     this.bandeau = texte(640, 120, 46).setColor("#ffe14d").setDepth(65).setVisible(false);
     // L'eau suivante, fermée : un voile, un cadenas et « Ouvrir ».
@@ -350,6 +369,25 @@ export class SceneMarlo extends Phaser.Scene {
       effacer: () => this.effacer(),
       enregistrer: () => this.enregistrer(),
     });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p,
+      dire: (texte) => this.dire(texte),
+      bloque: () => this.fenetres.ouverte() !== undefined || this.eauVue === "",
+      recompense: (genre, r) => {
+        if (genre === "aquarium" || genre === "coffre") this.fenetres.f.info.fermer();
+        if (r.ok) this.sons.acheter();
+        if (r.ok && r.gain > 0) pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+        this.agir(r.ok ? r : { ok: true, gain: 0 }); // une pub ratée : la ligne discrète des pubs suffit
+        this.enregistrer();
+      },
+    });
+  }
+
+  // Les points rouges : du nouveau dans le carnet, un défi à prendre.
+  private majPoints(): void {
+    this.points.carnet.setVisible(this.vie.carnetNouveau);
+    const coffre = etatCoffreDore(this.p, eq);
+    this.points.defis.setVisible(defisDuJour(this.p, eq).some((x) => x.fait && !x.paye) || (coffre.pret && !coffre.paye));
   }
 
   private action(nom: NomAction): void {
@@ -362,6 +400,7 @@ export class SceneMarlo extends Phaser.Scene {
         this.sons.vendre();
         for (let i = 0; i < n; i++) this.time.delayedCall(520 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         this.bulles.etapeFaite(3);
+        this.pubs.pause("vente");
       }
       return;
     }
@@ -369,7 +408,10 @@ export class SceneMarlo extends Phaser.Scene {
       this.proposerCoffre(true);
       return;
     }
-    if (nom === "carnet") this.bulles.etapeFaite(5);
+    if (nom === "carnet") {
+      this.bulles.etapeFaite(5);
+      this.vie.marquerCarnet(false);
+    }
     this.fenetres.ouvrir(nom);
   }
 
@@ -418,7 +460,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.cameras.main.flash(200, 255, 255, 255);
     this.majEau();
     this.enregistrer();
-    void this.ctx.portail.pubPause();
+    this.pubs.pause("eau");
   }
 
   private majEau(): void {
@@ -523,46 +565,10 @@ export class SceneMarlo extends Phaser.Scene {
       b.etiquette.setText(ap.lot > 0 ? `${t(`appats.${ap.id}.nom`)} ${n}` : t(`appats.${ap.id}.nom`));
       b.conteneur.setScale(this.p.appat === ap.id ? 1.08 : 0.92).setAlpha(this.p.appat === ap.id || n > 0 || ap.lot === 0 ? 1 : 0.55);
     }
-    this.majCiel();
+    this.vie.maj();
+    this.pubs.afficher();
+    this.majPoints();
     this.majAquarium();
-  }
-
-  // La nuit, la pluie, l'orage, l'arc-en-ciel et leurs annonces (cœur commun, heure réelle).
-  private majCiel(): void {
-    const { t } = this.ctx.textes;
-    const meteo = meteoMarlo(this.p, eq);
-    const moment = momentMarlo(this.p, eq);
-    const g = this.ciel.clear();
-    if (moment.nuit) g.fillStyle(0x0a1240, 0.45).fillRect(0, 0, L, H);
-    if (meteo.temps === "pluie" || meteo.temps === "orage") {
-      g.fillStyle(0x4a5a70, 0.25).fillRect(0, 0, L, H);
-      g.lineStyle(3, 0xd8ecff, 0.6);
-      const decal = (this.time.now / 4) % 60;
-      for (let i = 0; i < 40; i++) {
-        const x = (i * 97) % L;
-        const y = ((i * 53) % H) + decal;
-        g.lineBetween(x, y, x - 8, y + 24);
-      }
-      this.sons.pluie();
-      if (meteo.temps === "orage" && Math.random() < 0.05) {
-        this.cameras.main.flash(80, 255, 255, 230);
-        this.sons.eclair();
-      }
-    }
-    if (meteo.temps === "arcEnCiel") {
-      [0xff5a5a, 0xffa53b, 0xffe14d, 0x5fd35f, 0x4fa8ff, 0xa66bff].forEach((c, i) => g.lineStyle(10, c, 0.55).beginPath().arc(820, A.niveauEau, 300 - i * 10, Math.PI, 0).strokePath());
-    }
-    const prochaine = prochaineMeteoMarlo(this.p, eq);
-    let annonce = "";
-    if (meteo.temps !== "") annonce = t("meteo.commence", { temps: t(`meteo.${meteo.temps}`) });
-    else if (prochaine.annonce && prochaine.temps !== "") annonce = t("meteo.annonce", { temps: t(`meteo.${prochaine.temps}`), n: Math.ceil(prochaine.dans) });
-    if (moment.annonce) annonce = t(moment.nuit ? "journee.jourDans" : "journee.nuitDans", { n: Math.ceil(moment.reste) });
-    this.annonce.setText(annonce);
-    const cle = `${meteo.temps}|${moment.nuit}`;
-    if (cle !== this.tempsAnnonce && this.tempsAnnonce !== "") {
-      if (moment.nuit && !this.tempsAnnonce.endsWith("true")) this.dire(t("journee.nuitTombe"));
-    }
-    this.tempsAnnonce = cle;
   }
 
   // Les poissons de l'aquarium nagent dans le verre (redessinés quand l'aquarium change).
@@ -576,6 +582,8 @@ export class SceneMarlo extends Phaser.Scene {
       const g = this.add.graphics().setDepth(2.5);
       dessinerPoisson(g, 0, 0, prise.variantes.includes("geant") ? 44 : 34, prise.poisson, prise.variantes);
       g.setPosition(a.x + 30 + ((i * 47) % (a.l - 60)), a.y + 24 + ((i * 29) % (a.h - 56)));
+      // le doré et l'arc-en-ciel brillent dans le verre
+      if (prise.variantes.includes("dore") || prise.variantes.includes("arcEnCiel")) this.tweens.add({ targets: g, alpha: 0.6, duration: 450, yoyo: true, repeat: -1 });
       return { g, vitesse: (i % 2 ? -1 : 1) * (18 + (i % 3) * 8) };
     });
   }
@@ -593,7 +601,8 @@ export class SceneMarlo extends Phaser.Scene {
 
   private montrerRetour(gain: number): void {
     const { t, nombre } = this.ctx.textes;
-    this.fenetres.info(t("retour.titre"), t("retour.texte", { n: nombre(gain) }));
+    const pub = this.pubs.ligneAquarium();
+    this.fenetres.infoLignes(t("retour.titre"), t("retour.texte", { n: nombre(gain) }), pub ? [pub] : []);
   }
 
   private proposerCoffre(demande = false): void {
@@ -605,6 +614,8 @@ export class SceneMarlo extends Phaser.Scene {
       if (r.ok) {
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
         this.sons.coffre();
+        const pub = this.pubs.ligneCoffre();
+        if (pub) this.fenetres.infoLignes(t("coffre.titre"), t("coffre.gain", { n: this.ctx.textes.nombre(r.gain) }), [pub]);
       }
       this.enregistrer();
     });
@@ -633,19 +644,29 @@ export class SceneMarlo extends Phaser.Scene {
     this.figee = true;
     this.ctx.portail.ecrire(CLE, "");
     this.bulles.effacer();
+    this.vie.effacer();
     location.reload();
   }
 
   // window.__usine.partie (avec ?debug=1) : la partie, et les places à toucher pour les tests au doigt.
   private brancherDebug(): void {
     this.ctx.debug?.relier({
-      lirePartie: () => ({ ...this.p, ligneEtat: etatLigne(this.p, eq), ecran: this.placesPourTests() }),
+      lirePartie: () => ({ ...this.p, ligneEtat: etatLigne(this.p, eq), temps: meteoActuelle(this.p, eq), ecran: this.placesPourTests() }),
       reculerSauvegarde: (secondes) => {
         this.figee = true;
         this.sauvegarde.enregistrer(sauvegarderPartie(this.p, maintenant() - secondes));
       },
       // Le combat au ralenti (temps × 0,1) : un script de test touche l'aiguille malgré le délai d'un toucher simulé.
-      essais: { lent: () => { this.ctx.horloge.vitesse = 0.1; }, normal: () => { this.ctx.horloge.vitesse = 1; } },
+      // « pluie » : la pluie tout de suite (sans pub) ; « nuit » : l'heure avance jusqu'à la tombée de la nuit.
+      essais: {
+        lent: () => { this.ctx.horloge.vitesse = 0.1; },
+        normal: () => { this.ctx.horloge.vitesse = 1; },
+        pluie: () => { this.p.pluieMagique = eq.pubs.pluieMagique.dureeSecondes; },
+        nuit: () => {
+          const m = momentMarlo(this.p, eq);
+          if (!m.nuit) decalageHeure += m.reste + 1;
+        },
+      },
     });
   }
 
@@ -665,6 +686,9 @@ export class SceneMarlo extends Phaser.Scene {
       boutonsFenetre: fenetre ? fenetre.boutons().map((b) => place(b.conteneur)) : [],
       fermer: fenetre ? place(fenetre.boutonFermer.conteneur) : [],
       message: this.message.alpha > 0 ? this.message.text : "",
+      pubs: this.pubs.places(),
+      bulle: this.vie.texteBulle(),
+      points: { carnet: this.points.carnet.visible, defis: this.points.defis.visible },
       eauVue: this.eauVue,
     };
   }

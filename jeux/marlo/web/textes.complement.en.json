@@ -1,0 +1,14 @@
+{
+  "peche": { "recordTaille": "New record: {n} cm!", "legendaire": "LEGENDARY!" },
+  "journee": { "nuitTombee": "Night" },
+  "carnet": { "bonus": "+{n}% price", "nouveau": "New in the logbook!" },
+  "defis": { "reussi": "Challenge done!", "progres": "{a} / {b}", "coffrePret": "All 3 challenges done: open the golden chest!", "coffreVide": "Finish the 3 challenges to open it" },
+  "pubs": { "video": "▶", "merci": "Thanks!", "chanceActive": "Lucky strike: {n} s", "rattraperTexte": "It's getting away! Watch an ad to catch it" },
+  "premieres": {
+    "nuit": "Night falls: other fish come out, and some legendaries are waiting for it.",
+    "pluie": "It's raining: fish bite faster! Some fish only come out in the rain.",
+    "orage": "Thunder rumbles: rare fish love this weather.",
+    "legendaire": "The weather is perfect: a legendary from this water can bite now!",
+    "aquariumPlein": "The aquarium is full: choose who leaves to make room. Expand it in the shop."
+  }
+}
