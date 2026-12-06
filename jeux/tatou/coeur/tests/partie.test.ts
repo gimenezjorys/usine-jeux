@@ -57,6 +57,22 @@ test("au-dessus de la fenêtre gardée, le puits est vidé", () => {
   assert.equal(q.trous["3:18"], 1);
 });
 
+test("après une recharge, le haut du puits se recreuse (plus de fissure sans fin)", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq, 1);
+  p.y = 20;
+  const q = chargerPartie(eq, sauvegarderPartie(p, eq, 0), 0)!.partie;
+  assert.deepEqual([q.y, q.lieu], [-1, "fond"]);
+  const rangee = q.y;
+  let coups = 0;
+  while (q.y === rangee && coups < 10) {
+    toucher(q, eq, "bas");
+    coups += 1;
+  }
+  assert.ok(q.y > rangee, "Tatou entre dans la case après quelques coups");
+  assert.ok(coups <= 3);
+});
+
 test("le robot hors ligne : plafonné à 1 heure, à moitié", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
