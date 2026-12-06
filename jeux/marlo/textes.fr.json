@@ -331,5 +331,38 @@
     "orage": "L'orage gronde : les poissons rares aiment ce temps-là.",
     "legendaire": "Le temps est parfait : un légendaire de cette eau peut mordre maintenant !",
     "aquariumPlein": "L'aquarium est plein : choisis qui sort pour faire de la place. Agrandis-le à la boutique."
+  },
+  "renaissance": {
+    "bouton": "Renaissance",
+    "titre": "Renaissance",
+    "sousTitre": "Gemmes : {gemmes}   ·   Gains × {bonus}",
+    "renaitre": "Renaître",
+    "confirmer": "Sûr ?",
+    "detailPret": "Nouvelle saison, +{gemmes} gemmes, gains × {bonus}. Tu gardes ton carnet.",
+    "detailPasEncore": "Ouvre les Abysses pour renaître.",
+    "niveau": "niv. {n}/{max}",
+    "prix": "{n} gemmes",
+    "max": "Max",
+    "fait": "Nouvelle saison ! {gemmes} gemmes à dépenser",
+    "pret": "Tu as fini le jeu ! Renais : gemmes et boosts pour toujours.",
+    "voir": "Voir",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n} % au prix des poissons"
+      },
+      "vitesse": {
+        "nom": "Flotteur vif",
+        "effet": "Ça mord {n} % plus vite"
+      },
+      "production": {
+        "nom": "Aquarium d'or",
+        "effet": "+{n} % de pièces de l'aquarium"
+      },
+      "depart": {
+        "nom": "Tirelire",
+        "effet": "{n} pièces au départ"
+      }
+    }
   }
 }

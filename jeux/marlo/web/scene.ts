@@ -19,6 +19,7 @@ import {
   VERSION_MARLO, creerPartie, avancerTemps, avancerHorsLigne, toucher, etatLigne, garderAuSeau, mettreEnAquarium, vendreSeau,
   capaciteSeau, capaciteAquarium, choisirAppat, changerEau, ouvrirEau, prixEau, prochaineEau, ouvrirCoffre, coffreDisponible,
   sauvegarderPartie, chargerPartie, momentMarlo, poissonDuJour, seauPlein, prixVente, meteoActuelle, defisDuJour, etatCoffreDore,
+  peutRenaitre, renaitreMarlo,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, SauvegardeMarlo, SauvegardeMarloBrute, EtatLigne } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -41,7 +42,7 @@ let decalageHeure = 0; // secondes ajoutées à l'heure réelle : seulement par 
 const maintenant = (): number => Date.now() / 1000 + decalageHeure;
 const CLE = "usine.marlo";
 
-type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre" | "defis";
+type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre" | "defis" | "renaissance";
 
 interface Nageur {
   g: Phaser.GameObjects.Graphics;
@@ -145,6 +146,9 @@ export class SceneMarlo extends Phaser.Scene {
     this.vie.lire();
     this.majLigne();
     this.majNageurs(delta);
+    // « Renaissance » bat quand Marlo peut renaître (Abysses ouvertes).
+    const renaissance = this.actions.renaissance.conteneur;
+    if (renaissance.visible) renaissance.setScale(peutRenaitre(this.p, eq) ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= A.rafraichirMs) {
       this.dernierRafraichi = 0;
@@ -325,6 +329,9 @@ export class SceneMarlo extends Phaser.Scene {
     const d = A.defis;
     this.actions.defis = creerBouton(this, { x: d.x, y: d.y, largeur: d.largeur, hauteur: d.hauteur, couleur: 0xd9566b, texte: t("boutons.defis"), taille: 24, rappel: () => this.action("defis") });
     this.actions.defis.conteneur.setDepth(30);
+    const r = A.renaissance;
+    this.actions.renaissance = creerBouton(this, { x: r.x, y: r.y, largeur: r.largeur, hauteur: r.hauteur, couleur: 0x8a5cd6, texte: t("renaissance.bouton"), taille: 24, rappel: () => this.action("renaissance") });
+    this.actions.renaissance.conteneur.setDepth(30).setVisible(false);
     const point = (x: number, y: number): Phaser.GameObjects.Arc => this.add.circle(x, y, 13, 0xe8303b).setStrokeStyle(3, CONTOUR).setDepth(32).setVisible(false);
     this.points = {
       carnet: point(c.x + c.largeur / 2 - 8, c.haut + 3 * c.pas - c.hauteur / 2 + 8),
@@ -368,6 +375,7 @@ export class SceneMarlo extends Phaser.Scene {
       },
       effacer: () => this.effacer(),
       enregistrer: () => this.enregistrer(),
+      renaitre: () => this.renaitre(),
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p,
@@ -457,6 +465,10 @@ export class SceneMarlo extends Phaser.Scene {
     this.eauVue = suivante;
     this.sons.eauOuverte();
     this.dire(this.ctx.textes.t("eaux.ouverte", { nom: this.ctx.textes.t(`eaux.${suivante}`) }));
+    if (peutRenaitre(this.p, eq)) { // la dernière eau : le jeu est fini, la renaissance s'annonce
+      const { t } = this.ctx.textes;
+      this.time.delayedCall(1500, () => this.fenetres.info(t("renaissance.titre"), t("renaissance.pret"), t("renaissance.voir"), () => this.fenetres.ouvrir("renaissance")));
+    }
     this.cameras.main.flash(200, 255, 255, 255);
     this.majEau();
     this.enregistrer();
@@ -558,6 +570,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.compteurs.ecrire("aquarium", `${this.p.aquarium.length}/${capaciteAquarium(this.p, eq)}`);
     this.actions.vendre.activer(this.p.seau.length > 0);
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p));
+    this.actions.renaissance.conteneur.setVisible(peutRenaitre(this.p, eq) || this.p.renaissance.nombre > 0);
     for (const ap of eq.appats) {
       const b = this.appats[ap.id];
       if (!b) continue;
@@ -633,6 +646,22 @@ export class SceneMarlo extends Phaser.Scene {
     const gain = avancerHorsLigne(this.p, eq, absence);
     if (gain >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(gain) }));
     this.rafraichir();
+  }
+
+  // « Renaître » confirmé : la saison neuve remplace l'ancienne (étang, aquarium vide), on sauvegarde.
+  private renaitre(): void {
+    const neuve = renaitreMarlo(this.p, eq);
+    if (neuve === undefined) return;
+    this.p = neuve;
+    this.fenetres.f.renaissance.fermer();
+    this.eauVue = this.p.eau;
+    this.majEau();
+    this.rafraichir();
+    this.enregistrer();
+    this.sons.eauOuverte();
+    this.cameras.main.flash(300, 255, 255, 255);
+    this.dire(this.ctx.textes.t("renaissance.fait", { n: neuve.renaissance.nombre, gemmes: neuve.renaissance.gemmes }));
+    this.ctx.portail.momentFort();
   }
 
   private enregistrer(): void {

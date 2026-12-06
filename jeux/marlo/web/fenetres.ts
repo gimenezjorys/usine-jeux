@@ -1,18 +1,22 @@
 // Les fenêtres de Marlo : boutique (améliorations et appâts), aquarium (qui y nage, qui sort), carnet (une page par
 // eau, avec silhouettes et indices), défis du jour et coffre doré, réglages, et une fenêtre d'information (retour,
-// coffre du jour, avec leur pub « × 2 »). Rien n'est calculé ici : tout vient du cœur.
+// coffre du jour, avec leur pub « × 2 »), et la renaissance (la fenêtre commune, commun/web/renaissance.ts).
+// Rien n'est calculé ici : tout vient du cœur.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
+import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
+import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import {
   coutMarlo, ameliorerMarlo, acheterAppat, choisirAppat, prixLotAppat, capaciteSeau, capaciteAquarium, gainAquarium,
   mettreEnAquarium, progresCarnet, prixVente, carnetDe, defisDuJour, reclamerDefi, etatCoffreDore, reclamerCoffreDore,
+  peutRenaitre,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, Prise } from "../coeur/index.ts";
 
-export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info";
+export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -20,10 +24,12 @@ export interface LiensFenetres {
   quandChange(): void;
   effacer(): void;
   enregistrer(): void;
+  renaitre(): void; // « Renaître » confirmé : la scène remplace la partie
 }
 
 export class Fenetres {
   f: Record<NomFenetre, Fenetre>;
+  private renaissance: FenetreRenaissance;
   private choisirSortie = false; // l'aquarium est plein : on choisit qui sort
   private page = 0; // la page du carnet (une eau)
   private confirmer = false;
@@ -37,12 +43,23 @@ export class Fenetres {
     this.eq = eq;
     this.liens = liens;
     const { t } = ctx.textes;
+    const couleurs = { cadre: 0xeefaff, bord: 0x1f4a6b, bouton: 0x2f9bd6 };
     const fenetre = (titre: string, fermer = t("boutons.fermer")): Fenetre => creerFenetre(scene, {
-      titre, fermer, profondeur: 80, couleurs: { cadre: 0xeefaff, bord: 0x1f4a6b, bouton: 0x2f9bd6 },
+      titre, fermer, profondeur: 80, couleurs,
       quandChange: (ouverte) => {
         if (!ouverte) { this.choisirSortie = false; this.confirmer = false; }
         liens.quandChange();
       },
+    });
+    this.renaissance = creerFenetreRenaissance(scene, {
+      textes: ctx.textes, reglage: eq.renaissance, etat: () => liens.partie().renaissance, pieces: () => liens.partie().pieces,
+      peutRenaitre: () => peutRenaitre(liens.partie(), eq), renaitre: () => liens.renaitre(),
+      quandAchat: () => {
+        liens.apres({ ok: true, gain: 0 });
+        liens.enregistrer();
+      },
+      quandChange: () => liens.quandChange(),
+      fenetre: { profondeur: 80, couleurs },
     });
     this.f = {
       boutique: fenetre(t("boutons.boutique")),
@@ -51,6 +68,7 @@ export class Fenetres {
       defis: fenetre(t("defis.titre")),
       reglages: fenetre(t("reglages.titre")),
       info: fenetre("", t("retour.merci")),
+      renaissance: this.renaissance.fenetre,
     };
   }
 
@@ -106,6 +124,7 @@ export class Fenetres {
     if (nom === "carnet") this.majCarnet();
     if (nom === "defis") this.majDefis();
     if (nom === "reglages") this.majReglages();
+    if (nom === "renaissance") this.renaissance.rafraichir();
   }
 
   private majBoutique(): void {

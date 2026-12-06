@@ -1,8 +1,11 @@
-// L'état complet d'une partie de Marlo, le temps qui passe (en jeu et hors ligne) et la sauvegarde version 1.
-// La version 1 est complète dès maintenant (contenu : la fiche) : les champs des défis, des pubs et de la chance
-// existent, vides, et P6 les remplit sans changer de version. Une ligne en cours n'est pas sauvegardée.
-import { creerHasard, creerCoffre, creerDefis, creerAttentesPubs, decalagePourNuit, plancher, minimum, maximum, estFini } from "../../../commun/coeur/index.ts";
-import type { Hasard, EtatCoffre, EtatDefis, AttentesPubs } from "../../../commun/coeur/index.ts";
+// L'état complet d'une partie de Marlo, le temps qui passe (en jeu et hors ligne) et la sauvegarde version 2.
+// La version 1 était complète (contenu : la fiche) ; la version 2 ajoute la renaissance (absente d'une version 1 :
+// aucune renaissance, aucune gemme). Une ligne en cours n'est pas sauvegardée.
+import {
+  creerHasard, creerCoffre, creerDefis, creerAttentesPubs, decalagePourNuit, plancher, minimum, maximum, estFini,
+  creerRenaissance, lireRenaissance,
+} from "../../../commun/coeur/index.ts";
+import type { Hasard, EtatCoffre, EtatDefis, AttentesPubs, EtatRenaissance } from "../../../commun/coeur/index.ts";
 import type { EquilibrageMarlo } from "./equilibrage.ts";
 import { avancerLigne, ligneAuRepos } from "./ligne.ts";
 import type { Ligne } from "./ligne.ts";
@@ -11,7 +14,7 @@ import { finirPremiere, suivreTemps } from "./temps.ts";
 import type { Evenement } from "./evenements.ts";
 import { preparerJour } from "./defis.ts";
 
-export const VERSION_MARLO = 1;
+export const VERSION_MARLO = 2;
 
 export type Raison =
   | "pieces" | "seauPlein" | "seauVide" | "aquariumPlein" | "eauFermee" | "dejaOuverte" | "max" | "occupe" | "rien"
@@ -65,6 +68,7 @@ export interface Partie {
   venteDouble: boolean; // P6
   premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
+  renaissance: EtatRenaissance; // renaissances, gemmes et boosts : gardés quand Marlo renaît (renaissance.ts)
   hasard: Hasard;
   heure: number; // l'heure réelle en secondes, donnée par l'affichage ; non sauvée
   jour: number; // le numéro du jour réel ; non sauvé
@@ -97,6 +101,7 @@ export interface SauvegardeMarlo {
   venteDouble: boolean;
   premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
+  renaissance: EtatRenaissance; // version 2
   hasard: number;
 }
 
@@ -127,6 +132,7 @@ export function creerPartie(eq: EquilibrageMarlo, graine: number, maintenant: nu
     venteDouble: false,
     premiere: { active: true, decalageNuit: decalagePourNuit(eq.journee, heure, eq.premiereNuitSecondes) },
     tempsJeu: 0,
+    renaissance: creerRenaissance(),
     hasard: creerHasard(graine),
     heure,
     jour: jourDe(heure),
@@ -184,12 +190,13 @@ export function sauvegarderPartie(partie: Partie, maintenant: number): Sauvegard
     venteDouble: partie.venteDouble,
     premiere: partie.premiere,
     tempsJeu: partie.tempsJeu,
+    renaissance: partie.renaissance,
     hasard: partie.hasard.etat,
   };
 }
 
 // Ce qu'on lit d'une sauvegarde : n'importe quoi (abîmée, d'une autre version). Les champs absents prennent
-// leur valeur neuve.
+// leur valeur neuve : c'est la migration (une version 1 n'a pas de renaissance, elle repart d'une vierge).
 export type SauvegardeMarloBrute = Partial<SauvegardeMarlo>;
 
 export interface Chargement {
@@ -228,6 +235,7 @@ export function chargerPartie(eq: EquilibrageMarlo, s: SauvegardeMarloBrute | un
     venteDouble: s.venteDouble ?? false,
     premiere: s.premiere ?? neuve.premiere,
     tempsJeu: nombre(s.tempsJeu, 0),
+    renaissance: lireRenaissance(eq.renaissance, s.renaissance),
   };
   suivreTemps(partie, eq, false);
   // L'horloge qui recule ne fait rien perdre : l'absence compte pour 0.

@@ -117,7 +117,7 @@ test("coffre du jour : 100 × (eaux ouvertes)², une fois par jour", () => {
   assert.equal(ouvrirCoffre(p, eq).gain, 440);
 });
 
-test("sauvegarde v1 complète ; au retour, l'aquarium a rapporté (2 h au plus, à moitié) ; la ligne repart au repos", () => {
+test("sauvegarde complète (v2) ; au retour, l'aquarium a rapporté (2 h au plus, à moitié) ; la ligne repart au repos", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 7, HEURE);
   p.pieces = 50;
@@ -127,7 +127,7 @@ test("sauvegarde v1 complète ; au retour, l'aquarium a rapporté (2 h au plus, 
   p.carnet.gardon = { pris: 1, record: 20, pastilles: [] };
   toucher(p, eq);
   const s = JSON.parse(JSON.stringify(sauvegarderPartie(p, HEURE)));
-  assert.equal(s.version, 1);
+  assert.equal(s.version, 2);
   const c = chargerPartie(eq, s, HEURE + 3600);
   assert.ok(c !== undefined);
   assert.equal(c.gainHorsLigne, 1800);

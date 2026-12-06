@@ -113,5 +113,14 @@
     "aquariumDouble": { "multiplicateur": 2, "minimum": 50 },
     "coffreDouble": { "multiplicateur": 2 },
     "pause": { "intervalleSecondes": 300, "debutSecondes": 180, "portailSecondes": 180 }
+  },
+  "renaissance": {
+    "gemmesBase": 10, "piecesPalier": 1000000, "facteurPalier": 4, "gemmesPaliersMax": 5, "bonusParRenaissance": 0.5,
+    "boosts": [
+      { "id": "fortune", "effetParNiveau": 0.15, "coutBase": 3, "facteurCout": 1.5, "niveauMax": 10 },
+      { "id": "vitesse", "effetParNiveau": 0.15, "coutBase": 4, "facteurCout": 1.6, "niveauMax": 5 },
+      { "id": "production", "effetParNiveau": 0.3, "coutBase": 3, "facteurCout": 1.5, "niveauMax": 8 },
+      { "id": "depart", "effetParNiveau": 400, "coutBase": 2, "facteurCout": 2, "niveauMax": 5 }
+    ]
   }
 }
