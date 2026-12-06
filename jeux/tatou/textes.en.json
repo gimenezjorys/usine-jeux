@@ -82,7 +82,7 @@
     "horsLigne": "While you were away, your bot earned {n} coins.",
     "sauvegardeImpossible": "Your game can't be saved on this device.",
     "tourner": "Turn your phone sideways to play",
-    "fondDuMonde": "You reached the bottom of the world! A new layer is coming soon: until then, upgrade your robot and open your chest every day."
+    "fondDuMonde": "You reached the bottom of the world! Tap “Rebirth” on the surface: a new mine, gems and boosts forever."
   },
   "quotidien": {
     "titre": "Daily chest",
@@ -154,5 +154,36 @@
     "At the bottom of each layer, a slab: break it to dig deeper.",
     "Every new ore goes into your album: collect them all for stars and coins.",
     "3 new challenges every day: beat them all to open the golden chest!"
-  ]
+  ],
+  "renaissance": {
+    "bouton": "Rebirth",
+    "titre": "Rebirth",
+    "sousTitre": "Gems: {gemmes}   ·   Earnings × {bonus}",
+    "renaitre": "Rebirth",
+    "confirmer": "Sure?",
+    "detailPret": "New mine, +{gemmes} gems, earnings × {bonus}. You keep your album.",
+    "detailPasEncore": "Reach the bottom of the world to be reborn.",
+    "niveau": "lv. {n}/{max}",
+    "prix": "{n} gems",
+    "max": "Max",
+    "fait": "Rebirth #{n}! You have {gemmes} gems: spend them in “Rebirth”.",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n}% ore price"
+      },
+      "vitesse": {
+        "nom": "Golden claws",
+        "effet": "+{n}% claw strength"
+      },
+      "production": {
+        "nom": "Turbo robot",
+        "effet": "+{n}% robot coins"
+      },
+      "depart": {
+        "nom": "Nest egg",
+        "effet": "{n} coins at start"
+      }
+    }
+  }
 }

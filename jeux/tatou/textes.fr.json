@@ -82,7 +82,7 @@
     "horsLigne": "Pendant ton absence, le robot a gagné {n} pièces.",
     "sauvegardeImpossible": "Ta partie ne peut pas être sauvegardée sur cet appareil.",
     "tourner": "Tourne ton téléphone pour jouer",
-    "fondDuMonde": "Tu as atteint le fond du monde ! Une nouvelle couche arrive bientôt : en attendant, améliore ton robot et ouvre ton coffre chaque jour."
+    "fondDuMonde": "Tu as atteint le fond du monde ! Touche « Renaissance » à la surface : un puits neuf, des gemmes et des boosts pour toujours."
   },
   "quotidien": {
     "titre": "Coffre du jour",
@@ -154,5 +154,36 @@
     "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas.",
     "Chaque nouveau minerai rejoint ton album : trouve-les tous pour gagner des étoiles et des pièces.",
     "Chaque jour, 3 défis t'attendent : réussis-les tous pour ouvrir le coffre doré !"
-  ]
+  ],
+  "renaissance": {
+    "bouton": "Renaissance",
+    "titre": "Renaissance",
+    "sousTitre": "Gemmes : {gemmes}   ·   Gains × {bonus}",
+    "renaitre": "Renaître",
+    "confirmer": "Sûr ?",
+    "detailPret": "Puits neuf, +{gemmes} gemmes, gains × {bonus}. Tu gardes l'album.",
+    "detailPasEncore": "Atteins le fond du monde pour renaître.",
+    "niveau": "niv. {n}/{max}",
+    "prix": "{n} gemmes",
+    "max": "Max",
+    "fait": "Renaissance n°{n} ! Tu as {gemmes} gemmes : dépense-les dans « Renaissance ».",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n} % au prix des minerais"
+      },
+      "vitesse": {
+        "nom": "Griffes d'or",
+        "effet": "+{n} % de force des griffes"
+      },
+      "production": {
+        "nom": "Robot turbo",
+        "effet": "+{n} % de pièces du robot"
+      },
+      "depart": {
+        "nom": "Bas de laine",
+        "effet": "{n} pièces au départ"
+      }
+    }
+  }
 }

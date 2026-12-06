@@ -1,6 +1,6 @@
 // La forme de jeux/tatou/equilibrage.json : l'équilibrage du cœur commun, plus la partie « creusage ».
 // (La partie « roblox » du JSON sert plus tard, au portage : le cœur ne la lit pas.)
-import type { Equilibrage, FormuleCout, Niveaux } from "../../../commun/coeur/index.ts";
+import type { Equilibrage, FormuleCout, Niveaux, ReglageRenaissance } from "../../../commun/coeur/index.ts";
 
 export interface MineraiTatou {
   ressource: string;
@@ -64,6 +64,7 @@ export interface RevenirTatou {
 
 export interface EquilibrageTatou extends Equilibrage {
   creusage: CreusageTatou;
+  renaissance: ReglageRenaissance; // la renaissance au fond du monde (commun/coeur/renaissance.ts)
 }
 
 // La valeur d'un effet : la somme, sur les améliorations qui le donnent, de depart + parNiveau × niveau.

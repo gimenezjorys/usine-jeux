@@ -1,6 +1,6 @@
 // Creuser : toucher une case (voisine, ou n'importe où par les galeries), ramasser son butin.
 // Tatou s'accroche aux parois avec ses griffes : il ne tombe que s'il n'a plus rien à gauche, à droite ni dessous.
-import { debloquer, prochaineZone } from "../../../commun/coeur/index.ts";
+import { debloquer, prochaineZone, effetBoost } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { etatCase, cleCase, butinDeCase, placeDe, estPassable } from "./monde.ts";
@@ -34,8 +34,9 @@ export interface ResultatCasse extends Evenements {
   sacPlein: boolean;
 }
 
+// La force des griffes, × le boost « vitesse » de la renaissance.
 export function forceGriffes(partie: Partie, eq: EquilibrageTatou): number {
-  return valeurEffet(eq, partie.ameliorations, "force");
+  return valeurEffet(eq, partie.ameliorations, "force") * (1 + effetBoost(partie.renaissance, eq.renaissance, "vitesse"));
 }
 
 // La chance qu'un minerai soit une pépite géante : celle de l'équilibrage, plus la lampe.

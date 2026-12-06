@@ -5,7 +5,7 @@ import type { Bouton } from "../../../commun/web/bouton.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutRedescendre, pieces, prixDalle, remplissageSac,
+  capacite, chargesMax, coffreDisponible, coucheDe, devantDalle, filonDuJour, peutRedescendre, peutRenaitre, pieces, prixDalle, remplissageSac,
 } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
@@ -26,7 +26,7 @@ export const PLACE_COFFRE = { x: L - 100 - 3 * 182, y: H - 150 };
 export const PLACE_DYNAMITE = { x: COL, y: H - 66 }; // la dynamite d'un coffre enterré vole jusque-là (revenir.ts)
 export const PLACE_VENDRE = { x: L - 100 - 2 * 182, y: H - 58 }; // le « × 2 » d'un coffre s'y pose (revenir.ts)
 
-export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "langue";
+export type NomBouton = "remonter" | "dynamite" | "dalle" | "vendre" | "boutique" | "redescendre" | "coffre" | "renaissance" | "langue";
 export type Actions = Record<NomBouton, () => void>;
 
 export class Ecran {
@@ -87,6 +87,7 @@ export class Ecran {
     bouton("boutique", ligne(1), bas, t("boutons.boutique"), C.violet, 170, 82);
     bouton("vendre", ligne(2), bas, t("boutons.vendre"), C.or, 170, 82);
     bouton("coffre", PLACE_COFFRE.x, PLACE_COFFRE.y, t("boutons.ouvrirCoffre"), C.or, 170, 82);
+    bouton("renaissance", ligne(0), bas - 92, t("renaissance.bouton"), C.rose, 170, 82); // au-dessus de « Redescendre »
     bouton("langue", L - 250, Y, t("boutons.langueCourt"), C.sombre, 84, 52);
     this.creerBoutonsRonds();
 
@@ -163,6 +164,10 @@ export class Ecran {
     b.boutique.conteneur.setVisible(surface);
     b.redescendre.conteneur.setVisible(surface && peutRedescendre(p));
     b.coffre.conteneur.setVisible(surface && coffreDisponible(p, aujourdhui()));
+    // La renaissance : au fond du monde (le bouton bat), puis toujours, pour dépenser ses gemmes.
+    const renaitre = peutRenaitre(p, eq);
+    b.renaissance.conteneur.setVisible(surface && (renaitre || p.renaissance.nombre > 0))
+      .setScale(surface && renaitre ? 1 + 0.05 * Math.sin(temps / 140) : 1);
     b.langue.conteneur.setVisible(surface || (fond && p.y < 0));
   }
 

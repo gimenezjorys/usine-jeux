@@ -16,7 +16,8 @@ export {
 } from "./pubs.ts";
 export { ouvrirCoffre, coffreDisponible, filonDuJour, couchesOuvertes } from "./quotidien.ts";
 export type { Partie, Lieu, SauvegardeTatou, SauvegardeTatouBrute, ChargementTatou } from "./partie.ts";
-export { creerPartie, pieces, avancerTemps, sauvegarderPartie, chargerPartie, VERSION_TATOU } from "./partie.ts";
+export { creerPartie, pieces, avancerTemps, sauvegarderPartie, chargerPartie, encaisserAbsence, multiplicateurRobot, VERSION_TATOU } from "./partie.ts";
+export { peutRenaitre, gemmesSiRenaissance, piecesDeDepart, renaitreTatou } from "./renaissance.ts";
 export type { CarteAlbum, Defi, RecompenseCoffre, Evenements, EtatDefis } from "./revenir.ts";
 export type { GenreCoffre, RevenirTatou } from "./equilibrage.ts";
 export { albumDe, bonusAlbum, defisDuJour, reclamerDefi, reclamerCoffreDore, etatCoffreDore } from "./revenir.ts";
