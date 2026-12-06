@@ -34,6 +34,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+- DEMANDE (6 déc., renaissance) : ajouter aux fiches de Tatou, Zou et Marlo un paragraphe « Renaissance » (la fin : fond du monde, Jardin volcan, Abysses ; ce qui est gardé ; les 4 boosts et leurs chiffres dans `equilibrage.json`, section `renaissance`), et le mot dans les textes de promo (« Renaissance : recommence plus fort »). Les zips déjà préparés de Tatou et Zou sont à refaire avant l'envoi (« publie »).
+
 - À FAIRE PAR UN HUMAIN (6 déc., P5) : **écouter Marlo 2 minutes** avant la sortie, téléphone en paysage, son allumé (lien fixe `…/usine-jeux/marlo/`) : le « ploc », le « ! » qui fait sursauter, la note qui monte à chaque tirage, la fanfare d'un rare, les pièces, la pluie, et la musique (jamais plus forte que les bruits, plus calme la nuit). Un son trop fort ou désagréable : le noter ici.
 - À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :
   1. Un parent crée le compte **CrazyGames** (developer.crazygames.com, « Sign up », son adresse, valider le courriel) : c'est lui qui encaissera.

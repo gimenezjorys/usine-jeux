@@ -133,7 +133,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.time.addEvent({ delay: reglages.intervalleSauvegarde * 1000, loop: true, callback: () => this.enregistrer() });
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
     this.ctx.portail.chargementFin();
-    this.ctx.portail.partieDebut();
+    this.majPartie();
     this.majEau();
     this.rafraichir();
     if (charge.gainHorsLigne >= 1) this.montrerRetour(charge.gainHorsLigne);
@@ -371,6 +371,7 @@ export class SceneMarlo extends Phaser.Scene {
       },
       quandChange: () => {
         this.bulles.cacher(this.fenetres.ouverte() !== undefined);
+        this.majPartie();
         this.rafraichir();
       },
       effacer: () => this.effacer(),
@@ -637,12 +638,21 @@ export class SceneMarlo extends Phaser.Scene {
   private cacher(): void {
     this.cacheDepuis = maintenant();
     this.enregistrer();
+    this.majPartie();
+  }
+
+  // gameplayStart et gameplayStop du portail : en partie seulement quand aucune fenêtre n'est ouverte et que
+  // l'onglet est visible (pendant une pub, le portail s'en charge). Comme Tatou et Zou.
+  private majPartie(): void {
+    if (this.fenetres.ouverte() === undefined && !document.hidden) this.ctx.portail.partieDebut();
+    else this.ctx.portail.partieFin();
   }
 
   private revenir(): void {
     if (this.cacheDepuis === undefined) return;
     const absence = maintenant() - this.cacheDepuis;
     this.cacheDepuis = undefined;
+    this.majPartie();
     const gain = avancerHorsLigne(this.p, eq, absence);
     if (gain >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(gain) }));
     this.rafraichir();
