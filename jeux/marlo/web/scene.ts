@@ -87,6 +87,7 @@ export class SceneMarlo extends Phaser.Scene {
   private glisse = { x: 0, y: 0, actif: false };
   private cacheDepuis: number | undefined;
   private figee = false;
+  private bullesMasquees = false;
   private dernierRafraichi = 0;
 
   constructor() {
@@ -158,10 +159,22 @@ export class SceneMarlo extends Phaser.Scene {
     if (gain > 0) this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.vie.lire();
     this.majLigne();
+    // Les bulles d'aide ne passent jamais sur la carte d'une prise ni sur une fenêtre.
+    const masque = this.carte.visible || this.fenetres.ouverte() !== undefined;
+    if (masque !== this.bullesMasquees) {
+      this.bullesMasquees = masque;
+      this.bulles.cacher(masque);
+      this.vie.cacherBulle(masque);
+    }
     this.majNageurs(delta);
     // « Renaissance » bat quand Marlo peut renaître (Abysses ouvertes).
     const renaissance = this.actions.renaissance.conteneur;
     if (renaissance.visible) renaissance.setScale(peutRenaitre(this.p, eq) ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
+    // La flèche vers l'eau suivante bat quand on peut l'ouvrir : sinon on reste à l'étang sans le savoir.
+    const suivante = prochaineEau(this.p, eq);
+    const prix = suivante === undefined ? undefined : prixEau(eq, suivante);
+    const fleche = this.fleches.droite.conteneur;
+    fleche.setScale(fleche.visible && prix !== undefined && this.p.pieces >= prix ? 1 + 0.12 * Math.sin(this.time.now / 140) : 1);
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= A.rafraichirMs) {
       this.dernierRafraichi = 0;
@@ -371,7 +384,7 @@ export class SceneMarlo extends Phaser.Scene {
     }).setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
     this.nomEau = texte((n.gauche + n.droite) / 2, n.y, 28);
     this.message = texte(640, A.message.y, 38).setDepth(60).setAlpha(0);
-    this.bandeau = texte(640, 120, 46).setColor("#ffe14d").setDepth(65).setVisible(false);
+    this.bandeau = texte(640, A.message.bandeauY, 46) // sous la carte de la prise, qu'il accompagne toujours.setColor("#ffe14d").setDepth(65).setVisible(false);
     // L'eau suivante, fermée : un voile, un cadenas et « Ouvrir ».
     const voile = this.add.rectangle(L / 2, (A.niveauEau + H) / 2, L, H - A.niveauEau, 0x000000, 0.45);
     const nom = this.add.text(L / 2 - 60, 400, "", { fontFamily: reglages.police, fontSize: "34px", color: "#ffffff", fontStyle: "bold", align: "center" })
@@ -387,7 +400,6 @@ export class SceneMarlo extends Phaser.Scene {
         this.agir(r);
       },
       quandChange: () => {
-        this.bulles.cacher(this.fenetres.ouverte() !== undefined);
         this.majPartie();
         this.rafraichir();
       },
