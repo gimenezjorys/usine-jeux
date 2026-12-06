@@ -212,6 +212,7 @@ export class SceneTatou extends Phaser.Scene {
     this.ecranRevenir.actualiser(temps, camera.scrollY + (H - H / this.zoom) / 2);
     if (!this.finAnnoncee && fondDuMonde(this.p, eq)) this.annoncerFond();
     this.ecran.afficher(this.p, this.occupe, temps);
+    this.tutoriel.enMessage(this.ecran.messageVisible());
     this.pubs.afficher();
     if (this.boutique.ouverte()) this.boutique.rafraichir();
     this.piloter(temps);

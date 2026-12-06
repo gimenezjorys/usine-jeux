@@ -208,6 +208,11 @@ export class Ecran {
     this.scene.tweens.add({ targets: this.message, alpha: 0, delay: apparence.dureeMessage * 1000, duration: 400 });
   }
 
+  // Un message est à l'écran (la bulle du tutoriel, au même endroit, attend qu'il s'efface).
+  messageVisible(): boolean {
+    return this.message.alpha > 0.05;
+  }
+
   cacherMessage(): void {
     this.scene.tweens.killTweensOf(this.message);
     this.message.setAlpha(0);
