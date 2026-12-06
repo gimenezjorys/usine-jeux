@@ -12,6 +12,7 @@ import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
 import { contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
+import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
@@ -26,6 +27,9 @@ import {
   CONTOUR, couleurRarete, dessinerAquarium, dessinerDecor, dessinerEtal, dessinerMarlo, dessinerPoisson, flottant, pluiePieces,
 } from "./dessin.ts";
 import { Fenetres } from "./fenetres.ts";
+import { lancerMusique } from "./musique.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
 
 const eq = donnees as unknown as EquilibrageMarlo;
 const L = reglages.largeur;
@@ -46,6 +50,7 @@ export class SceneMarlo extends Phaser.Scene {
   private p!: Partie;
   private sauvegarde!: Sauvegarde<SauvegardeMarlo>;
   private decor!: Phaser.GameObjects.Graphics;
+  private sons!: Sons;
   private ciel!: Phaser.GameObjects.Graphics; // nuit, pluie, orage, arc-en-ciel
   private ligne!: Phaser.GameObjects.Graphics;
   private flotteur!: Phaser.GameObjects.Container;
@@ -94,6 +99,9 @@ export class SceneMarlo extends Phaser.Scene {
       ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0 };
     this.p = charge.partie;
     this.eauVue = this.p.eau;
+    this.sons = creerSons(this.game, () => this.time.now);
+    reveillerAuToucher(this.game);
+    lancerMusique(this, () => eq.zones.findIndex((z) => z.id === (this.eauVue || this.p.eau)), () => momentMarlo(this.p, eq).nuit);
 
     this.decor = this.add.graphics().setDepth(0);
     dessinerDecor(this.decor, this.p.eau, L, H);
@@ -198,6 +206,7 @@ export class SceneMarlo extends Phaser.Scene {
     if (l.phase === "attente") this.bulles.etapeFaite(0);
     if (l.phase === "touche") {
       this.dire(t("peche.ferre"));
+      this.sons.touche();
       this.tweens.add({ targets: this.exclamation, y: { from: A.flotteur.y - 40, to: A.flotteur.y - 74 }, duration: 160 });
     }
     if (l.phase === "combat") {
@@ -206,10 +215,12 @@ export class SceneMarlo extends Phaser.Scene {
     }
     if (l.phase === "fuite" && avant !== "fuite") {
       this.dire(l.rate ? t("peche.rate") : t("peche.echappe"));
+      this.sons.fuite();
       this.cameras.main.shake(120, 0.004);
     }
     if (l.phase === "prise") {
       this.bulles.etapeFaite(2);
+      this.sons.prise(l.rarete);
       const c = l.carnet;
       if (c?.nouveau) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.nouveau"), "#ffe14d");
       else if (c?.record) flottant(this, A.flotteur.x, A.flotteur.y - 60, t("peche.record"), "#7dff8a");
@@ -328,7 +339,10 @@ export class SceneMarlo extends Phaser.Scene {
     this.bulles = creerBulles(this, this.ctx.portail, { cle: `${CLE}.tutoriel`, phrases: [0, 1, 2, 3, 4, 5].map((i) => t(`tutoriel.${i}`)), y: 560, largeur: 700, profondeur: 45 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
-      apres: (r) => this.agir(r),
+      apres: (r) => {
+        if (r.ok) this.sons.acheter();
+        this.agir(r);
+      },
       quandChange: () => {
         this.bulles.cacher(this.fenetres.ouverte() !== undefined);
         this.rafraichir();
@@ -343,7 +357,10 @@ export class SceneMarlo extends Phaser.Scene {
       const r = vendreSeau(this.p, eq);
       this.agir(r);
       if (r.ok) {
-        pluiePieces(this, { x: A.etal.x, y: A.etal.y }, this.compteurs.place("pieces"), Math.min(14, 5 + Math.floor(r.gain / 40)));
+        const n = Math.min(14, 5 + Math.floor(r.gain / 40));
+        pluiePieces(this, { x: A.etal.x, y: A.etal.y }, this.compteurs.place("pieces"), n);
+        this.sons.vendre();
+        for (let i = 0; i < n; i++) this.time.delayedCall(520 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         this.bulles.etapeFaite(3);
       }
       return;
@@ -396,6 +413,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.agir(r);
     if (!r.ok) return;
     this.eauVue = suivante;
+    this.sons.eauOuverte();
     this.dire(this.ctx.textes.t("eaux.ouverte", { nom: this.ctx.textes.t(`eaux.${suivante}`) }));
     this.cameras.main.flash(200, 255, 255, 255);
     this.majEau();
@@ -455,7 +473,9 @@ export class SceneMarlo extends Phaser.Scene {
 
   private toucherEau(): void {
     if (this.eauVue === "") return;
+    const avant = etatLigne(this.p, eq);
     const r = toucher(this.p, eq);
+    this.sonsDuToucher(avant, etatLigne(this.p, eq));
     if (!r.ok && r.raison === "patience") this.dire(this.ctx.textes.t("peche.patience"));
     else if (!r.ok && r.raison !== "rien") this.agir(r);
     else if (!r.ok) this.cameras.main.shake(80, 0.003);
@@ -463,10 +483,22 @@ export class SceneMarlo extends Phaser.Scene {
     if (this.p.appat === "ver" && this.p.ligne.appat !== "ver" && (this.p.poche[this.p.ligne.appat] ?? 0) === 0) this.dire(this.ctx.textes.t("appats.plusRien"));
   }
 
+  // Le son d'un toucher : lancer, ferrage, tirage réussi (la note monte) ou raté. La touche, la fuite et la prise
+  // sonnent au changement de phase.
+  private sonsDuToucher(a: EtatLigne, b: EtatLigne): void {
+    if (a.phase === "repos" && b.phase === "attente") this.sons.lancer();
+    else if (a.phase === "touche" && b.phase === "combat") this.sons.ferrage();
+    else if (a.phase === "combat" && (b.phase === "prise" || b.reussies > a.reussies)) this.sons.tirage(a.reussies + 1);
+    else if (a.phase === "combat" && (b.phase === "fuite" || b.ratees > a.ratees)) this.sons.rate();
+  }
+
   // --- Résultats, messages, rafraîchissement -------------------------------------------------------------------
 
   private agir(r: Resultat): void {
-    if (!r.ok && r.raison) this.dire(this.ctx.textes.t(`raisons.${r.raison === "patience" ? "inconnu" : r.raison}`));
+    if (!r.ok && r.raison) {
+      this.dire(this.ctx.textes.t(`raisons.${r.raison === "patience" ? "inconnu" : r.raison}`));
+      this.sons.erreur();
+    }
     if (r.ok && r.gain > 0) flottant(this, 380, 120, `+${this.ctx.textes.nombre(r.gain)}`, "#ffe14d");
     this.rafraichir();
   }
@@ -511,7 +543,11 @@ export class SceneMarlo extends Phaser.Scene {
         const y = ((i * 53) % H) + decal;
         g.lineBetween(x, y, x - 8, y + 24);
       }
-      if (meteo.temps === "orage" && Math.random() < 0.05) this.cameras.main.flash(80, 255, 255, 230);
+      this.sons.pluie();
+      if (meteo.temps === "orage" && Math.random() < 0.05) {
+        this.cameras.main.flash(80, 255, 255, 230);
+        this.sons.eclair();
+      }
     }
     if (meteo.temps === "arcEnCiel") {
       [0xff5a5a, 0xffa53b, 0xffe14d, 0x5fd35f, 0x4fa8ff, 0xa66bff].forEach((c, i) => g.lineStyle(10, c, 0.55).beginPath().arc(820, A.niveauEau, 300 - i * 10, Math.PI, 0).strokePath());
@@ -566,7 +602,10 @@ export class SceneMarlo extends Phaser.Scene {
     this.fenetres.info(t("coffre.titre"), t("coffre.serie", { n: this.p.coffre.serie + 1 }), t("coffre.ouvrir"), () => {
       const r = ouvrirCoffre(this.p, eq);
       this.agir(r);
-      if (r.ok) pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+      if (r.ok) {
+        pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
+        this.sons.coffre();
+      }
       this.enregistrer();
     });
   }
