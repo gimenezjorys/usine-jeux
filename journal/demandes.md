@@ -34,8 +34,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- DEMANDE (de Romain, Marlo P7) : recopier les clés de `jeux/marlo/web/textes.complement.fr.json` et `.en.json` (`peche.recordTaille`, `peche.legendaire`, `carnet.bonus`, `defis.reussi`/`progres`/`coffrePret`/`coffreVide`, `pubs.video`/`merci`/`chanceActive`/`rattraperTexte`, `premieres.*`) dans `jeux/marlo/textes.fr.json` et `textes.en.json` ; ensuite supprimer les deux fichiers et leur fusion dans `jeux/marlo/web/main.ts`.
-
 - À FAIRE PAR UN HUMAIN (6 déc., P5) : **écouter Marlo 2 minutes** avant la sortie, téléphone en paysage, son allumé (lien fixe `…/usine-jeux/marlo/`) : le « ploc », le « ! » qui fait sursauter, la note qui monte à chaque tirage, la fanfare d'un rare, les pièces, la pluie, et la musique (jamais plus forte que les bruits, plus calme la nuit). Un son trop fort ou désagréable : le noter ici.
 - À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :
   1. Un parent crée le compte **CrazyGames** (developer.crazygames.com, « Sign up », son adresse, valider le courriel) : c'est lui qui encaissera.

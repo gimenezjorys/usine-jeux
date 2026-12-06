@@ -185,7 +185,9 @@
     "prise": "Belle prise !",
     "taille": "{n} cm",
     "nouveau": "Nouveau !",
-    "record": "Record !"
+    "record": "Record !",
+    "recordTaille": "Nouveau record : {n} cm !",
+    "legendaire": "LÉGENDAIRE !"
   },
   "meteo": {
     "pluie": "Pluie",
@@ -200,7 +202,8 @@
     "nuitDans": "La nuit tombe dans {n} s",
     "jourDans": "Le jour se lève dans {n} s",
     "nuitTombe": "La nuit tombe…",
-    "jourSeLeve": "Le jour se lève !"
+    "jourSeLeve": "Le jour se lève !",
+    "nuitTombee": "Nuit"
   },
   "seau": {
     "titre": "Seau",
@@ -226,7 +229,9 @@
     "record": "Record : {n} cm",
     "pris": "Pêché {n} fois",
     "eauComplete": "{eau} complète : +{n} pièces !",
-    "progres": "{n} / {total} poissons"
+    "progres": "{n} / {total} poissons",
+    "bonus": "+{n} % de prix",
+    "nouveau": "Nouveau dans le carnet !"
   },
   "defis": {
     "titre": "Défis du jour",
@@ -237,7 +242,11 @@
     "record": "Battre un record de taille",
     "reclamer": "Prendre",
     "fait": "Fait",
-    "coffreDore": "Coffre doré"
+    "coffreDore": "Coffre doré",
+    "reussi": "Défi réussi !",
+    "progres": "{a} / {b}",
+    "coffrePret": "Les 3 défis faits : ouvre le coffre doré !",
+    "coffreVide": "Fais les 3 défis pour l'ouvrir"
   },
   "coffre": {
     "titre": "Coffre du jour",
@@ -259,7 +268,11 @@
     "aquariumDouble": "Aquarium × 2",
     "coffreDouble": "Coffre × 2",
     "regarder": "Regarder une pub",
-    "bloquee": "Pub indisponible pour l'instant"
+    "bloquee": "Pub indisponible pour l'instant",
+    "video": "▶",
+    "merci": "Merci !",
+    "chanceActive": "Coup de chance : {n} s",
+    "rattraperTexte": "Il s'échappe ! Regarde une pub pour le rattraper"
   },
   "tutoriel": [
     "Touche l'eau pour lancer ta ligne !",
@@ -311,5 +324,12 @@
   },
   "messages": {
     "tourner": "Tourne ton téléphone pour pêcher avec Marlo !"
+  },
+  "premieres": {
+    "nuit": "La nuit tombe : d'autres poissons sortent, et certains légendaires n'attendent que ça.",
+    "pluie": "Il pleut : ça mord plus vite ! Certains poissons ne sortent que sous la pluie.",
+    "orage": "L'orage gronde : les poissons rares aiment ce temps-là.",
+    "legendaire": "Le temps est parfait : un légendaire de cette eau peut mordre maintenant !",
+    "aquariumPlein": "L'aquarium est plein : choisis qui sort pour faire de la place. Agrandis-le à la boutique."
   }
 }
