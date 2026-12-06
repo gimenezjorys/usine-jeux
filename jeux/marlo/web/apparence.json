@@ -9,6 +9,9 @@
   "colonne": { "x": 1180, "haut": 150, "pas": 96, "largeur": 180, "hauteur": 84 },
   "appats": { "x": 100, "y": 666, "pas": 172, "largeur": 160, "hauteur": 76 },
   "nav": { "gauche": 880, "droite": 1200, "y": 666 },
+  "pasMaxMs": 1000,
+  "milliard": 1000000000,
+  "message": { "y": 260, "avecCarteY": 96, "bandeauY": 600, "coinCarte": { "x": 820, "y": 150 } },
   "rafraichirMs": 200,
   "pubs": {
     "barre": { "x": 945, "y": 46, "largeur": 184, "hauteur": 64 },
@@ -18,7 +21,7 @@
   },
   "defis": { "x": 1110, "y": 46, "largeur": 130, "hauteur": 64 },
   "renaissance": { "x": 124, "y": 272, "largeur": 196, "hauteur": 64 },
-  "premieres": { "y": 440, "largeur": 760, "hauteur": 110, "dureeMs": 5000 },
+  "premieres": { "y": 440, "horsEcranY": -1000, "largeur": 760, "hauteur": 110, "dureeMs": 5000 },
   "orage": { "chance": 0.12, "ecartMs": 1500 },
   "carteAutoSecondes": 2,
   "raretes": { "commun": "#9aa5b1", "peuCommun": "#3fbf5b", "rare": "#3d8bfd", "legendaire": "#f5b301" },
