@@ -91,3 +91,30 @@ test("une pub qui répond avant le délai donne sa récompense, et un début tar
   debutTardif?.(); // le portail se réveille trop tard : le temps du jeu ne doit pas s'arrêter
   assert.deepEqual(journal, ["pause", "reprise"]);
 });
+
+test("pendant une pub, le jeu qui dit « en partie » n'envoie gameplayStart qu'à la fin", async () => {
+  const journal: string[] = [];
+  let finir: (vue: boolean) => void = () => {};
+  const { pilote } = faux(true);
+  pilote.evenement = (nom: Evenement) => { journal.push(nom); };
+  pilote.montrerPub = (_type: TypePub, debut: () => void) => new Promise((fin) => { debut(); finir = fin; });
+  const portail = creerPortail(pilote, crochets(journal), { intervallePubPause: 0, maintenant: () => 0 });
+  portail.partieDebut();
+  const vue = portail.pubRecompensee();
+  portail.partieDebut(); // une fenêtre se ferme pendant la pub
+  assert.deepEqual(journal, ["partieDebut", "partieFin", "pause"]);
+  portail.partieFin(); // puis une autre s'ouvre : à la fin, le jeu reste arrêté
+  finir(true);
+  assert.equal(await vue, true);
+  assert.deepEqual(journal, ["partieDebut", "partieFin", "pause", "reprise"]);
+});
+
+test("pubPause dit si la pub a été montrée (trop tôt ou en erreur : faux)", async () => {
+  let temps = 0;
+  const portail = creerPortail(faux(true).pilote, crochets([]), { intervallePubPause: 180, maintenant: () => temps });
+  assert.equal(await portail.pubPause(), false);
+  temps = 200;
+  assert.equal(await portail.pubPause(), true);
+  const enErreur = creerPortail(faux("erreur").pilote, crochets([]), { intervallePubPause: 0, maintenant: () => 0 });
+  assert.equal(await enErreur.pubPause(), false);
+});

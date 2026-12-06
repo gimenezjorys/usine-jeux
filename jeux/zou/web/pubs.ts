@@ -134,17 +134,18 @@ export class Pubs {
 
   // Un jardin vient de s'ouvrir : un moment calme (le portail espace de toute façon ses pubs).
   pauseJardin(): void {
-    if (!this.ctx.portail.pubsDisponibles()) return;
-    notePubVue(this.liens.partie());
-    void this.ctx.portail.pubPause();
+    if (this.ctx.portail.pubsDisponibles()) this.pubPause();
   }
 
   // Après une vente : au plus toutes les 5 minutes, jamais dans les 3 premières.
   pauseVente(): void {
     const p = this.liens.partie();
-    if (!this.ctx.portail.pubsDisponibles() || !momentPubPause(p, this.eq)) return;
-    notePubVue(p);
-    void this.ctx.portail.pubPause();
+    if (this.ctx.portail.pubsDisponibles() && momentPubPause(p, this.eq)) this.pubPause();
+  }
+
+  // L'attente repart seulement si la pub a vraiment été montrée (trop tôt, sans pub ou en erreur : on réessaiera).
+  private pubPause(): void {
+    void this.ctx.portail.pubPause().then((vue) => { if (vue) notePubVue(this.liens.partie()); });
   }
 
   // ---- Regarder une pub, puis la récompense (seulement si elle est allée au bout) ----

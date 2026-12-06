@@ -34,6 +34,9 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+- DEMANDE (de Paulin, vérification des pubs, 6 déc.) : deux règles CrazyGames (docs.crazygames.com/requirements/ads) à trancher avant le « Full launch » : 1) « jamais de bouton de pub récompensée sur un écran de jeu actif » : la bulle de Zou au-dessus de l'étal et la barre du haut de Marlo y sont (Tatou est conforme : seulement chez le marchand) ; 2) « proposer une autre façon d'avoir la récompense (en pièces) » : seul Tatou le fait (charge de dynamite). Recommandation : garder tel quel pour la sortie, revoir si CrazyGames refuse.
+- NOTE (de Paulin, 6 déc.) : `npm run dev -- <jeu>` puis `?pub=aucune` (pas de pub), `?pub=coupee` (pub qui tombe en erreur) ou `?pub=bloqueur` (bloqueur de pub) : pour tester à la main les cas difficiles d'un portail. `portail.pubPause()` rend maintenant vrai si la pub a été montrée.
+
 - À FAIRE PAR UN HUMAIN (6 déc., P5) : **écouter Marlo 2 minutes** avant la sortie, téléphone en paysage, son allumé (lien fixe `…/usine-jeux/marlo/`) : le « ploc », le « ! » qui fait sursauter, la note qui monte à chaque tirage, la fanfare d'un rare, les pièces, la pluie, et la musique (jamais plus forte que les bruits, plus calme la nuit). Un son trop fort ou désagréable : le noter ici.
 - À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :
   1. Un parent crée le compte **CrazyGames** (developer.crazygames.com, « Sign up », son adresse, valider le courriel) : c'est lui qui encaissera.
