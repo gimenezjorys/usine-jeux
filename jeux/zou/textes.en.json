@@ -334,5 +334,37 @@
     "orage": "A storm! Lightning strikes a ripe plant: harvest it, it turns electric (× 10).",
     "mutation": "A mutation! A glowing plant sells for much more at the stand.",
     "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!"
+  },
+  "renaissance": {
+    "bouton": "Rebirth",
+    "titre": "Rebirth",
+    "sousTitre": "Gems: {gemmes}   ·   Earnings × {bonus}",
+    "renaitre": "Rebirth",
+    "confirmer": "Sure?",
+    "detailPret": "New garden, +{gemmes} gems, earnings × {bonus}. You keep your album and recipes.",
+    "detailPasEncore": "Open the Volcano garden to be reborn.",
+    "niveau": "lv. {n}/{max}",
+    "prix": "{n} gems",
+    "max": "Max",
+    "pret": "Every garden is open! Tap “Rebirth”: a new garden, gems and boosts forever.",
+    "fait": "Rebirth #{n}! You have {gemmes} gems: spend them in “Rebirth”.",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n}% harvest price"
+      },
+      "vitesse": {
+        "nom": "Magic fertilizer",
+        "effet": "+{n}% growth speed"
+      },
+      "production": {
+        "nom": "Turbo hedgehog",
+        "effet": "+{n}% hedgehog coins"
+      },
+      "depart": {
+        "nom": "Piggy bank",
+        "effet": "{n} coins at start"
+      }
+    }
   }
 }

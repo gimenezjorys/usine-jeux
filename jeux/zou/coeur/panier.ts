@@ -6,7 +6,7 @@ import type { Partie } from "./partie.ts";
 import type { Raison } from "./jardin.ts";
 import { jardinDe, etatDe, apresRecolte, refuse } from "./jardin.ts";
 import { graineDuJour } from "./quotidien.ts";
-import { bonusAlbum } from "../../../commun/coeur/index.ts";
+import { bonusAlbum, multiplicateurRenaissance } from "../../../commun/coeur/index.ts";
 import type { EvenementsZou } from "./evenements.ts";
 import { ajouterDefis } from "./evenements.ts";
 import { noterRecolte, compterDefiZou, preparerJour } from "./revenir.ts";
@@ -67,7 +67,8 @@ export function recolter(partie: Partie, eq: EquilibrageZou, index: number): Res
   };
 }
 
-// Le prix d'une récolte : prix × mutations × graine du jour × bonus d'album (sans la vente double).
+// Le prix d'une récolte : prix × mutations × graine du jour × bonus d'album × renaissance (bonus des renaissances
+// et boost « fortune ») ; sans la vente double.
 export function prixRecolte(partie: Partie, eq: EquilibrageZou, recolte: Recolte, jour: number): number {
   const ressource = eq.ressources.find((r) => r.id === recolte.plante);
   if (ressource === undefined) return 0;
@@ -78,7 +79,8 @@ export function prixRecolte(partie: Partie, eq: EquilibrageZou, recolte: Recolte
   }
   if (graineDuJour(eq, jour) === recolte.plante) prix *= eq.jardin.quotidien.multiplicateurGraineDuJour;
   const reglage = eq.jardin.album;
-  return prix * bonusAlbum(partie.album, recolte.plante, { bonusParMarque: reglage.bonusParMarque, bonusMax: reglage.bonusMax });
+  const album = bonusAlbum(partie.album, recolte.plante, { bonusParMarque: reglage.bonusParMarque, bonusMax: reglage.bonusMax });
+  return prix * album * multiplicateurRenaissance(partie.renaissance, eq.renaissance, "fortune");
 }
 
 // Événement : defiFait (« vendre pour … pièces d'un coup »).

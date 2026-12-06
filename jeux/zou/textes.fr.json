@@ -334,5 +334,37 @@
     "orage": "L’orage ! Un éclair frappe une plante mûre : récolte-la, elle devient électrique (× 10).",
     "mutation": "Une mutation ! Une plante qui brille vaut bien plus cher à l’étal.",
     "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !"
+  },
+  "renaissance": {
+    "bouton": "Renaissance",
+    "titre": "Renaissance",
+    "sousTitre": "Gemmes : {gemmes}   ·   Gains × {bonus}",
+    "renaitre": "Renaître",
+    "confirmer": "Sûr ?",
+    "detailPret": "Jardin neuf, +{gemmes} gemmes, gains × {bonus}. Tu gardes l'album et les recettes.",
+    "detailPasEncore": "Ouvre le Jardin volcan pour renaître.",
+    "niveau": "niv. {n}/{max}",
+    "prix": "{n} gemmes",
+    "max": "Max",
+    "pret": "Tous les jardins sont ouverts ! Touche « Renaissance » : un jardin neuf, des gemmes et des boosts pour toujours.",
+    "fait": "Renaissance n°{n} ! Tu as {gemmes} gemmes : dépense-les dans « Renaissance ».",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n} % au prix des récoltes"
+      },
+      "vitesse": {
+        "nom": "Engrais magique",
+        "effet": "+{n} % de vitesse de pousse"
+      },
+      "production": {
+        "nom": "Hérisson turbo",
+        "effet": "+{n} % de pièces du hérisson"
+      },
+      "depart": {
+        "nom": "Tirelire",
+        "effet": "{n} pièces au départ"
+      }
+    }
   }
 }

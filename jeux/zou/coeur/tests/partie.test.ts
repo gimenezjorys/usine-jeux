@@ -49,5 +49,6 @@ test("hors ligne : les plantes poussent, le hérisson rapporte 1 h au plus, à m
 test("une partie neuve ou une version inconnue : undefined", () => {
   const eq = equilibrage();
   assert.equal(chargerPartie(eq, undefined, 0), undefined);
-  assert.equal(chargerPartie(eq, { version: 2 }, 0), undefined);
+  assert.equal(chargerPartie(eq, { version: VERSION_ZOU + 1 }, 0), undefined);
+  assert.equal(chargerPartie(eq, { version: 0 }, 0), undefined);
 });

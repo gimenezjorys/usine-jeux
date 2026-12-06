@@ -1,10 +1,12 @@
-// L'état complet d'une partie de Zou, le temps qui passe (en jeu et hors ligne), et la sauvegarde version 1.
+// L'état complet d'une partie de Zou, le temps qui passe (en jeu et hors ligne), et la sauvegarde version 2
+// (la version 2 ajoute la renaissance ; une version 1 s'ouvre sans renaissance).
 // La version 1 est complète (contenu : la fiche) ; J4 a rempli ses champs (mutations, météo, croisements) et ajouté
 // le hasard et les attentes du hérisson et du coffre, absents d'une partie de J2 : ils prennent leur valeur neuve.
 import {
   creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini, creerHasard,
+  ajouter, creerRenaissance, multiplicateurRenaissance, lireRenaissance, copierRenaissance,
 } from "../../../commun/coeur/index.ts";
-import type { Etat, Stock, Niveaux, Hasard } from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux, Hasard, EtatRenaissance } from "../../../commun/coeur/index.ts";
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { pousseDe } from "./equilibrage.ts";
 import type { Parcelle } from "./jardin.ts";
@@ -56,6 +58,7 @@ export interface Partie {
   graine: number;
   hasard: Hasard; // croisements, mutations, éclairs : la même graine rejoue la même partie
   heure: number; // l'heure réelle en secondes (donnée par l'affichage), pour la météo commune ; non sauvée
+  renaissance: EtatRenaissance; // renaissances, gemmes et boosts : gardés quand Zou renaît (renaissance.ts)
 }
 
 function attentesNeuves(): AttentesPubs {
@@ -73,10 +76,15 @@ export function creerPartie(eq: EquilibrageZou, graine = 0, maintenant = 0): Par
     coffre: creerCoffre(), venteDouble: false, attentes: attentesNeuves(),
     album: creerAlbum(), recettes: [], defis: creerDefis(), meteo: { temps: "", reste: 0, vues: 0 },
     butinage: eq.jardin.croisements.intervalleSecondes, tempsJeu: 0, graine: estFini(graine) ? graine : 0,
-    hasard: creerHasard(estFini(graine) ? graine : 0), heure: heureValide(maintenant),
+    hasard: creerHasard(estFini(graine) ? graine : 0), heure: heureValide(maintenant), renaissance: creerRenaissance(),
   };
   partie.boutique.stock = tirerStock(partie, eq, 0);
   return partie;
+}
+
+// Ce que le hérisson rapporte de plus grâce à la renaissance (bonus des renaissances × boost « production »).
+export function multiplicateurHerisson(partie: Partie, eq: EquilibrageZou): number {
+  return multiplicateurRenaissance(partie.renaissance, eq.renaissance, "production");
 }
 
 function attendre(n: number, secondes: number): number {
@@ -102,7 +110,10 @@ function tirerSiMure(partie: Partie, eq: EquilibrageZou, avant: boolean[], temps
 function avancerPas(partie: Partie, eq: EquilibrageZou, pas: number, ev: EvenementsZou): void {
   const avant = pasMures(partie, eq);
   const prochain = prochainTemps(partie, eq);
+  const avantPieces = quantite(partie.etat.stock, eq.monnaie);
   collecter(partie.etat, eq, pas);
+  const herisson = quantite(partie.etat.stock, eq.monnaie) - avantPieces;
+  if (herisson > 0) ajouter(partie.etat.stock, eq.monnaie, herisson * (multiplicateurHerisson(partie, eq) - 1));
   fairePousser(partie, eq, pas, meteoActuelle(partie, eq).vitessePousse);
   tirerSiMure(partie, eq, avant, partie.meteo.temps, ev);
   avancerBoutique(partie, eq, pas);
@@ -144,14 +155,18 @@ export function avancerHorsLigne(partie: Partie, eq: EquilibrageZou, absence: nu
   tirerSiMure(partie, eq, avant, "", {});
   avancerBoutique(partie, eq, absence);
   const gains = calculerHorsLigne(partie.etat, eq, absence);
+  const fois = multiplicateurHerisson(partie, eq);
   let gain = 0;
-  for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
+  for (const g of gains) {
+    g.quantite *= fois;
+    if (g.ressource === eq.monnaie) gain += g.quantite;
+  }
   encaisser(partie.etat.stock, gains);
   partie.attentes.retour = gain >= eq.jardin.pubs.herissonDouble.minimum ? gain : 0;
   return gain;
 }
 
-export const VERSION_ZOU = 1;
+export const VERSION_ZOU = 2;
 
 export interface SauvegardeZou {
   version: number;
@@ -173,6 +188,7 @@ export interface SauvegardeZou {
   tempsJeu: number;
   graine: number;
   hasard: number; // l'état du hasard de la partie
+  renaissance: EtatRenaissance; // version 2
   instant: number; // l'heure de la sauvegarde, en secondes (donnée par l'affichage)
 }
 
@@ -197,6 +213,7 @@ export interface SauvegardeZouBrute {
   tempsJeu?: number;
   graine?: number;
   hasard?: number;
+  renaissance?: EtatRenaissance;
   instant?: number;
 }
 
@@ -243,7 +260,7 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageZou, maintenant
     recettes: copier(partie.recettes),
     defis: { jour: d.jour, liste: d.liste.map((x) => ({ ...x })), coffreDorePaye: d.coffreDorePaye },
     meteo: { ...partie.meteo }, butinage: partie.butinage, tempsJeu: partie.tempsJeu, graine: partie.graine,
-    hasard: partie.hasard.etat, instant: estFini(maintenant) ? maintenant : 0,
+    hasard: partie.hasard.etat, renaissance: copierRenaissance(partie.renaissance, eq.renaissance), instant: estFini(maintenant) ? maintenant : 0,
   };
 }
 
@@ -305,8 +322,9 @@ export interface ChargementZou {
 }
 
 // Relit une sauvegarde (undefined : partie neuve) et fait passer l'absence. Une valeur abîmée garde sa valeur neuve.
+// Une version 1 (avant la renaissance) se relit telle quelle : aucune renaissance faite, aucune gemme.
 export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | undefined, maintenant: number): ChargementZou | undefined {
-  if (brute === undefined || brute.version !== VERSION_ZOU) return undefined;
+  if (brute === undefined || !estFini(brute.version) || brute.version < 1 || brute.version > VERSION_ZOU) return undefined;
   const partie = creerPartie(eq, brute.graine ?? 0, maintenant);
   const hasard = entierPositif(brute.hasard);
   if (hasard !== undefined) partie.hasard = creerHasard(hasard);
@@ -368,6 +386,7 @@ export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | un
   else partie.meteo.vues = entierPositif(brute.meteo?.vues) ?? 0;
   partie.butinage = minimum(positif(brute.butinage) ?? partie.butinage, eq.jardin.croisements.intervalleSecondes);
   partie.tempsJeu = positif(brute.tempsJeu) ?? 0;
+  partie.renaissance = lireRenaissance(eq.renaissance, brute.renaissance);
   // La météo ne passe pas pendant l'absence (fiche) : le temps en cours s'arrête au retour.
   partie.meteo.temps = "";
   partie.meteo.reste = 0;

@@ -20,7 +20,7 @@ import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
   defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
-  remplissagePanier, sauvegarderPartie, vendrePanier,
+  remplissagePanier, sauvegarderPartie, vendrePanier, peutRenaitre, renaitreZou,
 } from "../coeur/index.ts";
 import type {
   EquilibrageZou, EtatParcelle, EvenementsZou, HybrideNe, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute,
@@ -67,10 +67,11 @@ interface VueParcelle {
   cle: string;
 }
 
-type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre";
+type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre" | "renaissance";
 // L'icône peinte de chaque bouton de la colonne.
 const ICONES: Record<NomAction, string> = {
   vendre: "objet-piece", boutique: "objet-graines", ameliorations: "objet-arrosoir", jardins: "plante-pomme-2", coffre: "objet-coffre",
+  renaissance: "", // pas d'image : le texte seul
 };
 
 export class SceneZou extends Phaser.Scene {
@@ -167,6 +168,12 @@ export class SceneZou extends Phaser.Scene {
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), Math.min(14, 6 + Math.floor(n / 50)));
         this.sons.coffre();
       },
+      renaitre: () => this.renaitre(),
+      boostAchete: () => {
+        this.sons.acheter();
+        this.enregistrer();
+        this.rafraichir();
+      },
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p,
@@ -194,6 +201,8 @@ export class SceneZou extends Phaser.Scene {
     this.piloter(delta);
     this.caler(delta);
     this.fondre();
+    const battre = peutRenaitre(this.p, eq) && this.fenetres.ouverte() === undefined;
+    this.actions.renaissance.conteneur.setScale(battre ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
     this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= apparence.rafraichirMs) {
@@ -394,6 +403,7 @@ export class SceneZou extends Phaser.Scene {
     ajouter("ameliorations", 2, t("boutons.ameliorer"), K.ameliorer, () => this.fenetres.ouvrir("ameliorations"));
     ajouter("jardins", 3, t("boutons.jardins"), K.jardins, () => this.fenetres.ouvrir("jardins"));
     ajouter("coffre", 4, t("boutons.coffre"), K.coffre, () => this.ouvrirCoffre());
+    ajouter("renaissance", 5, t("renaissance.bouton"), K.album, () => this.fenetres.ouvrir("renaissance")); // sous le coffre
     this.tweens.add({ targets: this.actions.coffre.conteneur, angle: 4, duration: 260, yoyo: true, repeat: -1 });
   }
 
@@ -448,6 +458,8 @@ export class SceneZou extends Phaser.Scene {
       g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
     }
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
+    // La renaissance : quand tous les jardins sont ouverts, puis toujours, pour dépenser ses gemmes.
+    this.actions.renaissance.conteneur.setVisible(peutRenaitre(this.p, eq) || this.p.renaissance.nombre > 0);
     this.meteo.afficher(meteoActuelle(this.p, eq), prochaineMeteo(this.p, eq));
     const dore = etatCoffreDore(this.p, eq, aujourdhui());
     this.pointDefis.setVisible(defisDuJour(this.p, eq, aujourdhui()).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
@@ -719,6 +731,24 @@ export class SceneZou extends Phaser.Scene {
     this.cameras.main.pan(nouveau * J.largeur + L / 2, H / 2, 700, "Sine.easeInOut");
     this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
+    if (peutRenaitre(this.p, eq)) this.time.delayedCall(2500, () => this.dire(this.ctx.textes.t("renaissance.pret"))); // le dernier jardin
+  }
+
+  // « Renaître » confirmé : la partie neuve remplace l'ancienne, les jardins se redessinent depuis le premier.
+  private renaitre(): void {
+    const neuve = renaitreZou(this.p, eq);
+    if (neuve === undefined) return;
+    this.p = neuve;
+    this.choisie = "carotte";
+    this.clesGraines = "";
+    this.cameras.main.setScroll(0, 0);
+    this.construireJardins();
+    this.enregistrer();
+    this.fenetres.f.renaissance.fermer();
+    this.rafraichir();
+    this.sons.jardinOuvert();
+    this.ctx.portail.momentFort();
+    this.dire(this.ctx.textes.t("renaissance.fait", { n: neuve.renaissance.nombre, gemmes: neuve.renaissance.gemmes }));
   }
 
   // Un jardin par écran, centré dans la place de jeu : la caméra est à n × largeur quand on regarde le jardin n.
