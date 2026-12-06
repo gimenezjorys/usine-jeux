@@ -291,7 +291,9 @@
     "occupe": "Marlo is already fishing",
     "rien": "Nothing to take",
     "appat": "Out of that bait",
-    "inconnu": "Not possible right now"
+    "inconnu": "Not possible right now",
+    "attente": "Not yet: come back a bit later",
+    "dejaFait": "Already claimed today"
   },
   "boutons": {
     "vendre": "Sell",

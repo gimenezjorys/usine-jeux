@@ -34,7 +34,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- DEMANDE (de Paulin, Marlo P6) : dans `jeux/marlo/fiche.md`, le Récif passe à **1 000 000** et les Abysses à **50 000 000** (avec 60 000 et 1 000 000, le joueur simulé ouvrait tout le 1er jour : l'aquarium hors ligne rapporte 6 fois sa valeur) ; et la 1re partie garantit un légendaire (le premier dont la condition est vraie mord à coup sûr, tant qu'aucun n'est pêché). Textes à prévoir : raisons `attente` et `dejaFait`.
 
 - À FAIRE PAR UN HUMAIN (6 déc., P5) : **écouter Marlo 2 minutes** avant la sortie, téléphone en paysage, son allumé (lien fixe `…/usine-jeux/marlo/`) : le « ploc », le « ! » qui fait sursauter, la note qui monte à chaque tirage, la fanfare d'un rare, les pièces, la pluie, et la musique (jamais plus forte que les bruits, plus calme la nuit). Un son trop fort ou désagréable : le noter ici.
 - À FAIRE PAR UN HUMAIN (5 déc., B7 + J10) : **Tatou et Zou sont prêts à envoyer**, rien n'est envoyé. Zips, vidéo de Zou et copies : fichiers du projet, `jeux/tatou/` et `jeux/zou/`. Les seuls clics humains, dans l'ordre :
