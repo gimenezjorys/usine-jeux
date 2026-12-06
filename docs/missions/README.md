@@ -138,7 +138,7 @@ Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrase
 | [x] | Romain | [P4 : la pêche à l'écran](marlo/P4-web-peche.md) | 2, après P1 | Opus 5.5 · moyen |
 | [x] | Jorys B | [P5 : les sons, et le test préparé](marlo/P5-sons.md) | 2, après P4 | Sonnet 5.5 · moyen |
 | [x] | Paulin | [P6 : légendaires, variantes, carnet, défis et pubs](marlo/P6-coeur-collection.md) | 3, après P3 | Opus 5.5 · élevé |
-| [ ] | Romain | [P7 : le temps, le carnet, les défis et les pubs à l'écran](marlo/P7-web-vie.md) | 3, après P6, P4, P2 | Opus 5.5 · moyen |
+| [x] | Romain | [P7 : le temps, le carnet, les défis et les pubs à l'écran](marlo/P7-web-vie.md) | 3, après P6, P4, P2 | Opus 5.5 · moyen |
 | [ ] | Romain | [P8 : les images ChatGPT dans le jeu](marlo/P8-images.md) | 3, après P7 et les 9 images | Sonnet 5.5 · moyen |
 | [ ] | Paulin | [P9 : le réglage après le test](marlo/P9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
 | [ ] | Jorys B | [P10 : prêt pour les portails](marlo/P10-sortie.md) | 5, après P9 et la J10 de Zou (publication en pause) | Sonnet 5.5 · moyen |
