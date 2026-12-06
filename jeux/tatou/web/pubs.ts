@@ -112,16 +112,19 @@ export class Pubs {
 
   // La pub de pause de la couche qui s'ouvre (le joueur regarde la dalle se briser).
   pubCouche(): void {
-    notePubVue(this.liens.partie());
-    void this.ctx.portail.pubPause();
+    if (this.disponibles()) this.pubPause();
   }
 
   // Tatou arrive chez le marchand : une pub de pause si le moment est venu (jamais sur un bouton).
   arriveeSurface(): void {
     const p = this.liens.partie();
     if (!this.disponibles() || !momentPubPause(p, this.eq, this.maintenant())) return;
-    notePubVue(p);
-    void this.ctx.portail.pubPause();
+    this.pubPause();
+  }
+
+  // L'attente repart seulement si la pub a vraiment été montrée (trop tôt, sans pub ou en erreur : on réessaiera).
+  private pubPause(): void {
+    void this.ctx.portail.pubPause().then((vue) => { if (vue) notePubVue(this.liens.partie()); });
   }
 
   // Le joystick ne s'ouvre pas sur un bouton des pubs.
