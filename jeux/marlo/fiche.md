@@ -48,7 +48,7 @@ Chaque eau est un écran (on glisse de l'une à l'autre). La première est ouver
 | Eau | Identifiant | Prix | Décor |
 |---|---|---|---|
 | **Étang** | `etang` | ouverte | eau verte, nénuphars, roseaux |
-| **Rivière** | `riviere` | 300 | eau claire, galets, petite cascade |
+| **Rivière** | `riviere` | 150 | eau claire, galets, petite cascade |
 | **Lac de montagne** | `lac` | 2 500 | eau turquoise glacée, sapins, sommets enneigés |
 | **Récif** | `recif` | 60 000 | mer bleue, coraux, sable blanc |
 | **Abysses** | `abysses` | 1 000 000 | mer sombre la nuit, lueurs au fond |
@@ -130,7 +130,7 @@ Tirées à la prise. Au plus **une couleur** (on garde la meilleure), plus éven
 
 ## Le moment à filmer (15 secondes)
 
-La nuit, l'orage gronde sur les Abysses. Le flotteur plonge, « ! ». Bandeau rouge : **1 sur 60 000**. Quatre touches parfaites, la barre tremble. Le **Serpent des abysses**, géant et doré, jaillit de l'eau dans un éclair : 3 000 000 × 3 × 20 = **180 000 000**. Marlo hésite entre « Vendre » et « Aquarium »… et le pose dans l'aquarium, où il se met à nager en brillant pendant que les pièces tombent toutes seules. Variante plus courte : un poisson rare s'échappe, « Le rattraper » (pub), il revient.
+La nuit, l'orage gronde sur les Abysses. Le flotteur plonge, « ! ». Bandeau rouge : **1 sur 100 000**. Quatre touches parfaites, la barre tremble. Le **Serpent des abysses**, géant et doré, jaillit de l'eau dans un éclair : 3 000 000 × 3 × 20 = **180 000 000**. Marlo hésite entre « Vendre » et « Aquarium »… et le pose dans l'aquarium, où il se met à nager en brillant pendant que les pièces tombent toutes seules. Variante plus courte : un poisson rare s'échappe, « Le rattraper » (pub), il revient.
 
 ## La miniature
 
@@ -141,7 +141,7 @@ Paysage 16:9 (et une version carrée). Au centre, Marlo sur son ponton, canne pl
 | Minute | Ce qui se passe |
 |---|---|
 | 0 à 1 | Premières prises au ver, premier « 1 sur X », première vente |
-| 1 à 3 | Canne et seau ; premier poisson à l'aquarium ; la Rivière (300) s'ouvre |
+| 1 à 3 | Canne et seau ; premier poisson à l'aquarium ; la Rivière (150) s'ouvre |
 | 3 à 5 | Première pluie : la Koï couronnée devient possible ; premiers grillons |
 | 5 à 8 | Première nuit (variante fantôme, l'Esturgeon d'argent) ; aquarium amélioré |
 | 8 à 10 | Le Lac de montagne (2 500) s'ouvre (pub de pause à ce moment calme) |
@@ -190,7 +190,7 @@ Repères : Fish It! vend sa « chance avancée » 545 R$ et des bateaux en Game 
 |---|---|---|
 | Cash (× 2) | 8 | Fish It! : environ 267 000 joueurs en même temps et un pic à 2,7 millions, Game Pass de chance à 545 R$ ; Fisch : plus de 5 milliards de visites (sources plus haut). Un cran sous le jardin (Grow a Garden reste le plus gros pic). |
 | Rapidité | 8 | Le commun fait déjà le jour, le coffre, l'album, les défis, le hors ligne et (après P1) la météo ; un seul mini-jeu à 3 touches, sans physique. |
-| Viralité | 8 | « 1 sur 60 000 », le légendaire qui jaillit et l'aquarium qui brille se filment en 15 s. |
+| Viralité | 8 | « 1 sur 100 000 », le légendaire qui jaillit et l'aquarium qui brille se filment en 15 s. |
 | Extensibilité | 9 | Une eau, un poisson, un appât ou un temps de plus = quelques lignes de `equilibrage.json` et de textes. |
 | Faible risque | 4 | Genre très copié : sur CrazyGames, [Tiny Fishing](https://www.crazygames.com/game/tiny-fishing), [Big Catch](https://www.crazygames.com/game/big-catch), [Fish Catch Idle](https://www.crazygames.com/game/fish-catch-idle) ; d'où l'aquarium, le carnet d'indices et nos noms. Rien de trompeur, rien de violent. |
 

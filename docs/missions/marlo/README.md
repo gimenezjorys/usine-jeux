@@ -10,7 +10,7 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 
 | Vague | Mission | Voie | Après |
 |---|---|---|---|
-| 0 | **Jorys valide la fiche**, puis fait les 9 images ChatGPT ([les textes](../../../jeux/marlo/promo/images-chatgpt.md)) | humain | — |
+| 0 | ✅ **Jorys valide la fiche**, puis fait les 9 images ChatGPT ([les textes](../../../jeux/marlo/promo/images-chatgpt.md)) | humain | — |
 | 1 | ✅ [P1 : le cœur commun grandit](P1-coeur-commun.md) | Paulin | la fiche validée |
 | 1 | ✅ [P2 : les mots et le nom](P2-textes.md) | Jorys B | la fiche validée |
 | 2 | ✅ [P3 : le cœur de la pêche](P3-coeur-peche.md) | Paulin | P1 |
@@ -32,14 +32,9 @@ Chacun ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 
 | Qui | Quand | Réglage | À coller |
 |---|---|---|---|
-| Jorys | maintenant | — | Lire `jeux/marlo/fiche.md`, puis dire « fiche de Marlo validée » (ou ce qu'il faut changer) dans le projet Claude. |
-| Jorys | fiche validée, quota ChatGPT (≈ 10 min) | ChatGPT, conversation neuve | Les 9 planches de [images-chatgpt.md](../../../jeux/marlo/promo/images-chatgpt.md), envoyées dans le projet Claude. |
-| Paulin | fiche validée, ses missions Tatou et Zou attendent | Opus · moyen | `Je suis Paulin. Fais la mission Marlo P1 (docs/missions/marlo/P1-coeur-commun.md).` |
-| Jorys B | fiche validée | Sonnet · moyen | `Je suis Jorys B. Fais la mission Marlo P2 (docs/missions/marlo/P2-textes.md).` |
-| Paulin | P1 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Marlo P3 (docs/missions/marlo/P3-coeur-peche.md).` |
-| Romain | P1 fusionnée (en même temps que P3) | Opus · moyen | `Je suis Romain. Fais la mission Marlo P4 (docs/missions/marlo/P4-web-peche.md).` |
-| Jorys B | P4 fusionnée | Sonnet · moyen | `Je suis Jorys B. Fais la mission Marlo P5 (docs/missions/marlo/P5-sons.md).` |
-| Paulin | P3 fusionnée | Opus · élevé | `Je suis Paulin. Fais la mission Marlo P6 (docs/missions/marlo/P6-coeur-collection.md).` |
+| Jorys | maintenant, quota ChatGPT (≈ 10 min) | ChatGPT, conversation neuve | Les 9 planches de [images-chatgpt.md](../../../jeux/marlo/promo/images-chatgpt.md), envoyées dans le projet Claude. |
+| Jorys B | maintenant (P4 fusionnée) | Sonnet · moyen | `Je suis Jorys B. Fais la mission Marlo P5 (docs/missions/marlo/P5-sons.md).` |
+| Paulin | maintenant (P3 fusionnée) | Opus · élevé | `Je suis Paulin. Fais la mission Marlo P6 (docs/missions/marlo/P6-coeur-collection.md).` |
 | Romain | P2, P4 et P6 fusionnées | Opus · moyen | `Je suis Romain. Fais la mission Marlo P7 (docs/missions/marlo/P7-web-vie.md).` |
 | Romain | P7 fusionnée et les 9 planches reçues | Sonnet · moyen | `Je suis Romain. Fais la mission Marlo P8 (docs/missions/marlo/P8-images.md).` |
 | Vous trois | P8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/marlo-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
