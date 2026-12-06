@@ -155,8 +155,8 @@ export class Pubs {
   pause(apres: "eau" | "vente"): void {
     const p = this.liens.partie();
     if (!this.ctx.portail.pubsDisponibles() || !momentPubPause(p, this.eq, apres)) return;
-    notePubVue(p);
-    void this.ctx.portail.pubPause();
+    // L'attente repart seulement si la pub a vraiment été montrée (trop tôt, sans pub ou en erreur : on réessaiera).
+    void this.ctx.portail.pubPause().then((vue) => { if (vue) notePubVue(this.liens.partie()); });
   }
 
   // ---- Regarder une pub, puis la récompense (seulement si elle est allée au bout) ----

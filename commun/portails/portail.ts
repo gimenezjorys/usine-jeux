@@ -44,7 +44,7 @@ export interface Portail {
   partieFin(): void;
   momentFort(): void;
   pubRecompensee(): Promise<boolean>; // vrai : le joueur a gagné sa récompense
-  pubPause(): Promise<void>; // à un moment calme ; ne fait rien si la dernière est trop récente
+  pubPause(): Promise<boolean>; // à un moment calme ; ne fait rien si la dernière est trop récente. Vrai : montrée
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
@@ -58,8 +58,10 @@ export interface OptionsPortail {
 }
 
 export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: OptionsPortail): Portail {
-  let enPartie = false;
+  let enPartie = false; // ce que le portail sait (gameplayStart / gameplayStop envoyés)
+  let voulu = false; // ce que le jeu demande : rejoué à la fin d'une pub
   let enPub = false;
+  let pubAffichee = false; // entre adStarted et la fin : aucun gameplayStart ne part
   let dernierePub = options.maintenant(); // pas de pub de pause dès l'arrivée du joueur
 
   function partie(debut: boolean): void {
@@ -68,15 +70,21 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
     pilote.evenement(debut ? "partieDebut" : "partieFin");
   }
 
+  // Le jeu dit s'il est en partie ; pendant une pub, c'est noté et envoyé à la fin seulement.
+  function vouloir(debut: boolean): void {
+    voulu = debut;
+    if (!pubAffichee) partie(debut);
+  }
+
   async function pub(type: TypePub): Promise<boolean> {
     if (enPub || !pilote.pubsDisponibles()) return false;
     enPub = true;
-    const reprendre = enPartie;
     let commencee = false;
     let abandonnee = false; // le délai est passé : une réponse tardive du portail est ignorée
     const debut = (): void => {
       if (commencee || abandonnee) return;
       commencee = true;
+      pubAffichee = true;
       partie(false);
       crochets.debutPub();
     };
@@ -95,7 +103,8 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
         crochets.finPub();
         dernierePub = options.maintenant();
       }
-      if (reprendre) partie(true);
+      pubAffichee = false;
+      partie(voulu);
       enPub = false;
     }
   }
@@ -106,13 +115,13 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
     pubsDisponibles: () => pilote.pubsDisponibles(),
     chargementDebut: () => pilote.evenement("chargementDebut"),
     chargementFin: () => pilote.evenement("chargementFin"),
-    partieDebut: () => partie(true),
-    partieFin: () => partie(false),
+    partieDebut: () => vouloir(true),
+    partieFin: () => vouloir(false),
     momentFort: () => pilote.evenement("momentFort"),
     pubRecompensee: () => pub("recompensee"),
     pubPause: async () => {
-      if (options.maintenant() - dernierePub < options.intervallePubPause) return;
-      await pub("pause");
+      if (options.maintenant() - dernierePub < options.intervallePubPause) return false;
+      return pub("pause");
     },
     lire: (cle) => pilote.lire(cle),
     ecrire: (cle, valeur) => pilote.ecrire(cle, valeur),
