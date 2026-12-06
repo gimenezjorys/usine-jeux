@@ -4,8 +4,8 @@
     { "id": "etang", "prix": 0 },
     { "id": "riviere", "prix": 150 },
     { "id": "lac", "prix": 2500 },
-    { "id": "recif", "prix": 60000 },
-    { "id": "abysses", "prix": 1000000 }
+    { "id": "recif", "prix": 1000000 },
+    { "id": "abysses", "prix": 50000000 }
   ],
   "raretes": [
     { "id": "commun", "poids": 60, "allerRetour": 1.6, "touches": 1 },
@@ -95,5 +95,23 @@
     "coffre": { "base": 100, "bonusSerieParJour": 0.1, "serieMax": 7 },
     "poissonDuJour": 2
   },
-  "carnet": { "bonusParPastille": 0.02, "bonusMax": 0.08, "eauComplete": 50 }
+  "carnet": { "bonusParPastille": 0.02, "bonusMax": 0.08, "eauComplete": 50 },
+  "defis": {
+    "nombre": 3, "recompense": 40, "coffreDore": 150,
+    "modeles": [
+      { "id": "pecher", "cible": 30 },
+      { "id": "rare", "cible": 1 },
+      { "id": "variante", "cible": 1 },
+      { "id": "vendre", "cible": 30, "parEaux": true },
+      { "id": "record", "cible": 1 }
+    ]
+  },
+  "pubs": {
+    "coupDeChance": { "dureeSecondes": 180, "attenteSecondes": 300 },
+    "pluieMagique": { "dureeSecondes": 60, "attenteSecondes": 240 },
+    "venteDouble": { "multiplicateur": 2, "attenteSecondes": 180 },
+    "aquariumDouble": { "multiplicateur": 2, "minimum": 50 },
+    "coffreDouble": { "multiplicateur": 2 },
+    "pause": { "intervalleSecondes": 300, "debutSecondes": 180, "portailSecondes": 180 }
+  }
 }

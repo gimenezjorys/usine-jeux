@@ -12,3 +12,16 @@ export { ouvrirCoffre, coffreDisponible, poissonDuJour } from "./quotidien.ts";
 export { bonusCarnet, progresCarnet } from "./carnet.ts";
 export type { NouveauDansCarnet } from "./carnet.ts";
 export { meteoMarlo, prochaineMeteoMarlo, momentMarlo } from "./temps.ts";
+// P6 : le temps annoncé, le carnet, les défis du jour, les pubs et les événements pour l'affichage.
+export { meteoActuelle, prochaineAnnonce } from "./temps.ts";
+export type { Annonce } from "./temps.ts";
+export { carnetDe } from "./carnet.ts";
+export type { PageCarnet } from "./carnet.ts";
+export { defisDuJour, reclamerDefi, etatCoffreDore, reclamerCoffreDore } from "./defis.ts";
+export type { DefiMarlo } from "./defis.ts";
+export {
+  peutRattraper, rattraper, peutCoupDeChance, coupDeChance, peutPluieMagique, pluieMagique, peutDoublerVente,
+  doublerProchaineVente, peutDoublerAquarium, doublerAquarium, peutDoublerCoffre, doublerCoffre, momentPubPause, notePubVue,
+} from "./pubs.ts";
+export { lireEvenements } from "./evenements.ts";
+export type { Evenement } from "./evenements.ts";

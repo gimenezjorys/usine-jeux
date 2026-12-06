@@ -2,9 +2,10 @@
 // deux (l'autre fois, il touche à côté), garde au mieux ses 3 plus belles prises dans l'aquarium, vend quand le seau
 // est plein, ouvre l'eau suivante dès qu'il peut et achète entre-temps les améliorations bon marché.
 import { creerHasard, tirer } from "../../../../commun/coeur/index.ts";
+import type { Hasard } from "../../../../commun/coeur/index.ts";
 import {
   creerPartie, avancerTemps, toucher, etatLigne, mettreEnAquarium, garderAuSeau, vendreSeau, seauPlein, prixVente,
-  capaciteAquarium, prochaineEau, prixEau, ouvrirEau, coutMarlo, ameliorerMarlo,
+  capaciteAquarium, prochaineEau, prixEau, ouvrirEau, coutMarlo, ameliorerMarlo, lireEvenements,
 } from "../index.ts";
 import type { EquilibrageMarlo, Partie } from "../index.ts";
 import { HEURE } from "./outils.ts";
@@ -13,6 +14,7 @@ export interface Bilan {
   partie: Partie;
   ouvertures: Record<string, number>; // l'eau et la seconde de son ouverture
   prises: number;
+  legendaires: number[]; // le temps joué de chaque légendaire pêché
 }
 
 const PAS = 0.05;
@@ -54,17 +56,26 @@ function acheter(p: Partie, eq: EquilibrageMarlo, t: number, bilan: Bilan): void
 
 export function jouer(eq: EquilibrageMarlo, secondes: number, graine: number): Bilan {
   const p = creerPartie(eq, graine, HEURE);
-  const de = creerHasard(graine + 99);
-  const bilan: Bilan = { partie: p, ouvertures: {}, prises: 0 };
+  const bilan: Bilan = { partie: p, ouvertures: {}, prises: 0, legendaires: [] };
+  jouerSeance(eq, bilan, secondes, HEURE, creerHasard(graine + 99), 0);
+  return bilan;
+}
+
+// Une séance de `secondes` à partir de l'heure réelle `debut` ; `decalage` : le temps déjà joué (pour le bilan).
+export function jouerSeance(eq: EquilibrageMarlo, bilan: Bilan, secondes: number, debut: number, de: Hasard, decalage: number): void {
+  const p = bilan.partie;
   let intention = "";
   for (let t = 0; t < secondes; t += PAS) {
-    avancerTemps(p, eq, PAS, HEURE + t);
+    avancerTemps(p, eq, PAS, debut + t);
+    for (const e of lireEvenements(p)) {
+      if (e.type === "prise" && e.rarete === "legendaire") bilan.legendaires.push(decalage + t);
+    }
     const l = etatLigne(p, eq);
     if (l.phase === "repos" || l.phase === "prise" || l.phase === "fuite") {
       if (l.phase === "prise" && p.prise !== undefined) bilan.prises += 1;
       ranger(p, eq);
       if (seauPlein(p, eq)) vendreSeau(p, eq);
-      acheter(p, eq, t, bilan);
+      acheter(p, eq, decalage + t, bilan);
       toucher(p, eq);
       intention = "";
     } else if (l.phase === "touche") {
@@ -72,7 +83,7 @@ export function jouer(eq: EquilibrageMarlo, secondes: number, graine: number): B
     } else if (l.phase === "combat") {
       if (intention === "") intention = tirer(de) < 0.5 ? "juste" : "cote";
       const centre = (l.zoneDebut + l.zoneFin) / 2;
-      const marge = (l.zoneFin - l.zoneDebut) / 4;
+      const marge = Math.max((l.zoneFin - l.zoneDebut) / 4, 0.07); // l'aiguille saute jusqu'à 0,125 par pas
       const dedans = l.aiguille >= l.zoneDebut && l.aiguille <= l.zoneFin;
       if (intention === "juste" && l.aiguille > centre - marge && l.aiguille < centre + marge) {
         toucher(p, eq);
@@ -83,5 +94,4 @@ export function jouer(eq: EquilibrageMarlo, secondes: number, graine: number): B
       }
     }
   }
-  return bilan;
 }

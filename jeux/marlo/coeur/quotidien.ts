@@ -15,6 +15,7 @@ export function ouvrirCoffre(partie: Partie, eq: EquilibrageMarlo): Resultat {
   const gain = coffreDuJour(partie.coffre, partie.jour, eq.quotidien.coffre, puissance(n, 2));
   if (gain <= 0) return refuse("rien");
   partie.pieces += gain;
+  partie.gainCoffre = gain;
   return reussi(gain);
 }
 
