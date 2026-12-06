@@ -1,5 +1,5 @@
 // Le sac (capacité, plein), le trajet vers la surface et retour, et la vente au marchand.
-import { quantite, ajouter, maximum, minimum, plancher } from "../../../commun/coeur/index.ts";
+import { quantite, ajouter, maximum, minimum, plancher, multiplicateurRenaissance } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { filonDuJour } from "./quotidien.ts";
@@ -102,14 +102,15 @@ export function avancerTrajet(partie: Partie, secondes: number): void {
   if (partie.trajet <= 0) arriver(partie);
 }
 
-// Le prix d'une unité aujourd'hui : prix × filon du jour × vente double de la pub × étoiles de l'album.
+// Le prix d'une unité aujourd'hui : prix × filon du jour × vente double de la pub × étoiles de l'album
+// × renaissance (bonus des renaissances et boost « fortune »).
 export function prixDeVente(partie: Partie, eq: EquilibrageTatou, ressource: string, jour: number): number {
   const fiche = eq.ressources.find((r) => r.id === ressource);
   if (fiche === undefined) return 0;
   let prix = fiche.prixVente;
   if (filonDuJour(partie, eq, jour) === ressource) prix *= eq.creusage.quotidien.multiplicateurFilon;
   if (partie.venteDouble) prix *= eq.creusage.pubs.multiplicateurVente;
-  return prix * bonusAlbum(partie, eq, ressource);
+  return prix * bonusAlbum(partie, eq, ressource) * multiplicateurRenaissance(partie.renaissance, eq.renaissance, "fortune");
 }
 
 // Au marchand (à la surface) : vend tout le sac ; renvoie les pièces gagnées. Consomme la vente double.

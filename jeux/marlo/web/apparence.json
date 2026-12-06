@@ -17,6 +17,7 @@
     "ecartSecondes": 20, "venteDesQueSeau": 0.6, "apresSecondes": 60
   },
   "defis": { "x": 1110, "y": 46, "largeur": 130, "hauteur": 64 },
+  "renaissance": { "x": 124, "y": 272, "largeur": 196, "hauteur": 64 },
   "premieres": { "y": 440, "largeur": 760, "hauteur": 110, "dureeMs": 5000 },
   "orage": { "chance": 0.12, "ecartMs": 1500 },
   "carteAutoSecondes": 2,

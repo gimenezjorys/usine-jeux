@@ -331,5 +331,38 @@
     "orage": "Thunder rumbles: rare fish love this weather.",
     "legendaire": "The weather is perfect: a legendary from this water can bite now!",
     "aquariumPlein": "The aquarium is full: choose who leaves to make room. Expand it in the shop."
+  },
+  "renaissance": {
+    "bouton": "Rebirth",
+    "titre": "Rebirth",
+    "sousTitre": "Gems: {gemmes}   ·   Earnings × {bonus}",
+    "renaitre": "Rebirth",
+    "confirmer": "Sure?",
+    "detailPret": "New season, +{gemmes} gems, earnings × {bonus}. You keep your Fishbook.",
+    "detailPasEncore": "Open the Abyss to be reborn.",
+    "niveau": "lv. {n}/{max}",
+    "prix": "{n} gems",
+    "max": "Max",
+    "fait": "New season! {gemmes} gems to spend",
+    "pret": "You finished the game! Rebirth: gems and boosts forever.",
+    "voir": "See",
+    "boosts": {
+      "fortune": {
+        "nom": "Fortune",
+        "effet": "+{n}% fish price"
+      },
+      "vitesse": {
+        "nom": "Quick float",
+        "effet": "Bites come {n}% faster"
+      },
+      "production": {
+        "nom": "Golden aquarium",
+        "effet": "+{n}% aquarium coins"
+      },
+      "depart": {
+        "nom": "Piggy bank",
+        "effet": "{n} coins at start"
+      }
+    }
   }
 }

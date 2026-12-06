@@ -1,16 +1,18 @@
 // Les fenêtres de Zou (commun/web/fenetre.ts) : la boutique de graines et son compte à rebours, les améliorations,
 // les jardins, l'album (album.ts), les défis du jour et le coffre doré, une fenêtre d'information (retour hors ligne,
-// coffre du jour) et les réglages.
+// coffre du jour), les réglages et la renaissance (commun/web/renaissance.ts).
 // Les règles sont celles du cœur : une fenêtre affiche, appelle une action et montre son { ok, raison }.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
+import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
+import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import { quantite } from "../../../commun/coeur/index.ts";
 import {
   acheterGraine, ameliorerZou, coutZou, defisDuJour, etatCoffreDore, jardinsOuverts, niveauZou, ouvrirBoutique, ouvrirJardin, pieces,
-  prixJardin, reclamerCoffreDore, reclamerDefi,
+  prixJardin, reclamerCoffreDore, reclamerDefi, peutRenaitre,
 } from "../coeur/index.ts";
 import type { EquilibrageZou, Partie, Resultat, ResultatDefi } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
@@ -18,7 +20,7 @@ import { CartesAlbum } from "./album.ts";
 import { creerBoutonZou } from "./boutons.ts";
 import { couleur } from "./dessin.ts";
 
-export type NomFenetre = "boutique" | "ameliorations" | "jardins" | "album" | "defis" | "info" | "reglages";
+export type NomFenetre = "boutique" | "ameliorations" | "jardins" | "album" | "defis" | "info" | "reglages" | "renaissance";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -30,6 +32,8 @@ export interface LiensFenetres {
   jour(): number;
   ligneReassort(): LigneFenetre | undefined; // la pub « Réassort » (pubs.ts), si elle peut être proposée
   gagne(pieces: number): void; // un défi ou le coffre doré payé : la pluie de pièces
+  renaitre(): void; // « Renaître » confirmé : la scène remplace la partie
+  boostAchete(): void; // un boost de renaissance acheté : son et sauvegarde
 }
 
 export const CLE_MUSIQUE = "usine.zou.musique";
@@ -42,6 +46,7 @@ export class Fenetres {
   private reassortAffiche = "";
   private confirmer = false;
   private album: CartesAlbum;
+  private renaissance: FenetreRenaissance;
 
   constructor(scene: Phaser.Scene, ctx: Contexte, eq: EquilibrageZou, liens: LiensFenetres) {
     this.ctx = ctx;
@@ -50,6 +55,11 @@ export class Fenetres {
     const { t } = ctx.textes;
     const nouvelle = (titre: string, fermer = t("boutons.fermer")): Fenetre =>
       creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou });
+    this.renaissance = creerFenetreRenaissance(scene, {
+      textes: ctx.textes, reglage: eq.renaissance, etat: () => liens.partie().renaissance, pieces: () => pieces(liens.partie(), eq),
+      peutRenaitre: () => peutRenaitre(liens.partie(), eq), renaitre: () => liens.renaitre(), quandAchat: () => liens.boostAchete(),
+      quandChange: () => liens.quandChange(), fenetre: { bouton: creerBoutonZou },
+    });
     this.f = {
       boutique: nouvelle(t("boutique.titre")),
       ameliorations: nouvelle(t("boutons.ameliorer")),
@@ -58,6 +68,7 @@ export class Fenetres {
       defis: nouvelle(t("defis.titre")),
       info: nouvelle("", t("boutons.super")),
       reglages: nouvelle(t("reglages.titre")),
+      renaissance: this.renaissance.fenetre,
     };
     this.album = new CartesAlbum(scene, ctx, eq, this.f.album);
   }
@@ -96,6 +107,7 @@ export class Fenetres {
     if (nom === "reglages") this.remplirReglages();
     if (nom === "album") this.album.remplir(this.f.album, this.liens.partie());
     if (nom === "defis") this.remplirDefis();
+    if (nom === "renaissance") this.renaissance.rafraichir();
   }
 
   // Les 3 défis du jour (barre, récompense, « Récupérer ») et le coffre doré des trois.

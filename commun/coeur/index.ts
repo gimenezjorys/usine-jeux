@@ -27,3 +27,8 @@ export { momentA, placeDansCycle, decalagePourNuit } from "./journee.ts";
 export type { ReglageJournee, MomentJournee } from "./journee.ts";
 export { creerAttentesPubs, peutPub, notePub, attentePub, derniereFois } from "./pubs.ts";
 export type { AttentesPubs, PubVue, ReglagePub } from "./pubs.ts";
+export {
+  creerRenaissance, gemmesARecevoir, renaitre, niveauBoost, coutBoost, peutAcheterBoost, acheterBoost, effetBoost,
+  multiplicateurRenaissance, lireRenaissance, copierRenaissance,
+} from "./renaissance.ts";
+export type { BoostRenaissance, ReglageRenaissance, EtatRenaissance } from "./renaissance.ts";

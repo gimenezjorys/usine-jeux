@@ -1,7 +1,7 @@
 // Garder ou vendre : la carte de la prise va au seau ou à l'aquarium. Seau plein : la carte attend la vente.
 // Aquarium plein : le poisson choisi sort et se vend à son prix (on ne perd jamais rien).
 // Chaque poisson de l'aquarium rapporte son prix ÷ 600 par seconde, aussi hors ligne (partie.ts).
-import { minimum } from "../../../commun/coeur/index.ts";
+import { minimum, multiplicateurRenaissance } from "../../../commun/coeur/index.ts";
 import type { EquilibrageMarlo } from "./equilibrage.ts";
 import type { Partie, Prise, Resultat } from "./partie.ts";
 import { reussi, refuse } from "./partie.ts";
@@ -23,10 +23,12 @@ export function capaciteAquarium(partie: Partie, eq: EquilibrageMarlo): number {
   return minimum(eq.aquarium.max, eq.aquarium.base + eq.aquarium.parNiveau * (partie.niveaux.aquarium ?? 0));
 }
 
-// Le prix de vente d'une prise maintenant : son prix × le bonus du carnet × 2 si c'est le poisson du jour.
+// Le prix de vente d'une prise maintenant : son prix × le bonus du carnet × 2 si c'est le poisson du jour
+// × la renaissance (bonus des renaissances et boost « fortune »).
 export function prixVente(partie: Partie, eq: EquilibrageMarlo, prise: Prise): number {
   const jour = estPoissonDuJour(partie, eq, prise.poisson) ? eq.quotidien.poissonDuJour : 1;
-  return prise.prix * (1 + bonusCarnet(partie, eq, prise.poisson)) * jour;
+  const renaissance = multiplicateurRenaissance(partie.renaissance, eq.renaissance, "fortune");
+  return prise.prix * (1 + bonusCarnet(partie, eq, prise.poisson)) * jour * renaissance;
 }
 
 export function garderAuSeau(partie: Partie, eq: EquilibrageMarlo): Resultat {
@@ -70,11 +72,12 @@ export function vendreSeau(partie: Partie, eq: EquilibrageMarlo): Resultat {
   return reussi(gain);
 }
 
-// Pièces par seconde de tout l'aquarium (sans le poisson du jour : il ne compte qu'à la vente).
+// Pièces par seconde de tout l'aquarium (sans le poisson du jour : il ne compte qu'à la vente), × la renaissance
+// (bonus des renaissances et boost « production ») : en jeu comme hors ligne.
 export function gainAquarium(partie: Partie, eq: EquilibrageMarlo): number {
   let total = 0;
   for (const p of partie.aquarium) total += (p.prix * (1 + bonusCarnet(partie, eq, p.poisson))) / eq.aquarium.diviseur;
-  return total;
+  return total * multiplicateurRenaissance(partie.renaissance, eq.renaissance, "production");
 }
 
 export function remplissageSeau(partie: Partie): number {

@@ -1,6 +1,6 @@
 // Les parcelles (12 par jardin), planter, l'état d'une plante selon sa pousse, et l'ouverture des jardins.
 // La pousse d'une parcelle est en « secondes de pousse » : le temps passé × la vitesse (arrosoir, et la pluie en J4).
-import { quantite, retirer, zoneOuverte, prochaineZone, debloquer, aAssez, plancher, minimum, estFini } from "../../../commun/coeur/index.ts";
+import { quantite, retirer, zoneOuverte, prochaineZone, debloquer, aAssez, plancher, minimum, estFini, effetBoost } from "../../../commun/coeur/index.ts";
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { valeurEffet, pousseDe } from "./equilibrage.ts";
 import type { Partie } from "./partie.ts";
@@ -70,9 +70,9 @@ function parcelleDe(partie: Partie, eq: EquilibrageZou, index: number): Parcelle
   return jardinDe(eq, index) === undefined ? undefined : partie.parcelles[index];
 }
 
-// 1 au début, +8 % par niveau d'arrosoir.
+// 1 au début, +8 % par niveau d'arrosoir, × le boost « vitesse » de la renaissance.
 export function vitessePousse(partie: Partie, eq: EquilibrageZou): number {
-  return valeurEffet(eq, partie.ameliorations, "vitesse");
+  return valeurEffet(eq, partie.ameliorations, "vitesse") * (1 + effetBoost(partie.renaissance, eq.renaissance, "vitesse"));
 }
 
 export function etatDe(eq: EquilibrageZou, parcelle: Parcelle): EtatPlante {

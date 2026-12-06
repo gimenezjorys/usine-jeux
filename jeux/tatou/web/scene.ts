@@ -2,11 +2,13 @@
 // les pubs du portail et la sauvegarde. Toutes les règles viennent de ../coeur/index.ts ;
 // l'écran du jeu est dans ecran.ts, le tutoriel dans tutoriel.ts, les dessins dans dessin.ts.
 import Phaser from "phaser";
-import { avancer, calculerHorsLigne, encaisser } from "../../../commun/coeur/index.ts";
+import { avancer } from "../../../commun/coeur/index.ts";
 import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
+import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
+import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import { reveillerAuToucher } from "../../../commun/web/son.ts";
@@ -14,7 +16,7 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie, niveauDe,
   allerAuMarchand, etatCase, lancerDynamite, noterRetour, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
-  fondDuMonde, sauvegarderPartie, toucher, vendreSac, dureeTrajet, dureeCorde,
+  fondDuMonde, sauvegarderPartie, toucher, vendreSac, dureeTrajet, dureeCorde, encaisserAbsence, peutRenaitre, renaitreTatou,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -56,6 +58,7 @@ export class SceneTatou extends Phaser.Scene {
   private corde!: Phaser.GameObjects.Graphics;
   private tatou!: Tatou;
   private boutique!: Boutique;
+  private renaissance!: FenetreRenaissance; // gemmes, boosts et « Renaître » (commun/web/renaissance.ts)
   private attendLacher = false; // vrai juste après être entré chez le marchand, jusqu'à ce qu'on lâche la direction
   private ecran!: Ecran;
   private pubs!: Pubs; // toutes les pubs (pubs.ts)
@@ -114,6 +117,7 @@ export class SceneTatou extends Phaser.Scene {
       remonter: () => this.remonter(), dynamite: () => this.dynamite(), dalle: () => this.briserDalle(),
       vendre: () => this.vendre(),
       boutique: () => this.boutique.ouvrir(), redescendre: () => this.redescendre(), coffre: () => this.ouvrirCoffre(),
+      renaissance: () => this.renaissance.ouvrir(),
       langue: () => {
         this.enregistrer();
         changerLangue(portail, textes.langue === "fr" ? "en" : "fr");
@@ -125,9 +129,20 @@ export class SceneTatou extends Phaser.Scene {
       this.fx.derriere = ouverte;
       this.majPartie();
     });
+    this.renaissance = creerFenetreRenaissance(this, {
+      textes, reglage: eq.renaissance, etat: () => this.p.renaissance, pieces: () => pieces(this.p, eq),
+      peutRenaitre: () => peutRenaitre(this.p, eq), renaitre: () => this.renaitre(),
+      quandAchat: () => { this.son("defi"); this.enregistrer(); },
+      quandChange: (ouverte) => {
+        if (ouverte) this.ecran.cacherMessage();
+        this.tutoriel.cacher(ouverte);
+        this.fx.derriere = ouverte;
+        this.majPartie();
+      },
+    });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p, dire: (texte) => this.dire(texte), son: (nom) => this.son(nom), enregistrer: () => this.enregistrer(),
-      bloque: () => this.occupe || this.boutique.ouverte() || this.ecranRevenir.ouverte(),
+      bloque: () => this.occupe || this.panneauOuvert() || this.ecranRevenir.ouverte(),
     });
     this.fx = new Effets(this, { eq, partie: () => this.p, puits: this.puits, tatou: this.tatou, ecran: this.ecran, textes, versEcran: (x, y) => this.ecranDe(x, y) });
     this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
@@ -164,7 +179,7 @@ export class SceneTatou extends Phaser.Scene {
   // gameplayStart et gameplayStop du portail : en partie seulement après l'écran titre,
   // boutique fermée et onglet visible (pendant une pub, le portail s'en charge).
   private majPartie(): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !document.hidden;
+    const enJeu = !this.titre.visible() && !this.panneauOuvert() && !this.ecranRevenir.ouverte() && !document.hidden;
     if (enJeu) this.ctx.portail.partieDebut();
     else this.ctx.portail.partieFin();
   }
@@ -311,7 +326,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // À chaque image : la direction tenue, et un geste dès que Tatou a fini le précédent.
   private piloter(temps: number): void {
-    const enJeu = !this.titre.visible() && !this.boutique.ouverte() && !this.ecranRevenir.ouverte() && !this.ctx.horloge.enPause;
+    const enJeu = !this.titre.visible() && !this.panneauOuvert() && !this.ecranRevenir.ouverte() && !this.ctx.horloge.enPause;
     this.joystick.activer(enJeu);
     if (!enJeu) return;
     let direction = this.joystick.lire().direction as Direction | undefined;
@@ -456,12 +471,12 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private remonter(): void {
-    if (this.occupe || this.boutique.ouverte()) return;
+    if (this.occupe || this.panneauOuvert()) return;
     remonter(this.p, eq);
   }
 
   private redescendre(): void {
-    if (this.occupe || this.boutique.ouverte()) return;
+    if (this.occupe || this.panneauOuvert()) return;
     redescendre(this.p, eq);
   }
 
@@ -509,7 +524,7 @@ export class SceneTatou extends Phaser.Scene {
   // ---- Dynamite et dalle ----
 
   private dynamite(): void {
-    if (this.occupe || this.boutique.ouverte() || this.p.lieu !== "fond") return;
+    if (this.occupe || this.panneauOuvert() || this.p.lieu !== "fond") return;
     const avant = { x: this.p.x, y: this.p.y };
     const { t } = this.ctx.textes;
     const r = lancerDynamite(this.p, eq, aujourdhui());
@@ -532,7 +547,7 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private briserDalle(): void {
-    if (this.occupe || this.boutique.ouverte()) return;
+    if (this.occupe || this.panneauOuvert()) return;
     const prix = prixDalle(this.p, eq) ?? 0;
     const rangee = this.p.y + 1;
     const avant = { x: this.p.x, y: this.p.y };
@@ -585,7 +600,30 @@ export class SceneTatou extends Phaser.Scene {
   }
 
   private dire(texte: string): void {
-    if (!this.boutique?.ouverte()) this.ecran.dire(texte);
+    if (!this.panneauOuvert()) this.ecran.dire(texte);
+  }
+
+  // La boutique ou la renaissance couvre l'écran (avant leur création : rien n'est ouvert).
+  private panneauOuvert(): boolean {
+    return this.boutique?.ouverte() === true || this.renaissance?.ouverte() === true;
+  }
+
+  // « Renaître » confirmé : la partie neuve remplace l'ancienne, le puits se redessine, Tatou est en haut.
+  private renaitre(): void {
+    const neuve = renaitreTatou(this.p, eq);
+    if (neuve === undefined) return;
+    const gemmes = neuve.renaissance.gemmes;
+    this.p = neuve;
+    this.finAnnoncee = false;
+    this.puits.rafraichir();
+    const depart = this.positionVoulue();
+    this.tatou.conteneur.setPosition(depart.x, depart.y);
+    this.cameras.main.scrollY = this.scrollVoulu();
+    this.enregistrer();
+    this.renaissance.fermer();
+    this.son("record");
+    this.dire(this.ctx.textes.t("renaissance.fait", { n: neuve.renaissance.nombre, gemmes }));
+    this.ctx.portail.momentFort();
   }
 
   // Les sons demandés par les autres écrans (ecran.ts, pubs.ts, revenir.ts), par leur nom.
@@ -620,10 +658,7 @@ export class SceneTatou extends Phaser.Scene {
     this.cacheDepuis = undefined;
     this.majPartie();
     if (!(absence > 0)) return;
-    let gain = 0;
-    const gains = calculerHorsLigne(this.p.etat, eq, absence);
-    for (const g of gains) if (g.ressource === eq.monnaie) gain += g.quantite;
-    encaisser(this.p.etat.stock, gains);
+    const gain = encaisserAbsence(this.p, eq, absence);
     if (gain >= 1) this.dire(this.ctx.textes.t("messages.horsLigne", { n: Math.floor(gain) }));
     noterRetour(this.p, gain);
     this.pubs.retour(gain);

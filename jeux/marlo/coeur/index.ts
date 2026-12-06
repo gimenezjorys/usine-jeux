@@ -24,4 +24,5 @@ export {
   doublerProchaineVente, peutDoublerAquarium, doublerAquarium, peutDoublerCoffre, doublerCoffre, momentPubPause, notePubVue,
 } from "./pubs.ts";
 export { lireEvenements } from "./evenements.ts";
+export { peutRenaitre, gemmesSiRenaissance, piecesDeDepart, renaitreMarlo } from "./renaissance.ts";
 export type { Evenement } from "./evenements.ts";

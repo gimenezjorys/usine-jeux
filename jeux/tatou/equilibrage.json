@@ -92,5 +92,14 @@
       { "id": "caisseDynamite", "prixRobux": 25, "dynamites": 5 },
       { "id": "coffreRobot", "prixRobux": 49, "secondesDeRobot": 7200 }
     ]
+  },
+  "renaissance": {
+    "gemmesBase": 10, "piecesPalier": 10000, "facteurPalier": 4, "gemmesPaliersMax": 5, "bonusParRenaissance": 0.25,
+    "boosts": [
+      { "id": "fortune", "effetParNiveau": 0.1, "coutBase": 3, "facteurCout": 1.5, "niveauMax": 10 },
+      { "id": "vitesse", "effetParNiveau": 0.15, "coutBase": 4, "facteurCout": 1.6, "niveauMax": 5 },
+      { "id": "production", "effetParNiveau": 0.25, "coutBase": 3, "facteurCout": 1.5, "niveauMax": 8 },
+      { "id": "depart", "effetParNiveau": 250, "coutBase": 2, "facteurCout": 2, "niveauMax": 5 }
+    ]
   }
 }

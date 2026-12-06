@@ -59,6 +59,10 @@ Au début de la session, demande qui tu es (Jorys A, Jorys B, Romain ou Paulin) 
 - Images : formes simples ou SVG en code, ou une image dont la licence est dans `CREDITS.md`.
 - **Toute image reçue ou mise dans un jeu laisse une trace** : la session qui range une planche envoyée dans le projet, la découpe, la remplace ou la met dans le jeu écrit sa ligne dans [docs/planches.md](docs/planches.md) (état, date, numéro de la pull request), dans la même pull request. Une image jamais commitée (vue seulement dans une version jouable) n'existe pas pour les autres : elle passe d'abord par `jeux/<nom>/promo/images/recues/`.
 
+## Renaissance : dans chaque jeu
+
+Chaque jeu a une **renaissance** (décision de Paulin, 6 déc.) : quand le joueur a fini le jeu (dernière zone ouverte, fond atteint…), un bouton « Renaissance » propose de tout recommencer contre des **gemmes** ; on garde gemmes, boosts achetés, collection (album, carnet) et défis du jour, le reste repart à zéro, et chaque renaissance multiplie tous les gains. Les règles : `commun/coeur/renaissance.ts` ; la fenêtre : `commun/web/renaissance.ts` ; les chiffres : section `renaissance` de `equilibrage.json` (4 boosts : fortune, vitesse, production, depart) ; les textes : section `renaissance` de `textes.*.json`. La fiche d'un jeu dit sa fin et ce que chaque boost accélère ; son test « vie de joueur » montre qu'après une renaissance la fin revient nettement plus vite. Exemple complet : Tatou (`jeux/tatou/coeur/renaissance.ts`).
+
 ## Pubs et argent
 
 - **La pub est autorisée et voulue** : c'est ce qui fait gagner de l'argent. Sur les portails : pub récompensée choisie par le joueur et pub de pause à un moment calme, par le SDK du portail (`commun/portails/`). itch.io : sans pub.

@@ -26,5 +26,8 @@ Ce que cette mission exporte, et ce qu'elle utilise d'une autre voie (avec le `p
 ## Fichiers touchés
 `jeux/<nom>/<coeur|web|promo>/**`.
 
+## Renaissance (toujours)
+Cœur : `peutRenaitre`, `gemmesSiRenaissance`, `renaitre<Jeu>` dans `jeux/<nom>/coeur/renaissance.ts` (sur `commun/coeur/renaissance.ts`), les 4 boosts branchés, sauvegarde et migration, test « vie de joueur » avant/après. Web : bouton « Renaissance » et `creerFenetreRenaissance`. Fiche : la fin du jeu et ce que garde la renaissance. Modèle : Tatou (règle dans `CLAUDE.md`).
+
 ## Fini quand
 La vérification, une fois. Pour la sortie : le jeu en ligne sur itch.io et envoyé à CrazyGames (procédure : `docs/publier-portails.md`), et `jeux/<nom>/promo/retours.md` créé : une ligne par jour, les retours des joueurs et les chiffres des portails (visites, durée de jeu, pubs), pour décider au bout de 7 jours (`docs/idees/grille.md`, « Passer sur Roblox »). Le lien fixe des testeurs (`docs/publier.md`) est donné aussi.

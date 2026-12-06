@@ -1,7 +1,7 @@
 // La ligne de Marlo : repos → attente (le flotteur) → touche (le « ! ») → combat (l'aiguille) → prise ou fuite.
 // Le temps est celui de la partie (partie.tempsJeu) : le web n'envoie que « le joueur a touché », jamais où est
 // l'aiguille ; le cœur la calcule avec le temps passé depuis le début du combat.
-import { tirer, plancher, minimum, maximum } from "../../../commun/coeur/index.ts";
+import { tirer, plancher, minimum, maximum, effetBoost } from "../../../commun/coeur/index.ts";
 import type { EquilibrageMarlo, IdRarete } from "./equilibrage.ts";
 import { rareteDe, appatDe, poissonDe } from "./equilibrage.ts";
 import type { Partie, Prise, Resultat } from "./partie.ts";
@@ -62,13 +62,14 @@ export function largeurZone(partie: Partie, eq: EquilibrageMarlo): number {
   return minimum(r.zoneMax, r.zoneVerte * (1 + r.zoneParNiveauCanne * (partie.niveaux.canne ?? 0)));
 }
 
-// L'attente du flotteur : tirée, moins le moulinet, plus courte sous la pluie.
+// L'attente du flotteur : tirée, moins le moulinet, plus courte sous la pluie et avec le boost « vitesse »
+// de la renaissance (l'attente ÷ (1 + effet)).
 export function dureeAttente(partie: Partie, eq: EquilibrageMarlo): number {
   const r = eq.peche;
   let d = r.attenteMin + (r.attenteMax - r.attenteMin) * tirer(partie.hasard);
   d *= maximum(0.1, 1 - r.moulinetParNiveau * (partie.niveaux.moulinet ?? 0));
   if (meteoMarlo(partie, eq).temps === "pluie") d /= r.pluieDivise;
-  return d;
+  return d / (1 + effetBoost(partie.renaissance, eq.renaissance, "vitesse"));
 }
 
 // Où est l'aiguille (0 à 1, aller puis retour) à cet instant du combat.
