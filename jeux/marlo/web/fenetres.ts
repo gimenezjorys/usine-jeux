@@ -1,5 +1,6 @@
 // Les fenêtres de Marlo : boutique (améliorations et appâts), aquarium (qui y nage, qui sort), carnet (une page par
-// eau), réglages, et une fenêtre d'information (retour, coffre du jour). Rien n'est calculé ici : tout vient du cœur.
+// eau, avec silhouettes et indices), défis du jour et coffre doré, réglages, et une fenêtre d'information (retour,
+// coffre du jour, avec leur pub « × 2 »). Rien n'est calculé ici : tout vient du cœur.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
@@ -7,11 +8,11 @@ import { changerLangue } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import {
   coutMarlo, ameliorerMarlo, acheterAppat, choisirAppat, prixLotAppat, capaciteSeau, capaciteAquarium, gainAquarium,
-  mettreEnAquarium, poissonsDeLEau, progresCarnet, prixVente,
+  mettreEnAquarium, progresCarnet, prixVente, carnetDe, defisDuJour, reclamerDefi, etatCoffreDore, reclamerCoffreDore,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, Prise } from "../coeur/index.ts";
 
-export type NomFenetre = "boutique" | "aquarium" | "carnet" | "reglages" | "info";
+export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -47,6 +48,7 @@ export class Fenetres {
       boutique: fenetre(t("boutons.boutique")),
       aquarium: fenetre(t("aquarium.titre")),
       carnet: fenetre(t("carnet.titre")),
+      defis: fenetre(t("defis.titre")),
       reglages: fenetre(t("reglages.titre")),
       info: fenetre("", t("retour.merci")),
     };
@@ -74,9 +76,15 @@ export class Fenetres {
   info(titre: string, texte: string, bouton?: string, action?: () => void): void {
     this.actionInfo = action;
     const f = this.f.info;
+    this.infoLignes(titre, texte, bouton ? [{ texte: "", bouton, rappel: () => { f.fermer(); this.actionInfo?.(); } }] : []);
+  }
+
+  // Une fenêtre d'information avec ses lignes (la pub « × 2 » du retour ou du coffre).
+  infoLignes(titre: string, texte: string, lignes: LigneFenetre[]): void {
+    const f = this.f.info;
     f.titre(titre);
     f.sousTitre(texte);
-    f.lignes(bouton ? [{ texte: "", bouton, rappel: () => { this.actionInfo?.(); f.fermer(); } }] : []);
+    f.lignes(lignes);
     this.ouvrir("info");
   }
 
@@ -96,6 +104,7 @@ export class Fenetres {
     if (nom === "boutique") this.majBoutique();
     if (nom === "aquarium") this.majAquarium();
     if (nom === "carnet") this.majCarnet();
+    if (nom === "defis") this.majDefis();
     if (nom === "reglages") this.majReglages();
   }
 
@@ -165,21 +174,25 @@ export class Fenetres {
     })));
   }
 
+  // Une page par eau : silhouette (« ??? ») tant que le poisson n'est pas pêché, l'indice d'un légendaire toujours lisible,
+  // record, pastilles de variantes et bonus de prix.
   private majCarnet(): void {
     const { t } = this.ctx.textes;
     const p = this.liens.partie();
     const eau = this.eq.zones[this.page]?.id ?? "etang";
+    const carnet = carnetDe(p, this.eq);
     const { trouves, total } = progresCarnet(p, this.eq);
-    this.f.carnet.titre(`${t("carnet.titre")} · ${t(`eaux.${eau}`)}`);
+    const complete = carnet.eauxCompletes.includes(eau) ? " ✓" : "";
+    this.f.carnet.titre(`${t("carnet.titre")} · ${t(`eaux.${eau}`)}${complete}`);
     this.f.carnet.sousTitre(t("carnet.progres", { n: trouves, total }));
-    const lignes: LigneFenetre[] = poissonsDeLEau(this.eq, eau).map((poisson) => {
-      const fiche = p.carnet[poisson.id];
-      const indice = poisson.rarete === "legendaire" ? t(`poissons.${poisson.id}.indice`) : "";
-      if (!fiche) return { texte: `${t("carnet.inconnu")} · ${t(`rarete.${poisson.rarete}`)}`, detail: indice || " " };
-      const pastilles = fiche.pastilles.map((v) => t(`variantes.${v}`)).join(", ");
+    const lignes: LigneFenetre[] = carnet.pages.filter((page) => page.eau === eau).map((page) => {
+      const indice = page.indice !== undefined ? t(`poissons.${page.poisson}.indice`) : "";
+      if (!page.trouve) return { texte: `${t("carnet.inconnu")} · ${t(`rarete.${page.rarete}`)}`, detail: indice || " " };
+      const pastilles = page.pastilles.map((v) => `● ${t(`variantes.${v}`)}`).join(" ");
       return {
-        texte: `${t(`poissons.${poisson.id}.nom`)} · ${t(`rarete.${poisson.rarete}`)}`,
-        detail: [t("carnet.record", { n: fiche.record }), t("carnet.pris", { n: fiche.pris }), pastilles].filter((x) => x).join(" · "),
+        texte: `${t(`poissons.${page.poisson}.nom`)} · ${t(`rarete.${page.rarete}`)}`,
+        detail: [t("carnet.record", { n: page.record }), t("carnet.pris", { n: page.pris }), pastilles,
+          page.bonus > 0 ? t("carnet.bonus", { n: Math.round(page.bonus * 100) }) : ""].filter((x) => x).join(" · "),
       };
     });
     lignes.push({ texte: t("eaux.suivante"), bouton: "▶", rappel: () => {
@@ -187,6 +200,30 @@ export class Fenetres {
       this.majCarnet();
     } });
     this.f.carnet.lignes(lignes);
+  }
+
+  // Les 3 défis du jour (« Prendre » quand c'est fait) et le coffre doré quand les trois sont faits.
+  private majDefis(): void {
+    const { t, nombre } = this.ctx.textes;
+    const p = this.liens.partie();
+    const lignes: LigneFenetre[] = defisDuJour(p, this.eq).map((d) => ({
+      texte: t(`defis.${d.id}`, { n: nombre(d.cible) }),
+      detail: `${t("defis.progres", { a: nombre(Math.min(d.avance, d.cible)), b: nombre(d.cible) })} · 🪙 ${nombre(d.recompense)}`,
+      bouton: d.paye ? t("defis.fait") : t("defis.reclamer"),
+      actif: d.fait && !d.paye,
+      rappel: () => this.agir(reclamerDefi(p, this.eq, d.id)),
+    }));
+    const coffre = etatCoffreDore(p, this.eq);
+    lignes.push({
+      texte: t("defis.coffreDore"),
+      detail: coffre.paye ? t("coffre.demain") : coffre.pret ? t("defis.coffrePret") : t("defis.coffreVide"),
+      bouton: coffre.paye ? t("defis.fait") : `🪙 ${nombre(coffre.pieces)}`,
+      actif: coffre.pret && !coffre.paye,
+      couleur: 0xd9a400,
+      rappel: () => this.agir(reclamerCoffreDore(p, this.eq)),
+    });
+    this.f.defis.sousTitre("");
+    this.f.defis.lignes(lignes);
   }
 
   private majReglages(): void {
