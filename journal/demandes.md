@@ -9,6 +9,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (de Paulin, contrôle qualité de Marlo) : Tatou et Zou font sûrement avancer leur temps avec le `delta` de Phaser. Il est plafonné à 1/60 s tant que la page n'a pas le focus (cadre d'un portail) : à 16 images/s le jeu tourne ×0,27, comme vu aux tests en ligne. Marlo prend `this.game.loop.rawDelta` plafonné à 1 s, et des `setInterval` pour la sauvegarde (`jeux/marlo/web/scene.ts`, `update`). Changé dans `commun/web` : `fenetre.ts` (une liste d'une seule ligne sans détail ni bouton se dessine ; un nom trop long rapetisse) et `renaissance.ts` (le boost montre l'effet du niveau acheté).
+
 - FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).
 
 - DEMANDE (de Jorys B, J10) : Zou, le bandeau météo (« It's raining: everything grows faster ») passe sur les noms des jardins (« Veggie Patch », « Orchard ») en haut ; voir `jeux/zou/promo/images/capture-2-pluie.png`. Pas bloquant pour la sortie. J10 a aussi ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les.
