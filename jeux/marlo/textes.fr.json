@@ -291,7 +291,9 @@
     "occupe": "Marlo est déjà en train de pêcher",
     "rien": "Rien à prendre",
     "appat": "Plus de cet appât",
-    "inconnu": "Impossible pour l'instant"
+    "inconnu": "Impossible pour l'instant",
+    "attente": "Pas encore : reviens un peu plus tard",
+    "dejaFait": "Déjà récupéré aujourd'hui"
   },
   "boutons": {
     "vendre": "Vendre",
