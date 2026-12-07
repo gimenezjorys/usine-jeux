@@ -9,7 +9,7 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { albumDe, defisDuJour, etatCase, etatCoffreDore, pieces, reclamerCoffreDore, reclamerDefi } from "../coeur/index.ts";
 import type { CarteAlbum, EquilibrageTatou, Evenements, Partie, RecompenseCoffre } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
-import { couleur, creerPlanche, dessinerPastille, dessinerPlanche, styleTexte, texteBois } from "./bois.ts";
+import { couleur, creerPlanche, dessinerCase, dessinerPastille, dessinerPlanche, styleTexte, texteBois } from "./bois.ts";
 import { T, centreX, centreY, marge } from "./dessin.ts";
 import { pluieDePieces } from "./effets.ts";
 import type { Effets } from "./effets.ts";
@@ -126,7 +126,7 @@ export class Revenir {
     this.contenu = scene.add.container(0, 0);
     const forme = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(cx - F.largeur / 2, F.vueHaut, F.largeur, F.vueBas - F.vueHaut);
     this.masque = forme.createGeometryMask();
-    const fermer = creerPlanche(scene, { x: cx, y: F.fermerY, largeur: 240, hauteur: 64, texte: ctx.textes.t("boutons.fermer"), teinte: C.rose, rappel: () => this.fermer() });
+    const fermer = creerPlanche(scene, { x: cx, y: F.fermerY, largeur: 240, hauteur: 64, texte: ctx.textes.t("boutons.fermer"), teinte: C.rouge, rappel: () => this.fermer() });
     this.panneau = scene.add.container(0, 0, [voile, planche, this.titre, this.contenu, fermer.conteneur]).setScrollFactor(0).setDepth(F.profondeur).setVisible(false);
     this.preparerDefilement();
 
@@ -452,8 +452,12 @@ export class Revenir {
     const { t } = this.ctx.textes;
     const l = A.carteL;
     const h = A.carteH;
-    const fond = this.scene.add.graphics().fillStyle(couleur(c.doree && c.decouvert ? A.doree : A.carte)).fillRoundedRect(-l / 2, -h / 2, l, h, 14)
-      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -h / 2, l, h, 14);
+    // Une case creusée dans le bois, comme les lignes de la boutique ; dorée quand le minerai est complet.
+    const fond = this.scene.add.graphics();
+    if (c.doree && c.decouvert) {
+      fond.fillStyle(couleur(A.doree)).fillRoundedRect(-l / 2, -h / 2, l, h, 14).fillStyle(0xffffff, 0.2).fillRoundedRect(-l / 2 + 6, -h / 2 + 5, l - 12, 16, 8)
+        .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-l / 2, -h / 2, l, h, 14);
+    } else dessinerCase(fond, -l / 2, -h / 2, l, h);
     const image = this.scene.add.image(-l / 2 + 38, 0, `minerai-${c.ressource}`).setScale(A.image);
     if (!c.decouvert) image.setTintFill(couleur(A.silhouette));
     const x0 = -l / 2 + 76;
@@ -479,10 +483,14 @@ export class Revenir {
     defisDuJour(p, this.eq, jour).forEach((d, i) => {
       const y = D.premiereY + i * D.rangee - R.fenetre.vueHaut;
       const valeurs = { n: d.cible, m: p.defis.recordDebut + 1 + d.cible, nom: t(`ressources.${d.ressource ?? ""}`) };
+      const casier = this.scene.add.graphics(); // chaque défi dans sa case creusée, comme la boutique
+      dessinerCase(casier, L / 2 - R.fenetre.largeur / 2 + 24, y - 50, R.fenetre.largeur - 48, 100);
+      this.contenu.add(casier);
       this.contenu.add(texteBois(this.scene, gauche, y - 20, t(`defis.${d.modele}`, valeurs), D.taille).setOrigin(0, 0.5));
       const part = d.cible > 0 ? Math.min(1, d.avance / d.cible) : 1;
       const barre = this.scene.add.graphics().fillStyle(0x000000, 0.5).fillRoundedRect(gauche, y + 12, D.barreL, D.barreH, D.barreH / 2);
       if (part > 0) barre.fillStyle(couleur(d.fait ? B.vert : B.or)).fillRoundedRect(gauche, y + 12, Math.max(D.barreH, D.barreL * part), D.barreH, D.barreH / 2);
+      barre.lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(gauche, y + 12, D.barreL, D.barreH, D.barreH / 2);
       this.contenu.add(barre);
       const compte = `${Math.min(d.avance, d.cible)}/${d.cible}   ${t("coffre.pieces", { n: d.recompense })}`;
       this.contenu.add(texteBois(this.scene, gauche + D.barreL + 16, y + 12 + D.barreH / 2, compte, D.taille - 4, B.texteDoux).setOrigin(0, 0.5));

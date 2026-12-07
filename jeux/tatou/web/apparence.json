@@ -69,8 +69,8 @@
     }
   },
   "interface": {
-    "pastille": "#120a05", "pastilleOpacite": 0.62, "panneau": "#2b1d14", "barreHaut": 44,
-    "boutons": { "vert": "#4cc93a", "bleu": "#3a9bff", "orange": "#ff8c1a", "violet": "#9b5cf0", "or": "#ffc22e", "rose": "#ff4f8b", "sombre": "#3b2a20", "bois": "#c8783a" }
+    "barreHaut": 44,
+    "boutons": { "vert": "#4cc93a", "bleu": "#3a9bff", "orange": "#ff8c1a", "violet": "#9b5cf0", "or": "#ffc22e", "rose": "#ff4f8b", "rouge": "#e8463a", "sombre": "#9a6232", "bois": "#c8783a" }
   },
   "mouvement": { "pasMs": 150, "pasMinMs": 70, "accelerationPas": 0.82, "elanPauseMs": 120, "coupMs": 165, "chuteBaseMs": 120, "chuteRacineMs": 110, "elan": 14, "cameraMs": 80, "cordeHaut": 700, "zoneJoystick": 0.42 },
   "ciel": { "haut": "#5fb4ec", "bas": "#bfe6ff", "soleil": "#ffe27a", "nuage": "#ffffff", "colline": "#6fa84a", "collineLoin": "#8cbf66" },
@@ -197,7 +197,7 @@
   "revenir": {
     "pastilles": { "x": 1170, "album": 116, "defis": 180, "largeur": 190, "hauteur": 56, "taille": 21, "pointRouge": "#ff3b30", "pulse": 0.08, "pulseMs": 110, "defisApres": 2 },
     "fenetre": { "largeur": 860, "haut": 16, "hauteur": 688, "titreY": 62, "vueHaut": 104, "vueBas": 604, "fermerY": 646, "profondeur": 20 },
-    "album": { "rangee": 128, "etiquette": 190, "carteL": 196, "carteH": 112, "ecart": 8, "taille": 17, "silhouette": "#6b5d52", "carte": "#3b2a20", "doree": "#c9952a", "ruban": "#ffcf4a", "image": 0.9 },
+    "album": { "rangee": 128, "etiquette": 190, "carteL": 196, "carteH": 112, "ecart": 8, "taille": 17, "silhouette": "#6b5d52", "doree": "#c9952a", "ruban": "#ffcf4a", "image": 0.9 },
     "defis": { "premiereY": 168, "rangee": 112, "barreL": 380, "barreH": 18, "taille": 24, "coffreY": 520 },
     "coffreDore": { "echelle": 3, "rayonsTaille": [0.6, 1.8], "ms": 1600 },
     "moments": { "carteMs": 1200, "carteY": 160, "carteL": 380, "carteH": 84, "banniereY": 300, "banniereTaille": 44, "banniereMs": 1300, "ecartMs": 700, "etoileTaille": 44, "profondeur": 25 },
