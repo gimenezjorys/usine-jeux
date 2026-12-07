@@ -10,8 +10,8 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 |---|---|---|---|---|
 | 9-couverture | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941 ; plus peint que le reste (style Pixar), à garder pour la miniature |
 | 8-aquarium | reçue | 7 déc. | | ChatGPT (Paulin), 2172x724 ; aquarium et flotteurs plus réalistes, sans gros contour |
-| 7-objets | attendue | | | à refaire : non reçue le 7 déc. |
-| 6-variantes | attendue | | | à refaire : non reçue le 7 déc. |
+| 7-objets | reçue | 7 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576, 10 objets en 5x2 |
+| 6-variantes | reçue | 7 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576, 4 halos + 4 icônes du temps en 4x2 |
 | 5-poissons-b | reçue | 7 déc. | | ChatGPT (Paulin), 1619x971, 15 poissons en 5x3 |
 | 4-poissons-a | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 10 poissons de l'Étang et de la Rivière (gardon à esturgeon) à la taille de la planche, dans l'aquarium et sur la carte de la prise ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 3-fonds | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941, 4 fonds en 2x2 (Rivière, Lac, Récif, Abysses) |
