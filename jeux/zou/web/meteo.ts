@@ -29,11 +29,15 @@ export class MeteoEcran {
     this.scene = scene;
     this.ctx = ctx;
     const B = M.bandeau;
+    // Une carte comme les bulles et les boutons : bleu ciel clair, liseré blanc, contour brun, texte brun.
+    const r = B.hauteur / 2;
     const fond = scene.add.graphics()
-      .fillStyle(0x000000, 0.25).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2 + 4, B.largeur, B.hauteur, 18)
-      .fillStyle(0x2c4a6e, 0.92).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2, B.largeur, B.hauteur, 18);
-    this.texte = scene.add.text(0, 0, "", { fontFamily: reglages.police, fontSize: "24px", color: "#ffffff", fontStyle: "bold" }).setOrigin(0.5);
-    this.icone = scene.add.image(-B.largeur / 2 + 4, 0, "__DEFAULT").setVisible(false);
+      .fillStyle(0x000000, 0.25).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2 + 4, B.largeur, B.hauteur, r)
+      .fillStyle(couleur(B.couleur)).fillRoundedRect(-B.largeur / 2, -B.hauteur / 2, B.largeur, B.hauteur, r)
+      .lineStyle(2, 0xffffff, 0.8).strokeRoundedRect(-B.largeur / 2 + 4, -B.hauteur / 2 + 4, B.largeur - 8, B.hauteur - 8, r - 4)
+      .lineStyle(4, couleur(apparence.contour)).strokeRoundedRect(-B.largeur / 2, -B.hauteur / 2, B.largeur, B.hauteur, r);
+    this.texte = scene.add.text(14, 0, "", { fontFamily: reglages.police, fontSize: "24px", color: apparence.boutons.texte, fontStyle: "bold" }).setOrigin(0.5);
+    this.icone = scene.add.image(-B.largeur / 2 + 30, 0, "__DEFAULT").setVisible(false);
     this.bandeau = scene.add.container(B.x, B.y, [fond, this.texte, this.icone]).setScrollFactor(0).setDepth(PROFONDEUR + 1).setVisible(false);
     this.voile = scene.add.rectangle(L / 2, H / 2, L, H, 0x1a2440, 0).setScrollFactor(0).setDepth(PROFONDEUR - 1);
     this.arc = scene.add.graphics().setScrollFactor(0).setDepth(2).setAlpha(0);

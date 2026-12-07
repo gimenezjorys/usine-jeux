@@ -11,6 +11,7 @@ import { couleur, couleurPlante, etincelles } from "./dessin.ts";
 const F = apparence.fetes;
 const L = reglages.largeur;
 const PROFONDEUR = 43;
+const PROFONDEUR_JARDIN = 39; // sous les fenêtres (40)
 const CLE = "usine.zou.premieres";
 
 // Les premières fois expliquées (une bulle chacune).
@@ -116,11 +117,12 @@ export class Fetes {
     const fond = this.scene.add.graphics();
     if (e.bulle) {
       fond.fillStyle(0x000000, 0.25).fillRoundedRect(-l / 2, -h / 2 + 5, l, h, 20).fillStyle(0xfffbe8).fillRoundedRect(-l / 2, -h / 2, l, h, 20)
-        .lineStyle(4, 0x6b4a2b).strokeRoundedRect(-l / 2, -h / 2, l, h, 20);
+        .lineStyle(4, parseInt(apparence.contour.slice(1), 16)).strokeRoundedRect(-l / 2, -h / 2, l, h, 20);
     }
     // Une bulle de première fois va au-dessus des parcelles, à la place de l'aide du tutoriel : elle ne cache aucune rangée.
     const yDefaut = e.bulle ? F.yBulle : F.y;
-    const c = this.scene.add.container(L / 2, (e.y ?? yDefaut) + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setDepth(PROFONDEUR).setScale(0.6);
+    const c = this.scene.add.container(L / 2, (e.y ?? yDefaut) + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setScale(0.6)
+      .setDepth(e.bulle && e.y === undefined ? PROFONDEUR_JARDIN : PROFONDEUR); // une bulle du jardin passe sous une fenêtre qui s'ouvre
     this.scene.tweens.add({ targets: c, scale: 1, duration: 260, ease: "Back.easeOut" });
     return c;
   }

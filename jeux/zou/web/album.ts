@@ -9,6 +9,7 @@ import { albumDe } from "../coeur/index.ts";
 import type { CarteZou, EquilibrageZou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, couleurPlante } from "./dessin.ts";
+import { aImage } from "./images.ts";
 
 const A = apparence.album;
 const L = reglages.largeur;
@@ -55,9 +56,17 @@ export class CartesAlbum {
     const sol = (apparence.sols as Record<string, string>)[c.jardin] ?? "#8a5a35";
     const g = this.scene.add.graphics()
       .fillStyle(c.decouverte ? 0xffffff : 0xe2d6bf).fillRoundedRect(-d, -d, A.carte, A.carte, 16)
-      .lineStyle(5, couleur(sol)).strokeRoundedRect(-d, -d, A.carte, A.carte, 16)
-      .fillStyle(c.decouverte ? couleurPlante(c.id) : SILHOUETTE).fillCircle(0, -32, 26);
-    if (c.hybride) g.lineStyle(3, couleur("#ffd23f")).strokeCircle(0, -32, 30);
+      .lineStyle(5, couleur(sol)).strokeRoundedRect(-d, -d, A.carte, A.carte, 16);
+    // La plante en image (planches 3 à 5) : en couleur une fois récoltée, en ombre avant ; un rond si l'image manque.
+    const cle = `plante-${c.id}-2`;
+    const image = aImage(this.scene, cle) ? this.scene.add.image(0, -30, cle) : undefined;
+    if (c.hybride) g.fillStyle(couleur("#fff2b0")).fillCircle(0, -30, 34).lineStyle(3, couleur("#ffd23f")).strokeCircle(0, -30, 34);
+    if (image) {
+      image.setScale(A.image / Math.max(image.width, image.height));
+      if (!c.decouverte) image.setTintFill(SILHOUETTE).setAlpha(0.45);
+    } else {
+      g.fillStyle(c.decouverte ? couleurPlante(c.id) : SILHOUETTE).fillCircle(0, -32, 26);
+    }
     PASTILLES.forEach((m, i) => {
       const halo = (apparence.mutations as Record<string, { halo?: string }>)[m]?.halo ?? "#c8b89c";
       g.fillStyle(c.pastilles.includes(m) ? couleur(halo) : 0xcfc3ad).fillCircle(-40 + i * 20, d - 16, 7);
@@ -67,7 +76,7 @@ export class CartesAlbum {
     });
     const nom = this.scene.add.text(0, 10, c.decouverte ? t(`plantes.${c.id}.nom`) : t("album.inconnu"), style(17, "#3b2a1a")).setOrigin(0.5);
     const detail = this.scene.add.text(0, 36, this.detail(c), style(14, "#7a6450")).setOrigin(0.5);
-    return this.scene.add.container(x, y, [g, nom, detail]);
+    return this.scene.add.container(x, y, image ? [g, image, nom, detail] : [g, nom, detail]);
   }
 
   // Hybride : sa recette (« ? + ? » tant qu'elle est inconnue) ; plante trouvée : combien de récoltes.

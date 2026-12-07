@@ -177,11 +177,17 @@ export function flottant(scene: Phaser.Scene, x: number, y: number, texte: strin
 // Une pluie de pièces de l'étal vers le compteur (coordonnées d'écran).
 export function pluiePieces(scene: Phaser.Scene, de: { x: number; y: number }, vers: { x: number; y: number }, nombre: number): void {
   for (let i = 0; i < nombre; i++) {
-    const piece = scene.add.circle(de.x + Phaser.Math.Between(-50, 50), de.y - Phaser.Math.Between(0, 60), 11, couleur(apparence.couleurs.piece))
-      .setStrokeStyle(3, CONTOUR).setScrollFactor(0).setDepth(44);
+    const x = de.x + Phaser.Math.Between(-50, 50);
+    const y = de.y - Phaser.Math.Between(0, 60);
+    // la pièce peinte du jeu (planche 7), un rond doré si elle manque
+    const piece = scene.textures.exists("objet-piece")
+      ? scene.add.image(x, y, "objet-piece").setScrollFactor(0).setDepth(44)
+      : scene.add.circle(x, y, 11, couleur(apparence.couleurs.piece)).setStrokeStyle(3, CONTOUR).setScrollFactor(0).setDepth(44);
+    if (piece instanceof Phaser.GameObjects.Image) piece.setScale(apparence.images.pieceVolante / Math.max(piece.width, piece.height));
+    const fin = piece.scale * 0.6;
     scene.tweens.add({
       targets: piece, y: piece.y - 60, duration: 220, delay: i * 45, ease: "Quad.easeOut",
-      onComplete: () => scene.tweens.add({ targets: piece, x: vers.x, y: vers.y, scale: 0.6, duration: 480, ease: "Quad.easeIn", onComplete: () => piece.destroy() }),
+      onComplete: () => scene.tweens.add({ targets: piece, x: vers.x, y: vers.y, scale: fin, duration: 480, ease: "Quad.easeIn", onComplete: () => piece.destroy() }),
     });
   }
 }

@@ -4,6 +4,7 @@ Les lignes sorties de `journal/jorys.md` (il en garde 10), la plus récente en h
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-04 | Zou : planches ChatGPT reçues (Jorys B) | Planches 1 à 9 au style 3D réaliste rangées dans `jeux/zou/promo/images/recues/`, découpe essayée (82 images, aucune case ratée), textes ChatGPT réécrits dans ce style, J8 prévenue. | Planche 10 (`10-fonds.png`). |
 | 2026-12-04 | Zou : étapes complétées (Jorys B) | Fiche corrigée (1re graine de chaque jardin sans limite, sinon l'argent bloquait ; météo à l'heure réelle et script des 10 premières minutes ; une seule version de sauvegarde) ; J4 et J6 en Opus ; J10 reprend le contrôle CrazyGames de B7 ; « Qui colle quoi » dans `docs/missions/zou/README.md`. | Jorys valide la fiche ; images ChatGPT. |
 | 2026-12-04 | Vérification « Tatou est-il fini ? » (Jorys B) | Missions B1 à B6, G, T1 à T3 fusionnées, aucune PR ouverte ; `verifier` (132 tests, build, zips, Roblox) et `tatou-au-doigt` (16 sur 16) verts. Corrigé : le chargement d'une très vieille sauvegarde ne plante plus. | Le test à trois, puis T4, T5, B7, la sortie. |
 | 2026-12-04 | Missions en attente (Jorys B) | Aucune PR ouverte ni travail perdu (3 vieilles branches GitHub en double, déjà fusionnées autrement). Tableau « Qui colle quoi maintenant » en tête des missions ; T4 reprend les points déjà connus ; lien du test à trois par artefact. | Le test à trois ; Sortie P du Royaume (Paulin). |
