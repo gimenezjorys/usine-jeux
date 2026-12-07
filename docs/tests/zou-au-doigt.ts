@@ -29,9 +29,11 @@ const navigateur = await chromium.launch();
 const eq = JSON.parse(readFileSync(join(depot, "jeux/zou/equilibrage.json"), "utf8"));
 const poussePomme: number = eq.jardin.plantes.find((p: any) => p.id === "pomme").pousseSecondes;
 
-// Les places du jeu (1280 x 720) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
+// Les places du jeu (720 de haut) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
 const echelle = 390 / 720;
-const decalage = (844 - 1280 * echelle) / 2;
+// Vrai plein écran : la largeur du jeu suit la forme de l'écran (commun/web/lancer.ts, largeurPourEcran).
+const largeurJeu = Math.max(1280, Math.round(720 * Math.min(2.4, 844 / 390)));
+const decalage = (844 - largeurJeu * echelle) / 2;
 const lignes: string[] = [];
 let fautes = 0;
 const ok = (nom: string, vrai: boolean, detail = ""): void => {
@@ -144,6 +146,9 @@ try {
     await glisser(page, [700, 400], [100, 400]);
     await page.screenshot({ path: join(captures, "5-verger.png") });
     ok("glisser fait défiler les jardins", (await ecran(page)).scrollX > 200, String((await ecran(page)).scrollX));
+    // Ouvrir le Verger y amène déjà la caméra : le glisser a montré la Serre (fermée), on revient au Verger.
+    await glisser(page, [100, 400], [700, 400]);
+    await page.waitForTimeout(1200);
     await toucher(page, (await ecran(page)).parcelles[13]);
     ok("planter dans le Verger", (await partie(page)).parcelles[13].plante !== "");
     await toucher(page, (await ecran(page)).reglages, 400);
