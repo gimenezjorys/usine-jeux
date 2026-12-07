@@ -3,6 +3,7 @@
 // Les boutons ont la même forme que ceux du socle (commun/web/bouton.ts) : déclenchés quand le doigt se lève.
 import Phaser from "phaser";
 import type { Bouton } from "../../../commun/web/bouton.ts";
+import type { OptionsFenetre } from "../../../commun/web/fenetre.ts";
 import apparence from "./apparence.json" with { type: "json" };
 
 const B = apparence.bois;
@@ -137,4 +138,18 @@ export function dessinerPleinEcran(g: Phaser.GameObjects.Graphics): void {
     g.lineTo(sx! * 5, sy! * 16);
     g.strokePath();
   }
+}
+
+// Les fenêtres du socle (renaissance) au style de Tatou : panneau sombre, liseré or, boutons bonbon.
+export function styleFenetre(): Partial<OptionsFenetre> {
+  return {
+    couleurs: {
+      voile: couleur(apparence.fond), cadre: couleur(U.panneau), bord: couleur(B.or), texte: B.texte, doux: B.texteDoux,
+      bouton: couleur(U.boutons.vert), fermer: couleur(U.boutons.rose),
+    },
+    bouton: (scene, o) => creerPlanche(scene, {
+      x: o.x, y: o.y, largeur: o.largeur, hauteur: o.hauteur, texte: o.texte, taille: o.taille, rappel: o.rappel,
+      teinte: `#${o.couleur.toString(16).padStart(6, "0")}`,
+    }),
+  };
 }

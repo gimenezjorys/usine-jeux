@@ -126,6 +126,8 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
       height: reglages.hauteur,
     },
     input: { activePointers: 3 },
+    // Sans les 120 premières images freinées (panicMax) : sur un téléphone lent, le début ne traîne plus.
+    fps: { panicMax: 0 },
     disableContextMenu: true,
     banner: false,
     scene: options.scenes,
@@ -134,6 +136,13 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
         jeu = game;
         game.registry.set("contexte", contexte);
         game.events.once(Phaser.Core.Events.POST_RENDER, finirChargement);
+        // Phaser plafonne le delta à 1/60 s quand la fenêtre perd le focus : dans le cadre d'un portail, sur un
+        // téléphone lent, tout le jeu tournait alors jusqu'à 5 fois moins vite. Le jeu garde le vrai rythme ;
+        // un onglet caché reste géré à part (horloge du cœur arrêtée, delta remis à zéro au retour).
+        // (branché après le premier rendu : l'écoute de Phaser doit passer avant la nôtre)
+        game.events.once(Phaser.Core.Events.POST_RENDER, () => {
+          game.events.on(Phaser.Core.Events.BLUR, () => game.loop.focus());
+        });
       },
       postBoot: appliquerSon,
     },

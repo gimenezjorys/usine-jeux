@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../../../commun/web/chargement.css" />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #1a120c; }
+      /* Les côtés d’un téléphone large (le jeu est en 16:9) : de la terre plutôt que du noir. */
+      body { background: radial-gradient(ellipse at center, #6b4422 0%, #3b2a20 55%, #1a120c 100%); }
       body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
       #jeu { width: 100vw; height: 100vh; height: 100dvh; }
       /* Un téléphone tenu en hauteur : le jeu se joue en paysage. Le texte vient de textes.<langue>.json. */
