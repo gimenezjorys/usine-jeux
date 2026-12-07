@@ -29,6 +29,7 @@ import {
 } from "./dessin.ts";
 import { aImage, chargerImages, cleFond, cleHalo, clePoisson, imageTaillee } from "./images.ts";
 import { Fenetres } from "./fenetres.ts";
+import { COULEURS, appliquerPolice, creerTextures, dessinerCadre } from "./habillage.ts";
 import { Pubs } from "./pubs.ts";
 import { Vie } from "./vie.ts";
 import { lancerMusique } from "./musique.ts";
@@ -82,6 +83,7 @@ export class SceneMarlo extends Phaser.Scene {
   private carteDessin!: Phaser.GameObjects.Graphics;
   private carteTextes!: { nom: Phaser.GameObjects.Text; detail: Phaser.GameObjects.Text; prix: Phaser.GameObjects.Text; unSur: Phaser.GameObjects.Text };
   private carteBoutons!: { seau: Bouton; aquarium: Bouton };
+  private cartePiece!: Phaser.GameObjects.Image;
   private carteDepuis = 0;
   private bandeau!: Phaser.GameObjects.Text;
   private nomEau!: Phaser.GameObjects.Text;
@@ -114,6 +116,8 @@ export class SceneMarlo extends Phaser.Scene {
   }
 
   create(): void {
+    appliquerPolice(this);
+    creerTextures(this);
     this.ctx = contexte(this);
     const { t } = this.ctx.textes;
     const tourner = document.getElementById("tourner");
@@ -245,14 +249,32 @@ export class SceneMarlo extends Phaser.Scene {
     const b = A.barre;
     const g = this.barreDessin.clear();
     const gauche = -b.l / 2;
-    g.fillStyle(0x000000, 0.3).fillRoundedRect(gauche + 4, -b.h / 2 + 6, b.l, b.h, 14);
-    g.fillStyle(0xfff6e2).fillRoundedRect(gauche, -b.h / 2, b.l, b.h, 14);
-    g.fillStyle(0x3fbf5b).fillRect(gauche + l.zoneDebut * b.l, -b.h / 2 + 4, (l.zoneFin - l.zoneDebut) * b.l, b.h - 8);
-    g.lineStyle(6, couleurRarete(l.rarete)).strokeRoundedRect(gauche, -b.h / 2, b.l, b.h, 14);
+    // une jauge « jouet » : bord de la couleur de la rareté, eau claire dedans, zone verte bombée, aiguille-flotteur
+    const r = b.h / 2;
+    g.fillStyle(0x000000, 0.3).fillRoundedRect(gauche - 6, -b.h / 2 - 2, b.l + 12, b.h + 14, r + 6);
+    g.fillStyle(couleurRarete(l.rarete)).fillRoundedRect(gauche - 8, -b.h / 2 - 8, b.l + 16, b.h + 16, r + 8);
+    g.fillStyle(0xffffff, 0.35).fillRoundedRect(gauche + 8, -b.h / 2 - 5, b.l - 16, 5, 2);
+    g.fillStyle(0x1d6fa5).fillRoundedRect(gauche, -b.h / 2, b.l, b.h, r);
+    g.fillStyle(0x8fd3ff).fillRoundedRect(gauche + 4, -b.h / 2 + 8, b.l - 8, b.h - 12, r - 4);
+    const zx = gauche + l.zoneDebut * b.l;
+    const zl = (l.zoneFin - l.zoneDebut) * b.l;
+    g.fillStyle(0x2e9a48).fillRoundedRect(zx, -b.h / 2 + 4, zl, b.h - 8, 10);
+    g.fillStyle(0x4fd16a).fillRoundedRect(zx, -b.h / 2 + 4, zl, b.h - 16, 10);
+    g.fillStyle(0xffffff, 0.45).fillRoundedRect(zx + 6, -b.h / 2 + 8, Math.max(0, zl - 12), 6, 3);
+    g.lineStyle(5, CONTOUR).strokeRoundedRect(gauche - 8, -b.h / 2 - 8, b.l + 16, b.h + 16, r + 8);
+    g.lineStyle(3, CONTOUR, 0.7).strokeRoundedRect(gauche, -b.h / 2, b.l, b.h, r);
     const x = gauche + l.aiguille * b.l;
-    g.fillStyle(CONTOUR).fillRect(x - 5, -b.h / 2 - 12, 10, b.h + 24);
-    for (let i = 0; i < l.touches; i++) g.fillStyle(i < l.reussies ? 0x3fbf5b : 0xffffff).fillCircle(-((l.touches - 1) * 30) / 2 + i * 30, b.h / 2 + 24, 10).lineStyle(3, CONTOUR).strokeCircle(-((l.touches - 1) * 30) / 2 + i * 30, b.h / 2 + 24, 10);
-    for (let i = 0; i < l.ratesMax; i++) g.fillStyle(i < l.ratees ? 0xe8505b : 0xffffff, 0.9).fillRect(b.l / 2 - 30 - i * 28, -b.h / 2 - 36, 20, 20);
+    g.fillStyle(0xffffff).fillRoundedRect(x - 9, -b.h / 2 - 18, 18, b.h + 36, 9);
+    g.fillStyle(0xe8505b).fillRoundedRect(x - 9, -b.h / 2 - 18, 18, (b.h + 36) / 2, { tl: 9, tr: 9, bl: 0, br: 0 });
+    g.lineStyle(4, CONTOUR).strokeRoundedRect(x - 9, -b.h / 2 - 18, 18, b.h + 36, 9);
+    for (let i = 0; i < l.touches; i++) {
+      const px = -((l.touches - 1) * 34) / 2 + i * 34;
+      g.fillStyle(i < l.reussies ? 0x4fd16a : 0xfff8e6).fillCircle(px, b.h / 2 + 30, 12).lineStyle(4, CONTOUR).strokeCircle(px, b.h / 2 + 30, 12);
+    }
+    for (let i = 0; i < l.ratesMax; i++) {
+      const px = b.l / 2 - 20 - i * 30;
+      g.fillStyle(i < l.ratees ? 0xe8505b : 0xfff8e6).fillCircle(px, -b.h / 2 - 36, 11).lineStyle(4, CONTOUR).strokeCircle(px, -b.h / 2 - 36, 11);
+    }
     // la barre tremble au dernier tirage
     this.barre.x = b.x + (l.reussies === l.touches - 1 && l.touches > 1 ? Phaser.Math.Between(-3, 3) : 0);
   }
@@ -372,14 +394,15 @@ export class SceneMarlo extends Phaser.Scene {
       nom: this.add.text(0, -40, "", style(36)).setOrigin(0.5),
       detail: this.add.text(0, 2, "", style(24, "#5b4636")).setOrigin(0.5),
       unSur: this.add.text(0, 38, "", style(28, "#ffffff")).setOrigin(0.5).setStroke("#2b1d12", 6),
-      prix: this.add.text(0, 76, "", style(30, "#b07a00")).setOrigin(0.5),
+      prix: this.add.text(0, 76, "", style(32, "#b07a00")).setOrigin(0.5).setStroke("#fff8e6", 4),
     };
+    this.cartePiece = this.add.image(0, 76, "piece").setScale(0.62);
     this.carteBoutons = {
       seau: creerBouton(this, { x: -125, y: 150, largeur: 220, hauteur: 80, couleur: 0x2f9bd6, texte: t("seau.garder"), taille: 28, rappel: () => this.agir(garderAuSeau(this.p, eq)) }),
       aquarium: creerBouton(this, { x: 125, y: 150, largeur: 220, hauteur: 80, couleur: 0x3fbf5b, texte: t("aquarium.mettre"), taille: 28, rappel: () => this.versAquarium() }),
     };
     const t2 = this.carteTextes;
-    this.carte = this.add.container(L / 2 - 40, 340, [this.carteDessin, t2.nom, t2.detail, t2.unSur, t2.prix, this.carteBoutons.seau.conteneur, this.carteBoutons.aquarium.conteneur])
+    this.carte = this.add.container(L / 2 - 40, 340, [this.carteDessin, t2.nom, t2.detail, t2.unSur, t2.prix, this.cartePiece, this.carteBoutons.seau.conteneur, this.carteBoutons.aquarium.conteneur])
       .setDepth(50).setVisible(false);
   }
 
@@ -392,9 +415,10 @@ export class SceneMarlo extends Phaser.Scene {
     const poisson = eq.ressources.find((x) => x.id === prise.poisson);
     const rarete = poisson?.rarete ?? "commun";
     const g = this.carteDessin.clear();
-    g.fillStyle(0x000000, 0.3).fillRoundedRect(-286, -226, 580, 430, 26);
-    g.fillStyle(0xfff6e2).fillRoundedRect(-290, -230, 580, 430, 26).lineStyle(8, couleurRarete(rarete)).strokeRoundedRect(-290, -230, 580, 430, 26);
-    g.fillStyle(couleurRarete(rarete)).fillRoundedRect(-150, 20, 300, 36, 18);
+    // le cadre « jouet » des fenêtres, aux couleurs de la rareté
+    dessinerCadre(g, -290, -230, 580, 440, couleurRarete(rarete), 14);
+    g.fillStyle(0xffffff, 0.6).fillCircle(0, I.carte.y, 92);
+    g.fillStyle(couleurRarete(rarete)).fillRoundedRect(-150, 20, 300, 38, 19).lineStyle(4, CONTOUR).strokeRoundedRect(-150, 20, 300, 38, 19);
     // une variante brille : un halo derrière le poisson
     const imageHalo = cleHalo(this, prise.variantes);
     this.carteHalo?.setVisible(false);
@@ -413,7 +437,8 @@ export class SceneMarlo extends Phaser.Scene {
     this.carteTextes.nom.setText(t(`poissons.${prise.poisson}.nom`));
     this.carteTextes.detail.setText(`${t("peche.taille", { n: prise.taille })} · ${t(`rarete.${rarete}`)}${variantes ? ` · ${variantes}` : ""}`);
     this.carteTextes.unSur.setText(t("rarete.unSur", { n: nombre(prise.unSur) }));
-    this.carteTextes.prix.setText(`🪙 ${nombre(prixVente(this.p, eq, prise))}${poissonDuJour(this.p, eq) === prise.poisson ? " × 2 !" : ""}`);
+    this.carteTextes.prix.setText(`${nombre(prixVente(this.p, eq, prise))}${poissonDuJour(this.p, eq) === prise.poisson ? " × 2 !" : ""}`);
+    this.cartePiece.setX(-this.carteTextes.prix.width / 2 - 24);
     this.carteBoutons.seau.activer(!seauPlein(this.p, eq));
     this.carteDepuis = this.time.now;
     this.carte.setVisible(true).setScale(0.6);
@@ -442,10 +467,14 @@ export class SceneMarlo extends Phaser.Scene {
 
   private creerInterface(): void {
     const { t } = this.ctx.textes;
+    // les compteurs : la pièce dessinée, le seau et l'aquarium des images (à la place des ronds de couleur)
+    const iconeCompteur = (cle: string) => (_g: Phaser.GameObjects.Graphics, x: number, y: number): void => {
+      if (aImage(this, cle)) imageTaillee(this, cle, x, y, A.theme.compteurIcone).setDepth(31).setScrollFactor(0);
+    };
     this.compteurs = creerBarreCompteurs(this, [
-      { id: "pieces", x: 250, largeur: 260, couleur: 0xffc83d },
-      { id: "seau", x: 524, largeur: 190, couleur: 0x8fb4c9 },
-      { id: "aquarium", x: 728, largeur: 230, couleur: 0x8fe3ff },
+      { id: "pieces", x: 250, largeur: 260, couleur: 0xffc83d, dessiner: iconeCompteur("piece") },
+      { id: "seau", x: 524, largeur: 190, couleur: 0x8fb4c9, dessiner: iconeCompteur(I.icones.vendre) },
+      { id: "aquarium", x: 728, largeur: 230, couleur: 0x8fe3ff, dessiner: iconeCompteur(I.icones.aquarium) },
     ]);
     const c = A.colonne;
     const actions: Array<[NomAction, number]> = [["vendre", 0xe0902f], ["boutique", 0x2f9bd6], ["aquarium", 0x3fbf5b], ["carnet", 0x9b6bd6], ["coffre", 0xd9a400]];
@@ -455,7 +484,7 @@ export class SceneMarlo extends Phaser.Scene {
       this.actions[nom].conteneur.setDepth(30);
       this.poserIcone(this.actions[nom], nom, c.largeur, c.hauteur, I.icones.tailleAction);
     });
-    this.boutonReglages = creerBouton(this, { x: L - 60, y: 46, largeur: 84, hauteur: 64, couleur: 0x39424e, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
+    this.boutonReglages = creerBouton(this, { x: L - 60, y: 46, largeur: 84, hauteur: 64, couleur: COULEURS.reglages, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
     this.boutonReglages.conteneur.setDepth(30);
     const d = A.defis;
     this.actions.defis = creerBouton(this, { x: d.x, y: d.y, largeur: d.largeur, hauteur: d.hauteur, couleur: 0xd9566b, texte: t("boutons.defis"), taille: 24, rappel: () => this.action("defis") });

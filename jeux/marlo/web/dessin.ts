@@ -127,8 +127,10 @@ export function dessinerEtal(g: Phaser.GameObjects.Graphics): void {
 // Des pièces qui volent d'un point au compteur.
 export function pluiePieces(scene: Phaser.Scene, de: { x: number; y: number }, vers: { x: number; y: number }, n: number): void {
   for (let i = 0; i < n; i++) {
-    const piece = scene.add.circle(de.x + Phaser.Math.Between(-30, 30), de.y + Phaser.Math.Between(-20, 20), 11, 0xffc83d)
-      .setStrokeStyle(3, CONTOUR).setDepth(60);
+    const x = de.x + Phaser.Math.Between(-30, 30);
+    const y = de.y + Phaser.Math.Between(-20, 20);
+    const piece = scene.textures.exists("piece") ? scene.add.image(x, y, "piece").setScale(0.5).setDepth(60)
+      : scene.add.circle(x, y, 11, 0xffc83d).setStrokeStyle(3, CONTOUR).setDepth(60);
     scene.tweens.add({ targets: piece, x: vers.x, y: vers.y, delay: i * 45, duration: 520, ease: "Cubic.easeIn", onComplete: () => piece.destroy() });
   }
 }
