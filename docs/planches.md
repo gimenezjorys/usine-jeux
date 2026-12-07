@@ -8,13 +8,13 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 9-couverture | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941 ; plus peint que le reste (style Pixar), à garder pour la miniature |
-| 8-aquarium | reçue | 7 déc. | | ChatGPT (Paulin), 2172x724 ; aquarium et flotteurs plus réalistes, sans gros contour |
-| 7-objets | reçue | 7 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576, 10 objets en 5x2 |
-| 6-variantes | reçue | 7 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576, 4 halos + 4 icônes du temps en 4x2 |
-| 5-poissons-b | reçue | 7 déc. | | ChatGPT (Paulin), 1619x971, 15 poissons en 5x3 |
+| 9-couverture | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | miniatures 16:9 (1280x720) et carrée (800x800) du portail, titre « Marlo’s Lucky Catch » en Fredoka par-dessus (`promo/images/miniature-*.jpg`) ; plus peint que le reste (style Pixar) ; ChatGPT (Paulin) |
+| 8-aquarium | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | aquarium en image (verre où nagent les poissons) et 2 flotteurs (repos, plongée) ; plus réalistes que le reste, sans gros contour ; ChatGPT (Paulin) |
+| 7-objets | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 9 objets sur les boutons (seau, canne, aquarium, carnet, coffre, 3 appâts) ; moulinet et trèfle pas encore découpés (aucun écran ne les montre : la boutique n'a pas d'icônes de ligne) ; ElevenLabs |
+| 6-variantes | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 4 halos derrière les poissons (carte de la prise, aquarium), icône du temps (pluie, orage, arc-en-ciel, lune) en haut à gauche ; ElevenLabs |
+| 5-poissons-b | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 15 poissons (Lac, Récif, Abysses) à l'échelle de la planche 4 ; carte de la prise et aquarium ; ChatGPT (Paulin) |
 | 4-poissons-a | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 10 poissons de l'Étang et de la Rivière (gardon à esturgeon) à la taille de la planche, dans l'aquarium et sur la carte de la prise ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
-| 3-fonds | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941, 4 fonds en 2x2 (Rivière, Lac, Récif, Abysses) |
+| 3-fonds | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | fonds de la Rivière, du Lac, du Récif et des Abysses en fondu, 775x416 étirés à l'écran ; Marlo pose ses pieds sur le ponton de chaque fond ; ChatGPT (Paulin) |
 | 2-etang | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | fond de l'Étang en fondu (1024x576 étiré à l'écran, un peu doux) ; ponton et étal du dessin remplacés ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 1-marlo | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 8 poses (repos, lancer, combat, prise, « ! », doré, seau plein, salut) ; fil et flotteur du dessin retirés des poses à canne, le jeu trace le sien ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 

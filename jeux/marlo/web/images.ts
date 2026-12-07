@@ -20,3 +20,15 @@ export function cleFond(scene: Phaser.Scene, eau: string): string | undefined {
 export function clePoisson(scene: Phaser.Scene, id: string): string | undefined {
   return aImage(scene, `poisson-${id}`) ? `poisson-${id}` : undefined;
 }
+
+// La plus précieuse des variantes qui a un halo (le géant, le fantôme, le doré, l'arc-en-ciel).
+export function cleHalo(scene: Phaser.Scene, variantes: string[]): string | undefined {
+  const v = [...I.halo.ordre].reverse().find((id) => variantes.includes(id));
+  return v !== undefined && aImage(scene, `halo-${v}`) ? `halo-${v}` : undefined;
+}
+
+// Une image à la taille voulue (son plus grand côté).
+export function imageTaillee(scene: Phaser.Scene, cle: string, x: number, y: number, taille: number): Phaser.GameObjects.Image {
+  const image = scene.add.image(x, y, cle);
+  return image.setScale(taille / Math.max(image.width, image.height));
+}

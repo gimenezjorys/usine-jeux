@@ -18,7 +18,7 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 | 2 | [P5 : les sons, et le test préparé](P5-sons.md) | Jorys B | P4 |
 | 3 | [P6 : légendaires, variantes, carnet, défis et pubs](P6-coeur-collection.md) | Paulin | P3 |
 | 3 | [P7 : le temps, le carnet, les défis et les pubs à l'écran](P7-web-vie.md) | Romain | P6, P4, P2 |
-| 3 | [P8 : les images ChatGPT dans le jeu](P8-images.md) | Romain | P7, les 9 images |
+| 3 | ✅ [P8 : les images ChatGPT dans le jeu](P8-images.md) | Romain | P7, les 9 images |
 | 4 | **Vous trois jouez** 15 minutes, puis 5 minutes le lendemain | humains | P8 |
 | 4 | [P9 : le réglage après le test](P9-reglage.md) | Paulin | vos retours |
 | 5 | [P10 : prêt pour les portails](P10-sortie.md) | Jorys B | P9, la J10 de Zou (publication en pause) |
