@@ -151,7 +151,8 @@ export class Ecran {
     const b = this.boutons;
     const fond = p.lieu === "fond" && !occupe;
     const surface = p.lieu === "surface" && !occupe;
-    b.remonter.conteneur.setVisible(fond && p.y >= 0).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
+    // En haut du puits, « Remonter » mène chez le marchand : seulement avec quelque chose à vendre.
+    b.remonter.conteneur.setVisible(fond && (p.y >= 0 || rempli > 0)).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
     b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.55);
     const charges = `${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`;
     if (b.dynamite.etiquette.text !== charges) b.dynamite.etiquette.setText(charges);
