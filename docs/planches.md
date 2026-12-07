@@ -8,13 +8,13 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 9-couverture | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 8-aquarium | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 7-objets | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 6-variantes | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 5-poissons-b | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 9-couverture | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941 ; plus peint que le reste (style Pixar), à garder pour la miniature |
+| 8-aquarium | reçue | 7 déc. | | ChatGPT (Paulin), 2172x724 ; aquarium et flotteurs plus réalistes, sans gros contour |
+| 7-objets | attendue | | | à refaire : non reçue le 7 déc. |
+| 6-variantes | attendue | | | à refaire : non reçue le 7 déc. |
+| 5-poissons-b | reçue | 7 déc. | | ChatGPT (Paulin), 1619x971, 15 poissons en 5x3 |
 | 4-poissons-a | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 10 poissons de l'Étang et de la Rivière (gardon à esturgeon) à la taille de la planche, dans l'aquarium et sur la carte de la prise ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
-| 3-fonds | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
+| 3-fonds | reçue | 7 déc. | | ChatGPT (Paulin), 1672x941, 4 fonds en 2x2 (Rivière, Lac, Récif, Abysses) |
 | 2-etang | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | fond de l'Étang en fondu (1024x576 étiré à l'écran, un peu doux) ; ponton et étal du dessin remplacés ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 1-marlo | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 8 poses (repos, lancer, combat, prise, « ! », doré, seau plein, salut) ; fil et flotteur du dessin retirés des poses à canne, le jeu trace le sien ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 
