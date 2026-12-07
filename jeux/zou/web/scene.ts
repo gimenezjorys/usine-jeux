@@ -528,9 +528,11 @@ export class SceneZou extends Phaser.Scene {
     if (this.cadenas && Math.abs(x - this.cadenas.x) < 260 && Math.abs(y - this.cadenas.y) < 200) this.fenetres.ouvrir("jardins");
   }
 
+  // Pendant que Zou porte le panier à l'étal, la parcelle touchée agit sans détourner son vol : sinon la vente
+  // était perdue et enVol restait vrai, ce qui bloquait toute vente et le joystick jusqu'au rechargement.
   private toucherParcelle(i: number): void {
     const place = this.placeParcelle(i);
-    this.voler(place.x - this.cameras.main.scrollX, place.y - 40);
+    if (!this.enVol) this.voler(place.x - this.cameras.main.scrollX, place.y - 40);
     this.agir(i, false);
   }
 

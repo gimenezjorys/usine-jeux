@@ -112,11 +112,12 @@ try {
     await toucher(page, e.ecran.parcelles[1]);
     e = await partie(page);
     ok("récolter : 2 carottes dans le panier, parcelles libres", e.panier.length === 2 && e.parcelles[0].recoltes === 0, `panier ${e.panier.length}`);
-    await toucher(page, e.ecran.actions.vendre, 100);
+    await toucher(page, e.ecran.actions.vendre, 50);
+    await toucher(page, e.ecran.parcelles[2], 50); // un toucher pendant le vol vers l'étal ne doit pas perdre la vente
     const vendu = await attendre(page, "window.__usine.partie.panier.length === 0 && window.__usine.partie.etat.stock.pieces >= 10");
     await page.screenshot({ path: join(captures, "3-vendre.png") });
     e = await partie(page);
-    ok("vendre : Zou vole à l'étal, 2 × 5 pièces (ou × 2 si graine du jour)", vendu && argent(e) >= 10, `${Math.floor(argent(e))} pièces`);
+    ok("vendre : Zou vole à l'étal (même touchée en route), 2 × 5 pièces (ou × 2 si graine du jour)", vendu && argent(e) >= 10, `${Math.floor(argent(e))} pièces`);
     // La boutique : acheter une carotte, puis fermer.
     await toucher(page, e.ecran.actions.boutique, 400);
     let ec = await ecran(page);
