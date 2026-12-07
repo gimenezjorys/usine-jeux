@@ -186,6 +186,7 @@ export class Ecran {
     g.fillStyle(0x000000, 0.55).fillRoundedRect(x, Y + 12, l, 12, 6);
     const part = max > 0 ? Math.min(1, rempli / max) : 0;
     if (part > 0) g.fillStyle(couleur(plein ? B.rouge : B.vert)).fillRoundedRect(x, Y + 12, Math.max(12, l * part), 12, 6);
+    g.lineStyle(2.5, couleur(apparence.contour)).strokeRoundedRect(x, Y + 12, l, 12, 6);
   }
 
   // Le nom de la couche, sur une petite pastille de sa couleur, au bout de la profondeur.

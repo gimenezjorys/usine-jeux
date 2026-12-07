@@ -9,6 +9,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (fil « style de Tatou », 7 déc.) : `node jeux/tatou/web/tests/crazygames.ts` dit FAUX à « ce que le jeu garde va au module Data du SDK » (rien dans Data après 15 s), déjà sur main avant ce travail : à regarder dans `commun/portails/` ou la sauvegarde de Tatou.
+
 - FAIT (Romain, Marlo P8, #127) : les 9 planches de Marlo sont dans le jeu (fonds des 5 eaux en fondu, 25 poissons, 8 poses de Marlo, aquarium et flotteurs en image, halos des variantes, icône du temps, objets sur les boutons) et les miniatures des portails sont dans `jeux/marlo/promo/images/`. `niveauEau` passe de 300 à 412 ; `docs/tests/marlo-au-doigt.ts` recalé sur le plein écran. IDÉE : `LigneFenetre.icone` dans `commun/web/fenetre.ts` pour montrer canne, moulinet et seau dans la boutique.
 
 - FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).

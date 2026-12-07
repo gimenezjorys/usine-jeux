@@ -35,7 +35,7 @@ Fond du puits : `#1a120c` (brun-noir). Contour : `#1a0f08`.
 
 **Tatou** : carapace `#e8862a`, bandes `#b85f12`, tête `#f2a65a`, pattes `#a8541a`, œil `#2b1d0e`, casque `#ffd23f`, lampe `#fff6b0`, griffes `#fff4e6`. Ce sont celles d'aujourd'hui : Tatou reste reconnaissable.
 
-**Interface bois et cuivre** : bois `#8b5a2b`, veines `#74481f`, épaisseur `#5e3b1a`, filet de cuivre `#c8783a`, rivets `#e0a060`, texte `#fff4e0`, or et « +n » `#ffcf4a` avec une ombre `#8a5a10`. Plus de panneau noir transparent : des planches en bois, pleines, collées aux bords.
+**Interface bois et cuivre** : bois `#8b5a2b`, veines `#74481f`, épaisseur `#5e3b1a`, filet de cuivre `#c8783a`, rivets `#e0a060`, texte `#fff4e0`, or et « +n » `#ffcf4a` avec une ombre `#8a5a10`. Plus de panneau noir transparent : des planches en bois, pleines, collées aux bords. Boutons « bloc » en plastique (coins de 18 au plus, épaisseur, reflet, contour de 4 px), une couleur par rôle : vert agir, or argent, bleu remonter, orange dynamite, violet boutique, rouge fermer, bois pour les petits boutons et les compteurs (`bois.ts`).
 
 ## Police
 

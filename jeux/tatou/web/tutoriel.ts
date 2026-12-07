@@ -36,10 +36,18 @@ export class Tutoriel {
     this.vues = (portail.lire(CLE_VUES) ?? "").split(",").filter((v) => v !== "");
     this.etape = Number(portail.lire(CLE_TUTORIEL) ?? 0) || 0;
     const B = apparence.bois;
-    const fond = scene.add.graphics().fillStyle(couleur(B.papier)).fillRoundedRect(-largeur / 2, -42, largeur, 84, 18)
-      .lineStyle(3, couleur(apparence.contour)).strokeRoundedRect(-largeur / 2, -42, largeur, 84, 18);
-    this.texte = scene.add.text(0, 0, "", { ...styleTexte(apparence.tailles.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 } }).setOrigin(0.5);
-    this.bulle = scene.add.container(reglages.largeur / 2, 150, [fond, this.texte]).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
+    // Un parchemin épais au gros contour (comme les boutons), et Tatou qui parle à gauche, s'il a son image.
+    const fond = scene.add.graphics()
+      .fillStyle(0x000000, 0.25).fillRoundedRect(-largeur / 2 + 4, -34, largeur, 84, 16)
+      .fillStyle(couleur(B.texteDoux)).fillRoundedRect(-largeur / 2, -37, largeur, 84, 16)
+      .fillStyle(couleur(B.papier)).fillRoundedRect(-largeur / 2, -42, largeur, 84, 16)
+      .lineStyle(4, couleur(apparence.contour)).strokeRoundedRect(-largeur / 2, -42, largeur, 89, 16);
+    const avecTatou = scene.textures.exists("tatou-content");
+    const decalage = avecTatou ? 36 : 0;
+    this.texte = scene.add.text(decalage, 0, "", { ...styleTexte(apparence.tailles.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 - decalage * 2 } }).setOrigin(0.5);
+    const morceaux: Phaser.GameObjects.GameObject[] = [fond, this.texte];
+    if (avecTatou) morceaux.push(scene.add.image(-largeur / 2 + 36, -10, "tatou-content").setScale(0.6));
+    this.bulle = scene.add.container(reglages.largeur / 2, 150, morceaux).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
     this.bulle.setInteractive().on("pointerup", () => {
       if (this.unique !== undefined) this.finUnique();
       else this.etapeFaite(this.etape);
