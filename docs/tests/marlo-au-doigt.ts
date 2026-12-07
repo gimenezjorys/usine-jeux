@@ -23,9 +23,11 @@ await vite.listen();
 const adresse = `${vite.resolvedUrls!.local[0]}?debug=1`;
 const navigateur = await chromium.launch();
 
-// Les places du jeu (1280 x 720) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
+// Les places du jeu (720 de haut) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
 const echelle = 390 / 720;
-const decalage = (844 - 1280 * echelle) / 2;
+// Vrai plein écran : la largeur du jeu suit la forme de l'écran (commun/web/lancer.ts, largeurPourEcran).
+const largeurJeu = Math.max(1280, Math.round(720 * Math.min(2.4, 844 / 390)));
+const decalage = (844 - largeurJeu * echelle) / 2;
 const lignes: string[] = [];
 let fautes = 0;
 const ok = (nom: string, vrai: boolean, detail = ""): void => {

@@ -77,14 +77,19 @@ export function dessinerDecor(g: Phaser.GameObjects.Graphics, eau: string, L: nu
   if (eau === "abysses") for (let i = 0; i < 10; i++) g.fillStyle(0x7ff3ff, 0.6).fillCircle(400 + i * 80, H - 90 - (i % 3) * 40, 5);
 }
 
+// Le ponton en formes simples (les fonds en images ont le leur).
+export function dessinerPonton(g: Phaser.GameObjects.Graphics): void {
+  const m = apparence.marlo;
+  const n = apparence.niveauEau;
+  g.fillStyle(0x8a5a33).fillRect(0, n - 22, m.x + 70, 26).lineStyle(4, CONTOUR).strokeRect(0, n - 22, m.x + 70, 26);
+  for (let x = 30; x < m.x + 70; x += 70) g.fillStyle(0x6b4423).fillRect(x, n + 4, 16, 70);
+}
+
 // Le ponton et Marlo (loutre brune en ciré jaune) assise au bout, canne en main. Rend la pointe de la canne.
 export function dessinerMarlo(scene: Phaser.Scene): { conteneur: Phaser.GameObjects.Container; pointe: { x: number; y: number } } {
   const m = apparence.marlo;
   const g = scene.add.graphics();
-  const n = apparence.niveauEau;
-  // le ponton
-  g.fillStyle(0x8a5a33).fillRect(0, n - 22, m.x + 70, 26).lineStyle(4, CONTOUR).strokeRect(0, n - 22, m.x + 70, 26);
-  for (let x = 30; x < m.x + 70; x += 70) g.fillStyle(0x6b4423).fillRect(x, n + 4, 16, 70);
+  dessinerPonton(g);
   // le corps (brun), le ventre crème, le ciré jaune
   g.fillStyle(0x7a4a26).fillRoundedRect(m.x - 34, m.y - 50, 68, 70, 22).strokeRoundedRect(m.x - 34, m.y - 50, 68, 70, 22);
   g.fillStyle(0xffd23f).fillRoundedRect(m.x - 38, m.y - 30, 76, 54, 14).strokeRoundedRect(m.x - 38, m.y - 30, 76, 54, 14);

@@ -25,8 +25,9 @@ import type { EquilibrageMarlo, Partie, Resultat, SauvegardeMarlo, SauvegardeMar
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import {
-  CONTOUR, couleurRarete, dessinerAquarium, dessinerDecor, dessinerEtal, dessinerMarlo, dessinerPoisson, flottant, pluiePieces,
+  CONTOUR, couleurRarete, dessinerAquarium, dessinerDecor, dessinerEtal, dessinerMarlo, dessinerPoisson, dessinerPonton, flottant, pluiePieces,
 } from "./dessin.ts";
+import { aImage, chargerImages, cleFond, clePoisson } from "./images.ts";
 import { Fenetres } from "./fenetres.ts";
 import { Pubs } from "./pubs.ts";
 import { Vie } from "./vie.ts";
@@ -38,6 +39,7 @@ const eq = donnees as unknown as EquilibrageMarlo;
 const L = reglages.largeur;
 const H = reglages.hauteur;
 const A = apparence;
+const I = apparence.images;
 let decalageHeure = 0; // secondes ajoutées à l'heure réelle : seulement par l'essai « nuit » (?debug=1)
 const maintenant = (): number => Date.now() / 1000 + decalageHeure;
 const CLE = "usine.marlo";
@@ -45,8 +47,9 @@ const CLE = "usine.marlo";
 type NomAction = "vendre" | "boutique" | "aquarium" | "carnet" | "coffre" | "defis" | "renaissance";
 
 interface Nageur {
-  g: Phaser.GameObjects.Graphics;
+  g: Phaser.GameObjects.Graphics | Phaser.GameObjects.Image;
   vitesse: number;
+  y0: number; // la hauteur de nage (l'image se balance autour)
 }
 
 export class SceneMarlo extends Phaser.Scene {
@@ -54,6 +57,14 @@ export class SceneMarlo extends Phaser.Scene {
   private p!: Partie;
   private sauvegarde!: Sauvegarde<SauvegardeMarlo>;
   private decor!: Phaser.GameObjects.Graphics;
+  private fonds: Record<string, Phaser.GameObjects.Image> = {}; // les fonds en image, l'un sur l'autre (fondu)
+  private formesDecor: Phaser.GameObjects.Graphics[] = []; // ponton et étal en formes simples, cachés quand le fond en image les a
+  private fondPose = false;
+  private marloImage?: Phaser.GameObjects.Image;
+  private pose = -1;
+  private poseForcee = { pose: 0, jusqua: 0 };
+  private pointe = { x: A.marlo.pointeX, y: A.marlo.pointeY }; // le bout de la canne, d'où part le fil
+  private cartePoisson?: Phaser.GameObjects.Image;
   private sons!: Sons;
   private vie!: Vie; // le temps à l'écran, les événements du cœur, les premières fois
   private pubs!: Pubs;
@@ -94,6 +105,10 @@ export class SceneMarlo extends Phaser.Scene {
     super("marlo");
   }
 
+  preload(): void {
+    chargerImages(this);
+  }
+
   create(): void {
     this.ctx = contexte(this);
     const { t } = this.ctx.textes;
@@ -118,8 +133,20 @@ export class SceneMarlo extends Phaser.Scene {
     });
     const aquarium = this.add.graphics().setDepth(2);
     dessinerAquarium(aquarium);
-    dessinerEtal(this.add.graphics().setDepth(2));
-    dessinerMarlo(this).conteneur.setDepth(3);
+    for (const eau of eq.zones) {
+      const cle = cleFond(this, eau.id);
+      if (cle) this.fonds[eau.id] = this.add.image(0, 0, cle).setOrigin(0, 0).setDisplaySize(L, H).setDepth(0.5).setAlpha(0);
+    }
+    const etal = this.add.graphics().setDepth(2);
+    dessinerEtal(etal);
+    this.formesDecor.push(etal);
+    if (aImage(this, `marlo-${I.marlo.poses.repos}`)) {
+      const ponton = this.add.graphics().setDepth(2);
+      dessinerPonton(ponton);
+      this.formesDecor.push(ponton);
+      this.marloImage = this.add.image(I.marlo.pied.x, I.marlo.pied.y, `marlo-${I.marlo.poses.repos}`).setDepth(3);
+      this.forcerPose(I.marlo.poses.salut, I.marlo.salutMs);
+    } else dessinerMarlo(this).conteneur.setDepth(3);
     this.ligne = this.add.graphics().setDepth(4);
     this.creerFlotteur();
     this.creerBarre();
@@ -216,7 +243,7 @@ export class SceneMarlo extends Phaser.Scene {
 
   private majLigne(): void {
     const l = etatLigne(this.p, eq);
-    const pointe = { x: A.marlo.pointeX, y: A.marlo.pointeY };
+    const pointe = this.pointe;
     const enLigne = l.phase === "attente" || l.phase === "touche" || l.phase === "combat";
     this.flotteur.setVisible(enLigne);
     this.ligne.clear();
@@ -232,6 +259,7 @@ export class SceneMarlo extends Phaser.Scene {
     if (l.phase === "combat") this.dessinerBarre(l);
     if (l.phase !== this.phaseAvant) this.changementDePhase(this.phaseAvant, l);
     this.phaseAvant = l.phase;
+    this.majPose(l.phase);
     // La carte part toute seule au seau après 2 s (s'il a de la place).
     if (this.p.prise !== undefined && !this.carte.visible) this.montrerCarte();
     if (this.p.prise === undefined && this.carte.visible) this.carte.setVisible(false);
@@ -240,9 +268,34 @@ export class SceneMarlo extends Phaser.Scene {
     }
   }
 
+  // Une pose de Marlo montrée un court instant (le lancer, le salut) sans gêner les poses du combat.
+  private forcerPose(pose: number, ms: number): void {
+    this.poseForcee = { pose, jusqua: this.time.now + ms };
+  }
+
+  // Marlo (images) prend la pose de la ligne ; la pointe de sa canne suit pour que le fil parte du bon bout.
+  private majPose(phase: string): void {
+    const marlo = this.marloImage;
+    if (!marlo) return;
+    const m = I.marlo;
+    let pose = phase === "attente" ? m.poses.attente : seauPlein(this.p, eq) ? m.poses.seauPlein : m.poses.repos;
+    if (phase === "touche") pose = m.poses.touche;
+    if (phase === "combat") pose = m.poses.combat;
+    if (this.p.prise !== undefined) {
+      const rare = eq.ressources.find((x) => x.id === this.p.prise?.poisson)?.rarete === "legendaire" || this.p.prise.variantes.includes("dore");
+      pose = rare ? m.poses.doree : m.poses.prise;
+    } else if (this.time.now < this.poseForcee.jusqua && (phase === "repos" || phase === "attente")) pose = this.poseForcee.pose;
+    if (pose === this.pose || !aImage(this, `marlo-${pose}`)) return;
+    this.pose = pose;
+    marlo.setTexture(`marlo-${pose}`).setOrigin(m.ancreX[pose] ?? 0.45, 1).setScale(m.echelle);
+    const [px, py] = m.pointes[pose] ?? [0.9, 0.3];
+    this.pointe = { x: marlo.x - marlo.displayWidth * marlo.originX + px * marlo.displayWidth, y: marlo.y - marlo.displayHeight + py * marlo.displayHeight };
+  }
+
   private changementDePhase(avant: string, l: EtatLigne): void {
     const { t } = this.ctx.textes;
     if (l.phase === "attente") this.bulles.etapeFaite(0);
+    if (l.phase === "attente" && avant === "repos") this.forcerPose(I.marlo.poses.lancer, I.marlo.lancerMs);
     if (l.phase === "touche") {
       this.dire(t("peche.ferre"));
       this.sons.touche();
@@ -308,7 +361,13 @@ export class SceneMarlo extends Phaser.Scene {
     g.fillStyle(couleurRarete(rarete)).fillRoundedRect(-150, 20, 300, 36, 18);
     // une variante brille : un halo derrière le poisson
     if (prise.variantes.length > 0) g.fillStyle(prise.variantes.includes("dore") ? 0xffe680 : 0xd8f4ff, 0.55).fillCircle(0, -140, prise.variantes.includes("geant") ? 125 : 105);
-    dessinerPoisson(g, 0, -140, prise.variantes.includes("geant") ? 200 : 160, prise.poisson, prise.variantes);
+    const imagePoisson = clePoisson(this, prise.poisson);
+    this.cartePoisson?.setVisible(false);
+    if (imagePoisson) {
+      if (!this.cartePoisson) this.carte.add((this.cartePoisson = this.add.image(0, I.carte.y, imagePoisson)));
+      this.cartePoisson.setTexture(imagePoisson).setPosition(0, I.carte.y).setVisible(true)
+        .setScale(I.carte.poisson * (prise.variantes.includes("geant") ? I.carte.geant : 1)).setAlpha(prise.variantes.includes("fantome") ? 0.7 : 1);
+    } else dessinerPoisson(g, 0, I.carte.y, prise.variantes.includes("geant") ? 200 : 160, prise.poisson, prise.variantes);
     const variantes = prise.variantes.map((v) => t(`variantes.${v}`)).join(" · ");
     this.carteTextes.nom.setText(t(`poissons.${prise.poisson}.nom`));
     this.carteTextes.detail.setText(`${t("peche.taille", { n: prise.taille })} · ${t(`rarete.${rarete}`)}${variantes ? ` · ${variantes}` : ""}`);
@@ -505,11 +564,25 @@ export class SceneMarlo extends Phaser.Scene {
     this.pubs.pause("eau");
   }
 
+  // Le fond en image de l'eau montrée apparaît en fondu par-dessus l'ancien ; sans image, les formes simples restent.
+  private changerFond(eau: string): void {
+    const premier = !this.fondPose; // au démarrage, le fond est là d'un coup
+    this.fondPose = true;
+    for (const [id, image] of Object.entries(this.fonds)) {
+      const but = id === eau ? 1 : 0;
+      this.tweens.killTweensOf(image);
+      if (premier || image.alpha === but) image.setAlpha(but);
+      else this.tweens.add({ targets: image, alpha: but, duration: I.fonduMs });
+    }
+    for (const forme of this.formesDecor) forme.setVisible(this.fonds[eau] === undefined);
+  }
+
   private majEau(): void {
     const { t, nombre } = this.ctx.textes;
     const fermee = this.eauVue === "";
     const montree = fermee ? (prochaineEau(this.p, eq) ?? this.p.eau) : this.eauVue;
     dessinerDecor(this.decor, montree, L, H);
+    this.changerFond(montree);
     this.nomEau.setText(t(`eaux.${montree}`));
     this.cadenas.setVisible(fermee);
     if (fermee) {
@@ -631,22 +704,29 @@ export class SceneMarlo extends Phaser.Scene {
     for (const n of this.nageurs) n.g.destroy();
     const a = A.aquarium;
     this.nageurs = this.p.aquarium.map((prise, i) => {
-      const g = this.add.graphics().setDepth(2.5);
-      dessinerPoisson(g, 0, 0, prise.variantes.includes("geant") ? 44 : 34, prise.poisson, prise.variantes);
-      g.setPosition(a.x + 30 + ((i * 47) % (a.l - 60)), a.y + 24 + ((i * 29) % (a.h - 56)));
+      const image = clePoisson(this, prise.poisson);
+      const geant = prise.variantes.includes("geant");
+      let g: Nageur["g"];
+      if (image) g = this.add.image(0, 0, image).setDepth(2.5).setScale(I.aquarium.poisson * (geant ? I.aquarium.geant : 1)).setAlpha(prise.variantes.includes("fantome") ? 0.7 : 1);
+      else dessinerPoisson((g = this.add.graphics().setDepth(2.5)), 0, 0, geant ? 44 : 34, prise.poisson, prise.variantes);
+      const y0 = a.y + 24 + ((i * 29) % (a.h - 56));
+      g.setPosition(a.x + 40 + ((i * 47) % (a.l - 80)), y0);
       // le doré et l'arc-en-ciel brillent dans le verre
       if (prise.variantes.includes("dore") || prise.variantes.includes("arcEnCiel")) this.tweens.add({ targets: g, alpha: 0.6, duration: 450, yoyo: true, repeat: -1 });
-      return { g, vitesse: (i % 2 ? -1 : 1) * (18 + (i % 3) * 8) };
+      return { g, vitesse: (i % 2 ? -1 : 1) * (18 + (i % 3) * 8), y0 };
     });
   }
 
   private majNageurs(delta: number): void {
     const a = A.aquarium;
-    for (const n of this.nageurs) {
+    this.nageurs.forEach((n, i) => {
       n.g.x += (n.vitesse * delta) / 1000;
-      if (n.g.x > a.x + a.l - 24 || n.g.x < a.x + 24) n.vitesse = -n.vitesse;
-      n.g.setScale(n.vitesse < 0 ? -1 : 1, 1);
-    }
+      if (n.g.x > a.x + a.l - 40 || n.g.x < a.x + 40) n.vitesse = -n.vitesse;
+      if (n.g instanceof Phaser.GameObjects.Image) {
+        // l'image se retourne quand elle change de sens et se balance un peu
+        n.g.setFlipX(n.vitesse < 0).setY(n.y0 + Math.sin(this.time.now / 520 + i) * 4).setRotation(Math.sin(this.time.now / 340 + i * 2) * I.aquarium.balancement);
+      } else n.g.setScale(n.vitesse < 0 ? -1 : 1, 1);
+    });
   }
 
   // --- Retour, coffre, sauvegarde ----------------------------------------------------------------------------
