@@ -141,7 +141,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
         // un onglet caché reste géré à part (horloge du cœur arrêtée, delta remis à zéro au retour).
         // (branché après le premier rendu : l'écoute de Phaser doit passer avant la nôtre)
         game.events.once(Phaser.Core.Events.POST_RENDER, () => {
-          game.events.on(Phaser.Core.Events.BLUR, () => { game.loop.inFocus = true; });
+          game.events.on(Phaser.Core.Events.BLUR, () => game.loop.focus());
         });
       },
       postBoot: appliquerSon,
