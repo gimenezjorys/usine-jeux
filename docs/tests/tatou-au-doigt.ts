@@ -24,11 +24,15 @@ const adresse = `${vite.resolvedUrls!.local[0]}?debug=1`;
 const navigateur = await chromium.launch();
 const ancienne = readFileSync(join(depot, "docs/tests/audit-2/ancienne-sauvegarde.json"), "utf8");
 
-// Les places du jeu (1280 x 720) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
+// Les places du jeu (720 de haut) sur l'écran du téléphone : le jeu est mis à l'échelle de la hauteur, centré.
 const echelle = 390 / 720;
-const decalage = (844 - 1280 * echelle) / 2;
+// Vrai plein écran : la largeur du jeu suit la forme de l'écran (commun/web/lancer.ts, largeurPourEcran).
+const largeurJeu = Math.max(1280, Math.round(720 * Math.min(2.4, 844 / 390)));
+const decalage = (844 - largeurJeu * echelle) / 2;
 // Au fond : une colonne à droite ; chez le marchand : une rangée en bas (voir ecran.ts, pubs.ts, boutique.ts).
-const BOUTONS = { dynamite: [1150, 654], remonter: [1150, 548], dalle: [1150, 442], redescendre: [1180, 662], boutique: [998, 662], vendre: [816, 662], pubVente: [634, 662], fermer: [640, 646], griffes: [925, 148] };
+// Places notées pour 1280 de large : les boutons collés à droite glissent de tout le surplus, la boutique (centrée) de la moitié.
+const D = largeurJeu - 1280;
+const BOUTONS = { dynamite: [1150 + D, 654], remonter: [1150 + D, 548], dalle: [1150 + D, 442], redescendre: [1180 + D, 662], boutique: [998 + D, 662], vendre: [816 + D, 662], pubVente: [634 + D, 662], fermer: [640 + D / 2, 646], griffes: [925 + D / 2, 148] };
 const lignes: string[] = [];
 let fautes = 0;
 const ok = (nom: string, vrai: boolean, detail = ""): void => {
