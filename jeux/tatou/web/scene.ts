@@ -475,6 +475,11 @@ export class SceneTatou extends Phaser.Scene {
 
   private remonter(): void {
     if (this.occupe || this.panneauOuvert()) return;
+    if (this.p.y < 0) { // déjà en haut du puits : la rangée du haut est libre, Tatou file chez le marchand
+      this.p.x = colonneMarchand(eq);
+      this.entrerChezMarchand();
+      return;
+    }
     remonter(this.p, eq);
   }
 
