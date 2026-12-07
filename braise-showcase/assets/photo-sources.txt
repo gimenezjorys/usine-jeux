@@ -1,0 +1,18 @@
+Photos : Unsplash, licence Unsplash (https://unsplash.com/license) — usage libre, commercial compris, sans attribution obligatoire.
+Étalonnage commun : video_project/tools/grade_photos.py. Fichier local -> image d'origine :
+
+hero-fire.jpg        https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf
+chef-pass.jpg        https://images.unsplash.com/photo-1577219491135-ce391730fb2c
+chef-sauce.jpg       https://images.unsplash.com/photo-1581349485608-9469926a8e5e
+dish-beef.jpg        https://images.unsplash.com/photo-1558030006-450675393462
+dish-cut.jpg         https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba
+dish-shrimp.jpg      https://images.unsplash.com/photo-1559847844-5315695dadae
+dish-prawns.jpg      https://images.unsplash.com/photo-1559737558-2f5a35f4523b
+dish-fish.jpg        https://images.unsplash.com/photo-1467003909585-2f8a72700288
+dish-dessert.jpg     https://images.unsplash.com/photo-1551024506-0bccd828d307
+dish-noodles.jpg     https://images.unsplash.com/photo-1600803907087-f56d462fd26b
+dish-tartare.jpg     https://images.unsplash.com/photo-1625944525533-473f1a3d54e7
+drink-pour.jpg       https://images.unsplash.com/photo-1470337458703-46ad1756a187
+wine-toast.jpg       https://images.unsplash.com/photo-1510812431401-41d2bd2722f3
+room-bar.jpg         https://images.unsplash.com/photo-1514933651103-005eec06c04b
+room-dark.jpg        https://images.unsplash.com/photo-1517248135467-4c7edcad34c4

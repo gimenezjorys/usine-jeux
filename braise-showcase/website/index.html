@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Braise — Cooked over living fire</title>
+  <meta name="description" content="Braise is a restaurant without gas or electricity in the kitchen: seven courses cooked over oak, vine and olive wood.">
+  <meta name="theme-color" content="#0E0B09">
+  <link rel="preload" href="../assets/fonts/fraunces-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/dm-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/photos/hero-fire.jpg" as="image">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+  <header class="hdr">
+    <a class="hdr__logo" href="#/" data-nav="top" aria-label="Braise, home">Braise</a>
+    <nav class="hdr__nav mono" aria-label="Main">
+      <a href="#menu" data-nav="menu">Menu</a>
+      <a href="#hearth" data-nav="hearth">Hearth</a>
+      <a href="#bar" data-nav="bar">Bar</a>
+    </nav>
+    <span class="hdr__info mono">Tue — Sat<br>from 18:30</span>
+    <button class="pill" data-res><i class="pill__dot"></i><span>Reserve</span></button>
+  </header>
+
+  <main id="home">
+    <!-- HERO -->
+    <section class="hero" id="top">
+      <div class="hero__media"><img src="../assets/photos/hero-fire.jpg" alt="A cook tossing a pan in a burst of flame"></div>
+      <div class="hero__shade"></div>
+      <div class="embers" aria-hidden="true"></div>
+      <h1 class="hero__title"><span class="line"><span>Cooked over</span></span><span class="line"><span><em>living fire.</em></span></span></h1>
+      <div class="hero__meta mono">
+        <p><span>Address</span>12 Quai des Forges, Lyon</p>
+        <p><span>Woods</span>Oak, vine, olive, cherry</p>
+        <p><span>Since</span>2019</p>
+      </div>
+      <span class="hero__temp mono"><b class="temp">380</b> °C at the hearth</span>
+    </section>
+
+    <!-- MANIFESTE -->
+    <section class="statement">
+      <p class="mono label">(01) The fire</p>
+      <p class="statement__text" data-words>No gas, no electricity, no shortcuts. Every plate goes through the flame, the embers or the smoke, <em>and the cook decides which.</em></p>
+    </section>
+
+    <!-- MENU -->
+    <section class="menu" id="menu">
+      <div class="menu__side">
+        <p class="mono label">(02) Tasting menu</p>
+        <h2 class="title" data-split>Seven courses, <em>one fire.</em></h2>
+        <p class="mono small">€165 per guest<br>Wine pairing €95</p>
+      </div>
+      <ol class="menu__list"></ol>
+    </section>
+
+    <!-- LE FOYER -->
+    <section class="hearth" id="hearth">
+      <figure class="hearth__a mask"><img src="../assets/photos/chef-pass.jpg" alt="A cook plating under copper lamps"></figure>
+      <div class="hearth__text">
+        <p class="mono label">(03) The hearth</p>
+        <h2 class="title" data-split>Four woods, <em>three heats,</em> one long table.</h2>
+        <div class="figures">
+          <p><b data-count="380">0</b><span class="mono">°C, the oak grill</span></p>
+          <p><b data-count="14">0</b><span class="mono">hours of smoke</span></p>
+          <p><b data-count="22">0</b><span class="mono">seats facing the fire</span></p>
+        </div>
+      </div>
+      <figure class="hearth__b mask"><img src="../assets/photos/chef-sauce.jpg" alt="A cook saucing plates at the pass"></figure>
+    </section>
+
+    <!-- BAR -->
+    <section class="bar" id="bar">
+      <div class="bar__text">
+        <p class="mono label">(04) The bar</p>
+        <h2 class="title" data-split>Smoked ice, <em>old bottles.</em></h2>
+        <p>Cocktails built on wood-smoked syrups and a cellar of natural wines from the Rhône and beyond. Open until one.</p>
+      </div>
+      <figure class="bar__a mask"><img src="../assets/photos/drink-pour.jpg" alt="A drink poured over a large ice cube"></figure>
+      <figure class="bar__b mask"><img src="../assets/photos/room-bar.jpg" alt="The bar, its bottles and its lamps"></figure>
+    </section>
+
+    <!-- PIED DE PAGE : composition finale -->
+    <footer class="foot" id="footer">
+      <div class="foot__top mono">
+        <p><span>Visit</span>12 Quai des Forges<br>69002 Lyon</p>
+        <p><span>Hours</span>Tue — Sat<br>18:30 — 01:00</p>
+        <p><span>Write</span><a href="mailto:table@braise.example">table@braise.example</a></p>
+      </div>
+      <div class="foot__stage">
+        <div class="foot__slit"><img src="../assets/photos/room-dark.jpg" alt="The dining room, low light"></div>
+        <span class="foot__word"><span>B</span><span>r</span><span>a</span><span>i</span><span>s</span><span>e</span></span>
+        <i class="foot__glow"></i>
+      </div>
+      <div class="foot__bottom mono"><span>Cooked over living fire</span><button class="pill" data-res><i class="pill__dot"></i><span>Reserve a table</span></button><span>Lyon — 2019</span></div>
+    </footer>
+  </main>
+
+  <!-- L'image qui suit la liste du menu -->
+  <div class="float" aria-hidden="true"><div class="float__in"></div></div>
+
+  <!-- Page plat -->
+  <article class="course" id="course" aria-hidden="true"></article>
+
+  <!-- RÉSERVATION -->
+  <aside class="res" aria-hidden="true" aria-label="Reservation">
+    <div class="res__head mono"><span>Reservation</span><button class="res__close" data-close-res>Close ×</button></div>
+    <div class="res__form">
+      <h3 class="res__title">A table <em>by the fire.</em></h3>
+      <div class="res__group"><p class="mono res__label">Guests</p><div class="chips chips--guests"></div></div>
+      <div class="res__group"><p class="mono res__label">Date <span class="res__month"></span></p><div class="chips chips--days"></div></div>
+      <div class="res__group"><p class="mono res__label">Time</p><div class="chips chips--times"></div></div>
+      <div class="res__foot">
+        <p class="res__sum mono">Choose a time</p>
+        <button class="pill pill--solid res__confirm" disabled><span>Hold the table</span></button>
+      </div>
+    </div>
+    <div class="ticket">
+      <div class="ticket__top">
+        <p class="mono">Table held</p>
+        <p class="ticket__code mono">BR-0000</p>
+      </div>
+      <p class="ticket__title">See you <em>by the fire.</em></p>
+      <div class="ticket__rows mono"></div>
+      <svg class="ticket__flame" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 78 C10 78 4 60 10 46 C14 36 22 32 22 20 C30 28 34 36 32 46 C38 42 40 34 38 26 C50 38 56 52 52 62 C48 72 40 78 30 78Z" /></svg>
+    </div>
+  </aside>
+
+  <div class="curtain" aria-hidden="true"><span class="curtain__line"></span></div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/ScrollToPlugin.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>

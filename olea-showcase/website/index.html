@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Olea — Hôtel &amp; Thermes, Essaouira</title>
+  <meta name="description" content="Olea is a house of light and water on the Atlantic coast: twenty-two rooms, the thermes and a table, since 1931.">
+  <meta name="theme-color" content="#F2EDE4">
+  <link rel="preload" href="../assets/fonts/cormorant-garamond-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/photos/hero-dusk.jpg" as="image">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+  <!-- Le grand mot OLEA : d'abord titre du hero, il devient le logo de l'en-tête au défilement -->
+  <a class="mega" href="#/" data-nav="top" aria-label="Olea, home"><span class="mega__word">Olea</span></a>
+
+  <header class="hdr">
+    <nav class="hdr__nav" aria-label="Main">
+      <a href="#rooms" data-nav="rooms">Rooms</a>
+      <a href="#thermes" data-nav="thermes">Thermes</a>
+      <a href="#table" data-nav="table">Table</a>
+    </nav>
+    <span class="hdr__sig">Hôtel &amp; Thermes<br>Essaouira</span>
+    <div class="hdr__right">
+      <span class="hdr__lang">EN · FR</span>
+      <button class="btn btn--line" data-book><span class="btn__label">Book your stay</span></button>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- HERO : l'arche s'ouvre jusqu'au plein écran -->
+    <section class="hero" id="top" data-theme="light">
+      <div class="hero__stage">
+        <div class="arch">
+          <div class="arch__media"><img src="../assets/photos/hero-dusk.jpg" alt="White terraces and palms of the hotel reflected in the pool at dusk"></div>
+          <div class="arch__shade"></div>
+          <p class="arch__caption"><span>Since 1931</span><strong>On the Atlantic, a house of light &amp; water</strong></p>
+        </div>
+        <p class="hero__lead"><em>A house of light &amp; water,</em><br>on the Atlantic since 1931.</p>
+        <div class="hero__side">
+          <p>Twenty-two rooms, the thermes and a table, in the white town of Essaouira.</p>
+          <a class="link" href="#rooms" data-nav="rooms">Discover the house</a>
+        </div>
+        <span class="hero__coord">31°30′N — 9°46′W</span>
+      </div>
+    </section>
+
+    <!-- MANIFESTE -->
+    <section class="manifesto" data-theme="light">
+      <svg class="sprig" viewBox="0 0 120 40" aria-hidden="true"><path d="M2 20 H118" /><path d="M30 20 C36 10 46 8 54 10 C48 16 40 20 30 20Z" /><path d="M54 20 C60 30 70 32 78 30 C72 24 64 20 54 20Z" /><path d="M78 20 C84 10 94 8 102 10 C96 16 88 20 78 20Z" /></svg>
+      <p class="manifesto__text" data-words>We kept the old walls, the patios and the slow rhythm of the tides. Everything else we made <em>quieter.</em></p>
+    </section>
+
+    <!-- CHAMBRES : carrousel -->
+    <section class="rooms" id="rooms" data-theme="light">
+      <div class="rooms__head">
+        <p class="label">Rooms &amp; Suites</p>
+        <h2 class="title" data-split>Twenty-two rooms, <em>each facing the sea.</em></h2>
+        <div class="rooms__ctrl">
+          <button class="round" data-prev aria-label="Previous room"><i class="chev chev--l"></i></button>
+          <button class="round" data-next aria-label="Next room"><i class="chev"></i></button>
+          <span class="counter"><span class="counter__win"><span class="counter__num">01</span></span> / 04</span>
+        </div>
+        <div class="rooms__bar"><span></span></div>
+      </div>
+      <div class="rooms__view"><div class="rooms__track"></div></div>
+    </section>
+
+    <!-- THERMES -->
+    <section class="thermes" id="thermes" data-theme="dark">
+      <div class="thermes__left">
+        <p class="label">The Thermes</p>
+        <h2 class="title" data-split>Water, stone <em>&amp; time.</em></h2>
+        <ul class="treat"></ul>
+      </div>
+      <div class="thermes__right"><div class="thermes__img"></div></div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="table" id="table" data-theme="light">
+      <figure class="table__a mask"><img src="../assets/photos/sea-terrace.jpg" alt="Dining terrace over the sea"></figure>
+      <div class="table__text">
+        <p class="label">La Table</p>
+        <h2 class="title" data-split>Fish from the morning boats, <em>wine from the hills.</em></h2>
+        <p>Our kitchen follows the harbour and the market. Dinner is served on the sea terrace, under the canvas, until the last light.</p>
+      </div>
+      <figure class="table__b mask"><img src="../assets/photos/vineyard.jpg" alt="A glass of red wine above the vineyards"></figure>
+    </section>
+
+    <!-- PIED DE PAGE : composition finale -->
+    <footer class="foot" id="footer" data-theme="light">
+      <div class="foot__top">
+        <div><span class="foot__h">Address</span><span>Route de la Corniche</span><span>Essaouira, Morocco</span></div>
+        <div><span class="foot__h">Contact</span><a href="mailto:stay@olea.example">stay@olea.example</a><span>+212 5 00 00 00 00</span></div>
+        <div><span class="foot__h">Follow</span><a href="#/">Instagram</a><a href="#/">Journal</a></div>
+      </div>
+      <div class="foot__stage">
+        <svg class="foot__outline" viewBox="0 0 400 520" aria-hidden="true"><path d="M2 518 V200 A198 198 0 0 1 398 200 V518" /></svg>
+        <div class="foot__arch"><img src="../assets/photos/sea-dawn.jpg" alt="The Atlantic at dawn"></div>
+        <span class="foot__word"><span>O</span><span>l</span><span>e</span><span>a</span></span>
+      </div>
+      <div class="foot__bottom"><span>Hôtel &amp; Thermes</span><button class="btn btn--line" data-book><span class="btn__label">Book your stay</span></button><span>Since 1931</span></div>
+    </footer>
+  </main>
+
+  <article class="room" id="room" aria-hidden="true"></article>
+
+  <!-- RÉSERVATION -->
+  <div class="veil" data-close-book></div>
+  <aside class="book" aria-hidden="true" aria-label="Reservation">
+    <div class="book__head"><p class="label">Reservation</p><button class="book__close" data-close-book aria-label="Close">Close</button></div>
+    <div class="book__body">
+      <label class="book__field"><span>Room</span><select class="book__room"></select></label>
+      <div class="cal">
+        <div class="cal__head"><button class="cal__nav" data-month="-1" aria-label="Previous month"><i class="chev chev--l"></i></button><strong class="cal__month"></strong><button class="cal__nav" data-month="1" aria-label="Next month"><i class="chev"></i></button></div>
+        <div class="cal__dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="cal__grid"></div>
+      </div>
+      <div class="guests"><span>Guests</span><div class="guests__ctrl"><button data-guests="-1" aria-label="Fewer guests">−</button><strong class="guests__n">2</strong><button data-guests="1" aria-label="More guests">+</button></div></div>
+      <div class="sum">
+        <div class="sum__row"><span class="sum__nights">Select your dates</span><span class="sum__sub">—</span></div>
+        <div class="sum__row"><span>Thermes access</span><span>Included</span></div>
+        <div class="sum__row sum__row--total"><span>Total</span><strong class="sum__total">—</strong></div>
+      </div>
+      <button class="btn btn--solid book__confirm" disabled><span class="btn__label">Hold my stay</span></button>
+    </div>
+    <div class="book__done">
+      <svg viewBox="0 0 120 150" aria-hidden="true"><path class="done__arch" d="M2 148 V60 A58 58 0 0 1 118 60 V148" /><path class="done__tick" d="M38 92 L54 108 L84 74" /></svg>
+      <p class="book__done-title">Your stay is held.</p>
+      <p class="book__done-text"></p>
+    </div>
+  </aside>
+
+  <div class="curtain" aria-hidden="true"><svg viewBox="0 0 120 150"><path d="M2 148 V60 A58 58 0 0 1 118 60 V148" /></svg></div>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="vendor/ScrollToPlugin.min.js"></script>
+  <script src="vendor/CustomEase.min.js"></script>
+  <script src="vendor/SplitText.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/site.js"></script>
+</body>
+</html>
