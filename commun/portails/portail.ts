@@ -1,8 +1,8 @@
 // L'interface Portail : le jeu ne parle qu'à elle, jamais au SDK d'un portail.
-// Chaque portail fournit un « pilote » (local, crazygames, itch) ; creerPortail() l'enveloppe
+// Chaque portail fournit un « pilote » (local, crazygames, itch, playgama) ; creerPortail() l'enveloppe
 // et fait le travail commun : temps du cœur arrêté et son coupé pendant une pub, pubs de pause espacées.
 
-export type NomPortail = "local" | "crazygames" | "itch";
+export type NomPortail = "local" | "crazygames" | "itch" | "playgama";
 export type TypePub = "recompensee" | "pause";
 export type Evenement = "chargementDebut" | "chargementFin" | "partieDebut" | "partieFin" | "momentFort";
 
