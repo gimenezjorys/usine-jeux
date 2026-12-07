@@ -11,9 +11,10 @@ import { creerPortail } from "../portails/portail.ts";
 import type { Pilote, Portail } from "../portails/portail.ts";
 import { piloteCrazyGames } from "../portails/crazygames.ts";
 import { piloteItch } from "../portails/itch.ts";
+import { pilotePlaygama } from "../portails/playgama.ts";
 import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
-import { adresseSdkCrazyGames, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
+import { adresseSdkCrazyGames, adresseSdkPlaygama, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
 import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
@@ -64,6 +65,7 @@ export interface OptionsLancement {
 function piloteDuPortail(): Pilote {
   if (import.meta.env.MODE === "crazygames") return piloteCrazyGames(adresseSdkCrazyGames, { languesParPays, langueSecours });
   if (import.meta.env.MODE === "itch") return piloteItch();
+  if (import.meta.env.MODE === "playgama") return pilotePlaygama(adresseSdkPlaygama);
   return piloteLocal(dureePubLocale);
 }
 
@@ -73,7 +75,7 @@ const intervalleDuPortail = (): number => (import.meta.env.MODE === "crazygames"
 // Le panneau de test et window.__usine : seulement avec ?debug=1 sur le portail local.
 // Dans un zip de portail, ce test est faux à la construction : Vite retire le reste, debug.ts compris.
 async function brancherDebug(horloge: Horloge, portail: Portail): Promise<Debug | undefined> {
-  if (import.meta.env.MODE === "crazygames" || import.meta.env.MODE === "itch") return undefined;
+  if (import.meta.env.MODE !== "development" && import.meta.env.MODE !== "production") return undefined;
   if (new URLSearchParams(location.search).get("debug") !== "1") return undefined;
   const { creerDebug, installer, monterPanneau } = await import("./debug.ts");
   const debug = creerDebug(horloge, portail.nom);
