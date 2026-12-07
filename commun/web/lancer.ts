@@ -1,5 +1,8 @@
 // Démarre un jeu web : portail du zip, horloge du cœur, langue du joueur, puis Phaser
-// en paysage 16:9 mis à l'échelle de l'écran (844 x 390 au minimum), au doigt comme à la souris.
+// en paysage mis à l'échelle de l'écran (844 x 390 au minimum), au doigt comme à la souris.
+// Vrai plein écran : la hauteur du jeu reste 720, sa largeur suit la forme de l'écran (16:9 au moins,
+// rapportMax au plus). Elle est fixée ici, avant que les scènes lisent reglages.largeur : main.ts
+// importe lancer.ts en premier.
 // Les scènes retrouvent tout avec contexte(this).
 import Phaser from "phaser";
 import { creerHorloge } from "../coeur/index.ts";
@@ -15,6 +18,25 @@ import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
 import type { Debug } from "./debug.ts"; // le type seulement : debug.ts n'entre jamais dans un zip de portail
+
+// La largeur du jeu pour un écran l x h, pris en paysage (un téléphone tenu en hauteur se tournera).
+export function largeurPourEcran(l: number, h: number, base: { largeur: number; hauteur: number; rapportMax: number }): number {
+  const grand = Math.max(l, h);
+  const petit = Math.min(l, h);
+  if (!(petit > 0)) return base.largeur;
+  const rapport = Math.min(base.rapportMax, grand / petit);
+  return Math.max(base.largeur, Math.round(base.hauteur * rapport));
+}
+
+// La largeur prévue par les scènes (16:9) ; reglages.largeur est la largeur réelle, souvent plus grande.
+export const LARGEUR_BASE = reglages.largeur;
+
+if (typeof window !== "undefined") {
+  const zone = document.getElementById(reglages.parent);
+  const l = zone?.clientWidth || window.innerWidth;
+  const h = zone?.clientHeight || window.innerHeight;
+  reglages.largeur = largeurPourEcran(l, h, reglages);
+}
 
 export interface Contexte {
   portail: Portail;
