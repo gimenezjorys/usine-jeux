@@ -17,7 +17,7 @@ rng = np.random.default_rng(1931)
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Temps forts : les mêmes que video_project/shots.js
-CUE = dict(intro=0.0, archOpen=3.0, caption=5.4, toRooms=5.9, next1=8.2, next2=9.1, open=10.1, book=13.0,
+CUE = dict(intro=0.0, archOpen=3.0, caption=5.4, toRooms=5.9, next1=8.45, next2=9.25, open=10.1, book=13.0,
            date1=13.95, date2=14.5, guest=15.05, confirm=15.6, curtain=16.8, final=17.62)
 
 
@@ -210,7 +210,7 @@ def build_music():
     # piano : arpèges clairs, comme de l'eau
     motif = [(0.0, 72, .40), (0.75, 79, .28), (1.5, 76, .32), (2.25, 84, .22),
              (3.0, 74, .38), (3.75, 81, .26), (4.5, 79, .30), (5.4, 86, .24),
-             (6.0, 69, .38), (6.75, 77, .26), (7.5, 72, .30), (8.2, 81, .30), (9.1, 84, .28),
+             (6.0, 69, .38), (6.75, 77, .26), (7.5, 72, .30), (8.45, 81, .30), (9.25, 84, .28),
              (9.0, 65, .34), (10.1, 77, .40), (10.85, 84, .22), (11.6, 81, .20),
              (12.0, 64, .34), (13.0, 76, .34), (13.95, 83, .22), (14.5, 86, .22),
              (15.0, 67, .32), (15.6, 79, .34), (16.35, 82, .22),

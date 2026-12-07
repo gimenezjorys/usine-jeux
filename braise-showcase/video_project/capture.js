@@ -1,6 +1,7 @@
 /* Capture image par image du site piloté par director.html.
    Usage : node capture.js [--fps 60] [--sub 2] [--dsf 2] [--out frames] [--from 0] [--to durée] [--every 1] [--frames 36,168]
    --sub N : N sous-images par image (mélangées ensuite par ffmpeg = flou de mouvement naturel)
+   --shutter 0.5 : part de l'image couverte par les sous-images (0,5 = obturateur à 180°)
    --dsf 2 : rendu en 3840x2160 puis réduit en 1920x1080 (texte plus fin) */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -8,7 +9,7 @@ const fs = require('fs');
 const { spawn } = require('child_process');
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > -1 ? process.argv[i + 1] : d; };
-const FPS = +arg('fps', 60), SUB = +arg('sub', 1), DSF = +arg('dsf', 1), EVERY = +arg('every', 1);
+const FPS = +arg('fps', 60), SUB = +arg('sub', 1), SHUTTER = +arg('shutter', 0.5), DSF = +arg('dsf', 1), EVERY = +arg('every', 1);
 const OUT = path.resolve(arg('out', 'frames'));
 const FROM = +arg('from', 0);
 let TO = arg('to') ? +arg('to') : null;   // par défaut : la durée annoncée par shots.js
@@ -46,7 +47,8 @@ const ONLY = arg('frames') ? new Set(arg('frames').split(',').map(Number)) : nul
     ff = spawn('ffmpeg', a, { stdio: ['pipe', 'inherit', 'inherit'] });
   }
   for (let i = 0; i < total; i++) {
-    const t = FROM + i / (FPS * SUB);
+    // obturateur à 180° : les sous-images couvrent la première moitié de chaque image
+    const t = FROM + (Math.floor(i / SUB) + (i % SUB) / SUB * SHUTTER) / FPS;
     await page.evaluate(t => window.renderAt(t), t);
     if (ff) {
       const buf = await page.screenshot({ type: 'jpeg', quality: 96 });

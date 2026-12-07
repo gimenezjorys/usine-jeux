@@ -17,8 +17,8 @@
     archOpen: 3.0,     // l'arche s'ouvre au défilement, le mot devient logo
     caption: 5.4,
     toRooms: 5.9,
-    next1: 8.2,
-    next2: 9.1,
+    next1: 8.45,
+    next2: 9.25,
     open: 10.1,        // la photo en arche devient la page de la suite
     book: 13.0,        // panneau de réservation
     date1: 13.95,
@@ -37,14 +37,14 @@
     tlScroll = gsap.timeline({ paused: true })
       .set(scroll, { y: 0 }, 0)
       .to(scroll, { y: heroEnd, duration: CUES.caption - CUES.archOpen, ease: 'sine.inOut' }, CUES.archOpen)
-      .to(scroll, { y: roomsY, duration: 7.5 - CUES.toRooms, ease: 'power3.inOut' }, CUES.toRooms);
+      .to(scroll, { y: roomsY, duration: 8.2 - CUES.toRooms, ease: 'sine.inOut' }, CUES.toRooms);
 
     tlCam = gsap.timeline({ paused: true })
       .set(cs, { s: 1.06, x: 0, y: 0 }, 0)
       .to(cs, { s: 1.0, duration: 3.0, ease: 'power2.out' }, 0)
       .to(cs, { s: 1.025, duration: 2.4, ease: 'sine.inOut' }, CUES.archOpen)
-      .to(cs, { s: 1.0, duration: 2.1, ease: 'sine.inOut' }, CUES.toRooms)
-      .to(cs, { s: 1.02, x: -12, duration: CUES.open - 8.0, ease: 'sine.inOut' }, 8.0)
+      .to(cs, { s: 1.0, duration: 2.3, ease: 'sine.inOut' }, CUES.toRooms)
+      .to(cs, { s: 1.02, x: -12, duration: CUES.open - 8.2, ease: 'sine.inOut' }, 8.2)
       .to(cs, { s: 1.0, x: 0, duration: 1.1, ease: 'silk' }, CUES.open)
       .to(cs, { s: 1.03, duration: CUES.book - 11.2, ease: 'sine.inOut' }, 11.2)
       .to(cs, { s: 1.0, duration: 0.9, ease: 'silk' }, CUES.book)
