@@ -13,10 +13,10 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 | 7-objets | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
 | 6-variantes | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
 | 5-poissons-b | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 4-poissons-a | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
+| 4-poissons-a | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 10 poissons de l'Étang et de la Rivière (gardon à esturgeon) à la taille de la planche, dans l'aquarium et sur la carte de la prise ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 3-fonds | attendue | | | texte prêt dans `promo/images-chatgpt.md` |
-| 2-etang | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
-| 1-marlo | reçue | 6 déc. | | ElevenLabs (gpt-image-2), aperçu 1024x576 : l'original 1280x720 n'est pas téléchargeable depuis le cloud |
+| 2-etang | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | fond de l'Étang en fondu (1024x576 étiré à l'écran, un peu doux) ; ponton et étal du dessin remplacés ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
+| 1-marlo | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 8 poses (repos, lancer, combat, prise, « ! », doré, seau plein, salut) ; fil et flotteur du dessin retirés des poses à canne, le jeu trace le sien ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 
 ## Zou (`jeux/zou/`)
 

@@ -9,6 +9,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- FAIT (Romain, Marlo P8, 1re passe, #120) : planches 1, 2 et 4 dans le jeu (`jeux/marlo/web/images.ts`, `apparence.json` section `images`). **Reste : planches 3, 5, 6, 7, 8, 9** (`docs/missions/marlo/P8-images.md`) : un fond `fond-<eau>` ou un poisson `poisson-<id>` ajouté à `images.liste` se branche tout seul ; les halos et icônes, objets, aquarium, flotteur et la miniature restent à brancher. `niveauEau` passe de 300 à 412 (le décor de l'image) ; `docs/tests/marlo-au-doigt.ts` recalé sur le plein écran (#118 l'avait laissé faux : 11 FAUX déjà sur main).
 
 - FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).
 
@@ -36,6 +37,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
+- DEMANDE (de Romain, Marlo P8) : les planches 1, 2 et 4 de Marlo viennent d'ElevenLabs (formule gratuite), pas de ChatGPT. Vérifie dans leurs conditions que l'usage commercial est permis avant la sortie (ligne dans `CREDITS.md`) ; sinon, refaire ces 3 planches dans ChatGPT avec les textes de `jeux/marlo/promo/images-chatgpt.md`. Les images ne font que 1024x576 : si tu as les originaux, dépose-les dans `jeux/marlo/promo/images/recues/` (le fond de l'Étang est un peu doux).
 - DEMANDE (de Paulin, finitions de Zou, 7 déc.) : dans `jeux/zou/fiche.md`, Jardin lunaire 60 000 → 72 000 (tableau et paragraphe du rythme : il peut s'ouvrir dès la fin du 1er jour) ; graine du jour : « la même pour tout le monde, ou une plante d'un jardin ouvert si le joueur n'a pas encore la sienne ».
 - DEMANDE (6 déc., renaissance) : ajouter aux fiches de Tatou, Zou et Marlo un paragraphe « Renaissance » (la fin : fond du monde, Jardin volcan, Abysses ; ce qui est gardé ; les 4 boosts et leurs chiffres dans `equilibrage.json`, section `renaissance`), et le mot dans les textes de promo (« Renaissance : recommence plus fort »). Les zips déjà préparés de Tatou et Zou sont à refaire avant l'envoi (« publie »).
 - DEMANDE (de Paulin, vérification des pubs, 6 déc.) : deux règles CrazyGames (docs.crazygames.com/requirements/ads) à trancher avant le « Full launch » : 1) « jamais de bouton de pub récompensée sur un écran de jeu actif » : la bulle de Zou au-dessus de l'étal et la barre du haut de Marlo y sont (Tatou est conforme : seulement chez le marchand) ; 2) « proposer une autre façon d'avoir la récompense (en pièces) » : seul Tatou le fait (charge de dynamite). Recommandation : garder tel quel pour la sortie, revoir si CrazyGames refuse.

@@ -1,5 +1,7 @@
 # Marlo P8 : les images ChatGPT dans le jeu
 
+**1re passe faite (7 déc., #120)** : planches 1 (Marlo), 2 (Étang) et 4 (poissons A) dans le jeu. **Reste : planches 3, 5, 6, 7, 8, 9** (fonds des 4 autres eaux, 15 poissons, halos et icônes du temps, objets, aquarium et flotteur, miniature des portails) : cases 2 à 4 de « À faire » pour ces planches seulement. Méthode et noms : `jeux/marlo/web/images.ts` et section `images` de `apparence.json` (`fond-<eau>` et `poisson-<id>` se branchent en les ajoutant à `liste`).
+
 Voie : Romain · Sonnet 5.5, moyen (la méthode est rodée par G et J8). Vague 3 : après P7 et les 9 planches de Jorys, rangées dans `jeux/marlo/promo/images/recues/`. Une planche qui manque : fais le reste, garde la forme simple, et laisse la case non cochée avec « reste la planche N ».
 
 ## But
