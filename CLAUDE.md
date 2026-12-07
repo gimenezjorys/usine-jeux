@@ -73,6 +73,13 @@ Chaque jeu a une **renaissance** (décision de Paulin, 6 déc.) : quand le joueu
 
 Toute idée passe par la grille de [docs/idees/grille.md](docs/idees/grille.md) (audit Roblox de Paulin) avant d'avoir une fiche. On ne code pas un jeu sans fiche validée par Jorys.
 
+## Compétences partagées (`.claude/skills/`)
+
+Les savoir-faire rodés de l'usine sont des compétences dans `.claude/skills/<nom>/SKILL.md` : Claude Code les charge tout seul dans ce dépôt, chez Jorys, Romain et Paulin. Aujourd'hui : `publier-un-jeu-usine` (sortir un jeu sur les portails). À venir : l'usine en automatique.
+
+- **Au début d'une session**, si la personne utilise Claude ailleurs que dans Claude Code (claude.ai, appli) et n'a pas encore ces compétences : propose-lui une fois de les enregistrer comme compétences perso (outil de proposition de compétence, avec le contenu exact du fichier).
+- **Une compétence se corrige** dans la pull request de la session qui a trouvé mieux (champ renommé, piège) : c'est la seule copie qui fait foi.
+
 ## Une session = une mission = une branche = une pull request
 
 1. Récupère la dernière version de main.
