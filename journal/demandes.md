@@ -9,6 +9,8 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- DEMANDE (de Paulin, contrôle qualité de Marlo) : Tatou et Zou font sûrement avancer leur temps avec le `delta` de Phaser. Il est plafonné à 1/60 s tant que la page n'a pas le focus (cadre d'un portail) : à 16 images/s le jeu tourne ×0,27, comme vu aux tests en ligne. Marlo prend `this.game.loop.rawDelta` plafonné à 1 s, et des `setInterval` pour la sauvegarde (`jeux/marlo/web/scene.ts`, `update`). Changé dans `commun/web` : `fenetre.ts` (une liste d'une seule ligne sans détail ni bouton se dessine ; un nom trop long rapetisse) et `renaissance.ts` (le boost montre l'effet du niveau acheté).
+
 - FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).
 
 - DEMANDE (de Jorys B, J10) : Zou, le bandeau météo (« It's raining: everything grows faster ») passe sur les noms des jardins (« Veggie Patch », « Orchard ») en haut ; voir `jeux/zou/promo/images/capture-2-pluie.png`. Pas bloquant pour la sortie. J10 a aussi ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les.
@@ -27,6 +29,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 - NOTE (de Paulin, B2) : pour B5, le cœur exporte `albumDe`, `bonusAlbum`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `etatCoffreDore` (prêt, payé, pièces), `coffreEnterre` et `EtatCase.coffre` ; les résultats de `toucher`, `toucherCase` et `lancerDynamite` portent les événements (`decouverte`, `etoile`, `coucheComplete`, `coffre`, `defiFait`, `nouveauRecord`, `palierRecord`). Passe le jour en dernier paramètre à `toucher`, `toucherCase` et `lancerDynamite` pour que les défis comptent au bon jour.
 - ACCORD : Vite, Phaser 3 et TypeScript, donnés par la mission U2.
 - NOTE (de Jorys, 3 déc.) : le joystick commun est prêt : `creerJoystick()` de `commun/web/joystick.ts` (mode d'emploi en tête du fichier). Tout jeu à personnage s'en sert au lieu d'en refaire un ; Tatou montre comment le brancher (`creerJoystick` et `piloterAuJoystick` dans `jeux/tatou/web/scene.ts`).
+- IDÉE (de Paulin, contrôle qualité de Tatou, 6 déc.) : 1) le jeu est dessiné en 16:9 : sur un téléphone en paysage (844 x 390 et plus large), deux bandes noires de chaque côté ; un fond qui déborde (ou un cadre plus large) rendrait l'écran plein, pour les 3 jeux (`commun/web`). 2) La fenêtre commune de renaissance (`commun/web/renaissance.ts`) a son propre style (papier clair, police système) : la mettre au bois et à la police du jeu. 3) Tatou en haut du puits, sac plein : la bulle dit « Touche Remonter » mais le bouton n'est visible qu'au fond ; il faut marcher jusqu'au marchand.
 
 ## Pour Jorys A (Roblox)
 

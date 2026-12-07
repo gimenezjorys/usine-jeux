@@ -92,7 +92,7 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
 
   // Une liste de même forme (même nombre de lignes, boutons aux mêmes places) est mise à jour sur place :
   // un bouton n'est jamais détruit entre l'appui et le lever du doigt.
-  let forme = "";
+  let forme: string | undefined; // aucune liste encore : même une seule ligne sans détail ni bouton se dessine
   let vues: Array<{ nom: Phaser.GameObjects.Text; detail?: Phaser.GameObjects.Text; bouton?: Bouton }> = [];
   let rappels: Array<() => void> = [];
   const lignes = (contenu: LigneFenetre[]): void => {
@@ -125,8 +125,11 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
       const droite = gauche + largeurColonne - 32;
       const y = haut + 160 + (i % parColonne) * PAS;
       const place = droite - gauche - (ligne.bouton !== undefined ? largeurBouton + 12 : 0);
-      const nom = scene.add.text(gauche, ligne.detail !== undefined ? y - 16 : y, ligne.texte, style(colonnes === 3 ? 24 : 28, c.texte))
+      const taille = colonnes === 3 ? 24 : 28;
+      const nom = scene.add.text(gauche, ligne.detail !== undefined ? y - 16 : y, ligne.texte, style(taille, c.texte))
         .setOrigin(0, 0.5).setWordWrapWidth(place);
+      // un nom trop long pour une ligne rapetisse au lieu de passer sur son détail
+      for (let t = taille - 2; ligne.detail !== undefined && nom.height > taille * 1.6 && t >= 18; t -= 2) nom.setFontSize(t);
       liste.add(nom);
       const vue: (typeof vues)[number] = { nom };
       vues.push(vue);

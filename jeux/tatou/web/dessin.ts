@@ -2,7 +2,7 @@
 // change), la surface et son marchand, Tatou et ses poses, et quelques effets (« +n », lueur) ; les autres sont dans effets.ts.
 import Phaser from "phaser";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
-import { coucheDe, etatCase } from "../coeur/index.ts";
+import { etatCase } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
@@ -129,10 +129,8 @@ export class Puits {
     const etat = etatCase(p, this.eq, x, y);
     const ratio = etat.solidite > 0 ? etat.degats / etat.solidite : 0;
     const fissure = etat.type === "terre" && etat.degats > 0 ? (ratio >= 0.5 ? 2 : 1) : 0;
-    // Au-dessus de la fenêtre gardée par la sauvegarde, le cœur ne sait plus ce qui a été creusé (tout est vide).
-    // Tatou n'y revient qu'en rappel : on y dessine de la terre tassée, avec un seul puits au-dessus de lui.
-    const tassee = etat.type === "vide" && y < p.videJusque && x !== p.x && !coucheDe(this.eq, y).dalle;
-    const signature = `${y}|${etat.type}|${etat.couche}|${etat.minerai ?? ""}|${fissure}|${tassee}`;
+    // Au-dessus de la fenêtre gardée par la sauvegarde, le cœur rend de la terre neuve : elle se dessine comme la terre.
+    const signature = `${y}|${etat.type}|${etat.couche}|${etat.minerai ?? ""}|${fissure}`;
     if (signature === c.signature) return;
     c.signature = signature;
     const cy = centreY(y);
@@ -144,9 +142,7 @@ export class Puits {
     c.runes.setVisible(false).setY(cy);
     if (!visible) return;
     const couche = Math.min(etat.couche, apparence.couches.length - 1);
-    if (tassee) {
-      c.fond.setTexture(cleCase(couche, bruit(p.graine, x, y) % VARIANTES, y === 0)).setTint(0xb8aca0);
-    } else if (etat.type === "vide") {
+    if (etat.type === "vide") {
       c.fond.setTexture(`tunnel-${couche}`);
       if (enImage(`tunnel-${couche}`) && TUNNEL_TEINTE[couche] !== undefined) c.fond.setTint(TUNNEL_TEINTE[couche]!);
     } else if (etat.type === "dalle") {

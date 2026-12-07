@@ -66,6 +66,12 @@ export class Vie {
     this.bulle = scene.add.container(L / 2, B.y, [fond, this.bulleTexte]).setDepth(46).setVisible(false);
   }
 
+  // Pendant la carte d'une prise ou une fenêtre, la bulle s'écarte (hors de l'écran) : elle reprend sa place ensuite,
+  // sans toucher à ses fondus en cours.
+  cacherBulle(oui: boolean): void {
+    this.bulle.y = oui ? A.premieres.horsEcranY : A.premieres.y;
+  }
+
   // ---- Les événements du cœur, à chaque image ----
 
   lire(): void {

@@ -83,7 +83,9 @@ export function creerFenetreRenaissance(scene: Phaser.Scene, options: OptionsRen
   const ligneBoost = (id: string, max: number): LigneFenetre => {
     const etat = options.etat();
     const cout = coutBoost(etat, options.reglage, id);
-    const effet = effetBoost(etat, options.reglage, id);
+    // l'effet qu'on achète (le niveau suivant), et l'effet atteint une fois au maximum : jamais « +0 % » à l'achat
+    const parNiveau = options.reglage.boosts.find((b) => b.id === id)?.effetParNiveau ?? 0;
+    const effet = effetBoost(etat, options.reglage, id) + (cout === undefined ? 0 : parNiveau);
     const valeur = id === "depart" ? options.textes.nombre(effet) : `${Math.round(effet * 100)}`;
     return {
       texte: `${t(`renaissance.boosts.${id}.nom`)} · ${t("renaissance.niveau", { n: niveauBoost(etat, id), max })}`,

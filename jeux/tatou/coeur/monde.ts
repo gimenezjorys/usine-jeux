@@ -105,8 +105,10 @@ export function etatCase(partie: Partie, eq: EquilibrageTatou, x: number, y: num
     const brisee = suivante !== undefined && zoneOuverte(partie.etat, suivante.zone);
     return { ...base, type: brisee ? "vide" : "dalle" };
   }
-  // Au-dessus de la fenêtre gardée par la sauvegarde, la terre s'est tassée : de la terre neuve, à recreuser.
-  const degats = y < partie.videJusque ? 0 : partie.trous[cleCase(x, y)] ?? 0;
+  // Au-dessus de la fenêtre gardée par la sauvegarde, la terre s'est tassée : de la terre neuve, à recreuser
+  // (ses trous ne sont pas rechargés). Les coups donnés depuis comptent : sinon une case trop solide pour un seul
+  // coup se fissurait sans fin, et Tatou ne pouvait plus creuser le haut du puits après une recharge.
+  const degats = partie.trous[cleCase(x, y)] ?? 0;
   if (degats >= place.couche.solidite) return { ...base, type: "vide", degats };
   const terre: EtatCase = { ...base, type: "terre", degats, minerai: butinDeCase(eq, partie.graine, x, y, place.couche, 0) };
   if (coffreEnterre(eq, partie.graine, x, y)) terre.coffre = true;
