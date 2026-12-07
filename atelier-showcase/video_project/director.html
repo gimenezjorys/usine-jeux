@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ATELIER — director</title>
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #EEEAE3; }
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 50% 42%; }
+  #site { width: 1920px; height: 1080px; border: 0; display: block; }
+</style>
+</head>
+<body>
+<!-- Le vrai site, chargé tel quel en mode capture. La « caméra » est le cadre qui le contient. -->
+<div id="cam"><iframe id="site" src="../website/index.html?capture" scrolling="no"></iframe></div>
+<script src="../website/vendor/gsap.min.js"></script>
+<script src="../website/vendor/CustomEase.min.js"></script>
+<script src="shots.js"></script>
+</body>
+</html>

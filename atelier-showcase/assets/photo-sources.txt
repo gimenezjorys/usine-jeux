@@ -1,0 +1,21 @@
+Photos : Unsplash, licence Unsplash (https://unsplash.com/license) — usage libre, commercial compris, sans attribution obligatoire.
+Chaque fichier a reçu le même étalonnage (video_project/tools/grade_photos.py). Fichier local -> image d'origine :
+
+hero-dusk.jpg          https://images.unsplash.com/photo-1600585154340-be6161a56a0c
+villa-solenne.jpg      https://images.unsplash.com/photo-1613490493576-7fde63acd811
+maison-ombre.jpg       https://images.unsplash.com/photo-1600585153490-76fb20a32601
+casa-lume.jpg          https://images.unsplash.com/photo-1613977257363-707ba9348227
+pavillon-cedre.jpg     https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b
+domaine-pins.jpg       https://images.unsplash.com/photo-1416331108676-a22ccb276e35
+facade-night.jpg       https://images.unsplash.com/photo-1600585154526-990dced4db0d
+interior-warm.jpg      https://images.unsplash.com/photo-1618221195710-dd6b41faaea6
+interior-sun.jpg       https://images.unsplash.com/photo-1600210492486-724fe5c67fb0
+interior-living.jpg    https://images.unsplash.com/photo-1600585154084-4e5fe7c39198
+interior-dining.jpg    https://images.unsplash.com/photo-1600607687920-4e2a09cf159d
+interior-pool.jpg      https://images.unsplash.com/photo-1600573472550-8090b5e0745e
+bath-stone.jpg         https://images.unsplash.com/photo-1600566752355-35792bedcfea
+detail-curves.jpg      https://images.unsplash.com/photo-1486718448742-163732cd1544
+white-cube.jpg         https://images.unsplash.com/photo-1523217582562-09d0def993a6
+solenne-living.jpg     https://images.unsplash.com/photo-1600607687939-ce8a6c25118c
+solenne-stairs.jpg     https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea
+solenne-terrace.jpg    https://images.unsplash.com/photo-1600573472592-401b489a3cdc
