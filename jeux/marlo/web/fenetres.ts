@@ -15,6 +15,14 @@ import {
   peutRenaitre,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, Prise } from "../coeur/index.ts";
+import apparence from "./apparence.json" with { type: "json" };
+import { COULEURS, habillerFenetre } from "./habillage.ts";
+import type { Habillage, IconeLigne } from "./habillage.ts";
+import { couleurRarete } from "./dessin.ts";
+
+const TF = apparence.theme.fenetre;
+const ICONES = apparence.theme.iconesLignes as Record<string, string>;
+const icone = (id: string): IconeLigne | undefined => (ICONES[id] ? { cle: ICONES[id] } : undefined);
 
 export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance";
 
@@ -29,6 +37,7 @@ export interface LiensFenetres {
 
 export class Fenetres {
   f: Record<NomFenetre, Fenetre>;
+  private habits = {} as Record<NomFenetre, Habillage>;
   private renaissance: FenetreRenaissance;
   private choisirSortie = false; // l'aquarium est plein : on choisit qui sort
   private page = 0; // la page du carnet (une eau)
@@ -43,9 +52,9 @@ export class Fenetres {
     this.eq = eq;
     this.liens = liens;
     const { t } = ctx.textes;
-    const couleurs = { cadre: 0xeefaff, bord: 0x1f4a6b, bouton: 0x2f9bd6 };
-    const fenetre = (titre: string, fermer = t("boutons.fermer")): Fenetre => creerFenetre(scene, {
-      titre, fermer, profondeur: 80, couleurs,
+    const couleurs = { cadre: COULEURS.papier, bord: COULEURS.contour, bouton: COULEURS.cadre, texte: apparence.theme.texte, doux: apparence.theme.doux };
+    const fenetre = (titre: string, fermer = t("boutons.fermer"), taille: { largeur: number; hauteur: number } = TF): Fenetre => creerFenetre(scene, {
+      titre, fermer, profondeur: 80, couleurs, largeur: taille.largeur, hauteur: taille.hauteur,
       quandChange: (ouverte) => {
         if (!ouverte) { this.choisirSortie = false; this.confirmer = false; }
         liens.quandChange();
@@ -59,7 +68,7 @@ export class Fenetres {
         liens.enregistrer();
       },
       quandChange: () => liens.quandChange(),
-      fenetre: { profondeur: 80, couleurs },
+      fenetre: { profondeur: 80, couleurs, largeur: TF.largeur, hauteur: TF.hauteur },
     });
     this.f = {
       boutique: fenetre(t("boutons.boutique")),
@@ -67,9 +76,13 @@ export class Fenetres {
       carnet: fenetre(t("carnet.titre")),
       defis: fenetre(t("defis.titre")),
       reglages: fenetre(t("reglages.titre")),
-      info: fenetre("", t("retour.merci")),
+      info: fenetre("", t("retour.merci"), TF.info),
       renaissance: this.renaissance.fenetre,
     };
+    for (const nom of Object.keys(this.f) as NomFenetre[]) {
+      const taille = nom === "info" ? TF.info : TF;
+      this.habits[nom] = habillerFenetre(scene, this.f[nom], taille.largeur, taille.hauteur);
+    }
   }
 
   ouverte(): NomFenetre | undefined {
@@ -159,7 +172,14 @@ export class Fenetres {
       });
     }
     this.f.boutique.sousTitre(`${nombre(p.pieces)} 🪙`);
+    this.habits.boutique.icones([...this.eq.ameliorations.map((a) => icone(a.id)), ...this.eq.appats.filter((x) => x.lot > 0).map((a) => icone(a.id))]);
     this.f.boutique.lignes(lignes);
+  }
+
+  // Un poisson dans une ligne : son image (ou sa silhouette s'il n'est pas encore pêché), liseré de sa rareté.
+  private iconePoisson(id: string, trouve: boolean): IconeLigne {
+    const rarete = this.eq.ressources.find((x) => x.id === id)?.rarete ?? "commun";
+    return { cle: `poisson-${id}`, ombre: !trouve, accent: couleurRarete(rarete) };
   }
 
   private nomPrise(prise: Prise): string {
@@ -179,6 +199,7 @@ export class Fenetres {
       this.f.aquarium.lignes([{ texte: t("aquarium.vide") }]);
       return;
     }
+    this.habits.aquarium.icones(p.aquarium.map((prise) => this.iconePoisson(prise.poisson, true)));
     this.f.aquarium.lignes(p.aquarium.map((prise, i) => ({
       texte: this.nomPrise(prise),
       detail: `${t("peche.taille", { n: prise.taille })} · ${t("aquarium.gain", { n: nombre((prise.prix) / this.eq.aquarium.diviseur) })}`,
@@ -214,6 +235,7 @@ export class Fenetres {
           page.bonus > 0 ? t("carnet.bonus", { n: Math.round(page.bonus * 100) }) : ""].filter((x) => x).join(" · "),
       };
     });
+    this.habits.carnet.icones(carnet.pages.filter((page) => page.eau === eau).map((page) => this.iconePoisson(page.poisson, page.trouve)));
     lignes.push({ texte: t("eaux.suivante"), bouton: "▶", rappel: () => {
       this.page = (this.page + 1) % this.eq.zones.length;
       this.majCarnet();
@@ -242,6 +264,7 @@ export class Fenetres {
       rappel: () => this.agir(reclamerCoffreDore(p, this.eq)),
     });
     this.f.defis.sousTitre("");
+    this.habits.defis.icones([...defisDuJour(p, this.eq).map((d) => icone(d.id)), icone("coffreDore")]);
     this.f.defis.lignes(lignes);
   }
 

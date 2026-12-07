@@ -1,5 +1,23 @@
 {
   "fond": "#a8e0ff",
+  "theme": {
+    "police": "Fredoka, system-ui, sans-serif",
+    "polices": [
+      { "fichier": "polices/fredoka-500.woff2", "graisse": "500" },
+      { "fichier": "polices/fredoka-600.woff2", "graisse": "600" }
+    ],
+    "contour": "#2b1d12",
+    "cadre": "#2f9bd6", "cadreSombre": "#1d6fa5", "papier": "#fff8e6", "carte": "#fdeccb", "carteBord": "#e6cf9f",
+    "ruban": "#ffd23f", "texte": "#3b2a1a", "doux": "#7a6450", "ombre": "#24415c",
+    "reglages": "#1d6fa5",
+    "fenetre": { "largeur": 1220, "hauteur": 660, "info": { "largeur": 900, "hauteur": 430 }, "rubanH": 64, "iconeTaille": 58, "iconeDecalage": 70, "fonduMs": 140 },
+    "compteurIcone": 54,
+    "iconesLignes": {
+      "canne": "objet-canne", "moulinet": "objet-canne", "seau": "objet-seau", "aquarium": "objet-aquarium", "porteBonheur": "halo-dore",
+      "ver": "objet-ver", "grillon": "objet-grillon", "crevette": "objet-crevette",
+      "pecher": "objet-canne", "rare": "objet-carnet", "variante": "halo-arcEnCiel", "vendre": "objet-seau", "record": "objet-carnet", "coffreDore": "objet-coffre"
+    }
+  },
   "niveauEau": 412,
   "marlo": { "x": 300, "y": 374, "pointeX": 430, "pointeY": 232 },
   "flotteur": { "x": 700, "y": 424 },
@@ -17,7 +35,7 @@
   "pubs": {
     "barre": { "x": 945, "y": 46, "largeur": 184, "hauteur": 64 },
     "vente": { "x": 965, "y": 150, "largeur": 230, "hauteur": 76 },
-    "rattraper": { "x": 640, "y": 430, "largeur": 400, "hauteur": 96 },
+    "rattraper": { "x": 640, "y": 545, "largeur": 400, "hauteur": 96 },
     "ecartSecondes": 20, "venteDesQueSeau": 0.6, "apresSecondes": 60
   },
   "defis": { "x": 1110, "y": 46, "largeur": 130, "hauteur": 64 },
