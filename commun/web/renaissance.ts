@@ -13,6 +13,7 @@ import type { EtatRenaissance, ReglageRenaissance } from "../coeur/index.ts";
 import { creerFenetre } from "./fenetre.ts";
 import type { Fenetre, LigneFenetre, OptionsFenetre } from "./fenetre.ts";
 import type { Traducteur } from "./textes.ts";
+import reglages from "./reglages.json" with { type: "json" };
 
 export interface OptionsRenaissance {
   textes: Traducteur;
@@ -36,6 +37,38 @@ export interface FenetreRenaissance {
 
 const VIOLET = 0x8a5cd6;
 const ROUGE = 0xd9566b;
+const CONFETTIS = [0xffcf4a, 0xff4f8b, 0x4cc93a, 0x3a9bff, 0x9b5cf0, 0xffffff];
+const FETE = { confettis: 70, dureeMs: 2600, profondeur: 95 };
+
+// La fête après « Renaître » : une pluie de confettis et le nouveau bonus de gains en grand, puis tout s'efface.
+// Rien n'est touchable : le jeu continue dessous.
+export function feterRenaissance(scene: Phaser.Scene, titre: string, bonus: string): void {
+  const L = reglages.largeur;
+  const H = reglages.hauteur;
+  const fete = scene.add.container(0, 0).setDepth(FETE.profondeur).setScrollFactor(0);
+  const lueur = scene.add.circle(L / 2, H / 2, 260, 0xffe28a, 0.35).setScale(0.2);
+  const style = (taille: number): Phaser.Types.GameObjects.Text.TextStyle => ({
+    fontFamily: reglages.police, fontSize: `${taille}px`, fontStyle: "bold", color: "#fff6d8", stroke: "#3a2410", strokeThickness: taille / 6,
+  });
+  const grand = scene.add.text(L / 2, H / 2 - 36, titre, style(76)).setOrigin(0.5).setScale(0);
+  const gain = scene.add.text(L / 2, H / 2 + 50, `× ${bonus}`, style(60)).setOrigin(0.5).setScale(0).setColor("#ffcf4a");
+  fete.add([lueur, grand, gain]);
+  scene.tweens.add({ targets: lueur, scale: 1.6, alpha: 0, duration: 900, ease: "Cubic.easeOut" });
+  scene.tweens.add({ targets: grand, scale: 1, duration: 420, ease: "Back.easeOut" });
+  scene.tweens.add({ targets: gain, scale: 1, duration: 420, delay: 220, ease: "Back.easeOut" });
+  for (let i = 0; i < FETE.confettis; i++) {
+    const x = L / 2 + Phaser.Math.Between(-120, 120);
+    const bout = scene.add.rectangle(x, H / 2, Phaser.Math.Between(10, 18), Phaser.Math.Between(6, 10), CONFETTIS[i % CONFETTIS.length]);
+    bout.setAngle(Phaser.Math.Between(0, 360));
+    fete.add(bout);
+    scene.tweens.add({
+      targets: bout, x: Phaser.Math.Between(40, L - 40), y: { from: H / 2, to: H + 30 }, angle: bout.angle + Phaser.Math.Between(-540, 540),
+      duration: Phaser.Math.Between(1400, FETE.dureeMs), ease: "Quad.easeIn",
+    });
+  }
+  scene.tweens.add({ targets: [grand, gain], alpha: 0, delay: FETE.dureeMs - 600, duration: 500 });
+  scene.time.delayedCall(FETE.dureeMs + 100, () => fete.destroy());
+}
 
 // Un multiplicateur lisible : 1,25 → « 1,25 », 2 → « 2 ».
 function enFois(textes: Traducteur, x: number): string {
@@ -76,6 +109,7 @@ export function creerFenetreRenaissance(scene: Phaser.Scene, options: OptionsRen
         confirmer = false;
         options.renaitre();
         rafraichir();
+        feterRenaissance(scene, t("renaissance.titre"), enFois(options.textes, multiplicateurRenaissance(options.etat(), options.reglage)));
       },
     };
   };

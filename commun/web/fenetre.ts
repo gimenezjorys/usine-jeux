@@ -74,7 +74,7 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     .fillStyle(c.cadre).fillRoundedRect((L - largeur) / 2, haut, largeur, hauteur, 28)
     .lineStyle(6, c.bord).strokeRoundedRect((L - largeur) / 2, haut, largeur, hauteur, 28);
   const titre = scene.add.text(L / 2, haut + 44, options.titre, style(38, c.texte)).setOrigin(0.5);
-  const sousTitre = scene.add.text(L / 2, haut + 92, "", style(26, c.doux, false)).setOrigin(0.5);
+  const sousTitre = scene.add.text(L / 2, haut + 92, "", style(28, c.doux, false)).setOrigin(0.5);
   const liste = scene.add.container(0, 0);
   const conteneur = scene.add.container(0, 0, [voile, cadre, titre, sousTitre, liste]).setDepth(options.profondeur ?? 40).setVisible(false);
   let boutons: Bouton[] = [];
@@ -125,7 +125,9 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
       const droite = gauche + largeurColonne - 32;
       const y = haut + 160 + (i % parColonne) * PAS;
       const place = droite - gauche - (ligne.bouton !== undefined ? largeurBouton + 12 : 0);
-      const taille = colonnes === 3 ? 24 : 28;
+      // tailles lisibles sur un téléphone (le jeu y est réduit à ~0,54) : jamais moins de ~11 px à l'écran
+      const taille = colonnes === 3 ? 26 : 30;
+      const tailleDetail = colonnes === 3 ? 22 : 25;
       const nom = scene.add.text(gauche, ligne.detail !== undefined ? y - 16 : y, ligne.texte, style(taille, c.texte))
         .setOrigin(0, 0.5).setWordWrapWidth(place);
       // un nom trop long pour une ligne rapetisse au lieu de passer sur son détail
@@ -134,13 +136,15 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
       const vue: (typeof vues)[number] = { nom };
       vues.push(vue);
       if (ligne.detail !== undefined) {
-        vue.detail = scene.add.text(gauche, y + 18, ligne.detail, style(colonnes === 3 ? 19 : 22, c.doux, false)).setOrigin(0, 0.5).setWordWrapWidth(place);
+        vue.detail = scene.add.text(gauche, y + 18, ligne.detail, style(tailleDetail, c.doux, false)).setOrigin(0, 0.5).setWordWrapWidth(place);
+        // un détail trop long rapetisse un peu plutôt que de déborder sur la ligne suivante
+        for (let t = tailleDetail - 1; vue.detail.height > tailleDetail * 2.6 && t >= 20; t -= 1) vue.detail.setFontSize(t);
         liste.add(vue.detail);
       }
       if (ligne.bouton === undefined) return;
       const bouton = fabrique(scene, {
         x: droite - largeurBouton / 2, y, largeur: largeurBouton, hauteur: 84, couleur: ligne.couleur ?? c.bouton,
-        texte: ligne.bouton, taille: colonnes === 3 ? 22 : 26, rappel: () => rappels[i]?.(),
+        texte: ligne.bouton, taille: colonnes === 3 ? 24 : 28, rappel: () => rappels[i]?.(),
       });
       bouton.activer(ligne.actif ?? true);
       liste.add(bouton.conteneur);

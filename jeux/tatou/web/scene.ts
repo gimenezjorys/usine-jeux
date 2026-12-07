@@ -22,6 +22,7 @@ import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTa
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import { creerBoutique } from "./boutique.ts";
+import { styleFenetre } from "./bois.ts";
 import type { Boutique } from "./boutique.ts";
 import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, eclairerCouche, marge, texteFlottant } from "./dessin.ts";
 import { Effets, brisureDalle, casePete, coupDeGriffe, effetAchat, explosionDynamite, grains, mineraiJaillit, pepiteGeante, pluieDePieces } from "./effets.ts";
@@ -133,6 +134,7 @@ export class SceneTatou extends Phaser.Scene {
       textes, reglage: eq.renaissance, etat: () => this.p.renaissance, pieces: () => pieces(this.p, eq),
       peutRenaitre: () => peutRenaitre(this.p, eq), renaitre: () => this.renaitre(),
       quandAchat: () => { this.son("defi"); this.enregistrer(); },
+      fenetre: styleFenetre(),
       quandChange: (ouverte) => {
         if (ouverte) this.ecran.cacherMessage();
         this.tutoriel.cacher(ouverte);
