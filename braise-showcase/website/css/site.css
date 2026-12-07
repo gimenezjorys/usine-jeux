@@ -129,7 +129,7 @@ em { font-style: italic; }
 .course__body { grid-column: 2; padding: 124px 4.2vw 6vh; display: flex; flex-direction: column; }
 .course__top { display: flex; justify-content: space-between; color: var(--smoke); }
 .course__back:hover { color: var(--bone); }
-.course__title { font-weight: 300; font-size: 4.6vw; line-height: 1; letter-spacing: -.03em; margin: 8vh 0 3.6vh; }
+.course__title { max-width: 29vw; font-weight: 300; font-size: 4.6vw; line-height: 1; letter-spacing: -.03em; margin: 8vh 0 3.6vh; }
 .course__lead { font-size: 22px; line-height: 1.45; max-width: 34vw; margin: 0; color: rgba(237, 227, 214, .82); }
 .course__meta { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: auto; border-top: 1px solid var(--line); }
 .course__meta div { padding: 2.2vh 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
@@ -161,18 +161,18 @@ em { font-style: italic; }
 .chips--times { display: grid; grid-template-columns: repeat(4, 1fr); }
 .res__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 3vh; }
 .res__sum { color: var(--bone); }
-.ticket { position: absolute; left: 4.2vw; right: 4.2vw; top: 50%; background: var(--bone); color: var(--ink); padding: 34px 38px 40px; visibility: hidden;
+.ticket { position: absolute; left: 4.2vw; right: 4.2vw; top: 50%; background: var(--bone); color: var(--ink); padding: 46px 52px 54px; visibility: hidden;
   -webkit-mask: radial-gradient(circle 14px at 0 64%, transparent 98%, #000) , radial-gradient(circle 14px at 100% 64%, transparent 98%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.ticket__top { display: flex; justify-content: space-between; color: #6c5c4e; }
+.ticket__top { font-size: 13px; display: flex; justify-content: space-between; color: #6c5c4e; }
 .ticket__top p { margin: 0; }
 .ticket__code { color: var(--ember) !important; }
-.ticket__title { font-size: 46px; line-height: 1; letter-spacing: -.03em; margin: 26px 0 30px; }
+.ticket__title { font-size: 72px; line-height: 1; letter-spacing: -.03em; margin: 34px 0 44px; }
 .ticket__title em { color: var(--ember); }
 .ticket__rows { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px dashed rgba(14, 11, 9, .35); padding-top: 18px; }
 .ticket__rows p { margin: 0; display: grid; gap: 4px; }
 .ticket__rows span { color: #6c5c4e; }
-.ticket__rows b { font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -.01em; text-transform: none; }
-.ticket__flame { position: absolute; right: 38px; top: 72px; width: 40px; height: 54px; }
+.ticket__rows b { font-family: var(--serif); font-weight: 400; font-size: 36px; letter-spacing: -.01em; text-transform: none; }
+.ticket__flame { position: absolute; right: 52px; top: 96px; width: 56px; height: 76px; }
 .ticket__flame path { fill: none; stroke: var(--ember); stroke-width: 2; }
 
 /* ------------------------------------------------ rideau */
