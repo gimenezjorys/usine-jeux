@@ -150,6 +150,7 @@ export class SceneZou extends Phaser.Scene {
     }).setOrigin(0.5).setStroke(apparence.contour, 7).setScrollFactor(0).setDepth(42).setAlpha(0);
     this.meteo = new MeteoEcran(this, this.ctx);
     this.fetes = new Fetes(this, this.ctx.portail);
+    this.fetes.quandBulle = () => this.cacherAide();
     this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
@@ -158,7 +159,7 @@ export class SceneZou extends Phaser.Scene {
         this.apres(r);
       },
       quandChange: () => {
-        this.bulles.cacher(this.fenetres.ouverte() !== undefined);
+        this.cacherAide();
         this.majPartie();
       },
       enregistrer: () => this.enregistrer(),
@@ -441,6 +442,11 @@ export class SceneZou extends Phaser.Scene {
     });
   }
 
+  // L'aide du tutoriel se cache sous une fenêtre ouverte et pendant une bulle de première fois (même place).
+  private cacherAide(): void {
+    this.bulles?.cacher(this.fenetres?.ouverte() !== undefined || this.fetes.bulleAffichee());
+  }
+
   private choisir(id: string): void {
     this.choisie = id;
     this.dessinerGraines();
@@ -452,7 +458,7 @@ export class SceneZou extends Phaser.Scene {
     this.dessinerGraines();
     this.compteurs.ecrire("pieces", nombre(pieces(this.p, eq)));
     this.compteurs.ecrire("panier", t("affichage.panier", { n: remplissagePanier(this.p), max: capacitePanier(this.p, eq) }));
-    const jour = graineDuJour(eq, aujourdhui()) ?? "";
+    const jour = graineDuJour(eq, aujourdhui(), this.p) ?? "";
     this.compteurs.ecrire("jour", t("coffre.graineCourt", { plante: t(`plantes.${jour}.nom`), n: eq.jardin.quotidien.multiplicateurGraineDuJour }));
     if (this.iconeJour && jour !== this.jourDessine) {
       this.jourDessine = jour;

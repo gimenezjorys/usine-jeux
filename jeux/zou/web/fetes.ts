@@ -30,6 +30,8 @@ export class Fetes {
   private portail: Portail;
   private file: Entree[] = [];
   private enCours = false;
+  private bulleEnCours = false;
+  quandBulle?: () => void; // une bulle de première fois paraît ou part (la scène cache alors l'aide du tutoriel)
   private vues: string[];
 
   constructor(scene: Phaser.Scene, portail: Portail) {
@@ -49,6 +51,11 @@ export class Fetes {
     this.vues.push(nom);
     this.portail.ecrire(CLE, this.vues.join(","));
     this.ajouter({ texte, bulle: true, teinte: "#3b2a1a", y });
+  }
+
+  // Une bulle de première fois est à l'écran, à la place de l'aide du tutoriel.
+  bulleAffichee(): boolean {
+    return this.bulleEnCours;
   }
 
   dejaVue(nom: Premiere): boolean {
@@ -74,6 +81,11 @@ export class Fetes {
   private suivante(): void {
     const entree = this.file.shift();
     this.enCours = entree !== undefined;
+    const bulle = entree?.bulle === true;
+    if (bulle !== this.bulleEnCours) {
+      this.bulleEnCours = bulle;
+      this.quandBulle?.();
+    }
     if (entree === undefined) return;
     const duree = entree.bulle ? F.dureeBulleMs : F.dureeMs;
     const objets = [this.banniere(entree)];
@@ -96,7 +108,7 @@ export class Fetes {
   private banniere(e: Entree): Phaser.GameObjects.Container {
     const texte = this.scene.add.text(0, 0, e.texte, {
       fontFamily: reglages.police, fontSize: e.bulle ? "27px" : "36px", color: e.bulle ? "#3b2a1a" : e.teinte, fontStyle: "bold",
-      align: "center", wordWrap: { width: 700 },
+      align: "center", wordWrap: { width: e.bulle ? 800 : 700 },
     }).setOrigin(0.5);
     if (!e.bulle) texte.setStroke(apparence.contour, 8);
     const l = Math.max(320, texte.width + 60);
@@ -106,7 +118,9 @@ export class Fetes {
       fond.fillStyle(0x000000, 0.25).fillRoundedRect(-l / 2, -h / 2 + 5, l, h, 20).fillStyle(0xfffbe8).fillRoundedRect(-l / 2, -h / 2, l, h, 20)
         .lineStyle(4, 0x6b4a2b).strokeRoundedRect(-l / 2, -h / 2, l, h, 20);
     }
-    const c = this.scene.add.container(L / 2, (e.y ?? F.y) + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setDepth(PROFONDEUR).setScale(0.6);
+    // Une bulle de première fois va au-dessus des parcelles, à la place de l'aide du tutoriel : elle ne cache aucune rangée.
+    const yDefaut = e.bulle ? F.yBulle : F.y;
+    const c = this.scene.add.container(L / 2, (e.y ?? yDefaut) + (e.carte ? 120 : 0), [fond, texte]).setScrollFactor(0).setDepth(PROFONDEUR).setScale(0.6);
     this.scene.tweens.add({ targets: c, scale: 1, duration: 260, ease: "Back.easeOut" });
     return c;
   }

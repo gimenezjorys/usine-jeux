@@ -163,6 +163,7 @@
   },
   "fetes": {
     "y": 258,
+    "yBulle": 150,
     "dureeMs": 1900,
     "dureeBulleMs": 4200,
     "etincelles": 14,
