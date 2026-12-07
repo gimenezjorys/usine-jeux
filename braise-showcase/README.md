@@ -44,14 +44,14 @@ Prerequisites: Node 18+, Python 3 with `numpy` and `scipy`, `ffmpeg`, and Playwr
 ```bash
 cd braise-showcase/video_project
 npm install
-./render.sh          # ~10 min → ../final_video.mp4
+./render.sh          # ~15 min → ../final_video.mp4
 ```
 
 The method is the same as ATELIER's and OLEA's:
 
 - `director.html` loads the real site at 1920×1080 in capture mode.
 - `shots.js` is the edit, a pure function of time. It calls the site's public API (`BRAISE.hoverCourse`, `openCourse`, `openRes`, `pickGuests`, `pickDay`, `pickTime`, `confirmRes`, `goTo`), the same functions the pointer uses, and drives scrolling and the camera.
-- `capture.js` renders 3840×2160 frames with 2 sub-frames each and sends them straight to ffmpeg.
+- `capture.js` renders 3840×2160 frames with 4 sub-frames each and sends them straight to ffmpeg.
 - `audio/build_audio.py` composes the music (80 BPM, D minor), the wood-fire crackle and the sound effects at the same timestamps.
 
 The embers use a seeded random generator, so every render is identical.

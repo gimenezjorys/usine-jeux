@@ -10,5 +10,5 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/website/index.html"; then
   sleep 1
 fi
 python3 audio/build_audio.py
-node capture.js --fps 60 --sub 2 --dsf 2 --pipe "$ROOT/final_video.mp4" --audio audio/soundtrack.wav --port $PORT
+node capture.js --fps 60 --sub 4 --dsf 2 --pipe "$ROOT/final_video.mp4" --audio audio/soundtrack.wav --port $PORT
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of compact "$ROOT/final_video.mp4"

@@ -43,14 +43,14 @@ Prerequisites: Node 18+, Python 3 with `numpy` and `scipy`, `ffmpeg`, and Playwr
 ```bash
 cd olea-showcase/video_project
 npm install
-./render.sh          # ~10 min → ../final_video.mp4
+./render.sh          # ~15 min → ../final_video.mp4
 ```
 
 The method is the same as ATELIER's:
 
 - `director.html` loads the real site at 1920×1080 in capture mode.
 - `shots.js` is the edit, a pure function of time. It calls the site's public API (`OLEA.openRoom`, `openBook`, `pickDate`, `confirm`, `goTo`…), the same functions the clicks use, and drives scrolling and the camera.
-- `capture.js` renders each frame at 3840×2160 with 2 sub-frames for motion blur and sends them straight to ffmpeg.
+- `capture.js` renders each frame at 3840×2160 with 4 sub-frames for motion blur and sends them straight to ffmpeg.
 - `audio/build_audio.py` composes the music (80 BPM, F Lydian) and the sound effects at the same timestamps.
 
 Spot check: `node capture.js --dsf 1 --frames 300,720,1100 --out /tmp/frames`.
