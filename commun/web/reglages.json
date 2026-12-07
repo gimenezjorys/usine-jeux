@@ -2,6 +2,7 @@
   "parent": "jeu",
   "largeur": 1280,
   "hauteur": 720,
+  "rapportMax": 2.4,
   "langueParDefaut": "en",
   "intervalleSauvegarde": 10,
   "chargementFonduMs": 400,

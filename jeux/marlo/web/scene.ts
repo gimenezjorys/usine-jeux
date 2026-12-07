@@ -354,7 +354,7 @@ export class SceneMarlo extends Phaser.Scene {
       this.actions[nom] = creerBouton(this, { x: c.x, y: c.haut + i * c.pas, largeur: c.largeur, hauteur: c.hauteur, couleur: teinte, texte, taille: nom === "coffre" ? 22 : 28, rappel: () => this.action(nom) });
       this.actions[nom].conteneur.setDepth(30);
     });
-    this.boutonReglages = creerBouton(this, { x: 1220, y: 46, largeur: 84, hauteur: 64, couleur: 0x39424e, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
+    this.boutonReglages = creerBouton(this, { x: L - 60, y: 46, largeur: 84, hauteur: 64, couleur: 0x39424e, texte: "⚙", taille: 34, rappel: () => this.fenetres.ouvrir("reglages") });
     this.boutonReglages.conteneur.setDepth(30);
     const d = A.defis;
     this.actions.defis = creerBouton(this, { x: d.x, y: d.y, largeur: d.largeur, hauteur: d.hauteur, couleur: 0xd9566b, texte: t("boutons.defis"), taille: 24, rappel: () => this.action("defis") });
