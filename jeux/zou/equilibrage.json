@@ -32,7 +32,7 @@
     { "id": "potager", "cout": 0 },
     { "id": "verger", "cout": 300 },
     { "id": "serre", "cout": 2500 },
-    { "id": "lunaire", "cout": 60000 },
+    { "id": "lunaire", "cout": 72000 },
     { "id": "volcan", "cout": 1000000 }
   ],
   "horsLigne": { "dureeMaxSecondes": 3600, "part": 0.5 },

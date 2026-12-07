@@ -7,9 +7,16 @@ import type { Raison } from "./jardin.ts";
 import { jardinsOuverts, refuse } from "./jardin.ts";
 import { coffreDuJour, tirageDuJour } from "../../../commun/coeur/index.ts";
 
-// Parmi toutes les plantes du jeu (pas les hybrides), avec le jour pour graine.
-export function graineDuJour(eq: EquilibrageZou, jour: number): string | undefined {
-  return tirageDuJour(eq.jardin.plantes.map((p) => p.id), jour);
+// Parmi toutes les plantes du jeu (pas les hybrides), avec le jour pour graine : la même pour tout le monde. Si le
+// joueur n'a pas encore son jardin, un second tirage parmi les plantes de ses jardins ouverts (jamais une graine
+// qu'il ne peut pas acheter). Sans partie : le premier tirage.
+export function graineDuJour(eq: EquilibrageZou, jour: number, partie?: Partie): string | undefined {
+  const toutes = eq.jardin.plantes;
+  const graine = tirageDuJour(toutes.map((p) => p.id), jour);
+  if (partie === undefined) return graine;
+  const ouvertes = toutes.filter((p) => partie.etat.zones.includes(p.zone));
+  if (ouvertes.length === 0 || ouvertes.some((p) => p.id === graine)) return graine;
+  return tirageDuJour(ouvertes.map((p) => p.id), jour);
 }
 
 export function coffreDisponible(partie: Partie, jour: number): boolean {

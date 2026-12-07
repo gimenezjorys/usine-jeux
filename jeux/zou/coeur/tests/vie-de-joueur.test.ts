@@ -33,11 +33,13 @@ export function jours(graine: number, eq: EquilibrageZou = equilibrage()): Recor
   return ouverts;
 }
 
-test("vie de joueur : Serre au 1er jour, Jardin lunaire au 2e, Jardin volcan au 4e ou 5e", () => {
+test("vie de joueur : Serre au 1er jour, Jardin lunaire au 1er ou 2e, Jardin volcan au 4e ou 5e", () => {
   for (const graine of [1, 2, 3]) {
     const j = jours(graine);
     assert.equal(j.serre, 1, `Serre au jour ${j.serre} (graine ${graine})`);
-    assert.equal(j.lunaire, 2, `Jardin lunaire au jour ${j.lunaire} (graine ${graine})`);
+    // La graine du jour est toujours une plante que le joueur a (depuis le 7 déc.) : un joueur chanceux ouvre le
+    // Jardin lunaire dès la fin du 1er jour.
+    assert.ok(j.lunaire !== undefined && j.lunaire >= 1 && j.lunaire <= 2, `Jardin lunaire au jour ${j.lunaire} (graine ${graine})`);
     assert.ok(j.volcan !== undefined && j.volcan >= 4 && j.volcan <= 5, `Jardin volcan au jour ${j.volcan} (graine ${graine})`);
   }
 });

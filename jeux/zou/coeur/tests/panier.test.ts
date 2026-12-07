@@ -6,8 +6,9 @@ import { equilibrage } from "./outils.ts";
 // Un jour où la graine du jour n'est ni la carotte ni la tomate.
 function jourSans(ids: string[]): number {
   const eq = equilibrage();
+  const p = creerPartie(eq);
   let jour = 0;
-  while (ids.includes(graineDuJour(eq, jour) ?? "")) jour += 1;
+  while (ids.includes(graineDuJour(eq, jour, p) ?? "")) jour += 1;
   return jour;
 }
 

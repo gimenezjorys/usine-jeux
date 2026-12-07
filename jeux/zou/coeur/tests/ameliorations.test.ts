@@ -50,3 +50,12 @@ test("la graine du jour : la même toute la journée, parmi les plantes (pas les
   }
   assert.ok(vues.size > 5);
 });
+
+test("la graine du jour d'une partie : toujours une plante d'un jardin ouvert", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq);
+  for (let jour = 0; jour < 100; jour++) {
+    const g = graineDuJour(eq, jour, p);
+    assert.ok(eq.jardin.plantes.some((pl) => pl.id === g && p.etat.zones.includes(pl.zone)));
+  }
+});

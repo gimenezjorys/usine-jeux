@@ -77,7 +77,7 @@ export function prixRecolte(partie: Partie, eq: EquilibrageZou, recolte: Recolte
     const mutation = eq.jardin.mutations.find((m) => m.id === id);
     if (mutation !== undefined) prix *= mutation.multiplicateur;
   }
-  if (graineDuJour(eq, jour) === recolte.plante) prix *= eq.jardin.quotidien.multiplicateurGraineDuJour;
+  if (graineDuJour(eq, jour, partie) === recolte.plante) prix *= eq.jardin.quotidien.multiplicateurGraineDuJour;
   const reglage = eq.jardin.album;
   const album = bonusAlbum(partie.album, recolte.plante, { bonusParMarque: reglage.bonusParMarque, bonusMax: reglage.bonusMax });
   return prix * album * multiplicateurRenaissance(partie.renaissance, eq.renaissance, "fortune");
