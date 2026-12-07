@@ -57,14 +57,14 @@ export function dessinerDecor(g: Phaser.GameObjects.Graphics, eau: string, L: nu
   // collines ou sommets au loin
   g.fillStyle(couleur(d.decor));
   if (eau === "lac") {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; 380 + i * 160 < L; i++) {
       const x = 380 + i * 160;
       g.fillTriangle(x, niveau, x + 90, niveau - 150 - (i % 2) * 40, x + 180, niveau);
       g.fillStyle(0xffffff).fillTriangle(x + 62, niveau - 104 - (i % 2) * 28, x + 90, niveau - 150 - (i % 2) * 40, x + 118, niveau - 104 - (i % 2) * 28);
       g.fillStyle(couleur(d.decor));
     }
   } else if (eau !== "abysses") {
-    for (let i = 0; i < 5; i++) g.fillEllipse(420 + i * 210, niveau, 300, 120 + (i % 2) * 40);
+    for (let i = 0; 270 + i * 210 < L; i++) g.fillEllipse(420 + i * 210, niveau, 300, 120 + (i % 2) * 40);
   }
   g.fillStyle(couleur(d.eau)).fillRect(0, niveau, L, H - niveau);
   g.fillStyle(couleur(d.fond)).fillRect(0, H - 60, L, 60);

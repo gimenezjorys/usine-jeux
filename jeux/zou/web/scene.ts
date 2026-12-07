@@ -11,7 +11,7 @@ import { creerBulles } from "../../../commun/web/bulles.ts";
 import type { Bulles } from "../../../commun/web/bulles.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
 import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
-import { contexte } from "../../../commun/web/lancer.ts";
+import { contexte, LARGEUR_BASE } from "../../../commun/web/lancer.ts";
 import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
@@ -51,6 +51,8 @@ const C = apparence.colonne;
 const BARRE = apparence.barre;
 const L = reglages.largeur;
 const H = reglages.hauteur;
+// Écart entre deux jardins : la place en plus d'un écran large va entre eux, le voisin reste caché.
+const PAS_JARDIN = J.largeur + L - LARGEUR_BASE;
 const HAUT_JARDIN = 92; // sous la barre des compteurs
 const BAS_JARDIN = BARRE.y - BARRE.hauteur / 2 - 4;
 const CONTOUR = parseInt(apparence.contour.slice(1), 16);
@@ -217,7 +219,7 @@ export class SceneZou extends Phaser.Scene {
     const jardin = Math.floor(i / PAR_JARDIN);
     const k = i % PAR_JARDIN;
     return {
-      x: J.gauche + jardin * J.largeur + (k % 4) * J.pas + J.taille / 2,
+      x: J.gauche + jardin * PAS_JARDIN + (k % 4) * J.pas + J.taille / 2,
       y: J.haut + Math.floor(k / 4) * J.pas + J.taille / 2,
     };
   }
@@ -227,7 +229,7 @@ export class SceneZou extends Phaser.Scene {
     this.vues = [];
     const ouverts = jardinsOuverts(this.p, eq);
     const visibles = Math.min(ouverts + 1, eq.zones.length);
-    const largeurMonde = (visibles - 1) * J.largeur + L; // un jardin par écran : le dernier visible se cale comme les autres
+    const largeurMonde = (visibles - 1) * PAS_JARDIN + L; // un jardin par écran : le dernier visible se cale comme les autres
     if (!aImage(this, "fond-potager")) {
       const sol = this.add.graphics().fillStyle(couleur(apparence.herbe)).fillRect(0, HAUT_JARDIN, largeurMonde, H - HAUT_JARDIN);
       sol.fillStyle(couleur(apparence.herbeSombre)).fillRect(0, BAS_JARDIN, largeurMonde, H - BAS_JARDIN);
@@ -237,7 +239,7 @@ export class SceneZou extends Phaser.Scene {
     const { t } = this.ctx.textes;
     eq.zones.slice(0, visibles).forEach((jardin, j) => {
       const ouvert = j < ouverts;
-      const x0 = J.gauche + j * J.largeur;
+      const x0 = J.gauche + j * PAS_JARDIN;
       this.poserDallage(jardin.id, j, ouvert);
       const g = this.add.graphics().setAlpha(ouvert ? 1 : 0.4);
       this.monde.add(g);
@@ -279,7 +281,7 @@ export class SceneZou extends Phaser.Scene {
     const cle = `sol-${id}-bord`;
     if (apparence.images.solsSansFond.includes(id) || !aImage(this, cle)) return;
     for (let k = 0; k < 4 * Math.ceil(PAR_JARDIN / 4); k++) {
-      const x = J.gauche + j * J.largeur + (k % 4) * J.pas + J.taille / 2;
+      const x = J.gauche + j * PAS_JARDIN + (k % 4) * J.pas + J.taille / 2;
       const y = J.haut + Math.floor(k / 4) * J.pas + J.taille / 2;
       this.monde.add(this.add.image(x, y, cle).setDisplaySize(J.pas + 2, J.pas + 2).setAlpha(ouvert ? 1 : 0.5));
     }
@@ -730,7 +732,7 @@ export class SceneZou extends Phaser.Scene {
     const nouveau = jardinsOuverts(this.p, eq) - 1;
     this.sons.jardinOuvert();
     this.ctx.portail.momentFort();
-    this.cameras.main.pan(nouveau * J.largeur + L / 2, H / 2, 700, "Sine.easeInOut");
+    this.cameras.main.pan(nouveau * PAS_JARDIN + L / 2, H / 2, 700, "Sine.easeInOut");
     this.time.delayedCall(1200, () => this.pubs.pauseJardin());
     flottant(this, 500, 300, this.ctx.textes.t("jardins.ouvert", { nom: this.ctx.textes.t(`jardins.${eq.zones[nouveau]?.id ?? ""}.nom`) }), "#ffe066");
     if (peutRenaitre(this.p, eq)) this.time.delayedCall(2500, () => this.dire(this.ctx.textes.t("renaissance.pret"))); // le dernier jardin
@@ -759,11 +761,11 @@ export class SceneZou extends Phaser.Scene {
     const cam = this.cameras.main;
     if (this.pilote || this.glisse.actif || cam.panEffect.isRunning || this.tweens.isTweening(this.zou)) return;
     const max = Math.max(0, cam.getBounds().right - L);
-    const n = cam.scrollX / J.largeur;
+    const n = cam.scrollX / PAS_JARDIN;
     const part = n - Math.floor(n);
     // On finit le trajet commencé : un peu vers la droite suffit pour passer au jardin suivant, et pareil vers la gauche.
     const sens = this.sensCamera > 0 && part > J.basculer ? 1 : this.sensCamera < 0 && part < 1 - J.basculer ? 0 : Math.round(part);
-    const cible = Math.min(max, (Math.floor(n) + sens) * J.largeur);
+    const cible = Math.min(max, (Math.floor(n) + sens) * PAS_JARDIN);
     const ecart = cible - cam.scrollX;
     if (Math.abs(ecart) < 0.5) return;
     const pas = Math.abs(ecart) < 2 ? ecart : ecart * Math.min(1, delta * J.calage);
@@ -773,12 +775,12 @@ export class SceneZou extends Phaser.Scene {
 
   // Le fond du jardin regardé : le suivant monte de 0 à 1 pendant qu'on passe de l'un à l'autre.
   private fondre(): void {
-    const g = this.cameras.main.scrollX / J.largeur;
+    const g = this.cameras.main.scrollX / PAS_JARDIN;
     this.fonds.forEach((f, k) => f.setAlpha(k === 0 ? 1 : Math.max(0, Math.min(1, g - (k - 1)))));
   }
 
   private jardinRegarde(): number {
-    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.round(this.cameras.main.scrollX / J.largeur)));
+    return Math.max(0, Math.min(jardinsOuverts(this.p, eq) - 1, Math.round(this.cameras.main.scrollX / PAS_JARDIN)));
   }
 
   private effacer(): void {
