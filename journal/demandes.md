@@ -15,7 +15,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 - FAIT (Romain, Marlo P7) : le temps, le carnet, les défis et les pubs de Marlo sont à l'écran (`jeux/marlo/web/vie.ts`, `pubs.ts`, `fenetres.ts`). Nouvelles clés du portail (pas dans la sauvegarde) : `usine.marlo.premieres` et `usine.marlo.carnetNouveau`. Essais de test `pluie` et `nuit` (`?debug=1`).
 
-- DEMANDE (de Jorys B, J10) : Zou, le bandeau météo (« It's raining: everything grows faster ») passe sur les noms des jardins (« Veggie Patch », « Orchard ») en haut ; voir `jeux/zou/promo/images/capture-2-pluie.png`. Pas bloquant pour la sortie. J10 a aussi ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les.
+- NOTE (de Jorys B, J10) : J10 a ajouté dans `jeux/zou/web/scene.ts` (prêté) `majPartie` (gameplayStop quand une fenêtre est ouverte) et `momentFort` (happytime) : garde-les. (Le bandeau météo sur les noms des jardins est corrigé : il est en bas, au-dessus des graines.)
 
 - NOTE (B7, 5 déc.) : le contrôle CrazyGames est dans `commun/portails/` pour tous les jeux : sauvegarde par le module Data (ancienne partie recopiée une fois), bloqueur de pub = boutons cachés, langue et commandes tirées de `systemInfo`. Nouveaux noms : `portail.appareil()` (`Appareil` : `langue`, `tactile`, `pleinEcran`), `contexte.tactile` (à passer à `creerJoystick({ tactile })`) et `contexte.pleinEcran` (faux sur CrazyGames : ne crée pas de bouton plein écran). Contrôle d'un jeu : `node jeux/tatou/web/tests/crazygames.ts <jeu>`.
 
