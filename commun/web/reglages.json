@@ -6,7 +6,7 @@
   "langueParDefaut": "en",
   "intervalleSauvegarde": 10,
   "chargementFonduMs": 400,
-  "police": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  "police": "Fredoka, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   "joystick": {
     "zone": { "largeur": 0.4, "hauteur": 0.6667 },
     "taille": { "partEcran": 0.15, "minPx": 46, "maxPx": 84, "partPouce": 0.44 },

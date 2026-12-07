@@ -4,7 +4,8 @@
 // Les règles sont celles du cœur : une fenêtre affiche, appelle une action et montre son { ok, raison }.
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
-import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
+import type { CouleursFenetre, Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
+import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { changerLangue } from "../../../commun/web/lancer.ts";
 import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
@@ -38,6 +39,35 @@ export interface LiensFenetres {
 
 export const CLE_MUSIQUE = "usine.zou.musique";
 
+const F = apparence.fenetre;
+
+// Les couleurs des fenêtres : le crème et le brun des boutons et des bulles du jeu.
+function couleursFenetre(): Partial<CouleursFenetre> {
+  return {
+    voile: couleur(F.voile), cadre: couleur(F.cadre), bord: couleur(apparence.contour), texte: apparence.boutons.texte, doux: F.doux,
+    bouton: couleur(apparence.couleurs.boutique), fermer: couleur(F.fermer),
+  };
+}
+
+// Le cadre d'une fenêtre au style des boutons : liseré clair dedans, et le titre sur un ruban vert brodé de brun.
+function decorer(scene: Phaser.Scene, f: Fenetre): Fenetre {
+  const L = reglages.largeur;
+  const haut = (reglages.hauteur - F.hauteur) / 2;
+  const g = scene.add.graphics()
+    .lineStyle(3, 0xffffff, 0.8).strokeRoundedRect((L - F.largeur) / 2 + 10, haut + 10, F.largeur - 20, F.hauteur - 20, 20);
+  const r = F.ruban;
+  const x = L / 2 - r.largeur / 2;
+  const y = haut + 44 - r.hauteur / 2;
+  g.fillStyle(couleur(r.dessous)).fillRoundedRect(x, y + 6, r.largeur, r.hauteur, r.hauteur / 2)
+    .fillStyle(couleur(r.couleur)).fillRoundedRect(x, y, r.largeur, r.hauteur, r.hauteur / 2)
+    .fillStyle(0xffffff, 0.35).fillRoundedRect(x + 16, y + 6, r.largeur - 32, r.hauteur * 0.32, r.hauteur * 0.16)
+    .lineStyle(4, couleur(apparence.contour)).strokeRoundedRect(x, y, r.largeur, r.hauteur, r.hauteur / 2);
+  f.conteneur.addAt(g, 2);
+  const titre = f.conteneur.getAt(3);
+  if (titre instanceof Phaser.GameObjects.Text) titre.setColor(r.texte).setStroke(apparence.contour, 7).setFontSize(F.tailleTitre);
+  return f;
+}
+
 export class Fenetres {
   readonly f: Record<NomFenetre, Fenetre>;
   private ctx: Contexte;
@@ -53,13 +83,14 @@ export class Fenetres {
     this.eq = eq;
     this.liens = liens;
     const { t } = ctx.textes;
-    const nouvelle = (titre: string, fermer = t("boutons.fermer")): Fenetre =>
-      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou });
+    const nouvelle = (titre: string, fermer = t("boutons.fermer")): Fenetre => decorer(scene,
+      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou, couleurs: couleursFenetre() }));
     this.renaissance = creerFenetreRenaissance(scene, {
       textes: ctx.textes, reglage: eq.renaissance, etat: () => liens.partie().renaissance, pieces: () => pieces(liens.partie(), eq),
       peutRenaitre: () => peutRenaitre(liens.partie(), eq), renaitre: () => liens.renaitre(), quandAchat: () => liens.boostAchete(),
-      quandChange: () => liens.quandChange(), fenetre: { bouton: creerBoutonZou },
+      quandChange: () => liens.quandChange(), fenetre: { bouton: creerBoutonZou, couleurs: couleursFenetre() },
     });
+    decorer(scene, this.renaissance.fenetre);
     this.f = {
       boutique: nouvelle(t("boutique.titre")),
       ameliorations: nouvelle(t("boutons.ameliorer")),
@@ -115,10 +146,6 @@ export class Fenetres {
     const { t, nombre } = this.ctx.textes;
     const p = this.liens.partie();
     const jour = this.liens.jour();
-    const barre = (part: number): string => {
-      const plein = Math.max(0, Math.min(10, Math.floor(part * 10)));
-      return "▰".repeat(plein) + "▱".repeat(10 - plein);
-    };
     const payer = (r: ResultatDefi): void => {
       this.liens.resultat(r);
       if (r.ok) this.liens.gagne(r.pieces);
@@ -126,7 +153,8 @@ export class Fenetres {
     };
     const lignes = defisDuJour(p, this.eq, jour).map((d) => ({
       texte: t(`defis.${d.id}`, { n: nombre(d.cible) }),
-      detail: `${barre(d.avance / d.cible)} ${nombre(Math.min(d.avance, d.cible))}/${nombre(d.cible)} · +${nombre(d.recompense)}`,
+      detail: `${nombre(Math.min(d.avance, d.cible))}/${nombre(d.cible)} · +${nombre(d.recompense)}`,
+      icone: "objet-defis",
       bouton: d.paye ? "✓" : t("defis.reclamer"),
       actif: d.fait && !d.paye,
       rappel: () => payer(reclamerDefi(this.liens.partie(), this.eq, this.liens.jour(), d.id)),
@@ -134,6 +162,7 @@ export class Fenetres {
     const dore = etatCoffreDore(p, this.eq, jour);
     lignes.push({
       texte: t("defis.coffreDore"),
+      icone: "objet-coffre",
       detail: dore.paye ? t("defis.demain") : t("affichage.prix", { n: nombre(dore.pieces) }),
       bouton: dore.paye ? "✓" : t("boutons.recuperer"),
       actif: dore.pret && !dore.paye,
@@ -164,6 +193,7 @@ export class Fenetres {
       const stock = a.sansLimite ? t("affichage.sansLimite") : a.quantite > 0 ? t("boutique.stock", { n: a.quantite }) : t("boutique.epuise");
       return {
         texte: `${t(`plantes.${a.plante}.nom`)} (${quantite(p.poche, a.plante)})`,
+        icone: `plante-${a.plante}-2`,
         detail: `${t("affichage.prix", { n: nombre(a.prix) })} · ${stock}`,
         bouton: t("boutons.acheter"),
         actif: (a.sansLimite || a.quantite > 0) && pieces(p, this.eq) >= a.prix,
@@ -194,6 +224,7 @@ export class Fenetres {
       const cout = coutZou(p, this.eq, id);
       return {
         texte: `${t(`ameliorations.${id}.nom`)} · ${t("affichage.niveau", { n: niveauZou(p, this.eq, id) })}`,
+        icone: `objet-${id}`,
         detail: t(`ameliorations.${id}.effet`, { n: this.effet(id) }),
         bouton: cout === undefined ? t("affichage.niveauMax") : t("affichage.prix", { n: nombre(cout) }),
         actif: cout !== undefined && pieces(p, this.eq) >= cout,
@@ -212,11 +243,12 @@ export class Fenetres {
     const ouverts = jardinsOuverts(p, this.eq);
     this.f.jardins.lignes(this.eq.zones.map((zone, i) => {
       const nom = t(`jardins.${zone.id}.nom`);
-      if (i < ouverts) return { texte: nom, detail: t("jardins.etatOuvert") };
+      const icone = `sol-${zone.id}-arrose`;
+      if (i < ouverts) return { texte: nom, detail: t("jardins.etatOuvert"), icone };
       const prix = t("affichage.prix", { n: nombre(zone.cout) });
-      if (i > ouverts) return { texte: nom, detail: `${t("jardins.ferme")} · ${prix}` };
+      if (i > ouverts) return { texte: nom, detail: `${t("jardins.ferme")} · ${prix}`, icone };
       return {
-        texte: nom, detail: prix, bouton: t("boutons.ouvrir"), actif: pieces(p, this.eq) >= (prixJardin(p, this.eq, zone.id) ?? 0),
+        texte: nom, icone, detail: prix, bouton: t("boutons.ouvrir"), actif: pieces(p, this.eq) >= (prixJardin(p, this.eq, zone.id) ?? 0),
         couleur: couleur(apparence.couleurs.jardins),
         rappel: () => {
           const r = ouvrirJardin(this.liens.partie(), this.eq, zone.id);

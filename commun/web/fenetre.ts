@@ -3,6 +3,7 @@
 // Mode d'emploi :
 //   const f = creerFenetre(scene, { titre: "Graines", fermer: t("boutons.fermer"), quandChange: (ouverte) => … });
 //   f.lignes([{ texte: "Carotte", detail: "2 pièces", bouton: "Acheter", actif: true, rappel: () => … }]);
+//   (une ligne peut porter icone: "plante-carotte-2" : l'image est posée à gauche, le texte se décale)
 //   f.sousTitre("Réassort dans 3:12"); f.ouvrir(); f.fermer(); f.ouverte();
 // lignes() refait la liste (ou la met à jour sur place si sa forme n'a pas changé) ; plus de 5 lignes : 2 ou 3 colonnes.
 // Tout est fixé à l'écran (la caméra peut défiler dessous) ; les boutons font 84 de haut (44 px sur un téléphone).
@@ -18,6 +19,7 @@ export interface LigneFenetre {
   actif?: boolean;
   couleur?: number; // la couleur du bouton
   rappel?: () => void;
+  icone?: string; // une image du jeu (clé de texture) posée à gauche de la ligne, si elle est chargée
 }
 
 export interface CouleursFenetre {
@@ -93,16 +95,22 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
   // Une liste de même forme (même nombre de lignes, boutons aux mêmes places) est mise à jour sur place :
   // un bouton n'est jamais détruit entre l'appui et le lever du doigt.
   let forme: string | undefined; // aucune liste encore : même une seule ligne sans détail ni bouton se dessine
-  let vues: Array<{ nom: Phaser.GameObjects.Text; detail?: Phaser.GameObjects.Text; bouton?: Bouton }> = [];
+  let vues: Array<{ nom: Phaser.GameObjects.Text; detail?: Phaser.GameObjects.Text; bouton?: Bouton; image?: Phaser.GameObjects.Image }> = [];
+  const ICONES = [64, 48, 40]; // la taille de l'icône d'une ligne, selon le nombre de colonnes
+  let ICONE = 64;
+  const aIcone = (l: LigneFenetre): boolean => l.icone !== undefined && scene.textures.exists(l.icone);
   let rappels: Array<() => void> = [];
   const lignes = (contenu: LigneFenetre[]): void => {
-    const nouvelleForme = contenu.map((l) => `${l.detail !== undefined ? "d" : ""}${l.bouton !== undefined ? "b" : ""}`).join(",");
+    const nouvelleForme = contenu.map((l) => `${l.detail !== undefined ? "d" : ""}${l.bouton !== undefined ? "b" : ""}${aIcone(l) ? "i" : ""}`).join(",");
     rappels = contenu.map((l) => l.rappel ?? ((): void => undefined));
     if (nouvelleForme === forme) {
       contenu.forEach((ligne, i) => {
         const vue = vues[i];
         if (!vue) return;
         if (vue.nom.text !== ligne.texte) vue.nom.setText(ligne.texte);
+        if (vue.image && ligne.icone !== undefined && vue.image.texture.key !== ligne.icone) {
+          vue.image.setTexture(ligne.icone).setScale(ICONE / Math.max(vue.image.width, vue.image.height));
+        }
         if (vue.detail && vue.detail.text !== ligne.detail) vue.detail.setText(ligne.detail ?? "");
         if (vue.bouton && ligne.bouton !== undefined) {
           if (vue.bouton.etiquette.text !== ligne.bouton) vue.bouton.etiquette.setText(ligne.bouton);
@@ -119,10 +127,12 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     const parColonne = Math.ceil(contenu.length / colonnes);
     const largeurColonne = (largeur - 40) / colonnes;
     const largeurBouton = colonnes === 1 ? 240 : colonnes === 2 ? 190 : 150;
+    ICONE = ICONES[colonnes - 1] ?? 40;
     contenu.forEach((ligne, i) => {
       const col = Math.floor(i / parColonne);
-      const gauche = (L - largeur) / 2 + 20 + col * largeurColonne + 16;
-      const droite = gauche + largeurColonne - 32;
+      const bord = (L - largeur) / 2 + 20 + col * largeurColonne + 16;
+      const gauche = bord + (aIcone(ligne) ? ICONE + 12 : 0);
+      const droite = bord + largeurColonne - 32;
       const y = haut + 160 + (i % parColonne) * PAS;
       const place = droite - gauche - (ligne.bouton !== undefined ? largeurBouton + 12 : 0);
       // tailles lisibles sur un téléphone (le jeu y est réduit à ~0,54) : jamais moins de ~11 px à l'écran
@@ -134,11 +144,17 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
       for (let t = taille - 2; ligne.detail !== undefined && nom.height > taille * 1.6 && t >= 18; t -= 2) nom.setFontSize(t);
       liste.add(nom);
       const vue: (typeof vues)[number] = { nom };
+      if (aIcone(ligne)) {
+        vue.image = scene.add.image(bord + ICONE / 2, y, ligne.icone ?? "");
+        liste.add(vue.image.setScale(ICONE / Math.max(vue.image.width, vue.image.height)));
+      }
       vues.push(vue);
       if (ligne.detail !== undefined) {
         vue.detail = scene.add.text(gauche, y + 18, ligne.detail, style(tailleDetail, c.doux, false)).setOrigin(0, 0.5).setWordWrapWidth(place);
         // un détail trop long rapetisse un peu plutôt que de déborder sur la ligne suivante
-        for (let t = tailleDetail - 1; vue.detail.height > tailleDetail * 2.6 && t >= 20; t -= 1) vue.detail.setFontSize(t);
+        // (à côté d'une icône, la place est plus courte : le détail reste sur une ligne)
+        const trop = (t: number): boolean => (aIcone(ligne) ? (vue.detail?.height ?? 0) > t * 1.5 && t >= 16 : (vue.detail?.height ?? 0) > tailleDetail * 2.6 && t >= 20);
+        for (let t = tailleDetail - 1; trop(t); t -= 1) vue.detail.setFontSize(t);
         liste.add(vue.detail);
       }
       if (ligne.bouton === undefined) return;

@@ -11,6 +11,8 @@ import { aImage } from "./images.ts";
 const B = apparence.boutons;
 const CONTOUR = parseInt(apparence.contour.slice(1), 16);
 const ENFONCE = 6;
+const ETEINT = parseInt(B.eteint.slice(1), 16);
+const ETEINT_DESSOUS = parseInt(B.eteintDessous.slice(1), 16);
 
 export interface OptionsBoutonZou extends OptionsBouton {
   icone?: string; // une image du jeu (objet-piece, objet-coffre…), posée à gauche
@@ -29,14 +31,21 @@ export function creerBoutonZou(scene: Phaser.Scene, o: OptionsBoutonZou): Bouton
   const { largeur: l, hauteur: h } = o;
   const fond = nuance(o.couleur, B.clair);
   const dessous = scene.add.graphics();
-  dessinerBonbon(dessous, l, h, nuance(o.couleur, B.epaisseur), CONTOUR, true);
   const corps = scene.add.graphics();
-  dessinerCarte(corps, l, h, fond);
+  // Actif : la couleur du bouton ; éteint : la même carte en gris-beige, opaque (rien du décor ne passe à travers).
+  const peindre = (allume: boolean): void => {
+    dessous.clear();
+    corps.clear();
+    dessinerBonbon(dessous, l, h, allume ? nuance(o.couleur, B.epaisseur) : ETEINT_DESSOUS, CONTOUR, true);
+    dessinerCarte(corps, l, h, allume ? fond : ETEINT);
+  };
+  peindre(true);
+  let image: Phaser.GameObjects.Image | undefined;
   const dessus = scene.add.container(0, 0, [corps]);
   let gauche = -l / 2 + 12;
   if (o.icone && aImage(scene, o.icone)) {
     const taille = h * (o.texte === "" ? B.iconeSeule : B.icone);
-    const image = scene.add.image(o.texte === "" ? 0 : -l / 2 + 10 + taille / 2, 0, o.icone); // sans texte : l'icône au milieu
+    image = scene.add.image(o.texte === "" ? 0 : -l / 2 + 10 + taille / 2, 0, o.icone); // sans texte : l'icône au milieu
     dessus.add(image.setScale(taille / Math.max(image.width, image.height)));
     gauche = -l / 2 + 14 + taille;
   }
@@ -47,6 +56,7 @@ export function creerBoutonZou(scene: Phaser.Scene, o: OptionsBoutonZou): Bouton
   dessus.add(etiquette);
   const conteneur = scene.add.container(o.x, o.y, [dessous, dessus]).setSize(l, h + ENFONCE);
   conteneur.setData("dessus", dessus);
+  conteneur.setData("icone", image);
   conteneur.setInteractive({ useHandCursor: true });
   let actif = true;
   const lever = (): void => { dessus.y = 0; };
@@ -60,8 +70,11 @@ export function creerBoutonZou(scene: Phaser.Scene, o: OptionsBoutonZou): Bouton
     conteneur,
     etiquette,
     activer: (oui) => {
+      if (oui === actif) return;
       actif = oui;
-      conteneur.setAlpha(oui ? 1 : 0.55);
+      peindre(oui);
+      etiquette.setColor(oui ? B.texte : B.texteEteint);
+      if (image) image.setAlpha(oui ? 1 : 0.5);
     },
   };
 }

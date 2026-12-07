@@ -52,7 +52,7 @@ export class Pubs {
     this.liens = liens;
     const B = P.proposition;
     this.bouton = creerBoutonZou(scene, {
-      x: B.x, y: B.y, largeur: B.largeur, hauteur: B.hauteur, couleur: couleur(P.couleur), texte: "", taille: 24,
+      x: B.x, y: B.y, largeur: B.largeur, hauteur: B.hauteur, couleur: couleur(P.couleur), texte: " ", taille: 22, icone: P.icones.pluie,
       rappel: () => { if (this.montree) void this.regarder(this.montree); },
     });
     this.bouton.conteneur.setScrollFactor(0).setDepth(30).setVisible(false);
@@ -105,6 +105,11 @@ export class Pubs {
     this.montree = genre;
     const texte = genre === "pluie" ? t("pubs.pluieMagique") : t("pubs.venteDouble", { n: this.eq.jardin.pubs.venteDouble.multiplicateur });
     this.bouton.etiquette.setText(`${t("pubs.video")} ${texte}`);
+    const image = this.bouton.conteneur.getData("icone") as Phaser.GameObjects.Image | undefined;
+    if (image && this.scene.textures.exists(P.icones[genre])) {
+      const taille = image.displayHeight;
+      image.setTexture(P.icones[genre]).setScale(taille / Math.max(image.height, image.width));
+    }
     this.bouton.conteneur.setVisible(true);
     this.compter();
   }

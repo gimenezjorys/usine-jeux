@@ -1,5 +1,6 @@
 {
   "fond": "#9fd8f0",
+  "police": { "fichier": "polices/fredoka.woff2", "graisses": "300 700" },
   "herbe": "#7cc35a",
   "herbeSombre": "#5ea544",
   "contour": "#4a3220",
@@ -124,9 +125,10 @@
   "meteo": {
     "bandeau": {
       "x": 640,
-      "y": 116,
-      "largeur": 420,
-      "hauteur": 46
+      "y": 600,
+      "largeur": 600,
+      "hauteur": 50,
+      "couleur": "#dff1ff"
     },
     "gouttes": 70,
     "voileOrage": 0.32,
@@ -151,19 +153,21 @@
   },
   "pubs": {
     "proposition": {
-      "x": 1010,
-      "y": 352,
-      "largeur": 190,
+      "x": 930,
+      "y": 400,
+      "largeur": 230,
       "hauteur": 84
     },
     "ecartPropositionsSecondes": 20,
     "pluieApresSecondes": 60,
     "venteDesQuePanier": 0.5,
-    "couleur": "#2fa84f"
+    "couleur": "#2fa84f",
+    "icones": { "pluie": "meteo-pluie", "vente": "objet-piece" }
   },
   "fetes": {
     "y": 258,
     "yBulle": 150,
+    "yBulleFenetre": 560,
     "dureeMs": 1900,
     "dureeBulleMs": 4200,
     "etincelles": 14,
@@ -174,7 +178,8 @@
     "carte": 140,
     "pas": 148,
     "haut": 120,
-    "pasLigne": 150
+    "pasLigne": 150,
+    "image": 70
   },
   "images": {
     "dossier": "images/",
@@ -189,6 +194,7 @@
     "graineIcone": 58,
     "meteoIcone": 44,
     "compteurIcone": 40,
+    "pieceVolante": 34,
     "panierEtal": 130,
     "posesMs": 900,
     "poses": {
@@ -322,12 +328,25 @@
       "accent": "#ffe066"
     }
   },
+  "fenetre": {
+    "largeur": 1080,
+    "hauteur": 690,
+    "voile": "#1e3a1c",
+    "cadre": "#fff3dc",
+    "doux": "#7a6450",
+    "fermer": "#d9b07a",
+    "tailleTitre": 36,
+    "ruban": { "largeur": 460, "hauteur": 62, "couleur": "#6cc04a", "dessous": "#3f8a2c", "texte": "#fffbe8" }
+  },
   "boutons": {
     "rayon": 22,
     "clair": 0.56,
     "epaisseur": -0.05,
     "icone": 0.74,
     "iconeSeule": 0.86,
-    "texte": "#4a3220"
+    "texte": "#4a3220",
+    "eteint": "#e4dccd",
+    "eteintDessous": "#b3a690",
+    "texteEteint": "#9a8b78"
   }
 }

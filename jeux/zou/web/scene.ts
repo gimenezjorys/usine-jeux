@@ -35,6 +35,7 @@ import {
 import { creerBoutonZou } from "./boutons.ts";
 import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
 import { Fetes } from "./fetes.ts";
+import type { Premiere } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
 import { Pubs } from "./pubs.ts";
 import type { GenrePub } from "./pubs.ts";
@@ -118,6 +119,8 @@ export class SceneZou extends Phaser.Scene {
   }
 
   preload(): void {
+    // La police du jeu (Fredoka, servie avec le jeu) : chargée avant le premier texte ; si elle manque, la police de secours.
+    this.load.font("Fredoka", apparence.police.fichier, "woff2", { weight: apparence.police.graisses });
     chargerImages(this);
   }
 
@@ -161,6 +164,7 @@ export class SceneZou extends Phaser.Scene {
       quandChange: () => {
         this.cacherAide();
         this.majPartie();
+        if (this.fenetres.ouverte() === undefined) this.bullesEnAttente.splice(0).forEach((montrer) => montrer());
       },
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
@@ -363,6 +367,12 @@ export class SceneZou extends Phaser.Scene {
       },
       { id: "jour", x: 484, largeur: 330, couleur: 0, taille: 26, dessiner: (g, x, y) => { this.iconeJour = { g, x, y }; } },
     ]);
+    // Le contour brun des boutons autour de chaque pastille : la barre du haut parle la même langue que le reste.
+    const contour = this.add.graphics().setScrollFactor(0).setDepth(30);
+    for (const [x, l] of [[16, 240], [270, 200], [484, 330]] as const) {
+      contour.lineStyle(2, 0xffffff, 0.7).strokeRoundedRect(x + 4, 46 - 28, l - 8, 56, 28)
+        .lineStyle(4, CONTOUR).strokeRoundedRect(x, 46 - 32, l, 64, 32);
+    }
     const { t } = this.ctx.textes;
     const petit = (x: number, icone: string, teinte: string, rappel: () => void): Bouton => {
       const b = creerBoutonZou(this, { x, y: apparence.haut.album.y, largeur: apparence.haut.largeur, hauteur: apparence.haut.hauteur, couleur: couleur(teinte), texte: "", icone, taille: 1, rappel });
@@ -392,6 +402,8 @@ export class SceneZou extends Phaser.Scene {
 
   private iconeJour: { g: Phaser.GameObjects.Graphics; x: number; y: number } | undefined;
   private jourDessine = "";
+  private imageJour: Phaser.GameObjects.Image | undefined;
+  private bullesEnAttente: Array<() => void> = [];
 
   private creerColonne(): void {
     const { t } = this.ctx.textes;
@@ -463,7 +475,13 @@ export class SceneZou extends Phaser.Scene {
     if (this.iconeJour && jour !== this.jourDessine) {
       this.jourDessine = jour;
       const { g, x, y } = this.iconeJour;
-      g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
+      const cle = `plante-${jour}-2`;
+      if (aImage(this, cle)) {
+        this.imageJour ??= icone(this, cle, x, y, apparence.images.compteurIcone, g.depth + 1);
+        this.imageJour.setTexture(cle).setScale(apparence.images.compteurIcone * 1.2 / Math.max(this.imageJour.width, this.imageJour.height));
+      } else {
+        g.fillStyle(couleurPlante(jour)).fillCircle(x, y, 22).lineStyle(3, couleur(apparence.contour)).strokeCircle(x, y, 22);
+      }
     }
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p, aujourdhui()));
     // La renaissance : quand tous les jardins sont ouverts, puis toujours, pour dépenser ses gemmes.
@@ -818,7 +836,7 @@ export class SceneZou extends Phaser.Scene {
       const place = this.placeParcelle(m.parcelle);
       etincelles(this, place.x - this.cameras.main.scrollX, place.y - 14, 10, 0xfff6a0);
       this.sons.mutation(m.mutations[m.mutations.length - 1] ?? "");
-      this.fetes.premiere("mutation", t("premieres.mutation"));
+      this.premiereAuJardin("mutation", t("premieres.mutation"));
     }
     if (ev.nouvellePlante !== undefined || ev.jardinComplet) this.ctx.portail.momentFort(); // happytime de CrazyGames
     if (ev.nouvellePlante !== undefined) this.fetes.feter(t("album.nouvelle"), "#ffe066", () => this.sons.hybride());
@@ -836,8 +854,8 @@ export class SceneZou extends Phaser.Scene {
     const { t } = this.ctx.textes;
     if (quand === "annonce" && (temps === "pluie" || temps === "orage")) this.sons.pluie();
     if (quand !== "debut") return;
-    if (temps === "pluie") this.fetes.premiere("pluie", t("premieres.pluie"));
-    if (temps === "orage") this.fetes.premiere("orage", t("premieres.orage"));
+    if (temps === "pluie") this.premiereAuJardin("pluie", t("premieres.pluie"));
+    if (temps === "orage") this.premiereAuJardin("orage", t("premieres.orage"));
   }
 
   // Zou butine entre les deux voisines, puis la fête de l'hybride (la carte « ? + ? » se retourne si la recette est neuve).
@@ -867,13 +885,20 @@ export class SceneZou extends Phaser.Scene {
     this.rafraichir();
   }
 
+  // Une bulle de première fois qui parle du jardin : jamais par-dessus une fenêtre, elle attend qu'on la ferme.
+  private premiereAuJardin(nom: Premiere, texte: string): void {
+    const montrer = (): void => this.fetes.premiere(nom, texte);
+    if (this.fenetres.ouverte() !== undefined) this.bullesEnAttente.push(montrer);
+    else montrer();
+  }
+
   // L'album ou les défis : la fenêtre, et la première fois une bulle qui explique (au-dessus de la fenêtre).
   private ouvrirVie(nom: "album" | "defis"): void {
     const { t } = this.ctx.textes;
     this.sons.clic();
     this.fenetres.ouvrir(nom);
-    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), 52);
-    else this.fetes.premiere("defis", t("premieres.defis"), 52);
+    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), apparence.fetes.yBulleFenetre);
+    else this.fetes.premiere("defis", t("premieres.defis"), apparence.fetes.yBulleFenetre);
   }
 
   // Une récolte mutée : ses mutations et ce qu'elle vaudra à l'étal.
