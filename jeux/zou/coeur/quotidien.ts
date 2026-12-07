@@ -15,8 +15,8 @@ export function graineDuJour(eq: EquilibrageZou, jour: number, partie?: Partie):
   const graine = tirageDuJour(toutes.map((p) => p.id), jour);
   if (partie === undefined) return graine;
   const ouvertes = toutes.filter((p) => partie.etat.zones.includes(p.zone));
-  if (ouvertes.length === 0 || ouvertes.some((p) => p.id === graine)) return graine;
-  return tirageDuJour(ouvertes.map((p) => p.id), jour);
+  if (ouvertes.some((p) => p.id === graine)) return graine;
+  return tirageDuJour(ouvertes.map((p) => p.id), jour) ?? graine;
 }
 
 export function coffreDisponible(partie: Partie, jour: number): boolean {
