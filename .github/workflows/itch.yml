@@ -1,0 +1,70 @@
+name: Envoyer sur itch.io
+# Après chaque fusion dans main qui touche un jeu en ligne sur itch.io, refait son zip itch et l'envoie
+# sur sa page avec butler, l'outil officiel d'itch.io. La clé est le secret BUTLER_API_KEY du dépôt
+# (Settings, Secrets and variables, Actions) : sans elle, rien n'est envoyé et l'action le dit.
+# Une seule fois par jeu, sur itch.io : dans « Edit game », garder seulement le fichier du canal « html5 »
+# et le cocher « This file will be played in the browser ».
+on:
+  push:
+    branches: [main]
+    paths: ["jeux/tatou/**", "jeux/zou/**", "commun/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+jobs:
+  envoyer:
+    name: Envoyer
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - name: La clé est-elle là ?
+        id: cle
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "Pas de secret BUTLER_API_KEY : rien n'est envoyé sur itch.io." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cle.outputs.ok == 'oui'
+      - uses: actions/setup-node@v4
+        if: steps.cle.outputs.ok == 'oui'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cle.outputs.ok == 'oui'
+        run: npm ci
+      - name: Installer butler
+        if: steps.cle.outputs.ok == 'oui'
+        run: |
+          curl -sSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          ./butler/butler -V
+      - name: Envoyer chaque jeu
+        if: steps.cle.outputs.ok == 'oui'
+        run: |
+          set -u
+          # jeu du dépôt : page itch.io (compte/projet)
+          fautes=0
+          while read -r jeu page; do
+            npm run zip -- "$jeu"
+            rm -rf "envoi-$jeu" && mkdir "envoi-$jeu" && unzip -q "dist/$jeu-itch.zip" -d "envoi-$jeu"
+            if ./butler/butler push "envoi-$jeu" "$page:html5" --userversion "$(git rev-parse --short HEAD)"; then
+              echo "- $jeu envoyé sur https://${page%%/*}.itch.io/${page#*/}" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- $jeu : envoi refusé (page absente ou clé sans droit dessus)" >> "$GITHUB_STEP_SUMMARY"
+              fautes=$((fautes + 1))
+            fi
+          done <<'LISTE'
+          tatou paulinmtan/tatou-digs-deep
+          zou paulinmtan/zous-wild-garden
+          LISTE
+          [ "$fautes" -eq 0 ]
