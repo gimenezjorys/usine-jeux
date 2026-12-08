@@ -8,11 +8,11 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 
 | Planche | Qui | Outil | État |
 |---|---|---|---|
-| 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 3 `3-chemin-nuit.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 4 `4-champs.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 5 à 9 | Paulin | ChatGPT | réservées ; joindre `1-brosso.png` faite par Claude (dans `images/recues/`) |
+| 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | faite ; Jorys la télécharge dans Canva et l'envoie dans le projet |
+| 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | faite ; idem |
+| 5 `5-plants-fruits.png` | Claude (fil de Jorys) | Canva | faite ; idem |
+| 3 `3-chemin-nuit.png`, 4 `4-champs.png` | Jorys | ChatGPT | libérées par Claude (quota Canva épuisé) ; joindre `2-ferme-jour.png` |
+| 6, 7, 8, 9 | Paulin | ChatGPT | réservées ; joindre `1-brosso.png` (et `6-grignotes.png` pour la 8 et la 9) |
 
 Romain n'a plus de planche à faire : il reprend à N8 quand les 9 sont dans `jeux/brosso/promo/images/recues/`.
 
