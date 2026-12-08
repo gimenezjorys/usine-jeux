@@ -71,7 +71,7 @@ Chaque jeu a une **renaissance** (décision de Paulin, 6 déc.) : quand le joueu
 
 ## Choisir un jeu
 
-Toute idée passe par la grille de [docs/idees/grille.md](docs/idees/grille.md) (audit Roblox de Paulin) avant d'avoir une fiche. On ne code pas un jeu sans fiche validée par Jorys.
+Toute idée passe par la grille de [docs/idees/grille.md](docs/idees/grille.md) (audit Roblox de Paulin) avant d'avoir une fiche. On ne code pas un jeu sans fiche validée par Jorys. Les audits et l'état des jeux : [docs/idees/README.md](docs/idees/README.md). Pour préparer le jeu suivant, depuis n'importe quel compte : `Je suis <prénom>. Lance le prochain jeu.` ([la mission](docs/missions/jeux/lancer-un-jeu.md)).
 
 ## Compétences partagées (`.claude/skills/`)
 

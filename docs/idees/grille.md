@@ -1,6 +1,6 @@
 # Choisir un jeu : la grille
 
-Source : l'audit Roblox de Paulin, repris dans l'audit n°3 (parties 2 et 7) : https://claude.ai/artifact/EwN7zdcujFAGR5oTX6CqDj
+Source : l'audit Roblox de Paulin, repris dans l'audit n°3 (parties 2 et 7), copié ici : [audit-3.md](audit-3.md). Tous les documents d'idées et l'état des jeux : [README.md](README.md).
 
 ## La grille
 
@@ -23,6 +23,8 @@ Chaque idée reçoit cinq notes sur 10, chacune appuyée sur un exemple réel (u
 3. **Pêche à collection** : on pêche, on complète un carnet, on débloque des eaux.
 4. **Jour et nuit** : récolte le jour, défense la nuit.
 5. **Œufs à créatures** : on fait éclore, on collectionne, on fait évoluer.
+
+Faits : 1 (Tatou), 2 (Zou), 3 (Marlo). Le suivant : 4. L'état à jour est dans [README.md](README.md) ; pour le lancer : [la mission « Lance le prochain jeu »](../missions/jeux/lancer-un-jeu.md).
 
 Les cinq partagent la même boucle (collecter, améliorer, débloquer) : un seul cœur commun sert aux cinq, sur le web comme sur Roblox. En réserve si l'un échoue : fuir la vague, vol de base (très viraux mais très copiés).
 

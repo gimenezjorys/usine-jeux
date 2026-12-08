@@ -145,6 +145,16 @@ Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrase
 | [ ] | Paulin | [P11 : la Grotte de cristal](marlo/P11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
 | [ ] | Jorys B | [P12 : 7 jours après, la décision](marlo/P12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
 
+## Lancer un nouveau jeu (n'importe quel compte)
+
+Le jeu suivant du top 5 (le 8 déc. : **n°4, jour et nuit**) se prépare avec une seule phrase, dans une session neuve (Opus 5.5 · moyen) :
+
+```
+Je suis <Jorys | Romain | Paulin>. Lance le prochain jeu.
+```
+
+La mission : [jeux/lancer-un-jeu.md](jeux/lancer-un-jeu.md). Elle écrit la fiche (à valider par Jorys), les textes des images et les missions du jeu, sans code. Les idées et l'état des jeux : [docs/idees/README.md](../idees/README.md).
+
 ## Modèle et effort : comment choisir
 
 | Travail | Modèle | Effort |

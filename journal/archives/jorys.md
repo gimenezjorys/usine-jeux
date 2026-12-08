@@ -4,6 +4,7 @@ Les lignes sorties de `journal/jorys.md` (il en garde 10), la plus récente en h
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-05 | Fiche du jeu n°3 (Jorys B) | « Marlo et la pêche miraculeuse » (Marlo's Lucky Catch, nom cherché libre) : pêche à collection, angle aquarium qui rapporte + carnet d'indices, score 7,5 ; 9 textes ChatGPT en style blocs ; missions P1 à P12. | Jorys valide la fiche ; puis les 9 images. |
 | 2026-12-04 | T4 sans test à trois (Jorys B) | Choix de Jorys : pas de test. Retouches R1 (fêtes une à la fois, Romain) et R2 (2 planches refaites, Romain, quand elles arrivent) ; T5 réglera sur la fiche ; vieux script d'audit archivé. | R1 et T5, puis R2 ; ensuite la publication. |
 | 2026-12-04 | Zou : les images dans le jeu (J8 sauf planche 10, pour Jorys) | 83 images WebP (1,5 Mo) : Zou et ses poses, sols arrosés ou secs, plantes à 3 stades, hybrides, halos, icône météo, panier-étal, fond du potager ; `zou-au-doigt` 37 OK. | Planche 10 puis la fin de J8 (fonds en fondu). |
 | 2026-12-04 | Zou : planches ChatGPT reçues (Jorys B) | Planches 1 à 9 au style 3D réaliste rangées dans `jeux/zou/promo/images/recues/`, découpe essayée (82 images, aucune case ratée), textes ChatGPT réécrits dans ce style, J8 prévenue. | Planche 10 (`10-fonds.png`). |
