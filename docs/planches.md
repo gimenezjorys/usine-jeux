@@ -22,7 +22,7 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| retouche 1, 3-7 | dans le jeu | — | 8 déc. (#131) | découpes nettoyées : poches de fond blanc restées entre feuilles, tiges et anses retirées (22 images : plantes, Zou qui butine, arrosoir, panier) ; halos doré, électrique et arc-en-ciel en anneau (centre blanc opaque retiré, comme le halo mouillé) ; style 3D peint gardé |
+| retouche 1, 3-7 | dans le jeu | — | 8 déc. (#133) | découpes nettoyées : poches de fond blanc restées entre feuilles, tiges et anses retirées (22 images : plantes, Zou qui butine, arrosoir, panier) ; halos doré, électrique et arc-en-ciel en anneau (centre blanc opaque retiré, comme le halo mouillé) ; style 3D peint gardé |
 | 10-fonds | dans le jeu | 5 déc. (#91) | 5 déc. | 4 fonds en fondu selon le jardin regardé ; un peu doux (agrandis depuis 1024x576) |
 | 9-couverture | dans le jeu | 4 déc. (#79) | 5 déc. | miniatures 16:9 et carrée avec le titre en code (Fredoka) ; couvertures des portails (1920x1080, 800x1200, 800x800, 630x500) le 5 déc. (J10, `promo/images.ts`) |
 | 8-decor | dans le jeu | 4 déc. (#79) | 4 déc. (#80) | fond du potager et étal |
