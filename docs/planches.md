@@ -8,13 +8,13 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
-| 9-couverture | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | miniatures 16:9 (1280x720) et carrée (800x800) du portail, titre « Marlo’s Lucky Catch » en Fredoka par-dessus (`promo/images/miniature-*.jpg`) ; plus peint que le reste (style Pixar) ; ChatGPT (Paulin) |
-| 8-aquarium | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | aquarium en image (verre où nagent les poissons) et 2 flotteurs (repos, plongée) ; plus réalistes que le reste, sans gros contour ; ChatGPT (Paulin) |
-| 7-objets | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 9 objets sur les boutons (seau, canne, aquarium, carnet, coffre, 3 appâts) ; moulinet et trèfle pas encore découpés (aucun écran ne les montre : la boutique n'a pas d'icônes de ligne) ; ElevenLabs |
-| 6-variantes | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 4 halos derrière les poissons (carte de la prise, aquarium), icône du temps (pluie, orage, arc-en-ciel, lune) en haut à gauche ; ElevenLabs |
+| 9-couverture | à refaire | 7 déc. (#124/#125) | — | trop peinte (style Pixar) à côté du jeu : les miniatures 16:9 et carrée sont maintenant composées avec les images du jeu (fond de l'Étang, Marlo doré, koï, hippocampe, poisson de cristal, arc-en-ciel) et le titre sur le ruban jaune, par `promo/couverture.ts` (8 déc., #PR) |
+| 8-aquarium | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | aquarium en image (verre où nagent les poissons) et 2 flotteurs (repos, plongée) ; plus réalistes que le reste, sans gros contour ; ChatGPT (Paulin) ; 8 déc. (#PR) : gros contour brun ajouté et couleurs un peu plus vives, comme le reste |
+| 7-objets | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 9 objets sur les boutons (seau, canne, aquarium, carnet, coffre, 3 appâts) ; moulinet et trèfle découpés le 8 déc. (#PR), dans la boutique ; ElevenLabs |
+| 6-variantes | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 4 halos derrière les poissons (carte de la prise, aquarium), icône du temps (pluie, orage, arc-en-ciel, lune) en haut à gauche ; ElevenLabs ; 8 déc. (#PR) : halos trop pâles (le fantôme ne se voyait pas), rendus plus francs avec une lueur dessous |
 | 5-poissons-b | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | 15 poissons (Lac, Récif, Abysses) à l'échelle de la planche 4 ; carte de la prise et aquarium ; ChatGPT (Paulin) |
 | 4-poissons-a | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 10 poissons de l'Étang et de la Rivière (gardon à esturgeon) à la taille de la planche, dans l'aquarium et sur la carte de la prise ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
-| 3-fonds | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | fonds de la Rivière, du Lac, du Récif et des Abysses en fondu, 775x416 étirés à l'écran ; Marlo pose ses pieds sur le ponton de chaque fond ; ChatGPT (Paulin) |
+| 3-fonds | dans le jeu | 7 déc. (#124/#125) | 7 déc. (#127) | fonds de la Rivière, du Lac, du Récif et des Abysses en fondu, 775x416 agrandis à 1024 et rendus plus nets le 8 déc. (#PR), comme l'Étang ; Marlo pose ses pieds sur le ponton de chaque fond ; ChatGPT (Paulin) |
 | 2-etang | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | fond de l'Étang en fondu (1024x576 étiré à l'écran, un peu doux) ; ponton et étal du dessin remplacés ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 1-marlo | dans le jeu | 6 déc. (#110) | 7 déc. (#120) | 8 poses (repos, lancer, combat, prise, « ! », doré, seau plein, salut) ; fil et flotteur du dessin retirés des poses à canne, le jeu trace le sien ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 
