@@ -1,0 +1,42 @@
+{
+  "fond": "#bfe6ff",
+  "polices": [
+    { "fichier": "polices/fredoka-500.woff2", "graisse": "500" },
+    { "fichier": "polices/fredoka-600.woff2", "graisse": "600" }
+  ],
+  "couleurs": {
+    "contour": "#3b2a1a", "cielJour": "#bfe6ff", "cielSoir": "#ff9e6b", "cielNuit": "#1c1a46", "herbe": "#7cc46a", "herbeSombre": "#4f8a3c",
+    "chemin": "#c9a06a", "bois": "#9a6a3c", "toit": "#d9566b", "feuillage": "#3fa45b", "or": "#ffd23f", "luciole": "#fff27a",
+    "vert": "#3fa45b", "bleu": "#3a8fd6", "violet": "#8a5cd6", "orange": "#f0902f", "rouge": "#d9566b", "gris": "#7a6f66"
+  },
+  "fruits": { "pomme": "#e8434a", "epi": "#ffcf3a", "citrouille": "#f07a1f", "raisin": "#8a4fd0", "fruitEtoile": "#7fe0ff" },
+  "grignotes": {
+    "grignote": { "couleur": "#5b4b8a", "taille": 26 },
+    "filou": { "couleur": "#4a7fb0", "taille": 20 },
+    "pataud": { "couleur": "#6b4a3a", "taille": 38 },
+    "voletteur": { "couleur": "#7a5bb0", "taille": 22 },
+    "brumette": { "couleur": "#a8b8d8", "taille": 26 },
+    "jumelles": { "couleur": "#b05b8a", "taille": 28 },
+    "souffleur": { "couleur": "#3f8a7a", "taille": 28 },
+    "doree": { "couleur": "#ffc21f", "taille": 24 },
+    "roiGrignote": { "couleur": "#3a2a6a", "taille": 64 }
+  },
+  "lanternes": { "lanterne": "#ffd23f", "tournesol": "#ffb02f", "champignon": "#ff6fb0", "bocal": "#b8ff6a", "feu": "#ff7a2f" },
+  "terrain": {
+    "grenierX": 190, "foretMarge": 230, "sol": 615, "ciel": 560,
+    "plants": { "gauche": 360, "marge": 300, "rangs": [360, 530], "parRang": 4, "rayon": 58, "toucher": 82 },
+    "grenier": { "x": 105, "y": 610 },
+    "vendre": { "x": 120, "y": 668 },
+    "brosso": { "x": 262, "y": 580 }
+  },
+  "interface": {
+    "colonne": { "marge": 100, "haut": 235, "pas": 95, "largeur": 170, "hauteur": 84 },
+    "nav": { "y": 676, "ecart": 270 },
+    "cycle": { "y": 46 },
+    "bulles": 150,
+    "emplacement": { "rayon": 44, "y": 640 },
+    "pasMaxMs": 250,
+    "rafraichirMs": 250,
+    "glisserChamp": 170
+  }
+}
