@@ -135,4 +135,8 @@ Semaine 2 : sous le Magma, la couche **Cœur de la Terre**, avec deux minerais. 
 
 ## En ligne
 
-(Liens et dates après la mission de sortie.)
+| Portail | Lien | Mis en ligne le | Statut |
+|---|---|---|---|
+| itch.io | https://paulinmtan.itch.io/tatou-digs-deep | 8 déc. 2026 | Public |
+| CrazyGames | | | |
+| Playgama | | | |
