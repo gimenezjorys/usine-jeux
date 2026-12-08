@@ -6,7 +6,7 @@ export type { TypeCase, EtatCase } from "./monde.ts";
 export { etatCase, coucheDe, coffreEnterre } from "./monde.ts";
 export type { Direction, ResultatToucher, ResultatToucherCase, Case } from "./creuser.ts";
 export { toucher, toucherCase, briserDalle, devantDalle, prixDalle, fondDuMonde, forceGriffes, chancePepite, surPonton } from "./creuser.ts";
-export { capacite, remplissageSac, sacPlein, remonter, redescendre, peutRedescendre, allerAuMarchand, partirAPied, vendreSac, prixDeVente, peutDoublerVente, doublerProchaineVente, dureeTrajet, dureeCorde } from "./sac.ts";
+export { capacite, remplissageSac, sacPlein, remonter, redescendre, peutRedescendre, allerAuMarchand, partirAPied, vendreSac, valeurSac, sacAssezPleinPourPub, prixDeVente, peutDoublerVente, doublerProchaineVente, dureeTrajet, dureeCorde } from "./sac.ts";
 export { ameliorerTatou, coutTatou, niveauDe, niveauMax } from "./ameliorations.ts";
 export type { ResultatDynamite } from "./dynamite.ts";
 export { lancerDynamite, chargesMax } from "./dynamite.ts";

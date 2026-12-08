@@ -5,6 +5,7 @@ import {
   creerPartie, pieces, avancerTemps, ouvrirCoffre, sauvegarderPartie, chargerPartie, VERSION_TATOU,
   noterRetour, peutDoublerRobot, doublerRobot, peutDoublerCoffre, doublerCoffre, peutOffrirDynamites, offrirDynamites,
   prixCharge, peutAcheterCharge, acheterCharge, momentPubPause, notePubVue,
+  capacite, valeurSac, sacAssezPleinPourPub, vendreSac, doublerProchaineVente,
 } from "../index.ts";
 import type { Partie, SauvegardeTatouBrute } from "../index.ts";
 import { equilibrage } from "./outils.ts";
@@ -152,4 +153,18 @@ test("sauvegarde version 4 (puis 5) : relue, et les versions 1, 2 et 3 s'ouvrent
     assert.equal(sauvegarderPartie(r, eq, 0).version, 5);
   }
   assert.equal(chargerPartie(eq, { version: 6 }, 0), undefined, "plus récente que le jeu : partie neuve");
+});
+
+test("Vente × 2 : proposée avec un sac à moitié plein, et rapporte bien le double annoncé", () => {
+  const eq = equilibrage();
+  const p = chezLeMarchand(creerPartie(eq, 1));
+  const ressource = eq.ressources[0]!.id;
+  p.sac[ressource] = 1;
+  assert.equal(sacAssezPleinPourPub(p, eq), capacite(p, eq) * eq.creusage.pubs.venteRemplissageMin <= 1);
+  p.sac[ressource] = Math.ceil(capacite(p, eq) * eq.creusage.pubs.venteRemplissageMin);
+  assert.ok(sacAssezPleinPourPub(p, eq));
+  const valeur = valeurSac(p, eq, 1);
+  assert.ok(valeur > 0);
+  assert.ok(doublerProchaineVente(p, eq));
+  assert.equal(vendreSac(p, eq, 1), valeur * eq.creusage.pubs.multiplicateurVente);
 });

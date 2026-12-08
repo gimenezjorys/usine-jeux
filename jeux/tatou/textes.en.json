@@ -94,15 +94,16 @@
     "filonCourt": "{ressource} × {n}"
   },
   "pubs": {
-    "venteDouble": "Sell × {n}\n(ad)",
-    "dynamites": "+{n} dynamite\n(ad)",
+    "venteDouble": "Sell × {n}\n+{gain}",
+    "dynamites": "+{n} dynamite\nfor free",
     "merci": "Thanks! Here's your reward.",
     "indisponible": "No ad right now, try again later.",
-    "robotDouble": "Bot × 2",
-    "coffreDouble": "Chest × 2",
-    "regarder": "Watch video",
+    "robotDouble": "× {n}: +{gain}",
+    "coffreDouble": "× {n}: +{gain}",
     "bloquee": "No video right now",
-    "acheterCharge": "1 dynamite: {n}"
+    "acheterCharge": "1 dynamite: {n}",
+    "robotTitre": "Your bot earned {n} coins!",
+    "coffreTitre": "Your chest holds {n} coins!"
   },
   "album": {
     "titre": "Ore album",

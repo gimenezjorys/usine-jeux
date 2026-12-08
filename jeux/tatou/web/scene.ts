@@ -144,6 +144,7 @@ export class SceneTatou extends Phaser.Scene {
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p, dire: (texte) => this.dire(texte), son: (nom) => this.son(nom), enregistrer: () => this.enregistrer(),
+      vendre: () => this.vendre(),
       bloque: () => this.occupe || this.panneauOuvert() || this.ecranRevenir.ouverte(),
     });
     this.fx = new Effets(this, { eq, partie: () => this.p, puits: this.puits, tatou: this.tatou, ecran: this.ecran, textes, versEcran: (x, y) => this.ecranDe(x, y) });

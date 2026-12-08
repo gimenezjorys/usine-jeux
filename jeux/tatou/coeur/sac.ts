@@ -113,6 +113,18 @@ export function prixDeVente(partie: Partie, eq: EquilibrageTatou, ressource: str
   return prix * bonusAlbum(partie, eq, ressource) * multiplicateurRenaissance(partie.renaissance, eq.renaissance, "fortune");
 }
 
+// Ce que le sac rapporterait s'il était vendu maintenant (pour annoncer le gain d'une pub « Vente × 2 »).
+export function valeurSac(partie: Partie, eq: EquilibrageTatou, jour: number): number {
+  let valeur = 0;
+  for (const ressource of eq.ressources) valeur += quantite(partie.sac, ressource.id) * prixDeVente(partie, eq, ressource.id, jour);
+  return plancher(valeur);
+}
+
+// La pub « Vente × 2 » ne vaut le coup qu'avec un sac assez rempli (au moins venteRemplissageMin de la capacité).
+export function sacAssezPleinPourPub(partie: Partie, eq: EquilibrageTatou): boolean {
+  return remplissageSac(partie, eq) >= capacite(partie, eq) * eq.creusage.pubs.venteRemplissageMin;
+}
+
 // Au marchand (à la surface) : vend tout le sac ; renvoie les pièces gagnées. Consomme la vente double.
 export function vendreSac(partie: Partie, eq: EquilibrageTatou, jour: number): number {
   if (partie.lieu !== "surface") return 0;
