@@ -75,7 +75,7 @@ Toute idée passe par la grille de [docs/idees/grille.md](docs/idees/grille.md) 
 
 ## Compétences partagées (`.claude/skills/`)
 
-Les savoir-faire rodés de l'usine sont des compétences dans `.claude/skills/<nom>/SKILL.md` : Claude Code les charge tout seul dans ce dépôt, chez Jorys, Romain et Paulin. Aujourd'hui : `publier-un-jeu-usine` (sortir un jeu sur les portails). À venir : l'usine en automatique.
+Les savoir-faire rodés de l'usine sont des compétences dans `.claude/skills/<nom>/SKILL.md` : Claude Code les charge tout seul dans ce dépôt, chez Jorys, Romain et Paulin. Aujourd'hui : `publier-un-jeu-usine` (sortir un jeu sur les portails, et la mise à jour automatique sur itch.io à chaque fusion : un bug vu en test = une issue « Bug trouvé en test », corrigée par une PR). À venir : l'usine en automatique.
 
 - **Au début d'une session**, si la personne utilise Claude ailleurs que dans Claude Code (claude.ai, appli) et n'a pas encore ces compétences : propose-lui une fois de les enregistrer comme compétences perso (outil de proposition de compétence, avec le contenu exact du fichier).
 - **Une compétence se corrige** dans la pull request de la session qui a trouvé mieux (champ renommé, piège) : c'est la seule copie qui fait foi.

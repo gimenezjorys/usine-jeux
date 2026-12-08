@@ -1,0 +1,33 @@
+name: Bug trouvé en test
+description: Un problème vu en jouant (itch.io, lien fixe ou téléphone). Le Claude de la voie concernée le corrige.
+title: "[Bug] <jeu> : "
+labels: [bug]
+body:
+  - type: dropdown
+    id: jeu
+    attributes:
+      label: Jeu
+      options: [Tatou, Zou, Marlo, Brosso, Autre]
+    validations:
+      required: true
+  - type: input
+    id: ou
+    attributes:
+      label: Où et sur quoi
+      description: "Site (itch.io, lien fixe…) et appareil (téléphone, ordi, navigateur)."
+      placeholder: "itch.io, téléphone Android, Chrome"
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Ce que j'ai fait
+      description: Les étapes, une par ligne, pour refaire le problème.
+      placeholder: "1. J'ouvre le jeu\n2. J'achète la pioche 3\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: resultat
+    attributes:
+      label: Ce qui s'est passé (et ce que j'attendais)
+      description: Une capture d'écran aide beaucoup (glisser l'image ici).
+    validations:
+      required: true

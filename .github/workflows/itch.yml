@@ -1,0 +1,78 @@
+name: Envoi sur itch.io
+# À chaque fusion dans main, renvoie sur itch.io (avec butler, l'outil officiel) la version itch
+# (sans pub) de chaque jeu déjà en ligne dont les fichiers ont changé. La page itch (textes, images,
+# réglages mobile et plein écran) n'est pas touchée : seul le jeu est remplacé.
+# Clé : secret BUTLER_API_KEY (itch.io > Settings > API keys). Sans clé, l'envoi est sauté sans erreur.
+# Ajouter un jeu : une ligne « <jeu> <compte>/<page> » dans PAGES, une fois sa page itch créée.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tous:
+        description: "Renvoyer tous les jeux, même sans changement"
+        type: boolean
+        default: false
+
+concurrency:
+  group: itch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PAGES: |
+    tatou paulinmtan/tatou-digs-deep
+    zou paulinmtan/zous-wild-garden
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    env:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Choisir les jeux à renvoyer
+        id: choix
+        run: |
+          set -eu
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "::notice::Pas de secret BUTLER_API_KEY : envoi sur itch.io sauté."
+            echo "jeux=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          avant="${{ github.event.before }}"
+          if [ "${{ inputs.tous }}" = "true" ] || [ -z "$avant" ] || ! git cat-file -e "$avant" 2>/dev/null; then
+            changes="commun/"
+          else
+            changes=$(git diff --name-only "$avant" HEAD)
+          fi
+          jeux=""
+          while read -r jeu page; do
+            [ -z "$jeu" ] && continue
+            # Le commun (cœur, web, portails), package.json ou un fichier du jeu : on renvoie.
+            if echo "$changes" | grep -qE "^(commun/|package(-lock)?\.json|jeux/$jeu/)"; then jeux="$jeux $jeu"; fi
+          done <<< "$PAGES"
+          echo "Jeux à renvoyer :${jeux:- aucun}"
+          echo "jeux=$jeux" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.choix.outputs.jeux != ''
+        with:
+          node-version: 22
+          cache: npm
+      - name: Construire, zipper et envoyer
+        if: steps.choix.outputs.jeux != ''
+        run: |
+          set -eu
+          npm ci
+          curl -sSfL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          version="$(date -u +%Y.%m.%d)-$(git rev-parse --short HEAD)"
+          for jeu in ${{ steps.choix.outputs.jeux }}; do
+            page=$(echo "$PAGES" | awk -v j="$jeu" '$1==j {print $2}')
+            npm run zip -- "$jeu"
+            ./butler/butler push "dist/$jeu-itch.zip" "$page:html5" --userversion "$version"
+            echo "::notice::$jeu envoyé sur https://${page%%/*}.itch.io/${page#*/} (version $version)"
+          done
