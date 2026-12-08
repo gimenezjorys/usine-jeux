@@ -17,6 +17,16 @@ test("t remplace les valeurs et garde une clé inconnue", () => {
   assert.equal(textes.t("absente"), "absente");
 });
 
+test("{n|un|plusieurs} accorde le mot au nombre, selon la langue", () => {
+  const fr = creerTraducteur("fr", { serie: "{n} {n|jour|jours}" });
+  const en = creerTraducteur("en", { serie: "{n} {n|day|days}" });
+  assert.equal(fr.t("serie", { n: 0 }), "0 jour");
+  assert.equal(fr.t("serie", { n: 1 }), "1 jour");
+  assert.equal(fr.t("serie", { n: 3 }), "3 jours");
+  assert.equal(en.t("serie", { n: 0 }), "0 days");
+  assert.equal(en.t("serie", { n: 1 }), "1 day");
+});
+
 function memoire(): Stockage & { valeurs: Map<string, string> } {
   const valeurs = new Map<string, string>();
   return { valeurs, lire: (cle) => valeurs.get(cle), ecrire: (cle, valeur) => { valeurs.set(cle, valeur); } };

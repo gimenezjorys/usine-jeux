@@ -4,7 +4,6 @@
 // l'étape est gardée par le portail : finie, l'aide ne revient plus.
 import Phaser from "phaser";
 import type { Portail } from "../../../commun/portails/portail.ts";
-import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import type { Traducteur } from "../../../commun/web/textes.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
@@ -47,7 +46,8 @@ export class Tutoriel {
     this.texte = scene.add.text(decalage, 0, "", { ...styleTexte(apparence.tailles.texte, B.encre), align: "center", wordWrap: { width: largeur - 40 - decalage * 2 } }).setOrigin(0.5);
     const morceaux: Phaser.GameObjects.GameObject[] = [fond, this.texte];
     if (avecTatou) morceaux.push(scene.add.image(-largeur / 2 + 36, -10, "tatou-content").setScale(0.6));
-    this.bulle = scene.add.container(reglages.largeur / 2, 150, morceaux).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
+    // Décalée à gauche : à droite, elle cachait les pastilles Album et Défis (apparence.revenir.tutorielX).
+    this.bulle = scene.add.container(apparence.revenir.tutorielX, 150, morceaux).setSize(largeur, 84).setScrollFactor(0).setDepth(22);
     this.bulle.setInteractive().on("pointerup", () => {
       if (this.unique !== undefined) this.finUnique();
       else this.etapeFaite(this.etape);

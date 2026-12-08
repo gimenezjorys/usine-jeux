@@ -150,8 +150,13 @@ export function creerPlanche(scene: Phaser.Scene, o: OptionsPlanche): Bouton {
     conteneur,
     etiquette,
     activer: (oui) => {
+      if (oui === actif) return;
       actif = oui;
-      conteneur.setAlpha(oui ? 1 : 0.5);
+      // Trop cher ou impossible : le bouton passe au gris, pour qu'on voie d'un coup d'œil ce qui s'achète.
+      const couleurBouton = oui ? teinte : apparence.boutonGris;
+      dessinerBonbon(epaisseur.clear(), l, h, couleurBouton, rayon, true);
+      dessinerBonbon(corps.clear(), l, h, couleurBouton, rayon, false);
+      conteneur.setAlpha(oui ? 1 : 0.8);
     },
   };
 }

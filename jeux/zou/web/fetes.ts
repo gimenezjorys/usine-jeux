@@ -74,6 +74,8 @@ export class Fetes {
     return this.enCours || this.file.length > 0;
   }
 
+  private bulleFenetre: Phaser.Tweens.Tween | undefined; // la disparition de la bulle posée sur une fenêtre
+
   private ajouter(entree: Entree): void {
     this.file.push(entree);
     if (!this.enCours) this.suivante();
@@ -97,13 +99,22 @@ export class Fetes {
       const cam = this.scene.cameras.main;
       this.scene.tweens.add({ targets: cam, zoom: F.zoom, duration: 140, yoyo: true, ease: "Quad.easeOut" });
     }
-    this.scene.tweens.add({
+    const fin = this.scene.tweens.add({
       targets: objets, alpha: 0, delay: duree, duration: 300,
       onComplete: () => {
+        this.bulleFenetre = undefined;
         for (const o of objets) o.destroy();
         this.suivante();
       },
     });
+    this.bulleFenetre = entree.bulle && entree.y !== undefined ? fin : undefined;
+  }
+
+  // Une fenêtre change : la bulle qui l'expliquait (album, défis) s'en va tout de suite, sans rester sur la suivante.
+  finirBulleFenetre(): void {
+    const fin = this.bulleFenetre;
+    this.bulleFenetre = undefined;
+    if (fin !== undefined && !fin.isFinished()) fin.complete();
   }
 
   private banniere(e: Entree): Phaser.GameObjects.Container {
