@@ -2,6 +2,20 @@
 
 **À faire seulement après la validation de la fiche.** Même méthode que Tatou, Zou et Marlo : on colle un texte dans **ChatGPT** (chatgpt.com, gratuit), on télécharge l'image **sans la retoucher**, Claude la découpe et la range (`outils/images/`, mission N8). Style : celui de Marlo (blocs arrondis, jouets en plastique, couleurs vives, gros contour sombre). Vue **de côté** : le grenier à gauche, le chemin au milieu, la forêt à droite.
 
+## Qui fait quelle planche (réservations, 8 déc.)
+
+Avant de faire une planche, regarde ce tableau : une planche réservée ne se fait pas deux fois. Celui qui libère une planche écrit « libre ».
+
+| Planche | Qui | Outil | État |
+|---|---|---|---|
+| 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
+| 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
+| 3 `3-chemin-nuit.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
+| 4 `4-champs.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
+| 5 à 9 | Paulin | ChatGPT | réservées ; joindre `1-brosso.png` faite par Claude (dans `images/recues/`) |
+
+Romain n'a plus de planche à faire : il reprend à N8 quand les 9 sont dans `jeux/brosso/promo/images/recues/`.
+
 ## Comment faire (environ 1 minute par planche)
 
 1. Ouvre **une conversation ChatGPT neuve** (pas celle d'un autre jeu) et colle le **message 0** : il donne le style à toutes les images. ChatGPT répond « OK ».
