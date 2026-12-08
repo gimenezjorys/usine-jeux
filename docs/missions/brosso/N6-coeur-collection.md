@@ -1,12 +1,12 @@
 # Brosso N6 : Grignotes spéciales, pleine lune, carnet, défis, pubs et renaissance
 
-Voie : Paulin · Opus 5.5, élevé. Vague 3 : après N3.
+Voie : Romain (jeu n°4 fait seul) · Opus 5.5, élevé. Vague 3 : après N3.
 
 ## But
 Ce qui fait collectionner et revenir tourne et est testé : les Grignotes spéciales (Voletteur, Brumette, Jumelles, Souffleur, dorée) et le Roi Grignote de la pleine lune, le carnet (Grignotes chassées, pastilles, bonus, fruits d'or), les 3 défis du jour et le coffre doré, les 6 pubs récompensées (avec leur autre façon sans pub) et les moments de pub de pause, la fin et la renaissance, sans changer la version de la sauvegarde.
 
 ## À lire
-Dans `jeux/brosso/fiche.md` : « Les Grignotes », « La nuit, en chiffres », « Revenir le lendemain », « Les pubs sur les portails », « La fin et la renaissance », « Sauvegarde » ; `jeux/brosso/coeur/index.ts` ; les noms de J1, P1 et N1 dans `commun/coeur/index.ts` ; `jeux/tatou/coeur/renaissance.ts` (l'exemple de l'usine).
+Dans `jeux/brosso/fiche.md` : « Les Grignotes », « La nuit, en chiffres », « Revenir le lendemain », « Les pubs sur les portails », « La fin et la renaissance », « Sauvegarde » ; `jeux/brosso/coeur/index.ts` ; les noms de J1 et P1 dans `commun/coeur/index.ts` ; `jeux/tatou/coeur/renaissance.ts` (l'exemple de l'usine).
 
 ## À faire
 Chaque étape : un fichier, ses tests, un commit.
@@ -19,7 +19,7 @@ Chaque étape : un fichier, ses tests, un commit.
 7. Un test « vie de joueur » (2 parties de 10 minutes par jour, hors ligne et coffre compris) : les Citrouilles au 1er jour, la Vigne au 2e ou 3e, la Colline au 5e ou 6e, le Roi Grignote vu dès la nuit 7 ; après une renaissance, la Colline revient nettement plus vite.
 
 ## Noms partagés
-`carnetDe`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `peutRenaitre`, `renaitre`, `acheterBoost`, et dans `pubs.ts` : `peutToutRecuperer`, `toutRecuperer`, `peutLanterneMagique`, `lanterneMagique`, `peutPousseDouble`, `pousseDouble`, `peutDoublerVente`, `doublerProchaineVente`, `peutDoublerFerme`, `doublerFerme`, `peutDoublerCoffre`, `doublerCoffre`, `momentPubPause`, `notePubVue`. Une NOTE pour Romain (N7) dans `journal/demandes.md`.
+`carnetDe`, `defisDuJour`, `reclamerDefi`, `reclamerCoffreDore`, `peutRenaitre`, `renaitre`, `acheterBoost`, et dans `pubs.ts` : `peutToutRecuperer`, `toutRecuperer`, `peutLanterneMagique`, `lanterneMagique`, `peutPousseDouble`, `pousseDouble`, `peutDoublerVente`, `doublerProchaineVente`, `peutDoublerFerme`, `doublerFerme`, `peutDoublerCoffre`, `doublerCoffre`, `momentPubPause`, `notePubVue`.
 
 ## Fichiers touchés
 `jeux/brosso/coeur/**`, `jeux/brosso/equilibrage.json`.

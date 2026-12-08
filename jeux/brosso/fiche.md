@@ -1,6 +1,6 @@
 # Brosso et la ferme aux lucioles (Brosso's Firefly Farm) : la fiche du jeu n°4
 
-**À valider par Jorys.** Quatrième jeu du top 5 (« Jour et nuit : récolte le jour, défense la nuit », `docs/idees/grille.md`, 48/60). Il passe **après Tatou, Zou et Marlo** : une mission N ne se prend que si les missions des jeux précédents de la même voie attendent quelque chose. Chiffres : `equilibrage.json` (écrit par N3 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (N2).
+**Statut : validée par Romain le 8 décembre 2026** (jeu n°4 fait par Romain tout seul, choix de Jorys du 8 déc.). Quatrième jeu du top 5 (« Jour et nuit : récolte le jour, défense la nuit », `docs/idees/grille.md`, 48/60). Missions : `docs/missions/brosso/`. Chiffres : `equilibrage.json` (écrit par N1 et N3 à partir des tableaux ci-dessous). Textes : `textes.fr.json`, `textes.en.json` (N2).
 
 **Le nom anglais** : **Brosso's Firefly Farm**, cherché le 8 décembre 2026 : aucun jeu ni personnage « Brosso » (recherche web, itch.io, CrazyGames, Roblox). « Firefly Farm » seul existe (un petit jeu itch.io), d'où le prénom devant, comme pour Marlo. Écartés : un hérisson (Hedgies et Hedgehog Farm existent déjà), Piko (jeu itch.io), Bramble (Bramble: The Mountain King), Lantern Farm (trop proche de jeux existants). En réserve : Brosso's Night Farm, Brosso and the Fireflies. N2 revérifie, N10 encore à la sortie.
 

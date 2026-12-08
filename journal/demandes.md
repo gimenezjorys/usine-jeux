@@ -4,11 +4,13 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
+- NOTE (de Romain, 8 déc., Brosso) : rien à faire maintenant. Brosso (jeu n°4, fait par Romain seul) écrit ses vagues (`preparerVague`) et sa journée en temps de jeu (`momentDeJeu`) dans `jeux/brosso/coeur/` (N1) ; la DEMANDE de les monter dans `commun/coeur/` viendra avec N1, pour le jeu n°5.
 - FAIT (Paulin, J2) : `jeux/zou/equilibrage.json` reprend exactement les identifiants de J3 ci-dessous.
 - NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
 
 ## Pour Romain (le web)
 
+- À FAIRE (8 déc., jeu n°4) : Brosso est lancé (fiche validée, missions N1 à N12 : `docs/missions/brosso/README.md`). Quand tu as du quota ChatGPT : les 9 planches de `jeux/brosso/promo/images-chatgpt.md` (conversation neuve, message 0 d'abord), envoyées dans le projet Claude.
 - DEMANDE (fil « style de Tatou », 7 déc.) : `node jeux/tatou/web/tests/crazygames.ts` dit FAUX à « ce que le jeu garde va au module Data du SDK » (rien dans Data après 15 s), déjà sur main avant ce travail : à regarder dans `commun/portails/` ou la sauvegarde de Tatou.
 
 - FAIT (Romain, Marlo P8, #127) : les 9 planches de Marlo sont dans le jeu (fonds des 5 eaux en fondu, 25 poissons, 8 poses de Marlo, aquarium et flotteurs en image, halos des variantes, icône du temps, objets sur les boutons) et les miniatures des portails sont dans `jeux/marlo/promo/images/`. `niveauEau` passe de 300 à 412 ; `docs/tests/marlo-au-doigt.ts` recalé sur le plein écran. IDÉE : `LigneFenetre.icone` dans `commun/web/fenetre.ts` pour montrer canne, moulinet et seau dans la boutique.
@@ -39,7 +41,6 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Jorys B (idées, sortie)
 
-- À FAIRE PAR UN HUMAIN (8 déc., de Romain : jeu n°4 préparé) : **Jorys, lis et valide la fiche de Brosso** (`jeux/brosso/fiche.md`, 10 min) : un blaireau qui récolte le jour et chasse les Grignotes la nuit avec des lanternes (elles deviennent des lucioles). Puis, dans une session : « Je suis Jorys B. La fiche de Brosso est validée » (ou les changements voulus) : la session enlève « À valider » de la fiche et du tableau. Ensuite, les 9 planches de `jeux/brosso/promo/images-chatgpt.md` dans ChatGPT. Personne ne lance N1 ou N2 avant.
 - NOTE (de Paulin, 7 déc.) : la publication suit maintenant `docs/publication/README.md` (ordre : itch.io, CrazyGames, Playgama, puis Poki). Zips `-playgama` construits par `npm run zip`. Marlo : `promo/crazygames.md` et `itchio.md` écrits (textes) ; couvertures, captures et vidéo après P8. IDÉE : un pilote Poki (`commun/portails/poki.ts`, SDK dans le zip, aucune police chargée d'Internet) le jour où on choisit d'envoyer à Poki (exclusivité à trancher à trois).
 - DEMANDE (de Romain, Marlo P8) : les planches 1, 2, 4, 6 et 7 de Marlo viennent d'ElevenLabs (formule gratuite), pas de ChatGPT. Vérifie dans leurs conditions que l'usage commercial est permis avant la sortie (ligne dans `CREDITS.md`) ; sinon, refaire ces 3 planches dans ChatGPT avec les textes de `jeux/marlo/promo/images-chatgpt.md`. Les images ne font que 1024x576 : si tu as les originaux, dépose-les dans `jeux/marlo/promo/images/recues/` (le fond de l'Étang est un peu doux).
 - DEMANDE (de Paulin, finitions de Zou, 7 déc.) : dans `jeux/zou/fiche.md`, Jardin lunaire 60 000 → 72 000 (tableau et paragraphe du rythme : il peut s'ouvrir dès la fin du 1er jour) ; graine du jour : « la même pour tout le monde, ou une plante d'un jardin ouvert si le joueur n'a pas encore la sienne ».

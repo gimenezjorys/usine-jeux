@@ -1,6 +1,6 @@
 # Brosso N12 : 7 jours après, la décision
 
-Voie : Jorys B · Sonnet 5.5, moyen. 7 jours après la mise en ligne. La personne colle les chiffres des portails dans le message de lancement (ou les captures).
+Voie : Romain (jeu n°4 fait seul) · Sonnet 5.5, moyen. 7 jours après la mise en ligne. La personne colle les chiffres des portails dans le message de lancement (ou les captures).
 
 ## But
 Les chiffres de Brosso sont dans la fiche, comparés aux mêmes seuils que Tatou, Zou et Marlo, avec une proposition : abandonner, améliorer, ou porter sur Roblox.

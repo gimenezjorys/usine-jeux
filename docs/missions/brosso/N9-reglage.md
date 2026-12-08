@@ -1,6 +1,6 @@
 # Brosso N9 : le réglage après le test
 
-Voie : Paulin · Sonnet 5.5, moyen. Vague 4 : après le test à trois.
+Voie : Romain (jeu n°4 fait seul) · Sonnet 5.5, moyen. Vague 4 : après le test à trois.
 
 ## But
 Les chiffres de `jeux/brosso/equilibrage.json` suivent vos retours : personne ne s'ennuie dans les 10 premières minutes, la nuit n'est ni trop dure ni trop facile (on perd parfois quelques fruits, jamais tout), une Grignote dorée avant la minute 10, le Roi Grignote dans la 2e ou 3e partie, et il reste du contenu pour 7 jours.

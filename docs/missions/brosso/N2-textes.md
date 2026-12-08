@@ -1,6 +1,6 @@
 # Brosso N2 : les mots et le nom
 
-Voie : Jorys B (compte Pro) · Sonnet 5.5, moyen. Vague 1 : après la validation de la fiche.
+Voie : Romain (jeu n°4 fait seul) · Sonnet 5.5, moyen. Vague 1 : tout de suite (fiche validée par Romain le 8 déc.).
 
 ## But
 Tous les mots du jeu existent en français et en anglais, courts, drôles et clairs pour un enfant de 10 ans, et le nom anglais est sûr. L'anglais sonne anglais : pas une traduction mot à mot. Les Grignotes sont gourmandes et drôles, jamais effrayantes.

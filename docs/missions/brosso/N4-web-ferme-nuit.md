@@ -1,6 +1,6 @@
 # Brosso N4 : la ferme et la nuit à l'écran
 
-Voie : Romain · Opus 5.5, moyen. Vague 2 : après N1 ; si N3 n'est pas encore dans main, un `jeux/brosso/web/provisoire.ts` avec ses noms.
+Voie : Romain (jeu n°4 fait seul) · Opus 5.5, moyen. Vague 2 : après N3.
 
 ## But
 Brosso se joue au doigt en 844 x 390 : cueillir (toucher ou glisser), vendre, acheter plants et améliorations, ouvrir les champs (glisser), puis le crépuscule, la nuit sur le chemin (Grignotes qui avancent, lanternes qui éclairent, toucher pour éclairer, lucioles qui montent), l'aube et son bilan, le retour hors ligne et le coffre du jour. Dessin en formes simples (les images arrivent en N8).

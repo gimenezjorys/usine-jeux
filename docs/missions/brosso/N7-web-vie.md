@@ -1,12 +1,12 @@
 # Brosso N7 : la pleine lune, le carnet, les défis, les pubs et la renaissance à l'écran
 
-Voie : Romain · Opus 5.5, moyen. Vague 3 : après N6, N4 et N2.
+Voie : Romain (jeu n°4 fait seul) · Opus 5.5, moyen. Vague 3 : après N6, N4 et N2.
 
 ## But
 Ce qui donne envie de rester et de revenir se voit et se sent : le Voletteur qui passe au-dessus, la Brumette qui n'apparaît que dans la lumière, le Souffleur qui éteint une lanterne, la Grignote dorée qui file, la pleine lune et le Roi Grignote qui éclate en 50 lucioles, le carnet, les défis, et les 6 pubs récompensées et les moments de pub de pause qui marchent sans gêner. C'est ce qui fait gagner de l'argent : le joueur doit avoir **envie** de regarder la vidéo (« Tout récupérer » d'abord).
 
 ## À lire
-Dans `jeux/brosso/fiche.md` : « Les Grignotes », « Le moment à filmer », « Revenir le lendemain », « Les pubs sur les portails », « La fin et la renaissance » ; la NOTE de Paulin (N6) dans `journal/demandes.md` ; `commun/portails/portail.ts` (Grep `pubRecompensee`, `pubPause`) ; `commun/web/renaissance.ts` ; dans `jeux/marlo/web/`, Grep `pubRecompensee`.
+Dans `jeux/brosso/fiche.md` : « Les Grignotes », « Le moment à filmer », « Revenir le lendemain », « Les pubs sur les portails », « La fin et la renaissance » ; `commun/portails/portail.ts` (Grep `pubRecompensee`, `pubPause`) ; `commun/web/renaissance.ts` ; dans `jeux/marlo/web/`, Grep `pubRecompensee`.
 
 ## À faire
 Chaque étape : un commit.

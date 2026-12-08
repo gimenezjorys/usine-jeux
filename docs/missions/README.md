@@ -16,8 +16,8 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 | Qui | À faire |
 |---|---|
+| Romain | `Je suis Romain. Fais ma prochaine mission.` : le jeu n°4, **Brosso et la ferme aux lucioles**, qu'il fait **tout seul** ; fiche validée par lui le 8 déc. ; ses missions N1 à N12, une par session : [brosso/README.md](brosso/README.md). En parallèle, quand il a du quota ChatGPT : les 9 planches de [images-chatgpt.md](../../jeux/brosso/promo/images-chatgpt.md). |
 | Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
-| Jorys (humain) | **Brosso (jeu n°4) : lire et valider la fiche** ([jeux/brosso/fiche.md](../../jeux/brosso/fiche.md)), puis faire les 9 planches de [images-chatgpt.md](../../jeux/brosso/promo/images-chatgpt.md) ; ensuite N1 (Paulin) et N2 (Jorys B) : [brosso/README.md](brosso/README.md). |
 | Jorys (humain) | Marlo (jeu n°3) : fiche validée et base jouable faite le 5 déc. (P1 à P4). Faire les 9 planches de [images-chatgpt.md](../../jeux/marlo/promo/images-chatgpt.md) ; ensuite P5 (Jorys B) et P6 (Paulin) : [marlo/README.md](marlo/README.md). |
 
 Les fournées 1 et 2 (2 décembre) sont finies : leur détail est dans l'historique de ce fichier.
@@ -148,32 +148,38 @@ Fiche : [jeux/marlo/fiche.md](../../jeux/marlo/fiche.md) ; l'ordre et les phrase
 
 ## Brosso et la ferme aux lucioles : le jeu n°4 (préparé le 8 décembre)
 
-Fiche : [jeux/brosso/fiche.md](../../jeux/brosso/fiche.md) ; l'ordre et les phrases : [brosso/README.md](brosso/README.md). **Fiche à valider par Jorys : personne ne lance une mission N avant.** Ensuite, elles passent après celles de Tatou, de Zou et de Marlo de la même voie.
+Fiche : [jeux/brosso/fiche.md](../../jeux/brosso/fiche.md) ; l'ordre et les phrases : [brosso/README.md](brosso/README.md). **Fait par Romain tout seul, fiche validée par Romain le 8 déc.** : toutes les missions sont dans sa voie, de haut en bas.
 
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
-| [ ] | Paulin | [N1 : le cœur commun grandit](brosso/N1-coeur-commun.md) : les vagues, la journée en temps de jeu | 1, la fiche validée | Opus 5.5 · moyen |
-| [ ] | Jorys B | [N2 : les mots et le nom](brosso/N2-textes.md) | 1, la fiche validée | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [N3 : le cœur de la ferme et de la nuit](brosso/N3-coeur-ferme-nuit.md) : cueillir, vendre, Grignotes, lanternes, lucioles | 2, après N1 | Opus 5.5 · élevé |
-| [ ] | Romain | [N4 : la ferme et la nuit à l'écran](brosso/N4-web-ferme-nuit.md) | 2, après N1 | Opus 5.5 · moyen |
-| [ ] | Jorys B | [N5 : les sons, et le test préparé](brosso/N5-sons.md) | 2, après N4 | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [N6 : Grignotes spéciales, pleine lune, carnet, défis, pubs, renaissance](brosso/N6-coeur-collection.md) | 3, après N3 | Opus 5.5 · élevé |
+| [ ] | Romain | [N1 : les vagues et la journée en temps de jeu](brosso/N1-vagues.md) | 1, tout de suite | Opus 5.5 · moyen |
+| [ ] | Romain | [N2 : les mots et le nom](brosso/N2-textes.md) | 1, après N1 | Sonnet 5.5 · moyen |
+| [ ] | Romain | [N3 : le cœur de la ferme et de la nuit](brosso/N3-coeur-ferme-nuit.md) : cueillir, vendre, Grignotes, lanternes, lucioles | 2, après N1 | Opus 5.5 · élevé |
+| [ ] | Romain | [N4 : la ferme et la nuit à l'écran](brosso/N4-web-ferme-nuit.md) | 2, après N3 | Opus 5.5 · moyen |
+| [ ] | Romain | [N5 : les sons, et le test préparé](brosso/N5-sons.md) | 2, après N4 | Sonnet 5.5 · moyen |
+| [ ] | Romain | [N6 : Grignotes spéciales, pleine lune, carnet, défis, pubs, renaissance](brosso/N6-coeur-collection.md) | 3, après N3 | Opus 5.5 · élevé |
 | [ ] | Romain | [N7 : la pleine lune, le carnet, les défis, les pubs et la renaissance à l'écran](brosso/N7-web-vie.md) | 3, après N6, N4, N2 | Opus 5.5 · moyen |
 | [ ] | Romain | [N8 : les images ChatGPT dans le jeu](brosso/N8-images.md) | 3, après N7 et les 9 images | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [N9 : le réglage après le test](brosso/N9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
-| [ ] | Jorys B | [N10 : prêt pour les portails](brosso/N10-sortie.md) | 5, après N9 et la P10 de Marlo | Sonnet 5.5 · moyen |
-| [ ] | Paulin | [N11 : le Marais aux nénuphars](brosso/N11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
-| [ ] | Jorys B | [N12 : 7 jours après, la décision](brosso/N12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
+| [ ] | Romain | [N9 : le réglage après le test](brosso/N9-reglage.md) | 4, après votre test à trois | Sonnet 5.5 · moyen |
+| [ ] | Romain | [N10 : prêt pour les portails](brosso/N10-sortie.md) | 5, après N9 | Sonnet 5.5 · moyen |
+| [ ] | Romain | [N11 : le Marais aux nénuphars](brosso/N11-semaine-2.md) | 6, la mise en ligne (fusion à J+7) | Sonnet 5.5 · faible |
+| [ ] | Romain | [N12 : 7 jours après, la décision](brosso/N12-decision.md) | 6, 7 jours en ligne | Sonnet 5.5 · moyen |
 
 ## Lancer un nouveau jeu (n'importe quel compte)
 
-Le jeu suivant du top 5 (le 8 déc. : n°4 Brosso en préparation, fiche à valider ; ensuite **n°5, œufs à créatures**, seulement après la validation de Brosso) se prépare avec une seule phrase, dans une session neuve (Opus 5.5 · moyen) :
+Le jeu suivant du top 5 (le 8 déc. : n°4 Brosso fait par Romain ; le suivant, **n°5, œufs à créatures**) se prépare avec une seule phrase, dans une session neuve (Opus 5.5 · moyen) :
 
 ```
 Je suis <Jorys | Romain | Paulin>. Lance le prochain jeu.
 ```
 
 La mission : [jeux/lancer-un-jeu.md](jeux/lancer-un-jeu.md). Elle écrit la fiche (à valider par Jorys), les textes des images et les missions du jeu, sans code. Les idées et l'état des jeux : [docs/idees/README.md](../idees/README.md).
+
+**Le jeu n°4 est fait par Romain tout seul** (choix de Jorys, 8 déc.) : de la fiche à la publication (cœur, web, images, textes, promo), sans missions pour Paulin ni Jorys, et c'est Romain qui valide sa fiche. C'est sa prochaine mission, donc `Je suis Romain. Fais ma prochaine mission.` la démarre ; ensuite, la même phrase prend ses missions du jeu n°4 une par une.
+
+| Fait | Voie | Mission | Après | Modèle · effort |
+|---|---|---|---|---|
+| [x] | Romain | [Lancer le jeu n°4 : jour et nuit](jeux/lancer-un-jeu.md) : fiche, textes des images, missions | tout de suite | Opus 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 
