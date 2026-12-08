@@ -61,7 +61,7 @@
     "dynamite": { "rayon": 1, "rechargeSecondes": 45, "soliditeMaxFoisForce": 10, "multiplicateurPepite": 3 },
     "quotidien": { "coffreBase": 100, "bonusSerieParJour": 0.1, "serieMax": 7, "multiplicateurFilon": 2 },
     "pubs": {
-      "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3,
+      "multiplicateurVente": 2, "attenteVenteSecondes": 180, "dynamitesOffertes": 3, "venteRemplissageMin": 0.5,
       "multiplicateurRobot": 2, "robotMinimum": 50, "multiplicateurCoffre": 2, "prixChargeParCouche": 50,
       "pauseIntervalleSecondes": 300, "pauseDebutSecondes": 180, "ecartPropositionsSecondes": 60
     },

@@ -94,15 +94,16 @@
     "filonCourt": "{ressource} × {n}"
   },
   "pubs": {
-    "venteDouble": "Vente × {n}\n(pub)",
-    "dynamites": "+{n} dynamites\n(pub)",
+    "venteDouble": "Vente × {n}\n+{gain}",
+    "dynamites": "+{n} dynamites\ngratuites",
     "merci": "Merci ! Ta récompense est là.",
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard.",
-    "robotDouble": "Robot × 2",
-    "coffreDouble": "Coffre × 2",
-    "regarder": "Regarde une vidéo",
+    "robotDouble": "× {n} : +{gain}",
+    "coffreDouble": "× {n} : +{gain}",
     "bloquee": "Vidéo indisponible pour l'instant",
-    "acheterCharge": "1 dynamite : {n}"
+    "acheterCharge": "1 dynamite : {n}",
+    "robotTitre": "Ton robot a gagné {n} pièces !",
+    "coffreTitre": "Ton coffre contient {n} pièces !"
   },
   "album": {
     "titre": "Album des minerais",

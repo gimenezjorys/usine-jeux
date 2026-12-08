@@ -40,6 +40,7 @@ export interface CreusageTatou {
   quotidien: { coffreBase: number; bonusSerieParJour: number; serieMax: number; multiplicateurFilon: number };
   pubs: {
     multiplicateurVente: number; attenteVenteSecondes: number; dynamitesOffertes: number;
+    venteRemplissageMin: number; // « Vente × 2 » proposée seulement si le sac est rempli au moins à cette part
     multiplicateurRobot: number; robotMinimum: number; // « Robot × 2 » : seulement si le gain dépasse robotMinimum
     multiplicateurCoffre: number; prixChargeParCouche: number; // une charge en pièces : prix × couches ouvertes
     pauseIntervalleSecondes: number; pauseDebutSecondes: number; // pub de pause à la surface

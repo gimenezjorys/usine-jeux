@@ -10,7 +10,7 @@ import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
   acheterCharge, assezPourCharge, doublerCoffre, doublerProchaineVente, doublerRobot, momentPubPause, notePubVue, offrirDynamites,
-  peutAcheterCharge, peutDoublerCoffre, peutDoublerRobot, peutDoublerVente, peutOffrirDynamites, prixCharge, remplissageSac,
+  peutAcheterCharge, peutDoublerCoffre, peutDoublerRobot, peutDoublerVente, peutOffrirDynamites, prixCharge, sacAssezPleinPourPub, valeurSac,
 } from "../coeur/index.ts";
 import type { EquilibrageTatou, Partie } from "../coeur/index.ts";
 import apparence from "./apparence.json" with { type: "json" };
@@ -33,6 +33,7 @@ export interface LiensPubs {
   dire: (texte: string) => void;
   son: (nom: "clic" | "vente" | "erreur") => void;
   enregistrer: () => void;
+  vendre: () => void; // vend le sac comme le bouton « Vendre » (pièces qui volent)
   bloque: () => boolean; // boutique ouverte, animation de la dalle : aucune proposition
 }
 
@@ -44,6 +45,7 @@ export class Pubs {
   private boutons = {} as Record<Genre, Bouton>;
   private charge: Bouton;
   private fenetre: Phaser.GameObjects.Container;
+  private titre: Phaser.GameObjects.Text;
   private fermer: Bouton;
   private ligne: Phaser.GameObjects.Text;
   private ouverte: "robot" | "coffre" | undefined; // la fenêtre ouverte
@@ -67,8 +69,10 @@ export class Pubs {
       this.boutons[genre] = fixe(creerPlanche(scene, {
         x, y, largeur: l, hauteur: h, texte, teinte: C.vert, icone: "icone-pub", taille: 26, rappel: () => void this.regarder(genre),
       }));
+      // Le bouton respire doucement : on le remarque sans qu'il gêne.
+      scene.tweens.add({ targets: this.boutons[genre].conteneur, scale: 1.07, duration: 650, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     };
-    bouton("vente", PLACE_PUB.x, PLACE_PUB.y, t("pubs.venteDouble", { n: pubs.multiplicateurVente }), 170, 82);
+    bouton("vente", PLACE_PUB.x, PLACE_PUB.y, "", 170, 82); // le gain s'écrit à chaque image (afficher)
     bouton("dynamites", PLACE_PUB.x, PLACE_PUB.y, t("pubs.dynamites", { n: pubs.dynamitesOffertes }), 170, 82);
     this.charge = fixe(creerPlanche(scene, {
       x: PLACE_CHARGE.x, y: PLACE_CHARGE.y, largeur: 170, hauteur: 82, texte: "", teinte: C.orange, taille: 22, rappel: () => this.acheter(),
@@ -76,10 +80,10 @@ export class Pubs {
     // La fenêtre du retour et du coffre : un panneau, la vidéo à regarder, et « Fermer ».
     const fond = scene.add.graphics();
     dessinerPlanche(fond, -FENETRE.l / 2, -FENETRE.h / 2, FENETRE.l, FENETRE.h, 26);
-    const titre = texteBois(scene, 0, -FENETRE.h / 2 + 50, t("pubs.regarder"), 30).setOrigin(0.5);
-    this.fenetre = scene.add.container(FENETRE.x, FENETRE.y, [fond, titre]).setScrollFactor(0).setDepth(PROFONDEUR).setVisible(false);
-    bouton("robot", FENETRE.x - 110, FENETRE.y + 40, t("pubs.robotDouble"));
-    bouton("coffre", FENETRE.x - 110, FENETRE.y + 40, t("pubs.coffreDouble"));
+    this.titre = texteBois(scene, 0, -FENETRE.h / 2 + 50, "", 30).setOrigin(0.5);
+    this.fenetre = scene.add.container(FENETRE.x, FENETRE.y, [fond, this.titre]).setScrollFactor(0).setDepth(PROFONDEUR).setVisible(false);
+    bouton("robot", FENETRE.x - 110, FENETRE.y + 40, "");
+    bouton("coffre", FENETRE.x - 110, FENETRE.y + 40, ""); // textes avec le gain : ouvrirFenetre
     this.fermer = fixe(creerPlanche(scene, {
       x: FENETRE.x + 150, y: FENETRE.y + 40, largeur: 170, hauteur: 70, texte: t("boutons.fermer"), teinte: C.bois, taille: 24,
       rappel: () => { this.liens.son("clic"); this.fermerFenetre(); },
@@ -143,6 +147,7 @@ export class Pubs {
     if (this.ouverte === "robot" && (p.y >= 0 || p.lieu === "montee" || p.lieu === "descente")) this.fermerFenetre();
     if (this.ouverte === "coffre" && p.lieu !== "surface") this.fermerFenetre();
     this.choisir(surface ? this.candidat(p) : undefined);
+    if (this.montree === "vente") this.ecrireVente(p);
     const prix = prixCharge(p, this.eq);
     this.charge.conteneur.setVisible(surface && peutAcheterCharge(p, this.eq));
     this.charge.activer(assezPourCharge(p, this.eq));
@@ -150,11 +155,20 @@ export class Pubs {
     if (this.charge.etiquette.text !== texte) this.charge.etiquette.setText(texte);
   }
 
+  // « Vente × 2 » annonce ce qu'elle rapporte en plus : la valeur du sac × (multiplicateur − 1).
+  private ecrireVente(p: Partie): void {
+    const m = this.eq.creusage.pubs.multiplicateurVente;
+    const gain = valeurSac(p, this.eq, aujourdhui()) * (m - 1);
+    const texte = this.ctx.textes.t("pubs.venteDouble", { n: m, gain: Math.floor(gain) });
+    const etiquette = this.boutons.vente.etiquette;
+    if (etiquette.text !== texte) etiquette.setText(texte);
+  }
+
   // Le bouton du marchand qui a le droit d'être proposé maintenant (fenêtre ouverte : aucun).
   private candidat(p: Partie): Genre | undefined {
     if (!this.disponibles() || this.ouverte !== undefined) return undefined;
     if (peutOffrirDynamites(p, this.eq)) return "dynamites";
-    if (remplissageSac(p, this.eq) > 0 && peutDoublerVente(p)) return "vente";
+    if (sacAssezPleinPourPub(p, this.eq) && peutDoublerVente(p)) return "vente";
     return undefined;
   }
 
@@ -168,12 +182,21 @@ export class Pubs {
     }
     if (genre === undefined || this.maintenant() - this.finDerniere < this.eq.creusage.pubs.ecartPropositionsSecondes) return;
     this.montree = genre;
+    if (genre === "vente") this.ecrireVente(this.liens.partie());
     this.boutons[genre].conteneur.setVisible(true);
   }
 
   private ouvrirFenetre(genre: "robot" | "coffre"): void {
     this.choisir(undefined);
     this.ouverte = genre;
+    // Le titre dit ce qu'on a déjà, le bouton ce que la vidéo ajoute : l'envie vient du chiffre.
+    const { t } = this.ctx.textes;
+    const reglage = this.eq.creusage.pubs;
+    const robot = genre === "robot";
+    const deja = Math.floor(robot ? this.gainRobot : this.liens.partie().gainCoffre);
+    const m = robot ? reglage.multiplicateurRobot : reglage.multiplicateurCoffre;
+    this.titre.setText(t(robot ? "pubs.robotTitre" : "pubs.coffreTitre", { n: deja }));
+    this.boutons[genre].etiquette.setText(t(robot ? "pubs.robotDouble" : "pubs.coffreDouble", { n: m, gain: Math.floor(deja * (m - 1)) }));
     this.fenetre.setVisible(true);
     this.boutons[genre].conteneur.setVisible(true);
     this.fermer.conteneur.setVisible(true);
@@ -211,7 +234,12 @@ export class Pubs {
   }
 
   private recompenser(p: Partie, genre: Genre): boolean {
-    if (genre === "vente") return doublerProchaineVente(p, this.eq);
+    if (genre === "vente") {
+      // La vidéo vend tout de suite le sac, doublé : le joueur voit ses pièces pleuvoir sans un clic de plus.
+      if (!doublerProchaineVente(p, this.eq)) return false;
+      this.liens.vendre();
+      return false; // la vente a déjà son son et son « +n pièces »
+    }
     if (genre === "dynamites") return offrirDynamites(p, this.eq);
     if (genre === "robot") return doublerRobot(p, this.eq, this.gainRobot) > 0;
     return doublerCoffre(p, this.eq, aujourdhui()) > 0;
