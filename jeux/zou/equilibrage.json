@@ -101,11 +101,11 @@
       "premieres": [{ "temps": "pluie", "versSecondes": 180 }, { "temps": "orage", "versSecondes": 420 }]
     },
     "pubs": {
-      "pluieMagique": { "dureeSecondes": 60, "attenteSecondes": 240 },
+      "pluieMagique": { "dureeSecondes": 90, "attenteSecondes": 240 },
       "reassort": { "attenteSecondes": 300 },
       "venteDouble": { "multiplicateur": 2, "attenteSecondes": 180 },
       "herissonDouble": { "multiplicateur": 2, "minimum": 50 },
-      "coffreDouble": { "multiplicateur": 2 },
+      "coffreDouble": { "multiplicateur": 3 },
       "pause": { "intervalleSecondes": 300, "debutSecondes": 180 }
     }
   },
