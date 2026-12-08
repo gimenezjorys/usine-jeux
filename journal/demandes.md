@@ -10,6 +10,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
+- À FAIRE (8 déc., Brosso N5) : écouter Brosso **2 minutes**, son allumé, avant la sortie (une session n'entend rien) : cueillir en glissant, vendre, attendre le soir, une nuit. Ce qui est trop fort, agaçant ou faux : le dire dans le projet Claude. Puis le test à trois : `docs/tests/brosso-test-a-trois.md`.
 - À FAIRE (8 déc., jeu n°4) : Brosso est lancé (fiche validée, missions N1 à N12 : `docs/missions/brosso/README.md`). Quand tu as du quota ChatGPT : les 9 planches de `jeux/brosso/promo/images-chatgpt.md` (conversation neuve, message 0 d'abord), envoyées dans le projet Claude.
 - DEMANDE (fil « style de Tatou », 7 déc.) : `node jeux/tatou/web/tests/crazygames.ts` dit FAUX à « ce que le jeu garde va au module Data du SDK » (rien dans Data après 15 s), déjà sur main avant ce travail : à regarder dans `commun/portails/` ou la sauvegarde de Tatou.
 

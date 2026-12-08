@@ -156,7 +156,7 @@ Fiche : [jeux/brosso/fiche.md](../../jeux/brosso/fiche.md) ; l'ordre et les phra
 | [x] | Romain | [N2 : les mots et le nom](brosso/N2-textes.md) | 1, après N1 | Sonnet 5.5 · moyen |
 | [x] | Romain | [N3 : le cœur de la ferme et de la nuit](brosso/N3-coeur-ferme-nuit.md) : cueillir, vendre, Grignotes, lanternes, lucioles | 2, après N1 | Opus 5.5 · élevé |
 | [x] | Romain | [N4 : la ferme et la nuit à l'écran](brosso/N4-web-ferme-nuit.md) | 2, après N3 | Opus 5.5 · moyen |
-| [ ] | Romain | [N5 : les sons, et le test préparé](brosso/N5-sons.md) | 2, après N4 | Sonnet 5.5 · moyen |
+| [x] | Romain | [N5 : les sons, et le test préparé](brosso/N5-sons.md) | 2, après N4 | Sonnet 5.5 · moyen |
 | [x] | Romain | [N6 : Grignotes spéciales, pleine lune, carnet, défis, pubs, renaissance](brosso/N6-coeur-collection.md) | 3, après N3 | Opus 5.5 · élevé |
 | [x] | Romain | [N7 : la pleine lune, le carnet, les défis, les pubs et la renaissance à l'écran](brosso/N7-web-vie.md) | 3, après N6, N4, N2 | Opus 5.5 · moyen |
 | [ ] | Romain | [N8 : les images ChatGPT dans le jeu](brosso/N8-images.md) | 3, après N7 et les 9 images | Sonnet 5.5 · moyen |

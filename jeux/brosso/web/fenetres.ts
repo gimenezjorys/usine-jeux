@@ -20,7 +20,7 @@ export type NomFenetre = "boutique" | "lanternes" | "reglages" | "coffre" | "ret
 // Ce que la scène prête aux fenêtres.
 export interface LiensFenetres {
   partie(): Partie;
-  resultat(r: Resultat, reussite?: string): void; // dit la raison d'un refus, ou fête la réussite
+  resultat(r: Resultat, reussite?: string, achat?: boolean): void; // dit la raison d'un refus, ou fête la réussite
   enregistrer(): void;
   effacer(): void;
   deplacer(place: number): void; // la lanterne de cette place attend sa nouvelle place (toucher le chemin)
@@ -95,7 +95,7 @@ export class Fenetres {
   }
 
   private agir(r: Resultat, reussite?: string): void {
-    this.liens.resultat(r, reussite);
+    this.liens.resultat(r, reussite, true);
     if (r.ok) this.liens.enregistrer();
     this.rafraichir();
   }
