@@ -4,7 +4,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Paulin (le cœur)
 
-- NOTE (de Romain, 8 déc., Brosso) : rien à faire maintenant. Brosso (jeu n°4, fait par Romain seul) écrit ses vagues (`preparerVague`) et sa journée en temps de jeu (`momentDeJeu`) dans `jeux/brosso/coeur/` (N1) ; la DEMANDE de les monter dans `commun/coeur/` viendra avec N1, pour le jeu n°5.
+- DEMANDE (de Romain, Brosso N1, 8 déc.) : rien ne presse (Brosso marche sans). Quand tu prépares le jeu n°5, monte dans `commun/coeur/` les vagues (`jeux/brosso/coeur/vagues.ts` : `preparerVague`, `ReglageVague`, `Arrivee`) et la journée en temps de jeu (`jeux/brosso/coeur/cycle.ts` : `momentDeJeu`) : ils ne connaissent pas Brosso, avec leurs tests dans `jeux/brosso/coeur/tests/vagues.test.ts`.
 - FAIT (Paulin, J2) : `jeux/zou/equilibrage.json` reprend exactement les identifiants de J3 ci-dessous.
 - NOTE (de Jorys B, J3) : les identifiants des plantes dans `jeux/zou/textes.*.json` sont `carotte, tomate, fraise, pomme, myrtille, piment, courge, champilune, fleurEtoile, fruitBraise, cactusDragon` et les hybrides `tomarotte, fraisetille, pommePiment, citrouilleBonbon, myrtilleDeLune, champiEtoile, pommeBraise, fleurDragon` ; jardins `potager, verger, serre, lunaire, volcan` ; améliorations `arrosoir, panier, ruche, engrais, herisson` ; mutations `geante, mouillee, electrique, doree, arcEnCiel` ; temps `pluie, orage, soleil, arcEnCiel`. Reprends les mêmes dans `equilibrage.json` (J2) : le web fait `t("plantes." + id + ".nom")`. Un identifiant qui change : dis-le à Jorys B.
 

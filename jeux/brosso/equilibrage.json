@@ -1,0 +1,378 @@
+{
+ "zones": [
+  {
+   "id": "verger",
+   "prix": 0,
+   "plant": "pommier",
+   "fruit": "pomme",
+   "pousseSecondes": 6,
+   "prixFruit": 2,
+   "prixPlant": 10
+  },
+  {
+   "id": "mais",
+   "prix": 250,
+   "plant": "mais",
+   "fruit": "epi",
+   "pousseSecondes": 8,
+   "prixFruit": 8,
+   "prixPlant": 60
+  },
+  {
+   "id": "citrouilles",
+   "prix": 5000,
+   "plant": "citrouille",
+   "fruit": "citrouille",
+   "pousseSecondes": 12,
+   "prixFruit": 50,
+   "prixPlant": 600
+  },
+  {
+   "id": "vigne",
+   "prix": 300000,
+   "plant": "vigne",
+   "fruit": "raisin",
+   "pousseSecondes": 15,
+   "prixFruit": 700,
+   "prixPlant": 10000
+  },
+  {
+   "id": "colline",
+   "prix": 20000000,
+   "plant": "arbreEtoile",
+   "fruit": "fruitEtoile",
+   "pousseSecondes": 20,
+   "prixFruit": 12000,
+   "prixPlant": 200000
+  }
+ ],
+ "ferme": {
+  "placesParChamp": 8,
+  "plantsDeDepart": 2,
+  "facteurPrixPlant": 1.35,
+  "fruitsParPlant": 3,
+  "chanceOr": 0.02,
+  "multiplicateurOr": 10
+ },
+ "ameliorations": [
+  {
+   "id": "panier",
+   "base": 25,
+   "facteur": 1.3,
+   "max": 30,
+   "effet": 10,
+   "depart": 20
+  },
+  {
+   "id": "arrosoir",
+   "base": 40,
+   "facteur": 1.3,
+   "max": 15,
+   "effet": 0.05
+  },
+  {
+   "id": "lanterneBrosso",
+   "base": 30,
+   "facteur": 1.35,
+   "max": 30,
+   "effet": 0.15
+  },
+  {
+   "id": "grenier",
+   "base": 100,
+   "facteur": 1.4,
+   "max": 10,
+   "effet": 0.002
+  },
+  {
+   "id": "epouvantail",
+   "base": 300,
+   "facteur": 1.45,
+   "max": 15,
+   "effet": 0.08,
+   "depart": 4
+  }
+ ],
+ "cycle": {
+  "jourSecondes": 140,
+  "premierJourSecondes": 120,
+  "crepusculeSecondes": 15,
+  "annonceSecondes": 10,
+  "aubeSecondes": 4
+ },
+ "nuit": {
+  "traverseeSecondes": 14,
+  "mangeTaux": 0.03,
+  "mangeMin": 0.01,
+  "doigt": {
+   "ombre": 1,
+   "rayon": 0.07,
+   "rayonParNiveau": 0.002,
+   "attente": 0.2
+  },
+  "nuitParfaite": 40,
+  "pleineLuneTous": 7,
+  "doreeGarantieNuit": 3,
+  "emplacements": [
+   0.22,
+   0.34,
+   0.46,
+   0.58,
+   0.7,
+   0.82,
+   0.12
+  ],
+  "emplacementsDepart": 3,
+  "emplacementsMax": 7
+ },
+ "vague": {
+  "base": 5,
+  "pas": 2,
+  "max": 60,
+  "dureeSecondes": 60,
+  "facteurSolidite": 1.12,
+  "sortes": [
+   {
+    "id": "grignote",
+    "des": 1,
+    "poids": 10,
+    "ombre": 1,
+    "vitesse": 1,
+    "lucioles": 1
+   },
+   {
+    "id": "filou",
+    "des": 2,
+    "poids": 4,
+    "ombre": 0.6,
+    "vitesse": 2,
+    "lucioles": 1
+   },
+   {
+    "id": "pataud",
+    "des": 4,
+    "poids": 2,
+    "ombre": 4,
+    "vitesse": 0.6,
+    "lucioles": 3
+   },
+   {
+    "id": "voletteur",
+    "des": 6,
+    "poids": 3,
+    "ombre": 1,
+    "vitesse": 1.2,
+    "lucioles": 2,
+    "vole": true
+   },
+   {
+    "id": "brumette",
+    "des": 9,
+    "poids": 3,
+    "ombre": 1.5,
+    "vitesse": 1,
+    "lucioles": 2,
+    "brume": true
+   },
+   {
+    "id": "jumelles",
+    "des": 12,
+    "poids": 2,
+    "ombre": 2,
+    "vitesse": 0.9,
+    "lucioles": 1,
+    "jumelles": true
+   },
+   {
+    "id": "souffleur",
+    "des": 15,
+    "poids": 2,
+    "ombre": 2,
+    "vitesse": 0.8,
+    "lucioles": 2,
+    "souffle": 5
+   },
+   {
+    "id": "doree",
+    "des": 3,
+    "poids": 0,
+    "unSur": 40,
+    "ombre": 1,
+    "vitesse": 2.4,
+    "lucioles": 10
+   },
+   {
+    "id": "roiGrignote",
+    "des": 7,
+    "poids": 0,
+    "chefTous": 7,
+    "ombre": 40,
+    "vitesse": 0.5,
+    "lucioles": 50,
+    "bonds": true
+   }
+  ]
+ },
+ "lanternes": [
+  {
+   "id": "lanterne",
+   "prix": 10,
+   "facteur": 1.4,
+   "max": 20,
+   "rayon": 0.08,
+   "ombreParSeconde": 0.5,
+   "ralenti": 0.3,
+   "bonus": 0.25
+  },
+  {
+   "id": "tournesol",
+   "prix": 40,
+   "facteur": 1.4,
+   "max": 20,
+   "rayon": 0.18,
+   "ombreParSeconde": 0.35,
+   "ciel": true,
+   "bonus": 0.25
+  },
+  {
+   "id": "champignon",
+   "prix": 120,
+   "facteur": 1.4,
+   "max": 20,
+   "rayon": 0.06,
+   "eclair": 2,
+   "toutesLes": 3,
+   "bonus": 0.25
+  },
+  {
+   "id": "bocal",
+   "prix": 300,
+   "facteur": 1.5,
+   "max": 20,
+   "rayon": 0,
+   "lucioles": 0.2,
+   "bonus": 0.1,
+   "auPlus": 2
+  },
+  {
+   "id": "feu",
+   "prix": 1500,
+   "facteur": 1.4,
+   "max": 20,
+   "rayon": 0.12,
+   "ombreParSeconde": 2,
+   "ralenti": 0.4,
+   "bonus": 0.25
+  }
+ ],
+ "horsLigne": {
+  "dureeMaxSecondes": 7200,
+  "part": 0.15
+ },
+ "quotidien": {
+  "coffre": {
+   "base": 100,
+   "bonusSerieParJour": 0.1,
+   "serieMax": 7
+  },
+  "luciolesParChamp": 5,
+  "fruitDuJour": 2
+ },
+ "carnet": {
+  "paliers": [
+   10,
+   100,
+   1000
+  ],
+  "bonusParEtoile": 0.02
+ },
+ "defis": {
+  "nombre": 3,
+  "recompense": 40,
+  "coffreDore": 150,
+  "luciolesCoffreDore": 20,
+  "modeles": [
+   {
+    "id": "chasser",
+    "cible": 40
+   },
+   {
+    "id": "nuitParfaite",
+    "cible": 1
+   },
+   {
+    "id": "cueillir",
+    "cible": 150
+   },
+   {
+    "id": "vendre",
+    "cible": 30,
+    "parChamps": true
+   },
+   {
+    "id": "doree",
+    "cible": 1
+   }
+  ]
+ },
+ "pubs": {
+  "pause": {
+   "attenteSecondes": 300,
+   "nuitMin": 2
+  },
+  "toutRecuperer": {
+   "luciolesParFruit": 2
+  },
+  "lanterneMagique": {
+   "nuitsEntre": 2,
+   "lucioles": 50
+  },
+  "pousseDouble": {
+   "attenteSecondes": 300,
+   "dureeSecondes": 180
+  },
+  "venteDouble": {
+   "attenteSecondes": 180
+  },
+  "fermeDouble": {
+   "minimum": 50
+  }
+ },
+ "renaissance": {
+  "gemmesBase": 10,
+  "piecesPalier": 10000,
+  "facteurPalier": 4,
+  "gemmesPaliersMax": 5,
+  "bonusParRenaissance": 0.25,
+  "boosts": [
+   {
+    "id": "fortune",
+    "effetParNiveau": 0.1,
+    "coutBase": 3,
+    "facteurCout": 1.5,
+    "niveauMax": 10
+   },
+   {
+    "id": "vitesse",
+    "effetParNiveau": 0.15,
+    "coutBase": 4,
+    "facteurCout": 1.6,
+    "niveauMax": 5
+   },
+   {
+    "id": "production",
+    "effetParNiveau": 0.25,
+    "coutBase": 3,
+    "facteurCout": 1.5,
+    "niveauMax": 8
+   },
+   {
+    "id": "depart",
+    "effetParNiveau": 250,
+    "coutBase": 2,
+    "facteurCout": 2,
+    "niveauMax": 5
+   }
+  ]
+ }
+}
