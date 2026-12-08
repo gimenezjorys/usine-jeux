@@ -1,0 +1,104 @@
+{
+  "titre": "Brosso et la ferme aux lucioles",
+  "champs": { "verger": "Verger", "mais": "Champ de maïs", "citrouilles": "Potager aux citrouilles", "vigne": "Vigne du coteau", "colline": "Colline aux étoiles" },
+  "plants": { "pommier": "Pommier", "mais": "Pied de maïs", "citrouille": "Citrouille", "vigne": "Pied de vigne", "arbreEtoile": "Arbre-étoile" },
+  "fruits": { "pomme": "Pomme", "epi": "Épi", "citrouille": "Citrouille", "raisin": "Raisin", "fruitEtoile": "Fruit-étoile", "or": "{fruit} d'or" },
+  "grignotes": {
+    "grignote": { "nom": "Grignote", "phrase": "Une boule d'ombre qui a toujours un petit creux." },
+    "filou": { "nom": "Filou", "phrase": "Court si vite qu'il oublie ce qu'il venait manger." },
+    "pataud": { "nom": "Pataud", "phrase": "Lent, gros, et très, très gourmand." },
+    "voletteur": { "nom": "Voletteur", "phrase": "Passe par le ciel : vise en haut !" },
+    "brumette": { "nom": "Brumette", "phrase": "Invisible dans le noir. La lumière la trahit." },
+    "jumelles": { "nom": "Jumelles", "phrase": "Chasse-en une, il en reste deux." },
+    "souffleur": { "nom": "Souffleur", "phrase": "Fffff ! Et ta lanterne s'éteint." },
+    "doree": { "nom": "Grignote dorée", "phrase": "Rare et rapide : 10 lucioles d'un coup !" },
+    "roiGrignote": { "nom": "Roi Grignote", "phrase": "Ne sort que les nuits de pleine lune." }
+  },
+  "lanternes": {
+    "lanterne": { "nom": "Lanterne", "effet": "Un cercle de lumière qui ralentit" },
+    "tournesol": { "nom": "Tournesol-phare", "effet": "Long rayon, éclaire aussi le ciel" },
+    "champignon": { "nom": "Champignon-flash", "effet": "Un éclair toutes les 3 s" },
+    "bocal": { "nom": "Bocal à lucioles", "effet": "+20 % de lucioles (2 au plus)" },
+    "feu": { "nom": "Feu de camp", "effet": "Grand cercle, très fort" },
+    "niveau": "Niveau {n}",
+    "offerte": "Offerte !",
+    "prix": "{n} lucioles",
+    "vide": "Emplacement libre",
+    "choisir": "Quelle lanterne poser ici ?",
+    "deplacer": "Déplacer",
+    "ici": "Ici"
+  },
+  "ameliorations": {
+    "panier": { "nom": "Panier", "effet": "{n} fruits" },
+    "arrosoir": { "nom": "Arrosoir", "effet": "Pousse −{n} %" },
+    "lanterneBrosso": { "nom": "Lanterne de Brosso", "effet": "Éclair au doigt +{n} %" },
+    "grenier": { "nom": "Grenier", "effet": "Les Grignotes mangent {n} %" },
+    "epouvantail": { "nom": "Épouvantail", "effet": "Cueille un fruit toutes les {n} s" },
+    "plant": { "nom": "Un {plant} de plus", "effet": "{n} / 8 plants" }
+  },
+  "nuit": {
+    "bientot": "La nuit tombe dans {n} s",
+    "crepuscule": "Le crépuscule ! Pose tes lanternes",
+    "nuit": "Nuit {n}",
+    "pleineLune": "Pleine lune ! Le Roi Grignote arrive…",
+    "aube": "Le soleil se lève",
+    "parfaite": "Nuit parfaite !",
+    "bilan": "{a} Grignotes chassées · +{b} lucioles",
+    "manges": "Les Grignotes ont mangé {n} fruits",
+    "coffreAube": "Coffre de l'aube : +{n} pièces",
+    "appeler": "Appeler la nuit",
+    "miam": "Miam !",
+    "eteinte": "Pfff ! Une lanterne s'éteint"
+  },
+  "panier": { "plein": "Panier plein : vends !", "contenu": "{n} / {max}", "fruitDuJour": "Fruit du jour : {fruit} × 2" },
+  "carnet": {
+    "titre": "Carnet", "inconnu": "???", "chassees": "Chassée {n} fois", "bonus": "+{n} % de lucioles",
+    "nouveau": "Nouvelle Grignote dans le carnet !", "pastille": "Pastille ! {nom} : +{n} % de lucioles", "fruitsOr": "Fruits d'or : {n} / 5",
+    "fruitOr": "Un fruit d'or !", "progres": "{n} / {total} Grignotes"
+  },
+  "defis": {
+    "titre": "Défis du jour", "chasser": "Chasser {n} Grignotes", "nuitParfaite": "Réussir une nuit parfaite", "cueillir": "Cueillir {n} fruits",
+    "vendre": "Vendre pour {n} pièces d'un coup", "doree": "Chasser une Grignote dorée", "reclamer": "Prendre", "fait": "Fait",
+    "coffreDore": "Coffre doré", "reussi": "Défi réussi !", "progres": "{a} / {b}", "coffrePret": "Les 3 défis faits : ouvre le coffre doré !", "coffreVide": "Fais les 3 défis pour l'ouvrir"
+  },
+  "coffre": { "titre": "Coffre du jour", "ouvrir": "Ouvrir", "gain": "+{n} pièces et +{l} lucioles", "serie": "Série : {n} jours", "demain": "Reviens demain !" },
+  "retour": { "titre": "Bon retour !", "texte": "Pendant ton absence, ta ferme a donné {n} pièces.", "merci": "Super !", "dorment": "Les Grignotes dorment le jour." },
+  "pubs": {
+    "toutRecuperer": "Tout récupérer", "lanterneMagique": "Lanterne magique", "pousseDouble": "Pousse × 2", "venteDouble": "Vente × 2",
+    "fermeDouble": "Ferme × 2", "coffreDouble": "Coffre × 2", "regarder": "Regarder une pub", "bloquee": "Pub indisponible pour l'instant",
+    "video": "▶", "merci": "Merci !", "enLucioles": "{n} lucioles", "pousseActive": "Pousse × 2 : {n} s",
+    "recupererTexte": "Récupère les fruits grignotés", "magiqueTexte": "Un Feu de camp de plus cette nuit"
+  },
+  "renaissance": {
+    "bouton": "Renaissance", "titre": "Renaissance", "sousTitre": "Gemmes : {gemmes}   ·   Gains × {bonus}", "renaitre": "Renaître",
+    "confirmer": "Sûr ?", "detailPret": "Recommence plus fort : +{gemmes} gemmes, gains × {bonus}. Tu gardes ton carnet.",
+    "detailPasEncore": "Ouvre la Colline aux étoiles et chasse le Roi Grignote pour renaître.", "niveau": "niv. {n}/{max}", "prix": "{n} gemmes",
+    "max": "Max", "fait": "Nouvelle ferme ! {gemmes} gemmes à dépenser", "pret": "Tu as fini le jeu ! Renaissance : recommence plus fort.", "voir": "Voir",
+    "boosts": {
+      "fortune": { "nom": "Fortune", "effet": "+{n} % au prix des fruits" },
+      "vitesse": { "nom": "Engrais magique", "effet": "Les fruits poussent {n} % plus vite" },
+      "production": { "nom": "Lucioles d'or", "effet": "+{n} % de lucioles la nuit" },
+      "depart": { "nom": "Tirelire", "effet": "{n} pièces au départ" }
+    }
+  },
+  "tutoriel": [
+    "Touche les pommes mûres pour les cueillir !",
+    "Panier plein ? Touche Vendre à l'étal.",
+    "Le soir tombe : touche une place du chemin pour poser ta Lanterne (offerte).",
+    "La nuit, touche les Grignotes pour les éclairer !",
+    "Chaque Grignote chassée devient une luciole : elles achètent des lanternes.",
+    "Le Carnet garde toutes les Grignotes que tu as chassées."
+  ],
+  "reglages": { "titre": "Réglages", "son": "Son", "musique": "Musique", "langue": "Langue", "effacer": "Effacer la partie", "confirmer": "Vraiment tout effacer ?", "oui": "Oui, effacer", "active": "Activé", "coupe": "Coupé" },
+  "raisons": {
+    "pieces": "Pas assez de pièces", "lucioles": "Pas assez de lucioles", "panierPlein": "Le panier est plein : vends d'abord", "panierVide": "Le panier est vide",
+    "rien": "Rien à cueillir ici", "max": "Déjà au maximum", "champFerme": "Ce champ n'est pas ouvert", "dejaOuvert": "Déjà ouvert", "ordre": "Ouvre d'abord le champ d'avant",
+    "pleine": "Plus de place pour un plant", "place": "Cette place est prise", "pasLeJour": "Ça se fait le jour", "pasLaNuit": "Pas pendant la nuit",
+    "attente": "Pas encore : reviens un peu plus tard", "dejaFait": "Déjà pris aujourd'hui", "inconnu": "Impossible pour l'instant", "auPlus": "Pas plus de 2 bocaux", "trop": "Vends ton panier d'abord"
+  },
+  "boutons": {
+    "vendre": "Vendre", "boutique": "Boutique", "lanternes": "Lanternes", "carnet": "Carnet", "defis": "Défis", "coffre": "Coffre", "fermer": "Fermer",
+    "acheter": "Acheter", "poser": "Poser", "ameliorer": "Améliorer", "reglages": "Réglages", "ouvrir": "Ouvrir", "champs": "Champs"
+  },
+  "messages": { "milliards": "{n} Md", "millions": "{n} M", "tourner": "Tourne ton téléphone pour aider Brosso !", "champSuivant": "{champ} : {n} pièces", "champOuvert": "{champ} ouvert !", "fin": "Tu as chassé le Roi sur la Colline !" }
+}
