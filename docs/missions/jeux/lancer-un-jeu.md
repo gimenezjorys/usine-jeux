@@ -2,6 +2,13 @@
 
 Voie : Jorys B (idées et sortie), mais **n'importe quel compte peut la faire** : la voie est celle de la mission, pas du compte. Le jeu n°4 est confié à **Romain** (8 déc.) : pour lui, c'est sa prochaine mission. · Opus 5.5 · moyen.
 
+## Jeu fait par une seule personne (le jeu n°4 : Romain)
+
+Quand `docs/missions/README.md` dit qu'un jeu est fait par une seule personne :
+- **toutes les zones du jeu lui sont prêtées** par cette mission et par les missions qu'elle écrit : `jeux/<nom>/` en entier (cœur, web, `equilibrage.json`, textes, fiche, promo) ; ce qui manque à `commun/` passe par une DEMANDE, ou par une version `provisoire.ts` dans le jeu ;
+- **toutes les missions du jeu sont dans sa voie** (étape 6 : même découpage, mais une seule colonne « Voie ») ; on peut regrouper deux petites missions en une si elle tient dans une session ;
+- **elle valide elle-même sa fiche** : la fiche dit « Validée par <prénom> » au lieu de « À valider par Jorys », et ses missions démarrent tout de suite ; c'est aussi elle qui fait les planches ChatGPT, le test et les clics de publication que son âge permet (les comptes qui encaissent restent au nom d'un parent).
+
 Phrase à coller dans une session neuve de Claude Code sur ce dépôt :
 
 ```
@@ -34,7 +41,7 @@ Le prochain jeu du top 5 est **prêt à construire** : sa fiche (à valider par 
 4. **Le style.** Le jeu garde la même famille que les trois autres : cartoon coloré et lisible, **pas réaliste** ; police Fredoka (`commun/web/reglages.json`) ; fenêtres du web commun avec une icône par ligne ; images faites dans ChatGPT puis découpées par `outils/images/`, chaque planche tracée dans `docs/planches.md` quand elle arrive. Écrire la direction visuelle du jeu (palette, matière, contour) dans la section « Style des images » de la fiche.
 5. **Les images.** `jeux/<nom>/promo/images-chatgpt.md` comme celui de Marlo : 8 à 10 planches, chacune avec le texte complet à coller, la grille et le fond attendus pour la découpe.
 6. **Les missions.** Dans `docs/missions/<nom>/` : un `README.md` (l'ordre par vagues, « qui colle quoi », la phrase exacte de chaque mission) et une mission par fichier, au format de `docs/missions/README.md` (« Comment ce dossier vit »), sur le découpage de Marlo : cœur commun (seulement ce qui manque à `commun/coeur/`), mots et nom, cœur du jeu, le jeu à l'écran, sons et test préparé, cœur de la collection et de la vie (défis, pubs, renaissance), web de la vie, images dans le jeu, réglage après le test, prêt pour les portails, contenu de la semaine 2, décision à 7 jours. Une **lettre de code nouvelle** (déjà prises : A, B, G, J, M, P, R, T, U). Chaque mission dit son modèle et son effort (tableau « Modèle et effort »).
-7. **Les tableaux.** Une section du jeu dans `docs/missions/README.md` (comme Marlo : fiche à valider, missions après celles des jeux précédents de la même voie). L'état du jeu passe à « en préparation, fiche à valider » dans `docs/idees/README.md`. Une ligne dans `journal/demandes.md`, « Pour Jorys B » : valider la fiche, puis faire les planches ChatGPT.
+7. **Les tableaux.** (Jeu fait seul : pas de ligne « Pour Jorys B » ; la ligne de la personne dans sa propre section.) Une section du jeu dans `docs/missions/README.md` (comme Marlo : fiche à valider, missions après celles des jeux précédents de la même voie). L'état du jeu passe à « en préparation, fiche à valider » dans `docs/idees/README.md`. Une ligne dans `journal/demandes.md`, « Pour Jorys B » : valider la fiche, puis faire les planches ChatGPT.
 8. Coche la case du tableau « Lancer un nouveau jeu » de `docs/missions/README.md` s'il y en a une, journal (`journal/<prénom>.md` de qui lance), pull request avec le modèle, contrôle vert, fusion (règles de `CLAUDE.md`).
 
 ## Noms partagés

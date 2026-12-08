@@ -9,7 +9,7 @@ Une ligne par chose, dans la section de la personne qui doit agir. On retire la 
 
 ## Pour Romain (le web)
 
-- DEMANDE (de Jorys, 8 déc.) : lance le jeu n°4 (jour et nuit). Session neuve sur ce dépôt, Opus 5.5 · moyen, colle `Je suis Romain. Fais ma prochaine mission.` : c'est la mission [lancer-un-jeu.md](../docs/missions/jeux/lancer-un-jeu.md) (fiche à valider par Jorys, textes des images, missions ; aucun code). Retire cette ligne dans sa pull request.
+- DEMANDE (de Jorys, 8 déc.) : lance le jeu n°4 (jour et nuit), que tu fais **tout seul** de la fiche à la publication et dont tu valides toi-même la fiche. Session neuve sur ce dépôt, Opus 5.5 · moyen, colle `Je suis Romain. Fais ma prochaine mission.` : c'est la mission [lancer-un-jeu.md](../docs/missions/jeux/lancer-un-jeu.md) (fiche à valider par Jorys, textes des images, missions ; aucun code). Retire cette ligne dans sa pull request.
 - DEMANDE (fil « style de Tatou », 7 déc.) : `node jeux/tatou/web/tests/crazygames.ts` dit FAUX à « ce que le jeu garde va au module Data du SDK » (rien dans Data après 15 s), déjà sur main avant ce travail : à regarder dans `commun/portails/` ou la sauvegarde de Tatou.
 
 - FAIT (Romain, Marlo P8, #127) : les 9 planches de Marlo sont dans le jeu (fonds des 5 eaux en fondu, 25 poissons, 8 poses de Marlo, aquarium et flotteurs en image, halos des variantes, icône du temps, objets sur les boutons) et les miniatures des portails sont dans `jeux/marlo/promo/images/`. `niveauEau` passe de 300 à 412 ; `docs/tests/marlo-au-doigt.ts` recalé sur le plein écran. IDÉE : `LigneFenetre.icone` dans `commun/web/fenetre.ts` pour montrer canne, moulinet et seau dans la boutique.
