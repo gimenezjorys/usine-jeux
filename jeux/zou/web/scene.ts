@@ -74,7 +74,7 @@ type NomAction = "vendre" | "boutique" | "ameliorations" | "jardins" | "coffre" 
 // L'icône peinte de chaque bouton de la colonne.
 const ICONES: Record<NomAction, string> = {
   vendre: "objet-piece", boutique: "objet-graines", ameliorations: "objet-arrosoir", jardins: "plante-pomme-2", coffre: "objet-coffre",
-  renaissance: "", // pas d'image : le texte seul
+  renaissance: "meteo-arcEnCiel", // un nouveau départ : l'arc-en-ciel, comme les autres boutons avec leur image
 };
 
 export class SceneZou extends Phaser.Scene {
