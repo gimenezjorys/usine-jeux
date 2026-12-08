@@ -931,7 +931,9 @@ export class SceneZou extends Phaser.Scene {
   private dire(texte: string): void {
     this.tweens.killTweensOf(this.message);
     this.message.setText(texte).setAlpha(1);
-    this.tweens.add({ targets: this.message, alpha: 0, delay: 1800, duration: 400 });
+    // Le message et le bandeau de la météo sont au même endroit : le bandeau s'efface le temps du message.
+    this.meteo.sousMessage = true;
+    this.tweens.add({ targets: this.message, alpha: 0, delay: 1800, duration: 400, onComplete: () => { this.meteo.sousMessage = false; } });
   }
 
   // --- Sauvegarde, onglet caché, tests ---------------------------------------------------------------------

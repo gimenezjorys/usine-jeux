@@ -103,8 +103,10 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
     if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur || sonCoupe.parOnglet;
   };
   const crochets = {
-    debutPub: () => { sonCoupe.parPub = true; appliquerSon(); },
-    finPub: () => { sonCoupe.parPub = false; appliquerSon(); },
+    // Pendant la pub, le jeu n'écoute plus les touchers : un doigt posé sur la pub ne touche jamais un bouton dessous
+    // (sur les portails dont la pub s'affiche dans la page même du jeu).
+    debutPub: () => { sonCoupe.parPub = true; appliquerSon(); if (jeu) jeu.input.enabled = false; },
+    finPub: () => { sonCoupe.parPub = false; appliquerSon(); if (jeu) jeu.input.enabled = true; },
   };
   document.addEventListener("visibilitychange", () => { sonCoupe.parOnglet = document.hidden; appliquerSon(); });
   bloquerGestesDuNavigateur();

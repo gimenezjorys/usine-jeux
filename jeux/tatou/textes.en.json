@@ -12,7 +12,7 @@
     "fermer": "Close",
     "dynamite": "Dynamite",
     "briserDalle": "Break slab",
-    "ouvrirCoffre": "Open chest",
+    "ouvrirCoffre": "Chest!",
     "langue": "Français",
     "langueCourt": "FR"
   },
@@ -150,7 +150,7 @@
   "tutoriel": [
     "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
     "Ores go into your bag.",
-    "When your bag is full, tap \"Go up\", walk to the trader and tap \"Sell all\".",
+    "When your bag is full, tap \"Go up\": Tatou climbs to the trader. Then tap \"Sell all\".",
     "Upgrade your claws to dig faster.",
     "At the bottom of each layer, a slab: break it to dig deeper.",
     "Every new ore goes into your album: collect them all for stars and coins.",
