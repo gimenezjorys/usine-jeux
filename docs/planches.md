@@ -41,8 +41,8 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 | 8-couverture | dans le jeu | 5 déc. (#93) | 5 déc. (R2) | vrai tatou avec carapace ; fond des 4 couvertures promo (`promo/images.ts`), titre par-dessus |
 | 7-surface | dans le jeu | 4 déc. (#63) | 4 déc. (#63) | nouveau fond de surface, sans la poulie |
 | 6-personnages | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
-| 5-icones | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
+| 5-icones | dans le jeu | 3 déc. (#41) | 3 déc. (#43) ; coffre et caillou-étoile ajoutés le 8 déc. (#131) | coffre (`icone-coffre` : bouton, défis, coffre doré) et caillou-étoile (`icone-album`) découpés ; les dessins en code du coffre et de la dynamite remplacés par les images |
 | 4-minerais | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
 | 3-cases | dans le jeu | 5 déc. (#93) | 5 déc. (R2) | herbe, tunnel (rognée, sans quadrillage), dalle, dalle fendue, case aux chaînes ; `dalle-finale` découpée mais pas encore utilisée |
-| 2-terre | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |
+| 2-terre | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | `terre-herbe-1..3`, jamais utilisées et d'un autre style que `case-herbe`, retirées le 8 déc. (#131) |
 | 1-tatou | dans le jeu | 3 déc. (#41) | 3 déc. (#43) | |

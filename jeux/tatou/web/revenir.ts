@@ -45,7 +45,8 @@ function fixer(objet: Phaser.GameObjects.GameObject): void {
   if (objet instanceof Phaser.GameObjects.Container) for (const enfant of objet.list) fixer(enfant);
 }
 
-// Le coffre fermé, ouvert, et un bâton de dynamite : dessinés une fois.
+// Le coffre fermé, ouvert, et un bâton de dynamite : dessinés une fois, remplacés par les images des planches
+// (icone-coffre, achat-dynamite) quand elles sont arrivées (apparence.images.liste).
 function fabriquerTextures(scene: Phaser.Scene): void {
   const dessin = (cle: string, l: number, h: number, f: (g: Phaser.GameObjects.Graphics) => void): void => {
     if (scene.textures.exists(cle)) return;
@@ -107,7 +108,8 @@ export class Revenir {
     fabriquerTextures(scene);
     const P = R.pastilles;
     const pastille = (nom: Fenetre, y: number): Bouton => {
-      const b = creerPlanche(scene, { x: P.x, y, largeur: P.largeur, hauteur: P.hauteur, texte: "", teinte: C.sombre, taille: P.taille, rappel: () => this.toucherPastille(nom) });
+      const image = nom === "album" ? "icone-album" : "icone-coffre";
+      const b = creerPlanche(scene, { x: P.x, y, largeur: P.largeur, hauteur: P.hauteur, texte: "", teinte: C.sombre, taille: P.taille, image, rappel: () => this.toucherPastille(nom) });
       b.conteneur.setScrollFactor(0).setDepth(11).setVisible(false);
       return b;
     };
@@ -504,7 +506,7 @@ export class Revenir {
     const y = D.coffreY - R.fenetre.vueHaut;
     if (coffre.pret && !coffre.paye) {
       const b = creerPlanche(this.scene, { x: L / 2, y, largeur: 460, hauteur: 80, texte: t("defis.coffreDore"), teinte: C.or, taille: 26, rappel: () => this.coffreDore() });
-      b.conteneur.add(this.scene.add.image(-200, -4, "revenir-coffre"));
+      b.conteneur.add(this.scene.add.image(-200, -4, "revenir-coffre").setScale(0.85));
       this.contenu.add(b.conteneur);
     } else {
       const texte = coffre.paye ? t("defis.demain") : t("defis.coffreDore");

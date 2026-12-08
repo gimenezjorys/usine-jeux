@@ -112,6 +112,7 @@ export interface OptionsPlanche {
   taille?: number;
   teinte?: string; // la couleur du bouton (apparence.interface.boutons)
   icone?: string; // une texture posée dans le coin haut gauche (la pub)
+  image?: string; // une image (planche ChatGPT) à gauche du texte, si elle est arrivée ; le texte glisse à droite
   rappel: () => void;
 }
 
@@ -128,6 +129,13 @@ export function creerPlanche(scene: Phaser.Scene, o: OptionsPlanche): Bouton {
     .setOrigin(0.5).setAlign("center").setLineSpacing(-6).setWordWrapWidth(l - 24);
   const dessus = scene.add.container(0, 0, [corps, etiquette]);
   if (o.icone) dessus.add(scene.add.image(-l / 2 + 22, -h / 2 + 2, o.icone));
+  if (o.image && scene.textures.exists(o.image)) {
+    const cote = h * 0.72;
+    const image = scene.add.image(-l / 2 + 8 + cote / 2, -1, o.image);
+    image.setScale(cote / Math.max(image.width, image.height));
+    dessus.add(image);
+    etiquette.setX(cote / 2 + 2).setWordWrapWidth(l - cote - 28);
+  }
   const conteneur = scene.add.container(o.x, o.y, [epaisseur, dessus]).setSize(l, h + 8);
   conteneur.setInteractive({ useHandCursor: true });
   let actif = true;
