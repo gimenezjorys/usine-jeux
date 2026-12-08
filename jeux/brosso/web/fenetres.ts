@@ -1,5 +1,5 @@
 // Les fenêtres de Brosso (fenêtre commune de commun/web) : boutique, lanternes, réglages, coffre du jour, retour,
-// bilan de l'aube. Une seule ouverte à la fois ; le temps du jeu s'arrête tant qu'elle est ouverte (scene.ts).
+// bilan de l'aube, carnet, défis du jour (la renaissance a sa fenêtre commune, dans scene.ts). Une seule ouverte à la fois ; le temps du jeu s'arrête tant qu'elle est ouverte (scene.ts).
 import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
@@ -8,11 +8,14 @@ import type { Contexte } from "../../../commun/web/lancer.ts";
 import {
   acheterPlant, ameliorerBrosso, ameliorerLanterne, bilanNuit, capacitePanier, coffreDisponible, coutBrosso, coutLanterne, coutPlant,
   emplacements, lanterneOfferte, niveauDe, ouvrirChamp, ouvrirCoffre, poserLanterne, prixChamp, prixLanterne, prochainChamp,
+  carnetDe, defisDuJour, reclamerDefi, etatCoffreDore, reclamerCoffreDore, peutLanterneMagique, lanterneMagiqueEnLucioles,
+  peutToutRecuperer, prixToutRecuperer, toutRecupererEnLucioles,
 } from "../coeur/index.ts";
 import type { EquilibrageBrosso, Partie, Resultat } from "../coeur/index.ts";
 import { court } from "./format.ts";
+import type { Pubs } from "./pubs.ts";
 
-export type NomFenetre = "boutique" | "lanternes" | "reglages" | "coffre" | "retour" | "bilan";
+export type NomFenetre = "boutique" | "lanternes" | "reglages" | "coffre" | "retour" | "bilan" | "carnet" | "defis";
 
 // Ce que la scène prête aux fenêtres.
 export interface LiensFenetres {
@@ -23,6 +26,7 @@ export interface LiensFenetres {
   deplacer(place: number): void; // la lanterne de cette place attend sa nouvelle place (toucher le chemin)
   musique(): { coupee: boolean; basculer(): void };
   quandChange(): void; // une fenêtre s'ouvre ou se ferme
+  pubs(): Pubs | undefined;
 }
 
 const VERT = 0x3fa45b;
@@ -52,7 +56,9 @@ export class Fenetres {
       reglages: fenetre(t("reglages.titre")),
       coffre: fenetre(t("coffre.titre"), 460),
       retour: fenetre(t("retour.titre"), 460),
-      bilan: fenetre(t("nuit.aube"), 560),
+      bilan: fenetre(t("nuit.aube"), 620),
+      carnet: fenetre(t("carnet.titre")),
+      defis: fenetre(t("defis.titre")),
     };
   }
 
@@ -84,6 +90,8 @@ export class Fenetres {
     if (nom === "coffre") this.f.coffre.lignes(this.lignesCoffre());
     if (nom === "retour") this.f.retour.lignes(this.lignesRetour());
     if (nom === "bilan") this.f.bilan.lignes(this.lignesBilan());
+    if (nom === "carnet") this.f.carnet.lignes(this.lignesCarnet());
+    if (nom === "defis") this.f.defis.lignes(this.lignesDefis());
   }
 
   private agir(r: Resultat, reussite?: string): void {
@@ -188,7 +196,11 @@ export class Fenetres {
       ];
     }
     this.f.lanternes.sousTitre(t("lanternes.prix", { n: p.lucioles }));
-    return emplacements(p, eq).map((_x, place) => {
+    const magique: LigneFenetre[] = peutLanterneMagique(p, eq) ? [{
+      texte: t("pubs.lanterneMagique"), detail: t("pubs.magiqueTexte"), bouton: t("pubs.enLucioles", { n: eq.pubs.lanterneMagique.lucioles }),
+      couleur: VIOLET, actif: p.lucioles >= eq.pubs.lanterneMagique.lucioles, rappel: () => this.agir(lanterneMagiqueEnLucioles(p, eq)),
+    }] : [];
+    return [...magique, ...emplacements(p, eq).map((_x, place) => {
       const posee = p.lanternes.find((l) => l.place === place);
       return {
         texte: posee ? `${nom(posee.sorte)} · ${t("lanternes.niveau", { n: posee.niveau })}` : t("lanternes.vide"),
@@ -196,7 +208,7 @@ export class Fenetres {
         couleur: posee ? VERT : BLEU,
         rappel: () => { this.modeLanternes = { vue: posee ? "une" : "choisir", place }; this.f.lanternes.lignes(this.lignesLanternes()); },
       };
-    });
+    })];
   }
 
   private lignesReglages(): LigneFenetre[] {
@@ -223,13 +235,15 @@ export class Fenetres {
     const p = this.liens.partie();
     const pret = coffreDisponible(p);
     this.f.coffre.sousTitre(t("coffre.serie", { n: p.coffre.serie }));
+    const pub = this.liens.pubs()?.ligneFenetre("coffreDouble");
+    if (!pret && pub) return [{ texte: t("coffre.demain") }, pub];
     return [{
       texte: pret ? t("coffre.titre") : t("coffre.demain"), bouton: pret ? t("coffre.ouvrir") : undefined, couleur: 0xf0902f,
       rappel: () => {
         const avant = { pieces: p.pieces, lucioles: p.lucioles };
         const r = ouvrirCoffre(p, this.eq);
         this.agir(r, r.ok ? t("coffre.gain", { n: court(this.ctx.textes, p.pieces - avant.pieces), l: p.lucioles - avant.lucioles }) : undefined);
-        if (r.ok) this.f.coffre.fermer();
+        if (r.ok && this.liens.pubs()?.ligneFenetre("coffreDouble") === undefined) this.f.coffre.fermer();
       },
     }];
   }
@@ -238,7 +252,7 @@ export class Fenetres {
     const { t } = this.ctx.textes;
     return [
       { texte: t("retour.texte", { n: court(this.ctx.textes, this.retour) }), detail: t("retour.dorment") },
-      { texte: "", bouton: t("retour.merci"), rappel: () => this.f.retour.fermer() },
+      ...[this.liens.pubs()?.ligneFenetre("fermeDouble")].filter((l): l is LigneFenetre => l !== undefined),
     ];
   }
 
@@ -252,6 +266,49 @@ export class Fenetres {
     const lignes: LigneFenetre[] = [{ texte: t("nuit.bilan", { a: b.chassees, b: b.lucioles }) }];
     if (manges > 0) lignes.push({ texte: t("nuit.manges", { n: manges }) });
     if (b.coffre > 0) lignes.push({ texte: t("nuit.coffreAube", { n: court(this.ctx.textes, b.coffre) }) });
+    const p = this.liens.partie();
+    if (peutToutRecuperer(p)) {
+      const pub = this.liens.pubs()?.ligneFenetre("toutRecuperer");
+      if (pub) lignes.push(pub);
+      const prix = prixToutRecuperer(p, this.eq);
+      lignes.push({
+        texte: pub ? "" : t("pubs.recupererTexte"), bouton: t("pubs.enLucioles", { n: prix }), couleur: VIOLET, actif: p.lucioles >= prix,
+        rappel: () => this.agir(toutRecupererEnLucioles(p, this.eq)),
+      });
+    }
+    return lignes;
+  }
+
+  // Le carnet : une page par Grignote (silhouette tant qu'elle n'est pas chassée), puis les fruits d'or.
+  private lignesCarnet(): LigneFenetre[] {
+    const { t } = this.ctx.textes;
+    const c = carnetDe(this.liens.partie(), this.eq);
+    const vues = c.grignotes.filter((g) => g.vue).length;
+    this.f.carnet.sousTitre(t("carnet.progres", { n: vues, total: c.grignotes.length }));
+    const lignes: LigneFenetre[] = c.grignotes.map((g) => ({
+      texte: g.vue ? `${t(`grignotes.${g.sorte}.nom`)} ${"★".repeat(g.etoiles)}` : t("carnet.inconnu"),
+      detail: g.vue ? `${t("carnet.chassees", { n: g.chassees })} · ${t("carnet.bonus", { n: Math.round(g.bonus * 100) })}` : t(`grignotes.${g.sorte}.phrase`),
+    }));
+    lignes.push({ texte: t("carnet.fruitsOr", { n: c.fruitsOr.length }), detail: c.fruitsOr.map((f) => t(`fruits.${f}`)).join(", ") });
+    return lignes;
+  }
+
+  // Les 3 défis du jour et le coffre doré.
+  private lignesDefis(): LigneFenetre[] {
+    const { t } = this.ctx.textes;
+    const p = this.liens.partie();
+    const lignes: LigneFenetre[] = defisDuJour(p, this.eq).map((d) => ({
+      texte: t(`defis.${d.id}`, { n: court(this.ctx.textes, d.cible) }),
+      detail: `${t("defis.progres", { a: court(this.ctx.textes, Math.min(d.avance, d.cible)), b: court(this.ctx.textes, d.cible) })} · +${court(this.ctx.textes, d.recompense)}`,
+      bouton: d.paye ? t("defis.fait") : t("defis.reclamer"), actif: d.fait && !d.paye,
+      rappel: () => this.agir(reclamerDefi(p, this.eq, d.id)),
+    }));
+    const dore = etatCoffreDore(p, this.eq);
+    lignes.push({
+      texte: t("defis.coffreDore"), detail: dore.pret && !dore.paye ? t("defis.coffrePret") : `+${court(this.ctx.textes, dore.pieces)} · +${dore.lucioles}`,
+      bouton: dore.paye ? t("defis.fait") : t("coffre.ouvrir"), actif: dore.pret && !dore.paye, couleur: 0xf0902f,
+      rappel: () => this.agir(reclamerCoffreDore(p, this.eq)),
+    });
     return lignes;
   }
 }

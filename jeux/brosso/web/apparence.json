@@ -37,6 +37,13 @@
     "emplacement": { "rayon": 44, "y": 640 },
     "pasMaxMs": 250,
     "rafraichirMs": 250,
-    "glisserChamp": 170
+    "glisserChamp": 170,
+    "renaissance": { "x": 130, "y": 150 },
+    "premiereMs": 4200
+  },
+  "pubs": {
+    "haut": { "marge": 150, "y": 140, "largeur": 280 },
+    "vente": { "x": 150, "y": 575 },
+    "ecartSecondes": 20, "apresSecondes": 90, "venteDesPanier": 0.5, "magiqueDesNuit": 2
   }
 }

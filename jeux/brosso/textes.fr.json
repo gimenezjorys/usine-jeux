@@ -100,5 +100,6 @@
     "vendre": "Vendre", "boutique": "Boutique", "lanternes": "Lanternes", "carnet": "Carnet", "defis": "Défis", "coffre": "Coffre", "fermer": "Fermer",
     "acheter": "Acheter", "poser": "Poser", "ameliorer": "Améliorer", "reglages": "Réglages", "ouvrir": "Ouvrir", "champs": "Champs"
   },
+  "premieres": { "nuit": "La nuit ! Touche les Grignotes avant qu'elles atteignent le grenier.", "grenier": "Une Grignote a atteint le grenier et mangé des fruits ! Pose plus de lanternes.", "voletteur": "Un Voletteur ! Il vole au-dessus des lanternes : touche-le du doigt.", "pleineLune": "Pleine lune : le Roi Grignote arrive. Éclaire-le encore et encore !" },
   "messages": { "milliards": "{n} Md", "millions": "{n} M", "tourner": "Tourne ton téléphone pour aider Brosso !", "champSuivant": "{champ} : {n} pièces", "champOuvert": "{champ} ouvert !", "fin": "Tu as chassé le Roi sur la Colline !" }
 }
