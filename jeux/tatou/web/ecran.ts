@@ -71,8 +71,10 @@ export class Ecran {
     this.iconeFilon = fixe(scene.add.image(760, Y, "minerai-galet").setScale(0.8));
     this.hud.filon = fixe(texteBois(scene, 790, Y, "", 20, B.or).setOrigin(0, 0.5));
 
+    // Les images des planches posées sur les boutons qui en ont une (dynamite, coffre, vente).
+    const images: Partial<Record<NomBouton, string>> = { dynamite: "achat-dynamite", coffre: "icone-coffre", vendre: "icone-piece" };
     const bouton = (nom: NomBouton, x: number, y: number, texte: string, teinte: string, l = 220, h = 88, icone?: string): void => {
-      this.boutons[nom] = creerPlanche(scene, { x, y, largeur: l, hauteur: h, texte, teinte, icone, taille: 26, rappel: () => { clic(); actions[nom](); } });
+      this.boutons[nom] = creerPlanche(scene, { x, y, largeur: l, hauteur: h, texte, teinte, icone, image: images[nom], taille: 26, rappel: () => { clic(); actions[nom](); } });
       fixe(this.boutons[nom].conteneur);
     };
     const [a, b, c] = RANG as [number, number, number, number]; // les boutons de pub : pubs.ts

@@ -62,6 +62,8 @@
       "tatou-dynamite": "tatou-dynamite",
       "icone-piece": "icone-piece",
       "icone-sac": "icone-sac",
+      "icone-coffre": "icone-coffre", "icone-album": "icone-album",
+      "revenir-coffre": "icone-coffre", "revenir-coffre-ouvert": "icone-coffre", "revenir-dynamite": "achat-dynamite",
       "marchand": "marchand",
       "surface": "surface",
       "achat-griffes": "achat-griffes", "achat-sac": "achat-sac", "achat-lampe": "achat-lampe",
@@ -195,7 +197,7 @@
     "corde": {"couches": [{"bruit": true, "duree": 0.35, "volume": 0.04, "filtre": {"type": "bandpass", "frequence": 600, "fin": 1600, "q": 1.5}, "attaque": 0.1}]}
   },
   "revenir": {
-    "pastilles": { "x": 1170, "album": 116, "defis": 180, "largeur": 190, "hauteur": 56, "taille": 21, "pointRouge": "#ff3b30", "pulse": 0.08, "pulseMs": 110, "defisApres": 2 },
+    "pastilles": { "x": 1160, "album": 116, "defis": 180, "largeur": 220, "hauteur": 56, "taille": 21, "pointRouge": "#ff3b30", "pulse": 0.08, "pulseMs": 110, "defisApres": 2 },
     "fenetre": { "largeur": 860, "haut": 16, "hauteur": 688, "titreY": 62, "vueHaut": 104, "vueBas": 604, "fermerY": 646, "profondeur": 20 },
     "album": { "rangee": 128, "etiquette": 190, "carteL": 196, "carteH": 112, "ecart": 8, "taille": 17, "silhouette": "#6b5d52", "doree": "#c9952a", "ruban": "#ffcf4a", "image": 0.9 },
     "defis": { "premiereY": 168, "rangee": 112, "barreL": 380, "barreH": 18, "taille": 24, "coffreY": 520 },
