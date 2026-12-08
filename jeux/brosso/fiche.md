@@ -23,7 +23,7 @@ Brosso, un petit blaireau fermier, récolte ses fruits le jour, et la nuit, quan
 
 ## La boucle en 3 lignes
 
-1. **Le jour (3 minutes)** : les arbres et les plants donnent des fruits ; on touche un fruit mûr pour le cueillir. Il va au panier ; panier plein (ou bouton « Vendre ») : Brosso vend tout à l'étal.
+1. **Le jour (2 min 20)** : les arbres et les plants donnent des fruits ; on touche un fruit mûr pour le cueillir. Il va au panier ; panier plein (ou bouton « Vendre ») : Brosso vend tout à l'étal.
 2. **La nuit (environ 75 secondes)** : les Grignotes sortent de la forêt à droite et marchent vers le grenier à gauche. Les lanternes posées sur le chemin les éclairent et les font pâlir ; on touche une Grignote pour l'éclairer d'un coup. Chassée, elle devient une luciole. Celles qui atteignent le grenier grignotent des fruits du panier, puis repartent.
 3. **Améliorer et débloquer** : les pièces achètent des plants, des améliorations et les champs suivants ; les lucioles achètent et améliorent les lanternes.
 
@@ -35,14 +35,14 @@ Tout au doigt (ou à la souris), paysage, jouable dès 844 x 390. Le jour : touc
 
 | Règle | Chiffre |
 |---|---|
-| Cycle | 3 minutes de jour, puis la nuit (environ 75 s, finit à l'aube quand toutes les Grignotes sont parties) ; compté en **temps de jeu**, jamais en heure réelle : aucune nuit jeu fermé. Bouton « Appeler la nuit » dès que le panier est vendu. |
+| Cycle | 2 min 20 de jour (2 min le tout premier jour), puis la nuit (environ 75 s, finit à l'aube quand toutes les Grignotes sont parties) ; compté en **temps de jeu**, jamais en heure réelle : aucune nuit jeu fermé. Bouton « Appeler la nuit » dès que le panier est vendu. |
 | Crépuscule | 15 s avant la nuit : bandeau, le ciel rougit, on peut poser et améliorer les lanternes. |
 | Grignotes par nuit | 5 + 2 × (n° de la nuit), au plus 60 ; elles arrivent sur 60 s. |
 | Solidité | « Ombre » : 1 au départ, × 1,12 par nuit. Un éclair au doigt enlève 1 ombre (Lanterne de Brosso : +15 % par niveau). Une Grignote qui n'a plus d'ombre devient une luciole. |
 | Vitesse | Traverser le chemin : 14 s (Grignote), moins pour les rapides. |
-| Grignoter | Une Grignote au grenier mange 3 % des fruits du panier (au moins 1 si le panier n'est pas vide), puis repart. **Jamais** de pièces, de lanterne, de plant ou de niveau perdus. |
+| Grignoter | Une Grignote au grenier mange 3 % des fruits du panier (au moins 1 si le panier n'est pas vide) et un fruit mûr sur les plants, puis repart. **Jamais** de pièces, de lanterne, de plant ou de niveau perdus. |
 | Lucioles | 1 par Grignote chassée (dorée : 10 ; Roi : 50). |
-| Nuit parfaite | Rien de grignoté : coffre de l'aube, 40 × (champs ouverts)² pièces. |
+| Nuit parfaite | Aucune Grignote au grenier : coffre de l'aube, 40 × (champs ouverts)² pièces. |
 | Pleine lune | Toutes les 7 nuits (7, 14, 21…) : le **Roi Grignote** arrive en dernier. |
 
 Le cœur reçoit l'heure de chaque toucher et sa position, et calcule lui-même où sont les Grignotes : le web ne décide jamais qu'une Grignote est chassée.
@@ -54,10 +54,10 @@ Chaque champ est un écran le jour (on glisse de l'un à l'autre). Le premier es
 | Champ | Identifiant | Prix | Plant | Fruit | Pousse | Prix du fruit | Prix d'un plant |
 |---|---|---|---|---|---|---|---|
 | **Verger** | `verger` | ouvert | pommier | `pomme` | 6 s | 2 | 10 × 1,35^plants |
-| **Champ de maïs** | `mais` | 250 | maïs | `epi` | 8 s | 12 | 60 × 1,35^plants |
-| **Potager aux citrouilles** | `citrouilles` | 4 000 | citrouille | `citrouille` | 12 s | 90 | 500 × 1,35^plants |
-| **Vigne du coteau** | `vigne` | 150 000 | vigne | `raisin` | 15 s | 1 200 | 6 000 × 1,35^plants |
-| **Colline aux étoiles** | `colline` | 6 000 000 | arbre-étoile | `fruitEtoile` | 20 s | 25 000 | 120 000 × 1,35^plants |
+| **Champ de maïs** | `mais` | 250 | maïs | `epi` | 8 s | 8 | 60 × 1,35^plants |
+| **Potager aux citrouilles** | `citrouilles` | 5 000 | citrouille | `citrouille` | 12 s | 50 | 600 × 1,35^plants |
+| **Vigne du coteau** | `vigne` | 300 000 | vigne | `raisin` | 15 s | 700 | 10 000 × 1,35^plants |
+| **Colline aux étoiles** | `colline` | 20 000 000 | arbre-étoile | `fruitEtoile` | 20 s | 12 000 | 200 000 × 1,35^plants |
 
 Un fruit d'or (× 10) pousse 1 fois sur 50 ; il brille et se voit de loin.
 
@@ -112,19 +112,18 @@ Paysage 16:9 (et une version carrée). Au centre, Brosso lève sa lanterne qui i
 | Minute | Ce qui se passe |
 |---|---|
 | 0 à 2 | Premières pommes, première vente, un 3e pommier ; la Lanterne offerte est posée (tutoriel) |
-| 2 à 3 | Premier crépuscule (le 1er jour ne dure que 2 min 30) |
-| 3 à 4 | Nuit 1 : 7 Grignotes, faciles ; première luciole, première nuit parfaite (coffre de l'aube) |
-| 4 à 6 | Le Champ de maïs (250) s'ouvre ; une 2e Lanterne |
-| 6 à 8 | Nuit 2 : les Filous ; un fruit grignoté pour la première fois |
-| 8 à 10 | Une Grignote dorée (garantie à la nuit 3) ; le Tournesol en vue (pub de pause à l'aube, moment calme) |
+| 2 à 3,5 | Premier crépuscule (le 1er jour ne dure que 2 min), nuit 1 : 7 Grignotes faciles, premières lucioles, nuit parfaite (coffre de l'aube) |
+| 3,5 à 7 | Plus de pommiers ; le Champ de maïs (250) s'ouvre vers la minute 5 à 7 ; une 2e Lanterne |
+| 7 à 8 | Nuit 2 : les Filous |
+| 9 à 10 | Nuit 3 : la Grignote dorée, garantie dès le début (pub de pause à l'aube, moment calme) |
 
-Ensuite : les Citrouilles au 1er jour, la Vigne au 2e ou 3e, la Colline au 5e ou 6e, avec 2 parties de 10 minutes par jour (le hors ligne et le coffre aident). Le Roi Grignote se voit dès la nuit 7, donc dans la 2e ou 3e partie. Vérifié par les tests « 10 minutes » et « vie de joueur » (N3, N6, N9) ; le vrai réglage se fait avec les chiffres du portail.
+Ensuite : les Citrouilles au 1er jour, la Vigne au 2e ou 3e, la Colline au 4e à 6e, avec 2 parties de 10 minutes par jour (le hors ligne et le coffre aident). Le Roi Grignote se voit dès la nuit 7, donc dans la 2e ou 3e partie. Vérifié par les tests « 10 minutes » et « vie de joueur » (N3, N6, N9) ; le vrai réglage se fait avec les chiffres du portail.
 
 ## Revenir le lendemain (repris du cœur commun)
 
-- **La ferme pousse jeu fermé** : les plants et l'Épouvantail travaillent 2 heures au plus, à moitié ; une fenêtre de retour dit combien. Aucune nuit jeu fermé (« Les Grignotes dorment le jour »).
+- **La ferme pousse jeu fermé** : 2 heures au plus, à 15 % de ce qu'elle donne en jouant (les fruits s'arrêtent à 3 par plant quand personne ne cueille) ; une fenêtre de retour dit combien. Aucune nuit jeu fermé (« Les Grignotes dorment le jour »).
 - **Le coffre du jour** : 100 pièces × (champs ouverts)², +10 % par jour de série, jusqu'à 7 jours ; plus 5 lucioles × (champs ouverts).
-- **Le fruit du jour** : un fruit se vend 2 fois plus cher toute la journée, le même pour tout le monde.
+- **Le fruit du jour** : un fruit (parmi les 5) se vend 2 fois plus cher toute la journée, le même pour tout le monde.
 - **Le carnet** : une page par Grignote, en silhouette tant qu'on ne l'a pas chassée, avec le nombre chassé ; pastilles à 10, 100 et 1 000 chassées, chacune +2 % de lucioles (au plus 6 % par Grignote). Une page « fruits » garde les fruits d'or trouvés.
 - **Les 3 défis du jour** (tirés avec le numéro du jour) parmi : chasser 40 Grignotes ; une nuit parfaite ; cueillir 150 fruits ; vendre pour 30 × (champs ouverts)² pièces d'un coup ; chasser une Grignote dorée. Chaque défi : 40 × (champs ouverts)² pièces ; les trois : le coffre doré, 150 × (champs ouverts)² pièces et 20 lucioles.
 
@@ -133,7 +132,7 @@ Ensuite : les Citrouilles au 1er jour, la Vigne au 2e ou 3e, la Colline au 5e ou
 Par le SDK du portail (`commun/portails/`), jamais ailleurs ; itch.io : aucune pub, aucun bouton de pub. Règles de CrazyGames : une pub récompensée est toujours choisie, son bouton porte une icône vidéo, jamais deux propositions de suite, aucune récompense si la pub échoue (le bouton disparaît, une ligne discrète le dit). **Aucune pub et aucun bouton de pub pendant la nuit** (écran de jeu actif) : elles se proposent au crépuscule, à l'aube et le jour, à l'étal.
 
 - **Récompensées** :
-  - « Tout récupérer » : à l'aube, si des fruits ont été grignotés, ils reviennent tous au panier. Une fois par nuit. C'est la pub la plus désirée du jeu.
+  - « Tout récupérer » : à l'aube, si des fruits ont été grignotés (panier et plants), ils reviennent tous au panier. Une fois par nuit. C'est la pub la plus désirée du jeu.
   - « Lanterne magique » : au crépuscule, un Feu de camp de plus pour la nuit qui vient (posé sur le chemin, hors emplacement). Au plus une nuit sur deux.
   - « Pousse × 2 » : 3 minutes de pousse deux fois plus rapide (le jour). Au plus toutes les 5 minutes.
   - « Vente × 2 » : la prochaine vente du panier compte double (au plus toutes les 3 minutes).
