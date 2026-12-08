@@ -25,17 +25,17 @@ Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou a
 | # | Nom | Ce qu'il fait | Prix |
 |---|---|---|---|
 | 1 | Couche **Prairie** | Terre tendre (solidité 2), galets et cuivre | ouverte |
-| 2 | Couche **Argile** | 55 rangées, solidité 6, cuivre, ambre, fossiles | 150 pièces |
+| 2 | Couche **Argile** | 55 rangées, solidité 6, cuivre, ambre, fossiles | 50 pièces |
 | 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 800 |
 | 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 5 500 |
 | 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 42 000 |
 | 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
-| 7 | **Sac** | 8 places, +4 par niveau | 25 × 1,25^niveau |
+| 7 | **Sac** | 8 places, +4 par niveau | 20 × 1,25^niveau |
 | 8 | **Lampe frontale** | Chance de pépite géante : +0,2 point par niveau (1 % au départ) | 150 × 1,35^niveau |
 | 9 | **Dynamite** | Une charge par niveau ; casse un carré de 3 x 3 ; une charge revient toutes les 45 s | 200 × 1,5^niveau |
 | 10 | **Robot fouisseur** | 0,5 pièce par seconde et par niveau, même hors ligne (1 h au plus, à moitié) | 120 × 1,30^niveau |
 
-**Les minerais** (prix de vente en pièces) : galet 1, cuivre 3, ambre 8, quartz 15, argent 25, fossile 40, améthyste 45, jade 70, obsidienne 120, rubis 180, géode 200, et la **pépite géante** 300 (un minerai sur cent environ, dans toutes les couches).
+**Les minerais** (prix de vente en pièces) : galet 2, cuivre 3, ambre 8, quartz 15, argent 25, fossile 40, améthyste 45, jade 70, obsidienne 120, rubis 180, géode 200, et la **pépite géante** 300 (un minerai sur cent environ, dans toutes les couches).
 
 Une case trop dure (plus de 20 touchers) affiche « Trop dur ! Améliore tes griffes ». La dynamite casse les cases jusqu'à 10 fois la force des griffes, et triple la chance de pépite.
 
