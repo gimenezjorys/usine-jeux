@@ -11,8 +11,8 @@ L'ordre vient de la grille ([grille.md](grille.md)), issue de l'audit Roblox de 
 | 1 | Creuser vers le bas | 50 | Tatou creuse (`jeux/tatou/`) | Construit, prêt pour les portails |
 | 2 | Jardin à mutations | 50 | Zou et le jardin fou (`jeux/zou/`) | Construit, prêt pour les portails |
 | 3 | Pêche à collection | 48 | Marlo et la pêche miraculeuse (`jeux/marlo/`) | Construit, réglage (P9) et sortie à faire |
-| 4 | **Jour et nuit** : récolte le jour, défense la nuit | 48 | — | **Le prochain à lancer** |
-| 5 | Œufs à créatures : faire éclore, collectionner, faire évoluer | 48 | — | À faire après le n°4 |
+| 4 | **Jour et nuit** : récolte le jour, défense la nuit | 48 | Brosso et la ferme aux lucioles (`jeux/brosso/`) | **En préparation, fiche à valider** (8 déc.) |
+| 5 | Œufs à créatures : faire éclore, collectionner, faire évoluer | 48 | — | **Le prochain à lancer**, après la validation de Brosso |
 | Réserve | Fuir la vague ; vol de base | 46 | — | Seulement si un des cinq échoue (très viraux, très copiés) |
 
 Après le top 5 : reprendre les idées suivantes de la table de l'[audit n°3](audit-3.md) (partie 2), ou proposer une nouvelle idée notée avec la grille.
