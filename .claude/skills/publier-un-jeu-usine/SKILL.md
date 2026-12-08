@@ -11,10 +11,13 @@ Le guide qui fait foi : `docs/publication/README.md`. Lis seulement la partie du
 1. main à jour, `npm run verifier` vert, puis `npm run zip -- <jeu>` : `dist/<jeu>-crazygames.zip`, `-itch.zip`, `-playgama.zip`.
 2. Lancer le jeu une fois depuis `dist/<jeu>/<portail>` en 844 x 390 tactile : zéro erreur de page.
 3. Relire sur le web la page d'exigences du portail (pas de mémoire). Si elle a changé : corriger le guide dans la même pull request.
-4. Vérifier `jeux/<jeu>/promo/` : `crazygames.md`, `itchio.md`, couvertures (1920x1080, 800x1200, 800x800, 630x500), 4 captures, vidéo 15-20 s paysage et portrait. Ce qui manque : le faire (modèle : `jeux/tatou/promo/images.ts`).
-5. Mettre zips et images là où la personne peut les téléverser (dossier de son ordinateur relié à la session, ou fichiers du projet).
-6. Si la personne est connectée au portail dans le navigateur de l'appli Claude : remplir chaque champ avec les valeurs de `promo/*.md`, téléverser, puis S'ARRÊTER avant « Submit », « Public » ou l'envoi.
+4. Vérifier `jeux/<jeu>/promo/` : `crazygames.md`, `itchio.md`, couvertures (1920x1080, 800x1200, 800x800, 630x500), 5 captures toutes différentes (moments forts), vidéo 15-20 s paysage et portrait. Regarder chaque capture : bandes noires ou images identiques = script d'avant le plein écran (#118) à corriger. Ce qui manque : le faire (modèle : `jeux/tatou/promo/images.ts`).
+5. Mettre zips et images sur l'ordinateur de la personne (accès au dossier `Téléchargements`, puis `<jeu>-itch\` etc.) : elle n'a plus qu'à les choisir dans la fenêtre « Ouvrir ».
+6. Navigateur : itch.io bloque le navigateur de l'appli Claude (Cloudflare) ; prendre l'extension Claude in Chrome. Menus déroulants : cliquer puis choisir l'option (une valeur posée par programme ne tient pas). Si la personne est connectée au portail : remplir chaque champ avec les valeurs de `promo/*.md`, téléverser, puis S'ARRÊTER avant « Submit », « Public » ou l'envoi.
 7. Après l'envoi par la personne : lien et date dans `jeux/<jeu>/fiche.md` (« En ligne »), courriels du portail rangés dans `promo/retours.md`.
+
+## Pièges itch.io
+Courriel validé avant tout envoi. « Uploads » = le zip seul + « played in the browser » ; couverture et captures dans la colonne de droite. Fenêtre 960 x 540, Mobile friendly + Landscape, Fullscreen button.
 
 ## Jamais
 - Créer un compte, taper un mot de passe, remplir un paiement, cliquer l'envoi final.

@@ -64,8 +64,10 @@ const attendre = (page: Page, test: string, maxMs: number): Promise<boolean> =>
 // Toucher une place du jeu (1280 x 720), sur un écran de la taille donnée.
 async function toucher(page: Page, place: number[] | undefined, largeur: number, hauteur: number, attente = 500): Promise<void> {
   if (!place) return;
-  const k = Math.min(largeur / 1280, hauteur / 720);
-  await page.touchscreen.tap((largeur - 1280 * k) / 2 + place[0]! * k, place[1]! * k);
+  // Vrai plein écran (#118) : la hauteur du jeu reste 720, sa largeur suit l'écran (jusqu'à 2,4:1).
+  const k = Math.min(hauteur / 720, largeur / 1280);
+  const largeurJeu = Math.min(largeur / k, 720 * 2.4);
+  await page.touchscreen.tap((largeur - largeurJeu * k) / 2 + place[0]! * k, place[1]! * k);
   await page.waitForTimeout(attente);
 }
 

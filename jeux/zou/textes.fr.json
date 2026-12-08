@@ -276,11 +276,11 @@
     "pousse": "Ton jardin a continué de pousser pendant ton absence !"
   },
   "pubs": {
-    "pluieMagique": "Pluie magique\n(pub)",
+    "pluieMagique": "Pluie magique\npousse rapide {s} s",
     "reassort": "Réassort\n(pub)",
-    "venteDouble": "Vente × {n}\n(pub)",
-    "herissonDouble": "Hérisson × 2",
-    "coffreDouble": "Coffre × 2",
+    "venteDouble": "Vente × {n}\n+{p} pièces",
+    "herissonDouble": "Hérisson × {n}\n+{p} pièces",
+    "coffreDouble": "Coffre × {n}\n+{p} pièces",
     "merci": "Merci ! Ta récompense est là.",
     "indisponible": "Aucune pub pour l'instant, réessaie plus tard.",
     "regarder": "Regarde une vidéo",

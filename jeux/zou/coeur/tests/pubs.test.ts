@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
 import {
-  creerPartie, avancerTemps, pluieMagique, peutPluieMagique, peutReassort, peutDoublerVente, doublerProchaineVente,
+  creerPartie, avancerTemps, pluieMagique, peutPluieMagique, peutReassort, peutDoublerVente, doublerProchaineVente, bonusHerisson, bonusCoffre,
   peutDoublerHerisson, doublerHerisson, peutDoublerCoffre, doublerCoffre, ouvrirCoffre, vendrePanier, ameliorerZou,
   sauvegarderPartie, chargerPartie, momentPubPause, notePubVue,
 } from "../index.ts";
@@ -33,7 +33,7 @@ test("vente × 2 : la prochaine vente compte double, au plus toutes les 3 minute
   assert.ok(peutDoublerVente(p));
 });
 
-test("hérisson × 2 une fois par retour (au moins 50 pièces), coffre × 2 une fois par jour, et c'est sauvé", () => {
+test("hérisson × 2 une fois par retour (au moins 50 pièces), coffre × 3 une fois par jour, le bonus annoncé est celui donné, et c'est sauvé", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1);
   p.etat.stock.pieces = 10000;
@@ -44,6 +44,7 @@ test("hérisson × 2 une fois par retour (au moins 50 pièces), coffre × 2 une 
   assert.ok(charge.gainHorsLigne >= 50);
   assert.ok(peutDoublerHerisson(q, eq));
   const avant = quantite(q.etat.stock, "pieces");
+  assert.equal(bonusHerisson(q, eq), charge.gainHorsLigne);
   assert.equal(doublerHerisson(q, eq), charge.gainHorsLigne);
   assert.equal(quantite(q.etat.stock, "pieces"), avant + charge.gainHorsLigne);
   assert.equal(doublerHerisson(q, eq), 0);
@@ -51,7 +52,10 @@ test("hérisson × 2 une fois par retour (au moins 50 pièces), coffre × 2 une 
   const coffre = ouvrirCoffre(q, eq, 5).pieces;
   const relu = chargerPartie(eq, JSON.parse(JSON.stringify(sauvegarderPartie(q, eq, 3600))) as SauvegardeZouBrute, 3600)!.partie;
   assert.ok(peutDoublerCoffre(relu, 5));
-  assert.equal(doublerCoffre(relu, eq, 5), coffre);
+  const bonus = coffre * (eq.jardin.pubs.coffreDouble.multiplicateur - 1);
+  assert.equal(bonusCoffre(relu, eq, 5), bonus);
+  assert.equal(doublerCoffre(relu, eq, 5), bonus);
+  assert.equal(bonusCoffre(relu, eq, 5), 0);
   assert.equal(doublerCoffre(relu, eq, 5), 0);
 });
 
