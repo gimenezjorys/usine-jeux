@@ -181,11 +181,59 @@ try {
     ok("N4 : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
   }
+  // N7. La pleine lune et le Roi, « Tout récupérer », le carnet, les défis, la renaissance.
+  {
+    const { page, erreurs, fermer } = await ouvrir(sauvegarde);
+    if ((await ecran(page)).fenetre !== "") await toucher(page, (await ecran(page)).fermer, 300);
+    await essai(page, "riche");
+    await toucher(page, (await ecran(page)).actions.carnet, 400);
+    let ec = await ecran(page);
+    ok("carnet : 9 Grignotes et les fruits d'or", ec.fenetre === "carnet" && ec.points.carnet === false, ec.fenetre);
+    await page.screenshot({ path: join(captures, "8-carnet.png") });
+    await toucher(page, ec.fermer, 300);
+    await toucher(page, (await ecran(page)).actions.defis, 400);
+    ec = await ecran(page);
+    ok("défis du jour : 3 défis et le coffre doré", ec.fenetre === "defis" && ec.boutonsFenetre.length === 4, `${ec.boutonsFenetre.length} boutons`);
+    await toucher(page, ec.fermer, 300);
+    await essai(page, "pleineLune");
+    await essai(page, "remplir");
+    await essai(page, "soir");
+    ok("pleine lune annoncée au crépuscule", await attendre(page, `${P}.moment.phase === "crepuscule" && ${P}.moment.pleineLune`, 8000));
+    ok("pas de pub la nuit (aucune proposition)", await attendre(page, `${P}.moment.phase === "nuit" && ${P}.ecran.pubs.place.length === 0`, 30000));
+    await essai(page, "rapide");
+    ok("le Roi Grignote sort de la forêt", await attendre(page, `${P}.vues.some((g) => g.sorte === "roiGrignote")`, 60000));
+    await page.screenshot({ path: join(captures, "9-roi.png") });
+    ok("l'aube : des fruits grignotés", await attendre(page, `${P}.ecran.fenetre === "bilan"`, 90000));
+    await essai(page, "normal");
+    let e = await partie(page);
+    const manges = e.bilan.manges.reduce((s: number, l: any) => s + l.n, 0);
+    const avant = e.panier.reduce((s: number, l: any) => s + l.n, 0);
+    ok("bilan : « Tout récupérer » (pub) et sa version en lucioles", manges > 0 && e.ecran.boutonsFenetre.length === 2, `${manges} mangés, ${e.ecran.boutonsFenetre.length} boutons`);
+    await page.screenshot({ path: join(captures, "10-recuperer.png") });
+    await toucher(page, e.ecran.boutonsFenetre[0], 300);
+    ok("pub vue jusqu'au bout : les fruits reviennent au panier", await attendre(page, `${P}.bilan.recupere === true`, 10000));
+    e = await partie(page);
+    ok("panier rempli des fruits rendus", e.panier.reduce((s: number, l: any) => s + l.n, 0) > avant);
+    await toucher(page, e.ecran.fermer, 400);
+    await essai(page, "fin");
+    await page.waitForTimeout(400);
+    ec = await ecran(page);
+    ok("la fin : le bouton Renaissance", ec.renaissance.length === 2);
+    await toucher(page, ec.renaissance, 400);
+    ec = await ecran(page);
+    ok("fenêtre de la renaissance : renaître et 4 boosts", ec.fenetre === "renaissance" && ec.boutonsFenetre.length === 5, `${ec.boutonsFenetre.length}`);
+    await toucher(page, ec.boutonsFenetre[0], 300);
+    await toucher(page, ec.boutonsFenetre[0], 600);
+    e = await partie(page);
+    ok("renaître : ferme neuve, gemmes gagnées, carnet gardé", e.renaissance.nombre === 1 && e.champs.length === 1 && e.renaissance.gemmes > 0 && Object.keys(e.carnet).length > 0, `${e.renaissance.gemmes} gemmes`);
+    ok("N7 : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
   // 4. Le retour hors ligne : une sauvegarde vieillie de 2 h.
   {
     const { page, erreurs, fermer } = await ouvrir(sauvegarde, 7200);
     const e = await partie(page);
-    ok("retour après 2 h : la fenêtre « Bon retour ! » et des pièces", e.ecran.fenetre === "retour" && e.retour > 0, `${Math.round(e.retour)} pièces`);
+    ok("retour après 2 h : la fenêtre « Bon retour ! », des pièces et « Ferme × 2 »", e.ecran.fenetre === "retour" && e.retour > 0 && e.ecran.boutonsFenetre.length === 1, `${Math.round(e.retour)} pièces`);
     await page.screenshot({ path: join(captures, "7-retour.png") });
     ok("retour : zéro erreur dans la console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();

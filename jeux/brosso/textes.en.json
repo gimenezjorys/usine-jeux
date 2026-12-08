@@ -100,5 +100,6 @@
     "vendre": "Sell", "boutique": "Shop", "lanternes": "Lights", "carnet": "Notebook", "defis": "Quests", "coffre": "Chest", "fermer": "Close",
     "acheter": "Buy", "poser": "Place", "ameliorer": "Upgrade", "reglages": "Settings", "ouvrir": "Open", "champs": "Fields"
   },
+  "premieres": { "nuit": "Night! Tap the Nibblers before they reach the barn.", "grenier": "A Nibbler reached the barn and ate some fruit! Place more lanterns.", "voletteur": "A Flapper! It flies over the lanterns: tap it.", "pleineLune": "Full moon: the Nibbler King is coming. Light him up again and again!" },
   "messages": { "milliards": "{n}B", "millions": "{n}M", "tourner": "Turn your phone to help Brosso!", "champSuivant": "{champ}: {n} coins", "champOuvert": "{champ} is open!", "fin": "You chased the King off Star Hill!" }
 }

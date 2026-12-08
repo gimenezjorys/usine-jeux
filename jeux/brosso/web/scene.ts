@@ -12,6 +12,8 @@ import type { Bulles } from "../../../commun/web/bulles.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
 import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
 import { contexte } from "../../../commun/web/lancer.ts";
+import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
+import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { reveillerAuToucher } from "../../../commun/web/son.ts";
@@ -20,7 +22,8 @@ import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_BROSSO, creerPartie, avancerTemps, sauvegarderPartie, chargerPartie, cueillir, vendrePanier, capacitePanier,
   remplissagePanier, changerChamp, momentDuCycle, appelerNuit, toucherNuit, grignotesVisibles, lumieresVisibles, emplacements,
-  deplacerLanterne, coffreDisponible, champDe, lireEvenements, fruitDuJour, prochainChamp, prixChamp,
+  deplacerLanterne, coffreDisponible, champDe, lireEvenements, fruitDuJour, prochainChamp, prixChamp, peutRenaitre, renaitreBrosso,
+  carnetDe, defisDuJour, etatCoffreDore,
 } from "../coeur/index.ts";
 import type { EquilibrageBrosso, Partie, Resultat, SauvegardeBrosso, SauvegardeBrossoBrute, Evenement } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -30,6 +33,8 @@ import {
 } from "./dessin.ts";
 import { Fenetres } from "./fenetres.ts";
 import { court } from "./format.ts";
+import { Pubs } from "./pubs.ts";
+import type { GenrePub } from "./pubs.ts";
 
 const eq = donnees as unknown as EquilibrageBrosso;
 const L = reglages.largeur;
@@ -45,8 +50,10 @@ let decalageHeure = 0; // secondes ajoutées à l'heure réelle (essais de test 
 const maintenant = (): number => Date.now() / 1000 + decalageHeure;
 const CLE = "usine.brosso";
 const CLE_MUSIQUE = "usine.brosso.musique";
+const CLE_CARNET = "usine.brosso.carnetVu"; // ce que le joueur a déjà vu dans le carnet (point rouge)
+const CLE_PREMIERES = "usine.brosso.premieres"; // les premières fois déjà expliquées
 
-type NomAction = "boutique" | "lanternes" | "coffre";
+type NomAction = "boutique" | "lanternes" | "carnet" | "defis" | "coffre";
 
 interface VuePlant {
   g: Phaser.GameObjects.Graphics;
@@ -67,6 +74,12 @@ export class SceneBrosso extends Phaser.Scene {
   private p!: Partie;
   private sauvegarde!: Sauvegarde<SauvegardeBrosso>;
   private fenetres!: Fenetres;
+  private pubs!: Pubs;
+  private renaissance!: FenetreRenaissance;
+  private boutonRenaissance!: Bouton;
+  private points!: { carnet: Phaser.GameObjects.Arc; defis: Phaser.GameObjects.Arc };
+  private lune!: Phaser.GameObjects.Graphics;
+  private roiX: number | undefined;
   private compteurs!: BarreCompteurs;
   private bulles!: Bulles;
   private ciel!: Phaser.GameObjects.Rectangle;
@@ -112,6 +125,7 @@ export class SceneBrosso extends Phaser.Scene {
     reveillerAuToucher(this.game);
 
     this.ciel = this.add.rectangle(0, 0, L, H, hex(C.cielJour)).setOrigin(0, 0).setDepth(0);
+    this.lune = this.add.graphics().setDepth(0.5).setAlpha(0);
     dessinerDecor(this.add.graphics().setDepth(1), L, H);
     this.chemin = this.add.graphics().setDepth(2).setAlpha(0);
     this.creerPlants();
@@ -130,7 +144,19 @@ export class SceneBrosso extends Phaser.Scene {
       effacer: () => this.effacer(),
       deplacer: (place) => { this.deplacement = place; this.dire(t("lanternes.ici")); },
       musique: () => ({ coupee: this.musiqueCoupee, basculer: () => this.basculerMusique() }),
-      quandChange: () => { this.majPartie(); this.rafraichir(); },
+      quandChange: () => this.quandFenetre(),
+      pubs: () => this.pubs,
+    });
+    this.pubs = new Pubs(this, this.ctx, eq, {
+      partie: () => this.p,
+      dire: (texte) => this.dire(texte),
+      recompense: (genre, r) => this.recompense(genre, r),
+      bloque: () => this.ouverte() !== undefined,
+    });
+    this.renaissance = creerFenetreRenaissance(this, {
+      textes: this.ctx.textes, reglage: eq.renaissance, etat: () => this.p.renaissance, pieces: () => this.p.pieces,
+      peutRenaitre: () => peutRenaitre(this.p), renaitre: () => this.renaitre(), quandAchat: () => this.enregistrer(),
+      quandChange: () => this.quandFenetre(), fenetre: { profondeur: 60 },
     });
     this.bulles = creerBulles(this, this.ctx.portail, {
       cle: `${CLE}.tutoriel`, phrases: [0, 1, 2, 3, 4, 5].map((i) => t(`tutoriel.${i}`)), y: I.bulles,
@@ -153,8 +179,20 @@ export class SceneBrosso extends Phaser.Scene {
 
   // gameplayStart et gameplayStop du portail : en partie seulement sans fenêtre ouverte et onglet visible.
   private majPartie(): void {
-    if (this.fenetres.ouverte() === undefined && !document.hidden) this.ctx.portail.partieDebut();
+    if (this.ouverte() === undefined && !document.hidden) this.ctx.portail.partieDebut();
     else this.ctx.portail.partieFin();
+  }
+
+  // La fenêtre ouverte (le temps du jeu s'arrête tant qu'il y en a une).
+  private ouverte(): string | undefined {
+    return this.fenetres.ouverte() ?? (this.renaissance?.ouverte() ? "renaissance" : undefined);
+  }
+
+  // Une fenêtre s'ouvre ou se ferme : portail, écran, et la pub de pause quand tout est refermé (après le bilan).
+  private quandFenetre(): void {
+    this.majPartie();
+    this.rafraichir();
+    if (this.ouverte() === undefined) this.pubs.pause();
   }
 
   update(_temps: number, delta: number): void {
@@ -162,12 +200,12 @@ export class SceneBrosso extends Phaser.Scene {
     const pas = Math.min(this.game.loop.rawDelta, I.pasMaxMs) / 1000;
     const ecoule = avancer(this.ctx.horloge, pas);
     // Le temps du jeu s'arrête tant qu'une fenêtre est ouverte (poser une lanterne sans stress).
-    if (this.fenetres.ouverte() === undefined && ecoule > 0) avancerTemps(this.p, eq, ecoule, maintenant());
+    if (this.ouverte() === undefined && ecoule > 0) avancerTemps(this.p, eq, ecoule, maintenant());
     for (const e of lireEvenements(this.p)) this.lire(e);
     this.majCiel();
     this.majGrignotes();
     this.majLumieres();
-    const masque = this.fenetres.ouverte() !== undefined;
+    const masque = this.ouverte() !== undefined;
     if (masque !== this.bullesMasquees) {
       this.bullesMasquees = masque;
       this.bulles.cacher(masque);
@@ -218,7 +256,7 @@ export class SceneBrosso extends Phaser.Scene {
   }
 
   private toucherPlace(place: number): void {
-    if (this.fenetres.ouverte() !== undefined) return;
+    if (this.ouverte() !== undefined) return;
     if (this.deplacement !== undefined) {
       const de = this.deplacement;
       this.deplacement = undefined;
@@ -284,6 +322,11 @@ export class SceneBrosso extends Phaser.Scene {
       voile = 0.5 * k;
     }
     this.ciel.setFillStyle(couleur);
+    if (this.lune.getData("pleine") !== m.pleineLune) {
+      this.lune.setData("pleine", m.pleineLune).clear().fillStyle(0xfff6c8).fillCircle(L * 0.55, 120, m.pleineLune ? 56 : 40);
+      if (!m.pleineLune) this.lune.fillStyle(0x1c1a46).fillCircle(L * 0.55 + 18, 110, 36);
+    }
+    this.lune.setAlpha(voile * 2);
     this.voile.setAlpha(voile);
     this.chemin.setAlpha(m.phase === "jour" ? 0 : Math.min(1, voile * 2 + 0.3));
   }
@@ -313,6 +356,12 @@ export class SceneBrosso extends Phaser.Scene {
         c = this.add.container(px(v.x), py(v.y), [g]).setDepth(9).setScale(v.petite ? 0.6 : 1);
         this.grignotes.set(v.id, c);
       }
+      if (v.sorte === "roiGrignote") {
+        // l'écran tremble à chaque bond du Roi
+        if (this.roiX !== undefined && Math.abs(this.roiX - v.x) > 0.015) this.cameras.main.shake(140, 0.006);
+        this.roiX = v.x;
+      }
+      if (v.sorte === "doree" && Math.random() < 0.3) voler(this, { x: px(v.x), y: py(v.y) - 20 }, { x: px(v.x) + 30, y: py(v.y) - 60 }, 0xffe27a, 4);
       const sautille = Math.abs(Math.sin(this.time.now / 140 + v.id)) * 8;
       c.setPosition(px(v.x), py(v.y) - sautille - 20);
       c.setAlpha(v.visible ? 0.3 + 0.7 * v.ombre : 0);
@@ -354,8 +403,16 @@ export class SceneBrosso extends Phaser.Scene {
     this.actions = {
       boutique: colonne(0, t("boutons.boutique"), hex(C.vert), () => this.fenetres.ouvrir("boutique")),
       lanternes: colonne(1, t("boutons.lanternes"), 0xe0a020, () => this.fenetres.ouvrirLanternes()),
+      carnet: colonne(2, t("boutons.carnet"), hex(C.bleu), () => this.ouvrirCarnet()),
+      defis: colonne(3, t("boutons.defis"), hex(C.violet), () => this.fenetres.ouvrir("defis")),
       coffre: colonne(4, t("boutons.coffre"), hex(C.orange), () => this.fenetres.ouvrir("coffre")),
     };
+    const point = (b: Bouton): Phaser.GameObjects.Arc =>
+      this.add.circle(b.conteneur.x + I.colonne.largeur / 2 - 8, b.conteneur.y - I.colonne.hauteur / 2 + 6, 13, 0xff3b3b).setStrokeStyle(3, 0xffffff).setDepth(34).setVisible(false);
+    this.points = { carnet: point(this.actions.carnet), defis: point(this.actions.defis) };
+    const R = I.renaissance;
+    this.boutonRenaissance = creerBouton(this, { x: R.x, y: R.y, largeur: 230, hauteur: 84, couleur: hex(C.violet), texte: t("renaissance.bouton"), taille: 26, rappel: () => { this.renaissance.rafraichir(); this.renaissance.ouvrir(); } });
+    this.boutonRenaissance.conteneur.setDepth(32).setVisible(false);
     const N = I.nav;
     const fleche = (sens: number): Bouton => {
       const b = creerBouton(this, { x: L / 2 - 60 + sens * N.ecart, y: N.y, largeur: 84, hauteur: 84, couleur: hex(C.bleu), texte: sens < 0 ? "‹" : "›", taille: 48, rappel: () => this.changer(sens) });
@@ -400,7 +457,13 @@ export class SceneBrosso extends Phaser.Scene {
     this.majPlants();
     this.majLanternes();
     this.fenetres.rafraichir();
-    this.bulles.cacher(this.fenetres.ouverte() !== undefined);
+    if (this.renaissance.ouverte()) this.renaissance.rafraichir();
+    this.pubs.afficher();
+    this.majPoints();
+    const fin = peutRenaitre(p);
+    this.boutonRenaissance.conteneur.setVisible(m.phase !== "nuit" && (fin || p.renaissance.nombre > 0));
+    this.boutonRenaissance.conteneur.setScale(fin ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
+    this.bulles.cacher(this.ouverte() !== undefined);
   }
 
   // Un mot au milieu de l'écran, puis il s'efface.
@@ -428,7 +491,7 @@ export class SceneBrosso extends Phaser.Scene {
 
   private brancherToucher(): void {
     this.input.on("pointerdown", (ptr: Phaser.Input.Pointer, objets: Phaser.GameObjects.GameObject[]) => {
-      if (objets.length > 0 || this.fenetres.ouverte() !== undefined) return;
+      if (objets.length > 0 || this.ouverte() !== undefined) return;
       if (this.p.phase === "nuit") {
         this.eclairer(ptr.worldX, ptr.worldY);
         return;
@@ -511,8 +574,13 @@ export class SceneBrosso extends Phaser.Scene {
       this.compteurs.sauter("pieces");
     } else if (e.type === "crepuscule") {
       this.annoncer(e.pleineLune ? t("nuit.pleineLune") : t("nuit.crepuscule"));
+      if (e.pleineLune) this.premiere("pleineLune");
     } else if (e.type === "nuit") {
       this.annoncer(t("nuit.nuit", { n: e.nuit }));
+      this.premiere("nuit");
+    } else if (e.type === "apparue") {
+      if (e.sorte === "voletteur") this.premiere("voletteur");
+      if (e.sorte === "roiGrignote") this.cameras.main.shake(400, 0.01);
     } else if (e.type === "eclair") {
       const rond = this.add.circle(px(e.x), T.sol - 20 - e.y * T.ciel, 40, 0xffffff, e.touchee ? 0.8 : 0.35).setDepth(20).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: rond, scale: 2, alpha: 0, duration: 260, onComplete: () => rond.destroy() });
@@ -521,12 +589,18 @@ export class SceneBrosso extends Phaser.Scene {
       const n = Math.min(12, Math.max(1, Math.round(e.lucioles)));
       for (let i = 0; i < n; i++) voler(this, { x: de.x + (i % 3) * 10, y: de.y - (i % 2) * 10 }, this.compteurs.place("lucioles"), 0xfff27a, 8, i * 40);
       flottant(this, de.x, de.y - 30, `+${e.lucioles}`, "#fff27a", 30);
+      if (e.sorte === "roiGrignote" || e.sorte === "doree") {
+        for (let i = 0; i < 30; i++) voler(this, { x: de.x + Math.cos(i) * 60, y: de.y + Math.sin(i) * 60 }, this.compteurs.place("lucioles"), 0xfff27a, 7, 300 + i * 25);
+        this.cameras.main.flash(250, 255, 240, 160);
+        this.annoncer(t(`grignotes.${e.sorte}.nom`));
+      }
       this.compteurs.sauter("lucioles");
       this.bulles.etapeFaite(3);
     } else if (e.type === "grignote") {
       flottant(this, T.grenier.x, T.grenier.y - 230, t("nuit.miam"), "#ffffff", 34);
       if (e.fruits > 0) flottant(this, T.grenier.x + 60, T.grenier.y - 180, `-${e.fruits}`, "#ff5a5a", 32);
       this.cameras.main.shake(120, 0.004);
+      this.premiere("grenier");
     } else if (e.type === "lanterneEteinte") {
       this.dire(t("nuit.eteinte"));
     } else if (e.type === "aube") {
@@ -538,14 +612,67 @@ export class SceneBrosso extends Phaser.Scene {
       this.enregistrer();
     } else if (e.type === "nouvelleGrignote") {
       this.dire(t("carnet.nouveau"));
+    } else if (e.type === "pastille") {
+      this.dire(t("carnet.pastille", { nom: t(`grignotes.${e.sorte}.nom`), n: Math.round(e.etoiles * eq.carnet.bonusParEtoile * 100) }));
     } else if (e.type === "fruitOr" && e.nouveau) {
       this.dire(t("carnet.fruitOr"));
     } else if (e.type === "defiFait") {
       this.dire(t("defis.reussi"));
     } else if (e.type === "finDuJeu") {
       this.annoncer(t("messages.fin"));
+      this.dire(t("renaissance.pret"));
     }
     if (this.p.lanternes.length > 0) this.bulles.etapeFaite(2);
+  }
+
+  // Une première fois expliquée une seule fois, en une bulle (gardé par le portail).
+  private premiere(id: string): void {
+    const vues = (this.ctx.portail.lire(CLE_PREMIERES) ?? "").split(",");
+    if (vues.includes(id)) return;
+    this.ctx.portail.ecrire(CLE_PREMIERES, [...vues.filter((v) => v !== ""), id].join(","));
+    this.tweens.killTweensOf(this.message);
+    this.message.setText(this.ctx.textes.t(`premieres.${id}`)).setAlpha(1);
+    this.tweens.add({ targets: this.message, alpha: 0, delay: I.premiereMs, duration: 400 });
+  }
+
+  // Le point rouge : une Grignote ou une pastille de plus dans le carnet, un défi à prendre.
+  private compteCarnet(): number {
+    return carnetDe(this.p, eq).grignotes.reduce((s, g) => s + (g.vue ? 1 : 0) + g.etoiles, 0);
+  }
+
+  private majPoints(): void {
+    this.points.carnet.setVisible(this.compteCarnet() > Number(this.ctx.portail.lire(CLE_CARNET) ?? 0));
+    const dore = etatCoffreDore(this.p, eq);
+    this.points.defis.setVisible(defisDuJour(this.p, eq).some((d) => d.fait && !d.paye) || (dore.pret && !dore.paye));
+  }
+
+  private ouvrirCarnet(): void {
+    this.ctx.portail.ecrire(CLE_CARNET, String(this.compteCarnet()));
+    this.bulles.etapeFaite(5);
+    this.fenetres.ouvrir("carnet");
+  }
+
+  // Après une pub récompensée (ou ratée) : la récompense se voit et se garde.
+  private recompense(genre: GenrePub, r: Resultat): void {
+    if (!r.ok) return;
+    if (r.gain > 0) flottant(this, L / 2, 320, `+${court(this.ctx.textes, r.gain)}`, "#ffd23f", 44);
+    if (genre === "fermeDouble") this.fenetres.retour *= 2;
+    this.enregistrer();
+    this.rafraichir();
+  }
+
+  // « Renaître » confirmé : la ferme neuve remplace l'ancienne, on garde gemmes, boosts, carnet, défis.
+  private renaitre(): void {
+    const neuve = renaitreBrosso(this.p, eq);
+    if (neuve === undefined) return;
+    this.p = neuve;
+    this.renaissance.fermer();
+    for (const v of this.plants) v.cle = "";
+    this.enregistrer();
+    this.cameras.main.flash(300, 255, 255, 255);
+    this.dire(this.ctx.textes.t("renaissance.fait", { gemmes: neuve.renaissance.gemmes }));
+    this.ctx.portail.momentFort();
+    this.rafraichir();
   }
 
   private basculerMusique(): void {
@@ -582,14 +709,18 @@ export class SceneBrosso extends Phaser.Scene {
         rapide: () => { this.ctx.horloge.vitesse = 10; },
         riche: () => { this.p.pieces += 1e6; this.p.lucioles += 5000; this.rafraichir(); },
         demain: () => { decalageHeure += 86400; },
+        pleineLune: () => { this.p.numeroNuit = Math.ceil(this.p.numeroNuit / eq.nuit.pleineLuneTous) * eq.nuit.pleineLuneTous; },
+        remplir: () => { this.p.panier = [{ fruit: "pomme", n: capacitePanier(this.p, eq), ors: 0 }]; this.rafraichir(); },
+        fin: () => { this.p.roiChasseApresColline = true; this.rafraichir(); },
       },
     });
   }
 
   private placesPourTests(): Record<string, unknown> {
     const place = (c: Phaser.GameObjects.Container): number[] => [Math.round(c.x + (c.parentContainer?.x ?? 0)), Math.round(c.y + (c.parentContainer?.y ?? 0))];
+    const nom = this.ouverte();
     const ouverte = this.fenetres.ouverte();
-    const fenetre = ouverte ? this.fenetres.f[ouverte] : undefined;
+    const fenetre = ouverte ? this.fenetres.f[ouverte] : nom === "renaissance" ? this.renaissance.fenetre : undefined;
     return {
       plants: this.plants.map((v) => [Math.round(v.x), Math.round(v.y - T.plants.rayon * 1.5)]),
       vendre: place(this.boutonVendre.conteneur),
@@ -599,7 +730,10 @@ export class SceneBrosso extends Phaser.Scene {
       nav: { gauche: place(this.nav.gauche.conteneur), droite: this.nav.droite.conteneur.visible ? place(this.nav.droite.conteneur) : [] },
       emplacements: this.places.map((r) => (r.visible ? [Math.round(r.x), Math.round(r.y)] : [])),
       grignotes: [...this.grignotes.entries()].map(([id, c]) => ({ id, x: Math.round(c.x), y: Math.round(c.y), visible: c.alpha > 0 })),
-      fenetre: ouverte ?? "",
+      fenetre: nom ?? "",
+      renaissance: this.boutonRenaissance.conteneur.visible ? place(this.boutonRenaissance.conteneur) : [],
+      pubs: this.pubs.places(),
+      points: { carnet: this.points.carnet.visible, defis: this.points.defis.visible },
       boutonsFenetre: fenetre ? fenetre.boutons().map((b) => place(b.conteneur)) : [],
       fermer: fenetre ? place(fenetre.boutonFermer.conteneur) : [],
       message: this.message.alpha > 0 ? this.message.text : "",

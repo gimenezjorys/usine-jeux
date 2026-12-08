@@ -2,6 +2,7 @@
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-05 | Zou : un jardin par écran (demandé dans la session) | Chaque jardin centré dans la place de jeu ; aller à droite (Zou au joystick ou glisser) amène au jardin suivant, la caméra se cale dessus en finissant le trajet commencé. | rien |
 | 2026-12-05 | Zou : joystick et boutons bonbon (demandé dans la session) | Joystick de Tatou dans Zou (pouce gauche, flèches, manette) : Zou vole, plante et récolte en passant, vend à l'étal, caméra qui suit ; boutons de Zou au style du jeu (`boutons.ts` : cartes claires au contour brun, icônes peintes), fenêtres comprises ; `commun/web/bouton.ts` en relief pour les autres jeux. | rien |
 | 2026-12-05 | Tatou B7 : prêt pour CrazyGames | Module Data, `hasAdblock`, langue et commandes par `systemInfo`, pas de plein écran à nous (`commun/portails/crazygames.ts`, `lancer.ts`) ; contrôle `jeux/tatou/web/tests/crazygames.ts` (19 OK) ; `jeux/tatou/promo/crazygames-controle.md`. `verifier` vert. | Chrome, Edge, Safari : à voir dans « Preview » du portail. |
 | 2026-12-05 | Tatou R2 : les deux planches refaites | Cases `case-*.webp` (herbe, tunnel, dalle, dalle fendue, chaînes) dans `apparence.json` + `dessin.ts` ; couvertures promo refaites sur `8-couverture.png`. `tatou-au-doigt` 16 OK, `verifier` vert. | rien |
