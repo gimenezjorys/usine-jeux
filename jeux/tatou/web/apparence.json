@@ -4,6 +4,7 @@
   "voileBoutons": 0.45,
   "boutonGris": "#9a8f85",
   "titreBarreHaut": 96,
+  "tatouChezMarchandDx": 75,
   "fond": "#1a120c",
   "contour": "#1a0f08",
   "police": "Fredoka, 'Baloo 2', system-ui, sans-serif",

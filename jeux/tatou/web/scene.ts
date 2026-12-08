@@ -73,6 +73,7 @@ export class SceneTatou extends Phaser.Scene {
   private dernierSacPlein = -10;
   private cacheDepuis: number | undefined; // l'heure où l'onglet a été caché
   private joystick!: Joystick;
+  private versMarchand = false; // la montée vient du bouton « Remonter » : en haut, Tatou va chez le marchand
   private zoom = 1; // le puits remplit toute la largeur de l'écran
   private ui!: Phaser.Cameras.Scene2D.Camera; // la caméra de l'interface (sans zoom)
   private rangees = new WeakSet<Phaser.GameObjects.GameObject>(); // les objets déjà confiés à une caméra
@@ -203,6 +204,10 @@ export class SceneTatou extends Phaser.Scene {
     const lieu = this.p.lieu;
     avancerTemps(this.p, eq, secondes);
     if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
+    if (lieu === "montee" && this.p.lieu === "fond" && this.versMarchand) {
+      this.versMarchand = false;
+      this.remonter();
+    }
     const rappel = this.p.lieu === "montee" || this.p.lieu === "descente";
     if (rappel || lieu !== this.p.lieu) this.suivreLeRappel(rappel);
     else this.dessinerCorde(temps);
@@ -262,7 +267,7 @@ export class SceneTatou extends Phaser.Scene {
     const enBas = { x: centreX(eq, p.x), y: centreY(p.y) };
     const enHaut = { x: enBas.x, y: centreY(-1) };
     if (p.lieu === "fond") return enBas;
-    if (p.lieu === "surface") return enHaut;
+    if (p.lieu === "surface") return { x: enHaut.x - apparence.tatouChezMarchandDx, y: enHaut.y }; // à côté du marchand, pas devant lui
     const total = dureeTrajet(eq, p.lieu, p.y);
     const fait = total > 0 ? 1 - p.trajet / total : 1;
     const k = 0.5 - 0.5 * Math.cos(Math.PI * fait);
@@ -481,7 +486,8 @@ export class SceneTatou extends Phaser.Scene {
       this.entrerChezMarchand();
       return;
     }
-    remonter(this.p, eq);
+    // Le bouton « Remonter » mène jusqu'au marchand : arrivé en haut, Tatou y entre tout seul (update).
+    this.versMarchand = remonter(this.p, eq);
   }
 
   private redescendre(): void {

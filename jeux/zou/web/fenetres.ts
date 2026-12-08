@@ -74,6 +74,7 @@ export class Fenetres {
   private eq: EquilibrageZou;
   private liens: LiensFenetres;
   private reassortAffiche = "";
+  private articlesMax = 0; // le plus de graines montrées dans la boutique depuis le début de la partie
   private confirmer = false;
   private album: CartesAlbum;
   private renaissance: FenetreRenaissance;
@@ -202,7 +203,14 @@ export class Fenetres {
           this.remplirBoutique();
         },
       };
-    }), ...enPlus]);
+    }), ...this.cales(articles.length), ...enPlus]);
+  }
+
+  // Une graine épuisée quitte la liste : des lignes vides gardent la pub « Réassort » à sa place, pour qu'un doigt
+  // qui touchait « Acheter » ne la lance jamais par erreur (gardé toute la partie, même d'une ouverture à l'autre).
+  private cales(nombre: number): LigneFenetre[] {
+    this.articlesMax = Math.max(this.articlesMax, nombre);
+    return Array.from({ length: this.articlesMax - nombre }, () => ({ texte: "" }));
   }
 
   // Les identifiants : les améliorations du jardin, puis le hérisson (l'objet du cœur commun).

@@ -12,7 +12,7 @@
     "fermer": "Fermer",
     "dynamite": "Dynamite",
     "briserDalle": "Briser la dalle",
-    "ouvrirCoffre": "Ouvrir le coffre",
+    "ouvrirCoffre": "Coffre !",
     "langue": "English",
     "langueCourt": "EN"
   },
@@ -150,7 +150,7 @@
   "tutoriel": [
     "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il creuse ou monte à la corde.",
     "Les minerais vont dans ton sac.",
-    "Quand ton sac est plein, touche « Remonter », va jusqu'au marchand et touche « Tout vendre ».",
+    "Quand ton sac est plein, touche « Remonter » : Tatou file chez le marchand. Puis touche « Tout vendre ».",
     "Améliore tes griffes pour creuser plus vite.",
     "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas.",
     "Chaque nouveau minerai rejoint ton album : trouve-les tous pour gagner des étoiles et des pièces.",

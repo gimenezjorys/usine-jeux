@@ -18,6 +18,7 @@ export class MeteoEcran {
   private scene: Phaser.Scene;
   private ctx: Contexte;
   private bandeau: Phaser.GameObjects.Container;
+  sousMessage = false; // un message du jeu s'affiche au même endroit : le bandeau s'efface le temps de le lire
   private texte: Phaser.GameObjects.Text;
   private icone: Phaser.GameObjects.Image;
   private voile: Phaser.GameObjects.Rectangle;
@@ -54,7 +55,7 @@ export class MeteoEcran {
     let texte = "";
     if (prochaine !== undefined) texte = t(`meteo.${prochaine.temps}.annonce`, { n: Math.max(1, Math.ceil(prochaine.dans)) });
     else if (actuelle.temps !== "") texte = t(`meteo.${actuelle.temps}.encours`);
-    this.bandeau.setVisible(texte !== "");
+    this.bandeau.setVisible(texte !== "" && !this.sousMessage);
     if (this.texte.text !== texte) this.texte.setText(texte);
     this.montrerIcone(prochaine?.temps ?? actuelle.temps);
     if (actuelle.temps !== this.temps) this.changer(actuelle.temps);
