@@ -111,7 +111,7 @@ test("la dalle : rien sans payer, elle se brise en payant la couche suivante", (
   assert.equal(briserDalle(p, eq), false);
   p.etat.stock["pieces"] = 200;
   assert.ok(briserDalle(p, eq));
-  assert.equal(quantite(p.etat.stock, "pieces"), 50);
+  assert.equal(quantite(p.etat.stock, "pieces"), 150);
   assert.equal(p.y, 29);
   assert.equal(etatCase(p, eq, 5, 30).type, "terre");
 });

@@ -2,7 +2,7 @@
   "monnaie": "pieces",
   "depart": [{ "ressource": "pieces", "quantite": 0 }],
   "ressources": [
-    { "id": "galet", "prixVente": 1 },
+    { "id": "galet", "prixVente": 2 },
     { "id": "cuivre", "prixVente": 3 },
     { "id": "ambre", "prixVente": 8 },
     { "id": "quartz", "prixVente": 15 },
@@ -21,7 +21,7 @@
   ],
   "zones": [
     { "id": "prairie", "cout": 0 },
-    { "id": "argile", "cout": 150 },
+    { "id": "argile", "cout": 50 },
     { "id": "roche", "cout": 1800 },
     { "id": "cristal", "cout": 5500 },
     { "id": "magma", "cout": 42000 }
@@ -33,12 +33,12 @@
     "trajetSecondes": 2,
     "corde": { "baseSecondes": 0.09, "rangeeSecondes": 0.045 },
     "ponton": { "debut": 7, "largeur": 4 },
-    "chanceMinerai": 0.4,
+    "chanceMinerai": 0.5,
     "touchersMaxParCase": 20,
     "pepite": { "ressource": "pepite", "chance": 0.01 },
     "couches": [
       { "zone": "prairie", "rangees": 30, "solidite": 2,
-        "minerais": [{ "ressource": "galet", "poids": 80 }, { "ressource": "cuivre", "poids": 20 }] },
+        "minerais": [{ "ressource": "galet", "poids": 70 }, { "ressource": "cuivre", "poids": 30 }] },
       { "zone": "argile", "rangees": 55, "solidite": 6, "chanceMinerai": 0.55,
         "minerais": [{ "ressource": "cuivre", "poids": 60 }, { "ressource": "ambre", "poids": 35 }, { "ressource": "fossile", "poids": 5 }] },
       { "zone": "roche", "rangees": 50, "solidite": 12, "chanceMinerai": 0.55,
@@ -52,7 +52,7 @@
       { "id": "griffes", "effet": "force", "depart": 0, "parNiveau": 1,
         "cout": { "base": 15, "facteur": 1.18, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 60 },
       { "id": "sac", "effet": "capacite", "depart": 4, "parNiveau": 4,
-        "cout": { "base": 25, "facteur": 1.25, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 40 },
+        "cout": { "base": 20, "facteur": 1.25, "ajout": 0 }, "niveauDepart": 1, "niveauMax": 40 },
       { "id": "lampe", "effet": "chancePepite", "depart": 0, "parNiveau": 0.002,
         "cout": { "base": 150, "facteur": 1.35, "ajout": 0 }, "niveauDepart": 0, "niveauMax": 20 },
       { "id": "dynamite", "effet": "charges", "depart": 0, "parNiveau": 1,
