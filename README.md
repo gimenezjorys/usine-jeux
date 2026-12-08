@@ -16,7 +16,7 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 |---|---|
 | `CLAUDE.md` | Les règles pour tous les Claude (zones, fusion, autonomie, pubs) |
 | `docs/missions/` | Le tableau de bord et une mission par fichier (`socle/` : les outils communs ; `jeux/` : un jeu ; `recherche/` et `audit/` : les recherches et les audits) |
-| `docs/idees/grille.md` | La grille pour choisir un jeu, et le top 5 |
+| `docs/idees/` | Les audits et les idées de jeux, la grille, le top 5 et l'état de chaque jeu ([README](docs/idees/README.md)) |
 | `docs/regles-coeur.md` | Ce que le cœur a le droit d'utiliser, pour compiler en web et en Roblox |
 | `docs/publier-portails.md` | Envoyer un jeu sur CrazyGames et itch.io (partie Claude, partie humain) |
 | `docs/publier.md` | « Publie » : les branches dans main, le contrôle, les zips, le lien fixe de chaque jeu (GitHub Pages) |
