@@ -341,7 +341,7 @@ export class SceneBrosso extends Phaser.Scene {
     this.boutonVendre = creerBouton(this, { x: V.x, y: V.y, largeur: 210, hauteur: 84, couleur: hex(C.orange), texte: t("boutons.vendre"), taille: 32, rappel: () => this.vendre() });
     this.boutonVendre.conteneur.setDepth(32);
     this.boutonAppeler = creerBouton(this, {
-      x: L - I.colonne.marge, y: 140, largeur: I.colonne.largeur, hauteur: 70, couleur: hex(C.violet), texte: t("nuit.appeler"), taille: 22,
+      x: L - I.colonne.marge, y: 140, largeur: I.colonne.largeur, hauteur: 84, couleur: hex(C.violet), texte: t("nuit.appeler"), taille: 22,
       rappel: () => this.resultat(appelerNuit(this.p, eq)),
     });
     this.boutonAppeler.conteneur.setDepth(32);
@@ -358,7 +358,7 @@ export class SceneBrosso extends Phaser.Scene {
     };
     const N = I.nav;
     const fleche = (sens: number): Bouton => {
-      const b = creerBouton(this, { x: L / 2 - 60 + sens * N.ecart, y: N.y, largeur: 84, hauteur: 76, couleur: hex(C.bleu), texte: sens < 0 ? "‹" : "›", taille: 48, rappel: () => this.changer(sens) });
+      const b = creerBouton(this, { x: L / 2 - 60 + sens * N.ecart, y: N.y, largeur: 84, hauteur: 84, couleur: hex(C.bleu), texte: sens < 0 ? "‹" : "›", taille: 48, rappel: () => this.changer(sens) });
       b.conteneur.setDepth(32);
       return b;
     };
