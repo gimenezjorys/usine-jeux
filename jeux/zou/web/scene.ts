@@ -154,7 +154,9 @@ export class SceneZou extends Phaser.Scene {
     this.meteo = new MeteoEcran(this, this.ctx);
     this.fetes = new Fetes(this, this.ctx.portail);
     this.fetes.quandBulle = () => this.cacherAide();
-    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760 });
+    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760,
+      // Jamais sur la colonne d'actions (sur un téléphone large, centrée, elle cachait « Vendre »).
+      x: Math.min(reglages.largeur / 2, C.x - C.largeur / 2 - 16 - 380) });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
       resultat: (r) => {
@@ -162,6 +164,7 @@ export class SceneZou extends Phaser.Scene {
         this.apres(r);
       },
       quandChange: () => {
+        this.fetes.finirBulleFenetre();
         this.cacherAide();
         this.majPartie();
         if (this.fenetres.ouverte() === undefined) this.bullesEnAttente.splice(0).forEach((montrer) => montrer());
@@ -897,7 +900,7 @@ export class SceneZou extends Phaser.Scene {
     const { t } = this.ctx.textes;
     this.sons.clic();
     this.fenetres.ouvrir(nom);
-    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), apparence.fetes.yBulleFenetre);
+    if (nom === "album") this.fetes.premiere("album", t("tutoriel.5"), apparence.fetes.yBulleAlbum); // sur le titre : sous les cartes, elle cachait une rangée
     else this.fetes.premiere("defis", t("premieres.defis"), apparence.fetes.yBulleFenetre);
   }
 

@@ -87,6 +87,7 @@ export class Revenir {
   private contenu: Phaser.GameObjects.Container;
   private masque: Phaser.Display.Masks.GeometryMask;
   private ouverte_: Fenetre | undefined;
+  private fleche: Phaser.GameObjects.Text;
   private defilement = { decalage: 0, max: 0, doigt: undefined as number | undefined, depart: 0 };
   private ligne: Phaser.GameObjects.Graphics;
   private texteRecord: Phaser.GameObjects.Text;
@@ -129,7 +130,10 @@ export class Revenir {
     const forme = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(cx - F.largeur / 2, F.vueHaut, F.largeur, F.vueBas - F.vueHaut);
     this.masque = forme.createGeometryMask();
     const fermer = creerPlanche(scene, { x: cx, y: F.fermerY, largeur: 240, hauteur: 64, texte: ctx.textes.t("boutons.fermer"), teinte: C.rouge, rappel: () => this.fermer() });
-    this.panneau = scene.add.container(0, 0, [voile, planche, this.titre, this.contenu, fermer.conteneur]).setScrollFactor(0).setDepth(F.profondeur).setVisible(false);
+    // Une flèche qui bat en bas de l'album : il reste des couches plus bas, on peut faire défiler.
+    this.fleche = texteBois(scene, cx + F.largeur / 2 - 44, F.vueBas - 22, "▼", apparence.tailles.titre, B.or).setOrigin(0.5);
+    scene.tweens.add({ targets: this.fleche, y: F.vueBas - 10, duration: 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    this.panneau = scene.add.container(0, 0, [voile, planche, this.titre, this.contenu, this.fleche, fermer.conteneur]).setScrollFactor(0).setDepth(F.profondeur).setVisible(false);
     this.preparerDefilement();
 
     // La ligne de record, dans le monde.
@@ -582,6 +586,7 @@ export class Revenir {
 
   private placerContenu(): void {
     this.contenu.setY(R.fenetre.vueHaut - this.defilement.decalage);
+    this.fleche.setVisible(this.ouverte_ === "album" && this.defilement.decalage < this.defilement.max - 4);
   }
 
   // Les essais du panneau Test (?debug=1) : les moments, sans rien changer à la partie.

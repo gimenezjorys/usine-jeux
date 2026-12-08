@@ -38,7 +38,10 @@ export class Titre {
     scene.tweens.add({ targets: jouer.conteneur, scale: 1.06, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     morceaux.push(jouer.conteneur);
     this.voile = scene.add.container(0, 0, morceaux).setScrollFactor(0, 0, true).setDepth(40);
-    fond.setInteractive().on("pointerup", () => this.fermer());
+    // Toucher n'importe où lance la partie, sauf la barre du haut : FR, le son et le plein écran y restent touchables.
+    const barre = apparence.titreBarreHaut;
+    fond.setInteractive(new Phaser.Geom.Rectangle(0, barre, largeur, hauteur - barre), Phaser.Geom.Rectangle.Contains)
+      .on("pointerup", () => this.fermer());
   }
 
   visible(): boolean {

@@ -15,6 +15,7 @@ export interface OptionsBulles {
   phrases: string[];
   y: number;
   largeur?: number;
+  x?: number; // le centre de la bulle (par défaut, le milieu de l'écran)
   profondeur?: number;
 }
 
@@ -36,7 +37,7 @@ export function creerBulles(scene: Phaser.Scene, portail: Portail, options: Opti
   const texte = scene.add.text(0, 0, "", {
     fontFamily: reglages.police, fontSize: "27px", color: "#3b2a1a", fontStyle: "bold", align: "center", wordWrap: { width: largeur - 40 },
   }).setOrigin(0.5);
-  const bulle = scene.add.container(reglages.largeur / 2, options.y, [fond, texte]).setSize(largeur, 84)
+  const bulle = scene.add.container(options.x ?? reglages.largeur / 2, options.y, [fond, texte]).setSize(largeur, 84)
     .setScrollFactor(0, 0, true).setDepth(options.profondeur ?? 35);
   const montrer = (): void => {
     const fini = etape >= options.phrases.length;

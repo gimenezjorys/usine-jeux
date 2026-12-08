@@ -1,5 +1,9 @@
 {
   "case": 80,
+  "colonnesSousBoutons": 2,
+  "voileBoutons": 0.45,
+  "boutonGris": "#9a8f85",
+  "titreBarreHaut": 96,
   "fond": "#1a120c",
   "contour": "#1a0f08",
   "police": "Fredoka, 'Baloo 2', system-ui, sans-serif",
@@ -206,6 +210,7 @@
     "coffres": { "scintillementMs": 2000, "eclatTaille": [0.25, 0.9], "eclatMs": 700, "eclats": 2, "sautPx": 110, "sautMs": 380, "ouvertMs": 900, "echelle": 1.3 },
     "record": { "couleur": "#ffcf4a", "epaisseur": 4, "tiret": 18, "vide": 12, "taille": 16, "rangeeMin": 3, "opacite": 0.85, "profondeur": 3.5 },
     "badgeVente": { "dx": 62, "dy": -38, "taille": 30, "volMs": 700 },
-    "tutorielMs": 6000
+    "tutorielMs": 6000,
+    "tutorielX": 480
   }
 }

@@ -154,12 +154,14 @@ export class Ecran {
     const fond = p.lieu === "fond" && !occupe;
     const surface = p.lieu === "surface" && !occupe;
     // En haut du puits, « Remonter » mène chez le marchand : seulement avec quelque chose à vendre.
-    b.remonter.conteneur.setVisible(fond && (p.y >= 0 || rempli > 0)).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1);
-    b.dynamite.conteneur.setVisible(fond).setAlpha(p.charges > 0 ? 1 : 0.55);
+    // Tatou dans les dernières colonnes passe sous la colonne de boutons : ils deviennent transparents pour le laisser voir.
+    const voile = p.x >= eq.creusage.largeurPuits - apparence.colonnesSousBoutons ? apparence.voileBoutons : 1;
+    b.remonter.conteneur.setVisible(fond && (p.y >= 0 || rempli > 0)).setScale(plein ? 1 + 0.06 * Math.sin(temps / 110) : 1).setAlpha(voile);
+    b.dynamite.conteneur.setVisible(fond).setAlpha((p.charges > 0 ? 1 : 0.55) * voile);
     const charges = `${t("boutons.dynamite")}\n${t("affichage.charges", { n: p.charges, max: chargesMax(p, eq) })}`;
     if (b.dynamite.etiquette.text !== charges) b.dynamite.etiquette.setText(charges);
     const dalle = devantDalle(p, eq) ? prixDalle(p, eq) : undefined;
-    b.dalle.conteneur.setVisible(fond && dalle !== undefined).setScale(dalle !== undefined ? 1 + 0.04 * Math.sin(temps / 150) : 1);
+    b.dalle.conteneur.setVisible(fond && dalle !== undefined).setScale(dalle !== undefined ? 1 + 0.04 * Math.sin(temps / 150) : 1).setAlpha(voile);
     const texteDalle = `${t("boutons.briserDalle")}\n${t("affichage.prix", { n: Math.floor(dalle ?? 0) })}`;
     if (b.dalle.etiquette.text !== texteDalle) b.dalle.etiquette.setText(texteDalle);
     b.vendre.conteneur.setVisible(surface).setScale(surface && rempli > 0 ? 1 + 0.05 * Math.sin(temps / 130) : 1);

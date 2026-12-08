@@ -36,6 +36,7 @@ export function choisirLangue(disponibles: readonly string[], preferees: readonl
 export function creerTraducteur(langue: string, dictionnaire: Dictionnaire): Traducteur {
   // Arrondi vers le bas, avec une décimale sous 10 (« 0,5 par seconde ») : on n'affiche jamais plus qu'on a.
   const format = new Intl.NumberFormat(langue, { maximumFractionDigits: 1 });
+  const pluriel = new Intl.PluralRules(langue);
   const nombre = (valeur: number): string => format.format(valeur < 10 ? Math.floor(valeur * 10) / 10 : Math.floor(valeur));
   return {
     langue,
@@ -43,9 +44,25 @@ export function creerTraducteur(langue: string, dictionnaire: Dictionnaire): Tra
     t: (cle, valeurs = {}) => {
       let texte = dictionnaire[cle] ?? cle;
       for (const [nom, valeur] of Object.entries(valeurs)) {
+        // « {n|jour|jours} » : le mot accordé au nombre (règles de la langue : 0 jour en français, 0 days en anglais).
+        if (typeof valeur === "number") texte = accorder(texte, nom, pluriel.select(valeur) === "one");
         texte = texte.split(`{${nom}}`).join(typeof valeur === "number" ? nombre(valeur) : valeur);
       }
       return texte;
     },
   };
+}
+
+// Remplace chaque « {nom|singulier|pluriel} » du texte par la bonne forme.
+function accorder(texte: string, nom: string, un: boolean): string {
+  const debut = `{${nom}|`;
+  let i = texte.indexOf(debut);
+  while (i >= 0) {
+    const fin = texte.indexOf("}", i);
+    if (fin < 0) break;
+    const [singulier = "", plurielMot = ""] = texte.slice(i + debut.length, fin).split("|");
+    texte = texte.slice(0, i) + (un ? singulier : plurielMot) + texte.slice(fin + 1);
+    i = texte.indexOf(debut, i);
+  }
+  return texte;
 }

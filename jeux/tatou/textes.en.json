@@ -59,7 +59,7 @@
     },
     "lampe": {
       "nom": "Headlamp",
-      "description": "Better chance to find a giant nugget."
+      "description": "More giant nuggets."
     },
     "dynamite": {
       "nom": "Dynamite",
@@ -67,7 +67,7 @@
     },
     "robot": {
       "nom": "Digger bot",
-      "description": "Earns coins on its own, even while you're away."
+      "description": "Earns coins, even while you're away."
     }
   },
   "messages": {
@@ -87,11 +87,11 @@
   "quotidien": {
     "titre": "Daily chest",
     "contenu": "{n} coins",
-    "serie": "Streak: {n} day(s)",
+    "serie": "Streak: {n} {n|day|days}",
     "filon": "Lucky vein of the day: {ressource} sells for double!",
     "revenir": "Come back tomorrow for a new chest.",
     "filonTitre": "Lucky vein",
-    "filonCourt": "{ressource} × {n}"
+    "filonCourt": "Today: {ressource} × {n}"
   },
   "pubs": {
     "venteDouble": "Sell × {n}\n+{gain}",
@@ -110,7 +110,7 @@
     "bouton": "Album",
     "inconnu": "???",
     "trouves": "Times found: {n}",
-    "etoile": "{nom}: {n} star(s)!",
+    "etoile": "{nom}: {n} {n|star|stars}!",
     "bonus": "+{n}% sell price",
     "coucheComplete": "{nom} layer complete! +{n}",
     "nouveau": "New ore!",
@@ -122,7 +122,7 @@
     "casser": "Break {n} blocks",
     "rare": "Find {n} {nom}",
     "plusProfond": "Reach {m} m",
-    "vendre": "Sell {n} coins' worth at once",
+    "vendre": "Earn {n} coins in one sale",
     "dynamites": "Throw {n} dynamite",
     "fait": "Challenge done!",
     "reclamer": "Claim",
@@ -150,7 +150,7 @@
   "tutoriel": [
     "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
     "Ores go into your bag.",
-    "Bag full? Tap \"Go up\" and sell everything to the trader.",
+    "When your bag is full, tap \"Go up\", walk to the trader and tap \"Sell all\".",
     "Upgrade your claws to dig faster.",
     "At the bottom of each layer, a slab: break it to dig deeper.",
     "Every new ore goes into your album: collect them all for stars and coins.",

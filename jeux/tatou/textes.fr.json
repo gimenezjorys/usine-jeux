@@ -59,15 +59,15 @@
     },
     "lampe": {
       "nom": "Lampe frontale",
-      "description": "Plus de chances de trouver une pépite géante."
+      "description": "Plus de pépites géantes."
     },
     "dynamite": {
       "nom": "Dynamite",
-      "description": "+1 charge. Casse un carré de 3 x 3."
+      "description": "+1 charge. Casse 3 x 3 cases."
     },
     "robot": {
       "nom": "Robot fouisseur",
-      "description": "Gagne des pièces tout seul, même quand tu n'es pas là."
+      "description": "Gagne des pièces, même sans toi."
     }
   },
   "messages": {
@@ -87,11 +87,11 @@
   "quotidien": {
     "titre": "Coffre du jour",
     "contenu": "{n} pièces",
-    "serie": "Série : {n} jour(s)",
+    "serie": "Série : {n} {n|jour|jours}",
     "filon": "Filon du jour : le {ressource} se vend 2 fois plus cher !",
     "revenir": "Reviens demain pour un nouveau coffre.",
     "filonTitre": "Filon du jour",
-    "filonCourt": "{ressource} × {n}"
+    "filonCourt": "Du jour : {ressource} × {n}"
   },
   "pubs": {
     "venteDouble": "Vente × {n}\n+{gain}",
@@ -110,7 +110,7 @@
     "bouton": "Album",
     "inconnu": "???",
     "trouves": "Trouvé {n} fois",
-    "etoile": "{nom} : {n} étoile(s) !",
+    "etoile": "{nom} : {n} {n|étoile|étoiles} !",
     "bonus": "+{n} % au prix",
     "coucheComplete": "Couche {nom} complète ! +{n}",
     "nouveau": "Nouveau minerai !",
@@ -122,7 +122,7 @@
     "casser": "Casse {n} cases",
     "rare": "Trouve {n} {nom}",
     "plusProfond": "Descends à {m} m",
-    "vendre": "Vends pour {n} pièces d'un coup",
+    "vendre": "Gagne {n} pièces en une seule vente",
     "dynamites": "Lance {n} dynamites",
     "fait": "Défi réussi !",
     "reclamer": "Récupérer",
@@ -150,7 +150,7 @@
   "tutoriel": [
     "Tiens le joystick (ou une flèche) vers le bas : Tatou creuse tout seul. Vers le haut, il creuse ou monte à la corde.",
     "Les minerais vont dans ton sac.",
-    "Sac plein ? Touche « Remonter » et vends tout au marchand.",
+    "Quand ton sac est plein, touche « Remonter », va jusqu'au marchand et touche « Tout vendre ».",
     "Améliore tes griffes pour creuser plus vite.",
     "Au fond de chaque couche, une dalle : brise-la pour descendre plus bas.",
     "Chaque nouveau minerai rejoint ton album : trouve-les tous pour gagner des étoiles et des pièces.",
