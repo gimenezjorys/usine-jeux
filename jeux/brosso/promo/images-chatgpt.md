@@ -12,7 +12,11 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 | 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
 | 3 `3-chemin-nuit.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
 | 4 `4-champs.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 5 à 9 | Paulin | ChatGPT | réservées ; joindre `1-brosso.png` faite par Claude (dans `images/recues/`) |
+| 5 `5-plants-fruits.png` | Claude (fil de Paulin) | ElevenLabs | réservée, en cours (8 déc.) |
+| 6 `6-grignotes.png` | Claude (fil de Paulin) | ElevenLabs | réservée, en cours (8 déc.) |
+| 7 `7-lanternes.png` | Claude (fil de Paulin) | ElevenLabs | réservée, en cours (8 déc.) |
+| 8 `8-roi.png` | Claude (fil de Paulin) | ElevenLabs | réservée, pour le 9 déc. (limite du jour) |
+| 9 `9-couverture.png` | Claude (fil de Paulin) | ElevenLabs | réservée, après la planche 1 (Brosso sert de référence) |
 
 Romain n'a plus de planche à faire : il reprend à N8 quand les 9 sont dans `jeux/brosso/promo/images/recues/`.
 
