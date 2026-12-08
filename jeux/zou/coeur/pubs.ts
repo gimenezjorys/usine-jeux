@@ -7,6 +7,7 @@ import type { EquilibrageZou } from "./equilibrage.ts";
 import type { Partie } from "./partie.ts";
 import type { Resultat } from "./jardin.ts";
 import { reussi, refuse } from "./jardin.ts";
+import { prixRecolte } from "./panier.ts";
 
 // Au plus toutes les 4 minutes, et seulement s'il n'y a pas déjà un temps en cours.
 export function peutPluieMagique(partie: Partie): boolean {
@@ -31,6 +32,25 @@ export function doublerProchaineVente(partie: Partie, eq: EquilibrageZou): Resul
   return reussi();
 }
 
+// Ce que la pub « Vente × 2 » ajouterait à la vente du panier tel qu'il est (le bouton montre ce chiffre).
+export function bonusVenteDouble(partie: Partie, eq: EquilibrageZou, jour: number): number {
+  let total = 0;
+  for (const recolte of partie.panier) total += prixRecolte(partie, eq, recolte, jour);
+  return plancher(total * (eq.jardin.pubs.venteDouble.multiplicateur - 1));
+}
+
+// Ce que la pub « Hérisson × 2 » ajouterait (0 si elle ne peut pas être proposée).
+export function bonusHerisson(partie: Partie, eq: EquilibrageZou): number {
+  if (!peutDoublerHerisson(partie, eq)) return 0;
+  return plancher(partie.attentes.retour * (eq.jardin.pubs.herissonDouble.multiplicateur - 1));
+}
+
+// Ce que la pub « Coffre × 3 » ajouterait (0 si elle ne peut pas être proposée).
+export function bonusCoffre(partie: Partie, eq: EquilibrageZou, jour: number): number {
+  if (!peutDoublerCoffre(partie, jour)) return 0;
+  return plancher(partie.attentes.coffre * (eq.jardin.pubs.coffreDouble.multiplicateur - 1));
+}
+
 // Dans la fenêtre du retour : une fois par retour, si le hérisson a rapporté au moins le minimum.
 export function peutDoublerHerisson(partie: Partie, eq: EquilibrageZou): boolean {
   return partie.attentes.retour > 0 && partie.attentes.retour >= eq.jardin.pubs.herissonDouble.minimum;
@@ -38,8 +58,8 @@ export function peutDoublerHerisson(partie: Partie, eq: EquilibrageZou): boolean
 
 // Rend les pièces ajoutées (0 si la pub ne pouvait pas être proposée).
 export function doublerHerisson(partie: Partie, eq: EquilibrageZou): number {
-  if (!peutDoublerHerisson(partie, eq)) return 0;
-  const gain = plancher(partie.attentes.retour * (eq.jardin.pubs.herissonDouble.multiplicateur - 1));
+  const gain = bonusHerisson(partie, eq);
+  if (gain <= 0) return 0;
   partie.attentes.retour = 0;
   ajouter(partie.etat.stock, eq.monnaie, gain);
   return gain;
@@ -51,8 +71,8 @@ export function peutDoublerCoffre(partie: Partie, jour: number): boolean {
 }
 
 export function doublerCoffre(partie: Partie, eq: EquilibrageZou, jour: number): number {
-  if (!peutDoublerCoffre(partie, jour)) return 0;
-  const gain = plancher(partie.attentes.coffre * (eq.jardin.pubs.coffreDouble.multiplicateur - 1));
+  const gain = bonusCoffre(partie, eq, jour);
+  if (gain <= 0) return 0;
   partie.attentes.coffre = 0;
   ajouter(partie.etat.stock, eq.monnaie, gain);
   return gain;

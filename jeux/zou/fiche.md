@@ -132,11 +132,12 @@ Ensuite : le Jardin lunaire (60 000) au 2e jour, le Jardin volcan (1 000 000) au
 Par le SDK du portail (`commun/portails/`), jamais ailleurs ; itch.io : aucune pub, aucun bouton de pub. Règles de CrazyGames : une pub récompensée est toujours choisie, son bouton porte une icône vidéo, jamais deux propositions de suite, aucune récompense si la pub échoue (le bouton disparaît, une ligne discrète le dit). Ici le joueur ne fait jamais d'action continue : une pub ne s'ouvre jamais sur un toucher de parcelle, seulement depuis un bouton ou une fenêtre.
 
 - **Récompensées** :
-  - « Pluie magique » : la pluie tombe tout de suite pendant 60 s (pousse × 1,5, mutations mouillées). Au plus toutes les 4 minutes, seulement s'il n'y a pas déjà un temps en cours.
+  - « Pluie magique » : la pluie tombe tout de suite pendant 90 s (pousse × 1,5, mutations mouillées). Au plus toutes les 4 minutes, seulement s'il n'y a pas déjà un temps en cours.
   - « Réassort » : la boutique se remplit tout de suite, avec au moins une graine du jardin le plus récent ouvert. Au plus toutes les 5 minutes.
-  - « Vente × 2 » : la prochaine vente compte double (au plus toutes les 3 minutes).
+  - « Vente × 2 » : la prochaine vente compte double (au plus toutes les 3 minutes ; proposée quand le panier est aux trois quarts plein).
   - « Hérisson × 2 » : dans la fenêtre du retour, double le gain hors ligne (une fois par retour, s'il dépasse 50 pièces).
-  - « Coffre × 2 » : dans la fenêtre du coffre du jour (une fois par jour).
+  - « Coffre × 3 » : dans la fenêtre du coffre du jour, triple le coffre (une fois par jour).
+  - Chaque bouton montre le vrai gain (« +1 240 pièces », « pousse rapide 90 s ») : c'est ce qui donne envie de regarder.
 - **De pause** : quand un jardin s'ouvre ; et après une vente à l'étal, au plus toutes les 5 minutes et jamais dans les 3 premières minutes. Le portail limite de toute façon à une toutes les 3 minutes.
 
 ## Sur Roblox : ce qu'on vendrait

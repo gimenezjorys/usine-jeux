@@ -276,11 +276,11 @@
     "pousse": "Your garden kept growing while you were away!"
   },
   "pubs": {
-    "pluieMagique": "Magic rain\n(ad)",
+    "pluieMagique": "Magic rain\nfast growth {s}s",
     "reassort": "Restock\n(ad)",
-    "venteDouble": "Sell × {n}\n(ad)",
-    "herissonDouble": "Hedgehog × 2",
-    "coffreDouble": "Chest × 2",
+    "venteDouble": "Sell × {n}\n+{p} coins",
+    "herissonDouble": "Hedgehog × {n}\n+{p} coins",
+    "coffreDouble": "Chest × {n}\n+{p} coins",
     "merci": "Thanks! Here's your reward.",
     "indisponible": "No ad right now, try again later.",
     "regarder": "Watch video",

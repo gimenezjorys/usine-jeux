@@ -160,7 +160,7 @@
     },
     "ecartPropositionsSecondes": 20,
     "pluieApresSecondes": 60,
-    "venteDesQuePanier": 0.5,
+    "venteDesQuePanier": 0.75,
     "couleur": "#2fa84f",
     "icones": { "pluie": "meteo-pluie", "vente": "objet-piece" }
   },

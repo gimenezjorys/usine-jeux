@@ -1,7 +1,7 @@
 // Les pubs de Zou, en un seul endroit (fiche, « Les pubs sur les portails ») : par le SDK du portail, jamais ailleurs.
 // Récompensées, toujours choisies (bouton vert, icône vidéo ▶) : « Pluie magique » et « Vente × 2 » dans une seule
 // bulle de proposition au-dessus de l'étal (une à la fois, jamais deux de suite) ; « Réassort » dans la boutique ;
-// « Hérisson × 2 » et « Coffre × 2 » dans leur fenêtre. Jamais sur un toucher de parcelle. De pause : un jardin qui
+// « Hérisson × 2 » et « Coffre × 3 » dans leur fenêtre, chacune avec le vrai gain en pièces. Jamais sur un toucher de parcelle. De pause : un jardin qui
 // s'ouvre, et après une vente (momentPubPause du cœur). itch.io : aucun bouton. Pub en échec : le bouton disparaît, une ligne
 // discrète le dit, aucune récompense. Pendant la pub, le portail coupe le son et arrête l'horloge (lancer.ts).
 import Phaser from "phaser";
@@ -10,7 +10,7 @@ import type { LigneFenetre } from "../../../commun/web/fenetre.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
 import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import {
-  capacitePanier, doublerCoffre, doublerHerisson, doublerProchaineVente, peutDoublerCoffre, peutDoublerHerisson, peutDoublerVente,
+  bonusCoffre, bonusHerisson, bonusVenteDouble, capacitePanier, doublerCoffre, doublerHerisson, doublerProchaineVente, peutDoublerCoffre, peutDoublerHerisson, peutDoublerVente,
   peutPluieMagique, peutReassort, pluieMagique, reassortir, remplissagePanier, momentPubPause, notePubVue,
 } from "../coeur/index.ts";
 import type { EquilibrageZou, Partie } from "../coeur/index.ts";
@@ -93,7 +93,22 @@ export class Pubs {
     return undefined;
   }
 
+  // Le texte de la bulle dit ce qu'on gagne, en vrai chiffre (le panier grossit : il se met à jour).
+  private texteBulle(genre: "pluie" | "vente"): string {
+    const { t, nombre } = this.ctx.textes;
+    const pubs = this.eq.jardin.pubs;
+    const texte = genre === "pluie"
+      ? t("pubs.pluieMagique", { s: pubs.pluieMagique.dureeSecondes })
+      : t("pubs.venteDouble", { n: pubs.venteDouble.multiplicateur, p: nombre(bonusVenteDouble(this.liens.partie(), this.eq, this.liens.jour())) });
+    return `${t("pubs.video")} ${texte}`;
+  }
+
   private choisir(genre: "pluie" | "vente" | undefined): void {
+    if (genre !== undefined && genre === this.montree) {
+      const texte = this.texteBulle(genre);
+      if (this.bouton.etiquette.text !== texte) this.bouton.etiquette.setText(texte);
+      return;
+    }
     if (genre === this.montree) return;
     if (this.montree !== undefined) {
       this.bouton.conteneur.setVisible(false);
@@ -101,10 +116,8 @@ export class Pubs {
       this.finDerniere = this.maintenant();
     }
     if (genre === undefined || this.maintenant() - this.finDerniere < P.ecartPropositionsSecondes) return;
-    const { t } = this.ctx.textes;
     this.montree = genre;
-    const texte = genre === "pluie" ? t("pubs.pluieMagique") : t("pubs.venteDouble", { n: this.eq.jardin.pubs.venteDouble.multiplicateur });
-    this.bouton.etiquette.setText(`${t("pubs.video")} ${texte}`);
+    this.bouton.etiquette.setText(this.texteBulle(genre));
     const image = this.bouton.conteneur.getData("icone") as Phaser.GameObjects.Image | undefined;
     if (image && this.scene.textures.exists(P.icones[genre])) {
       const taille = image.displayHeight;
@@ -128,11 +141,17 @@ export class Pubs {
   }
 
   ligneHerisson(): LigneFenetre | undefined {
-    return this.ligneFenetre("herisson", this.ctx.textes.t("pubs.herissonDouble"), peutDoublerHerisson(this.liens.partie(), this.eq));
+    const { t, nombre } = this.ctx.textes;
+    const r = this.eq.jardin.pubs.herissonDouble;
+    const texte = t("pubs.herissonDouble", { n: r.multiplicateur, p: nombre(bonusHerisson(this.liens.partie(), this.eq)) });
+    return this.ligneFenetre("herisson", texte, peutDoublerHerisson(this.liens.partie(), this.eq));
   }
 
   ligneCoffre(): LigneFenetre | undefined {
-    return this.ligneFenetre("coffre", this.ctx.textes.t("pubs.coffreDouble"), peutDoublerCoffre(this.liens.partie(), this.liens.jour()));
+    const { t, nombre } = this.ctx.textes;
+    const r = this.eq.jardin.pubs.coffreDouble;
+    const texte = t("pubs.coffreDouble", { n: r.multiplicateur, p: nombre(bonusCoffre(this.liens.partie(), this.eq, this.liens.jour())) });
+    return this.ligneFenetre("coffre", texte, peutDoublerCoffre(this.liens.partie(), this.liens.jour()));
   }
 
   // ---- Les pubs de pause ----
