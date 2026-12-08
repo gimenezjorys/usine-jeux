@@ -8,17 +8,16 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 
 | Planche | Qui | Outil | État |
 |---|---|---|---|
-| 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 3 `3-chemin-nuit.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 4 `4-champs.png` | Claude (fil de Jorys) | Canva | réservée, en cours |
-| 5 `5-plants-fruits.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
+| 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | faite ; Jorys la télécharge dans Canva et l'envoie dans le projet |
+| 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | faite ; idem |
+| 3 `3-chemin-nuit.png`, 4 `4-champs.png` | Jorys | ChatGPT | libérées par Claude (quota Canva épuisé) ; joindre `2-ferme-jour.png` |
+| 5 `5-plants-fruits.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` ; faite en même temps dans Canva par le fil de Jorys : garder celle qui va le mieux avec la 1 |
 | 6 `6-grignotes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
 | 7 `7-lanternes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
-| 8 `8-roi.png` | Claude (fil de Paulin) | ElevenLabs | réservée, le 9 déc. (limite ElevenLabs du jour atteinte ; Canva a fait une version mais n'en rend qu'une vignette de 200 px) |
+| 8 `8-roi.png` | Claude (fil de Paulin) | ElevenLabs | réservée, le 9 déc. (limite ElevenLabs du jour atteinte) |
 | 9 `9-couverture.png` | Claude (fil de Paulin) | ElevenLabs | réservée, après la planche 1 (Brosso sert de référence) |
 
-Canva par le connecteur ne rend qu'une vignette de 200 px (l'original est dans le compte Canva) : trop petit pour le jeu.
+Canva par le connecteur ne rend qu'une vignette de 200 px : l'original se télécharge à la main dans Canva.
 
 Romain n'a plus de planche à faire : il reprend à N8 quand les 9 sont dans `jeux/brosso/promo/images/recues/`.
 
