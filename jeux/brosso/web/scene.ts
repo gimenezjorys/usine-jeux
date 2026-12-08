@@ -34,6 +34,9 @@ import {
 import { Fenetres } from "./fenetres.ts";
 import { court } from "./format.ts";
 import { Pubs } from "./pubs.ts";
+import { creerSons } from "./sons.ts";
+import type { Sons } from "./sons.ts";
+import { lancerMusique } from "./musique.ts";
 import type { GenrePub } from "./pubs.ts";
 
 const eq = donnees as unknown as EquilibrageBrosso;
@@ -75,6 +78,7 @@ export class SceneBrosso extends Phaser.Scene {
   private sauvegarde!: Sauvegarde<SauvegardeBrosso>;
   private fenetres!: Fenetres;
   private pubs!: Pubs;
+  private sons!: Sons;
   private renaissance!: FenetreRenaissance;
   private boutonRenaissance!: Bouton;
   private points!: { carnet: Phaser.GameObjects.Arc; defis: Phaser.GameObjects.Arc };
@@ -123,6 +127,11 @@ export class SceneBrosso extends Phaser.Scene {
     this.p = charge.partie;
     this.musiqueCoupee = this.ctx.portail.lire(CLE_MUSIQUE) === "coupee";
     reveillerAuToucher(this.game);
+    this.sons = creerSons(this.game, () => this.time.now);
+    lancerMusique(this, () => {
+      const m = momentDuCycle(this.p, eq);
+      return m.phase === "nuit" || m.phase === "crepuscule" ? (m.pleineLune ? "lune" : "nuit") : "jour";
+    }, () => this.musiqueCoupee);
 
     this.ciel = this.add.rectangle(0, 0, L, H, hex(C.cielJour)).setOrigin(0, 0).setDepth(0);
     this.lune = this.add.graphics().setDepth(0.5).setAlpha(0);
@@ -139,7 +148,7 @@ export class SceneBrosso extends Phaser.Scene {
     this.creerInterface();
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
-      resultat: (r, reussite) => this.resultat(r, reussite),
+      resultat: (r, reussite, achat) => this.resultat(r, reussite, achat),
       enregistrer: () => this.enregistrer(),
       effacer: () => this.effacer(),
       deplacer: (place) => { this.deplacement = place; this.dire(t("lanternes.ici")); },
@@ -366,6 +375,7 @@ export class SceneBrosso extends Phaser.Scene {
       c.setPosition(px(v.x), py(v.y) - sautille - 20);
       c.setAlpha(v.visible ? 0.3 + 0.7 * v.ombre : 0);
     }
+    if (vues.size > 0) this.sons.pas();
     for (const [id, c] of this.grignotes) {
       if (vues.has(id)) continue;
       c.destroy();
@@ -481,7 +491,9 @@ export class SceneBrosso extends Phaser.Scene {
   }
 
   // Un refus dit sa raison en une ligne ; une réussite peut dire un mot.
-  private resultat(r: Resultat, reussite?: string): void {
+  private resultat(r: Resultat, reussite?: string, achat = false): void {
+    if (!r.ok) this.sons.erreur();
+    else if (achat) this.sons.acheter();
     if (!r.ok) this.dire(this.ctx.textes.t(`raisons.${r.raison ?? "inconnu"}`));
     else if (reussite) this.dire(reussite);
     this.rafraichir();
@@ -568,27 +580,37 @@ export class SceneBrosso extends Phaser.Scene {
       }
       if (e.dore) flottant(this, v?.x ?? L / 2, (v?.y ?? 300) - 140, t("fruits.or", { fruit: t(`fruits.${e.fruit}`) }), "#ffd23f", 28);
       this.compteurs.sauter("panier");
+      this.sons.cueillir();
+      if (e.dore) this.sons.or();
     } else if (e.type === "vente") {
       for (let i = 0; i < 8; i++) voler(this, { x: T.vendre.x + (i % 4) * 12, y: T.vendre.y - 40 }, this.compteurs.place("pieces"), 0xffc83d, 12, i * 50);
       flottant(this, T.vendre.x, T.vendre.y - 80, `+${court(this.ctx.textes, e.gain)}`, "#ffd23f");
+      this.sons.vendre();
+      for (let i = 0; i < 8; i++) this.sons.piece();
       this.compteurs.sauter("pieces");
     } else if (e.type === "crepuscule") {
       this.annoncer(e.pleineLune ? t("nuit.pleineLune") : t("nuit.crepuscule"));
+      this.sons.crepuscule();
       if (e.pleineLune) this.premiere("pleineLune");
     } else if (e.type === "nuit") {
       this.annoncer(t("nuit.nuit", { n: e.nuit }));
       this.premiere("nuit");
     } else if (e.type === "apparue") {
       if (e.sorte === "voletteur") this.premiere("voletteur");
-      if (e.sorte === "roiGrignote") this.cameras.main.shake(400, 0.01);
+      if (e.sorte === "roiGrignote") {
+        this.cameras.main.shake(400, 0.01);
+        this.sons.roi();
+      }
     } else if (e.type === "eclair") {
       const rond = this.add.circle(px(e.x), T.sol - 20 - e.y * T.ciel, 40, 0xffffff, e.touchee ? 0.8 : 0.35).setDepth(20).setBlendMode(Phaser.BlendModes.ADD);
       this.tweens.add({ targets: rond, scale: 2, alpha: 0, duration: 260, onComplete: () => rond.destroy() });
+      this.sons.eclair();
     } else if (e.type === "chassee") {
       const de = { x: px(e.x), y: py(e.y) - 20 };
       const n = Math.min(12, Math.max(1, Math.round(e.lucioles)));
       for (let i = 0; i < n; i++) voler(this, { x: de.x + (i % 3) * 10, y: de.y - (i % 2) * 10 }, this.compteurs.place("lucioles"), 0xfff27a, 8, i * 40);
       flottant(this, de.x, de.y - 30, `+${e.lucioles}`, "#fff27a", 30);
+      this.sons.luciole();
       if (e.sorte === "roiGrignote" || e.sorte === "doree") {
         for (let i = 0; i < 30; i++) voler(this, { x: de.x + Math.cos(i) * 60, y: de.y + Math.sin(i) * 60 }, this.compteurs.place("lucioles"), 0xfff27a, 7, 300 + i * 25);
         this.cameras.main.flash(250, 255, 240, 160);
@@ -601,13 +623,16 @@ export class SceneBrosso extends Phaser.Scene {
       if (e.fruits > 0) flottant(this, T.grenier.x + 60, T.grenier.y - 180, `-${e.fruits}`, "#ff5a5a", 32);
       this.cameras.main.shake(120, 0.004);
       this.premiere("grenier");
+      this.sons.miam();
     } else if (e.type === "lanterneEteinte") {
       this.dire(t("nuit.eteinte"));
     } else if (e.type === "aube") {
       this.bulles.etapeFaite(4);
+      this.sons.aube(e.parfaite);
       this.fenetres.ouvrir("bilan");
       this.enregistrer();
     } else if (e.type === "champOuvert") {
+      this.sons.champ();
       this.cameras.main.flash(300, 255, 255, 255);
       this.enregistrer();
     } else if (e.type === "nouvelleGrignote") {
