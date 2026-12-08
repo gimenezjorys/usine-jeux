@@ -16,6 +16,7 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 | Qui | À faire |
 |---|---|
+| Romain | `Je suis Romain. Fais ma prochaine mission.` : lance le jeu n°4 (jour et nuit) avec [lancer-un-jeu.md](jeux/lancer-un-jeu.md) (Opus 5.5 · moyen). Ensuite Jorys valide la fiche. |
 | Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
 | Jorys (humain) | Marlo (jeu n°3) : fiche validée et base jouable faite le 5 déc. (P1 à P4). Faire les 9 planches de [images-chatgpt.md](../../jeux/marlo/promo/images-chatgpt.md) ; ensuite P5 (Jorys B) et P6 (Paulin) : [marlo/README.md](marlo/README.md). |
 
@@ -154,6 +155,12 @@ Je suis <Jorys | Romain | Paulin>. Lance le prochain jeu.
 ```
 
 La mission : [jeux/lancer-un-jeu.md](jeux/lancer-un-jeu.md). Elle écrit la fiche (à valider par Jorys), les textes des images et les missions du jeu, sans code. Les idées et l'état des jeux : [docs/idees/README.md](../idees/README.md).
+
+**Le jeu n°4 est confié à Romain** (choix de Jorys, 8 déc.) : c'est sa prochaine mission, donc `Je suis Romain. Fais ma prochaine mission.` la démarre.
+
+| Fait | Voie | Mission | Après | Modèle · effort |
+|---|---|---|---|---|
+| [ ] | Romain | [Lancer le jeu n°4 : jour et nuit](jeux/lancer-un-jeu.md) : fiche, textes des images, missions | tout de suite | Opus 5.5 · moyen |
 
 ## Modèle et effort : comment choisir
 

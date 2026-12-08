@@ -1,6 +1,6 @@
 # Lance le prochain jeu
 
-Voie : Jorys B (idées et sortie), mais **n'importe quel compte peut la faire** : la voie est celle de la mission, pas du compte. · Opus 5.5 · moyen.
+Voie : Jorys B (idées et sortie), mais **n'importe quel compte peut la faire** : la voie est celle de la mission, pas du compte. Le jeu n°4 est confié à **Romain** (8 déc.) : pour lui, c'est sa prochaine mission. · Opus 5.5 · moyen.
 
 Phrase à coller dans une session neuve de Claude Code sur ce dépôt :
 
@@ -35,7 +35,7 @@ Le prochain jeu du top 5 est **prêt à construire** : sa fiche (à valider par 
 5. **Les images.** `jeux/<nom>/promo/images-chatgpt.md` comme celui de Marlo : 8 à 10 planches, chacune avec le texte complet à coller, la grille et le fond attendus pour la découpe.
 6. **Les missions.** Dans `docs/missions/<nom>/` : un `README.md` (l'ordre par vagues, « qui colle quoi », la phrase exacte de chaque mission) et une mission par fichier, au format de `docs/missions/README.md` (« Comment ce dossier vit »), sur le découpage de Marlo : cœur commun (seulement ce qui manque à `commun/coeur/`), mots et nom, cœur du jeu, le jeu à l'écran, sons et test préparé, cœur de la collection et de la vie (défis, pubs, renaissance), web de la vie, images dans le jeu, réglage après le test, prêt pour les portails, contenu de la semaine 2, décision à 7 jours. Une **lettre de code nouvelle** (déjà prises : A, B, G, J, M, P, R, T, U). Chaque mission dit son modèle et son effort (tableau « Modèle et effort »).
 7. **Les tableaux.** Une section du jeu dans `docs/missions/README.md` (comme Marlo : fiche à valider, missions après celles des jeux précédents de la même voie). L'état du jeu passe à « en préparation, fiche à valider » dans `docs/idees/README.md`. Une ligne dans `journal/demandes.md`, « Pour Jorys B » : valider la fiche, puis faire les planches ChatGPT.
-8. Coche, journal (`journal/jorys.md`), pull request avec le modèle, contrôle vert, fusion (règles de `CLAUDE.md`).
+8. Coche la case du tableau « Lancer un nouveau jeu » de `docs/missions/README.md` s'il y en a une, journal (`journal/<prénom>.md` de qui lance), pull request avec le modèle, contrôle vert, fusion (règles de `CLAUDE.md`).
 
 ## Noms partagés
 
@@ -43,7 +43,7 @@ Aucun code. Les missions écrites nomment les fichiers et les noms que le cœur 
 
 ## Fichiers touchés
 
-`jeux/<nom>/fiche.md`, `jeux/<nom>/promo/images-chatgpt.md`, `docs/missions/<nom>/**`, `docs/missions/README.md`, `docs/idees/README.md`, `journal/jorys.md`, `journal/demandes.md`.
+`jeux/<nom>/fiche.md`, `jeux/<nom>/promo/images-chatgpt.md`, `docs/missions/<nom>/**`, `docs/missions/README.md`, `docs/idees/README.md`, `journal/<prénom>.md`, `journal/demandes.md`.
 
 ## Fini quand
 
