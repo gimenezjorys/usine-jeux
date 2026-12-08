@@ -19,6 +19,13 @@ Le guide qui fait foi : `docs/publication/README.md`. Lis seulement la partie du
 ## Pièges itch.io
 Courriel validé avant tout envoi. « Uploads » = le zip seul + « played in the browser » ; couverture et captures dans la colonne de droite. Fenêtre 960 x 540, Mobile friendly + Landscape, Fullscreen button, à régler APRÈS l'envoi du zip (sinon perdues : pas de plein écran sur téléphone) ; relire ces cases sur la page d'édition à la fin.
 
+## Mise à jour d'un jeu déjà en ligne (itch.io : automatique)
+- Un bug vu en test = une issue « Bug trouvé en test » (jeu, étapes, résultat). Le Claude de la voie concernée le corrige : branche, PR, fusion si `verifier` est vert, et `Corrige #<numéro>` dans la PR.
+- À la fusion, l'action `.github/workflows/itch.yml` reconstruit le zip itch des jeux touchés et l'envoie avec butler (canal `html5`). Rien à télécharger ni à cliquer. Page, textes et réglages ne bougent pas.
+- Nouvelle page itch : ajouter la ligne `<jeu> <compte>/<page>` dans `PAGES` du fichier de l'action. Premier envoi par butler : sur la page d'édition, cocher « played in the browser » sur le nouveau fichier `html5`, supprimer l'ancien zip envoyé à la main, enregistrer, puis relire Mobile friendly, Landscape et Fullscreen.
+- Renvoyer tout à la main : onglet Actions > « Envoi sur itch.io » > Run workflow (case « tous »).
+- La clé est le secret `BUTLER_API_KEY` du dépôt (itch.io > Settings > API keys). Jamais dans un fichier.
+
 ## Jamais
 - Créer un compte, taper un mot de passe, remplir un paiement, cliquer l'envoi final.
 - Envoyer à Poki sans décision à trois (exclusivité).
