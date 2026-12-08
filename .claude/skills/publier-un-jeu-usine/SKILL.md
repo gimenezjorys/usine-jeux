@@ -17,7 +17,7 @@ Le guide qui fait foi : `docs/publication/README.md`. Lis seulement la partie du
 7. Après l'envoi par la personne : lien et date dans `jeux/<jeu>/fiche.md` (« En ligne »), courriels du portail rangés dans `promo/retours.md`.
 
 ## Pièges itch.io
-Courriel validé avant tout envoi. « Uploads » = le zip seul + « played in the browser » ; couverture et captures dans la colonne de droite. Fenêtre 960 x 540, Mobile friendly + Landscape, Fullscreen button.
+Courriel validé avant tout envoi. « Uploads » = le zip seul + « played in the browser » ; couverture et captures dans la colonne de droite. Fenêtre 960 x 540, Mobile friendly + Landscape, Fullscreen button, à régler APRÈS l'envoi du zip (sinon perdues : pas de plein écran sur téléphone) ; relire ces cases sur la page d'édition à la fin.
 
 ## Jamais
 - Créer un compte, taper un mot de passe, remplir un paiement, cliquer l'envoi final.

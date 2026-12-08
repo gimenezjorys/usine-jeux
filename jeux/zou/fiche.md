@@ -184,7 +184,7 @@ Semaine 2 : un 6e jardin (Jardin des nuages) avec 2 graines et 2 hybrides. Semai
 | Portail | Joueurs | Temps moyen | Retour le lendemain | Décision |
 |---|---|---|---|---|
 | CrazyGames | | | | |
-| itch.io | | | | |
+| itch.io | https://paulinmtan.itch.io/zous-wild-garden | 8 déc. 2026 | Public | |
 
 ## En ligne
 

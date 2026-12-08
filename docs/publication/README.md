@@ -21,7 +21,7 @@ Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque 
 | | itch.io | CrazyGames | Playgama | Ce qui manque |
 |---|---|---|---|---|
 | **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Prêt (zip) | Rien côté Claude |
-| **Zou's Wild Garden** | En cours (fichiers sur l'ordinateur de Paulin) | Prêt | Prêt (zip) | Rien côté Claude |
+| **Zou's Wild Garden** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/zous-wild-garden)) | Prêt | Prêt (zip) | Rien côté Claude |
 | **Marlo's Lucky Catch** | Textes prêts | Textes prêts | Zip prêt | 6 planches d'images (3, 5 à 9), puis couvertures, captures, vidéo |
 
 Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames.zip`, `-itch.zip`, `-playgama.zip`. Une copie du 7 déc. est dans les fichiers du projet (`publication/zips/`). **Refaire les zips juste avant chaque envoi** : main bouge tous les jours.
@@ -43,7 +43,7 @@ Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames
 - Valider le courriel du compte **avant** tout envoi de fichier (sinon « Please verify your email address »).
 - Le navigateur de l'appli Claude reste bloqué sur l'anti-robot Cloudflare d'itch.io : passer par l'extension Claude in Chrome (Chrome ou Edge).
 - « Uploads » ne reçoit **que le zip**, avec la case « This file will be played in the browser ». La couverture va dans « Upload Cover Image » et les captures dans « Add screenshots » (colonne de droite).
-- Taille de la fenêtre de jeu : `960` x `540`, **Mobile friendly** + orientation **Landscape**, **Fullscreen button**, jamais « Automatically start ».
+- Taille de la fenêtre de jeu : `960` x `540`, **Mobile friendly** + orientation **Landscape**, **Fullscreen button**, jamais « Automatically start ». **À régler après l'envoi du zip** : enregistrées avant, ces options sont perdues (Zou, 8 déc. : sans « Mobile friendly », le jeu ne passe pas en plein écran sur téléphone). Avec elle, itch.io lance le jeu en plein écran et en paysage sur téléphone.
 - Les menus déroulants d'itch ne prennent pas une valeur écrite par programme : cliquer le menu, puis l'option.
 - Les scripts de captures écrits avant le plein écran (#118) visaient une largeur de 1280 : vérifier chaque capture à l'œil (bandes noires, 4 fois la même image).
 
