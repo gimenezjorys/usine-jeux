@@ -153,7 +153,7 @@ Fiche : [jeux/brosso/fiche.md](../../jeux/brosso/fiche.md) ; l'ordre et les phra
 | Fait | Voie | Mission | Vague, après | Modèle · effort |
 |---|---|---|---|---|
 | [x] | Romain | [N1 : les vagues et la journée en temps de jeu](brosso/N1-vagues.md) | 1, tout de suite | Opus 5.5 · moyen |
-| [ ] | Romain | [N2 : les mots et le nom](brosso/N2-textes.md) | 1, après N1 | Sonnet 5.5 · moyen |
+| [x] | Romain | [N2 : les mots et le nom](brosso/N2-textes.md) | 1, après N1 | Sonnet 5.5 · moyen |
 | [x] | Romain | [N3 : le cœur de la ferme et de la nuit](brosso/N3-coeur-ferme-nuit.md) : cueillir, vendre, Grignotes, lanternes, lucioles | 2, après N1 | Opus 5.5 · élevé |
 | [ ] | Romain | [N4 : la ferme et la nuit à l'écran](brosso/N4-web-ferme-nuit.md) | 2, après N3 | Opus 5.5 · moyen |
 | [ ] | Romain | [N5 : les sons, et le test préparé](brosso/N5-sons.md) | 2, après N4 | Sonnet 5.5 · moyen |

@@ -1,0 +1,104 @@
+{
+  "titre": "Brosso's Firefly Farm",
+  "champs": { "verger": "Orchard", "mais": "Corn Field", "citrouilles": "Pumpkin Patch", "vigne": "Hill Vineyard", "colline": "Star Hill" },
+  "plants": { "pommier": "Apple tree", "mais": "Corn plant", "citrouille": "Pumpkin vine", "vigne": "Grapevine", "arbreEtoile": "Star tree" },
+  "fruits": { "pomme": "Apple", "epi": "Corn", "citrouille": "Pumpkin", "raisin": "Grapes", "fruitEtoile": "Starfruit", "or": "Golden {fruit}" },
+  "grignotes": {
+    "grignote": { "nom": "Nibbler", "phrase": "A ball of shadow that's always a bit peckish." },
+    "filou": { "nom": "Zippy", "phrase": "Runs so fast it forgets what it came to eat." },
+    "pataud": { "nom": "Chonk", "phrase": "Slow, big, and very, very hungry." },
+    "voletteur": { "nom": "Flapper", "phrase": "Comes in through the sky: aim high!" },
+    "brumette": { "nom": "Misty", "phrase": "Invisible in the dark. Light gives it away." },
+    "jumelles": { "nom": "Twinsies", "phrase": "Chase one away, two are left." },
+    "souffleur": { "nom": "Puffer", "phrase": "Fffff! And your lantern goes out." },
+    "doree": { "nom": "Golden Nibbler", "phrase": "Rare and quick: 10 fireflies at once!" },
+    "roiGrignote": { "nom": "Nibbler King", "phrase": "Only comes out under a full moon." }
+  },
+  "lanternes": {
+    "lanterne": { "nom": "Lantern", "effet": "A circle of light that slows them" },
+    "tournesol": { "nom": "Sunflower Beam", "effet": "Long beam, lights the sky too" },
+    "champignon": { "nom": "Flash Mushroom", "effet": "A flash every 3 s" },
+    "bocal": { "nom": "Firefly Jar", "effet": "+20% fireflies (2 max)" },
+    "feu": { "nom": "Campfire", "effet": "Big circle, very strong" },
+    "niveau": "Level {n}",
+    "offerte": "Free!",
+    "prix": "{n} fireflies",
+    "vide": "Empty spot",
+    "choisir": "Which light goes here?",
+    "deplacer": "Move",
+    "ici": "Here"
+  },
+  "ameliorations": {
+    "panier": { "nom": "Basket", "effet": "{n} fruits" },
+    "arrosoir": { "nom": "Watering Can", "effet": "Grows {n}% faster" },
+    "lanterneBrosso": { "nom": "Brosso's Lantern", "effet": "Tap flash +{n}%" },
+    "grenier": { "nom": "Barn", "effet": "Nibblers eat {n}%" },
+    "epouvantail": { "nom": "Scarecrow", "effet": "Picks a fruit every {n} s" },
+    "plant": { "nom": "One more {plant}", "effet": "{n} / 8 plants" }
+  },
+  "nuit": {
+    "bientot": "Night falls in {n} s",
+    "crepuscule": "Dusk! Set up your lights",
+    "nuit": "Night {n}",
+    "pleineLune": "Full moon! The Nibbler King is coming…",
+    "aube": "The sun is rising",
+    "parfaite": "Perfect night!",
+    "bilan": "{a} Nibblers chased · +{b} fireflies",
+    "manges": "The Nibblers ate {n} fruits",
+    "coffreAube": "Dawn chest: +{n} coins",
+    "appeler": "Call the night",
+    "miam": "Yum!",
+    "eteinte": "Pfff! A light went out"
+  },
+  "panier": { "plein": "Basket full: sell!", "contenu": "{n} / {max}", "fruitDuJour": "Fruit of the day: {fruit} × 2" },
+  "carnet": {
+    "titre": "Notebook", "inconnu": "???", "chassees": "Chased {n} times", "bonus": "+{n}% fireflies",
+    "nouveau": "New Nibbler in your notebook!", "pastille": "Badge! {nom}: +{n}% fireflies", "fruitsOr": "Golden fruits: {n} / 5",
+    "fruitOr": "A golden fruit!", "progres": "{n} / {total} Nibblers"
+  },
+  "defis": {
+    "titre": "Daily Quests", "chasser": "Chase {n} Nibblers", "nuitParfaite": "Have a perfect night", "cueillir": "Pick {n} fruits",
+    "vendre": "Sell {n} coins' worth at once", "doree": "Chase a Golden Nibbler", "reclamer": "Claim", "fait": "Done",
+    "coffreDore": "Golden chest", "reussi": "Quest complete!", "progres": "{a} / {b}", "coffrePret": "All 3 done: open the golden chest!", "coffreVide": "Finish all 3 quests to open it"
+  },
+  "coffre": { "titre": "Daily Chest", "ouvrir": "Open", "gain": "+{n} coins and +{l} fireflies", "serie": "Streak: {n} days", "demain": "Come back tomorrow!" },
+  "retour": { "titre": "Welcome back!", "texte": "While you were away, your farm made {n} coins.", "merci": "Great!", "dorment": "Nibblers sleep during the day." },
+  "pubs": {
+    "toutRecuperer": "Get it back", "lanterneMagique": "Magic light", "pousseDouble": "Grow × 2", "venteDouble": "Sell × 2",
+    "fermeDouble": "Farm × 2", "coffreDouble": "Chest × 2", "regarder": "Watch an ad", "bloquee": "Ad not available right now",
+    "video": "▶", "merci": "Thanks!", "enLucioles": "{n} fireflies", "pousseActive": "Grow × 2: {n} s",
+    "recupererTexte": "Get your nibbled fruit back", "magiqueTexte": "One more Campfire tonight"
+  },
+  "renaissance": {
+    "bouton": "Rebirth", "titre": "Rebirth", "sousTitre": "Gems: {gemmes}   ·   Earnings × {bonus}", "renaitre": "Rebirth",
+    "confirmer": "Sure?", "detailPret": "Start again stronger: +{gemmes} gems, earnings × {bonus}. You keep your notebook.",
+    "detailPasEncore": "Open Star Hill and chase the Nibbler King to rebirth.", "niveau": "lvl {n}/{max}", "prix": "{n} gems",
+    "max": "Max", "fait": "New farm! {gemmes} gems to spend", "pret": "You beat the game! Rebirth: start again stronger.", "voir": "See",
+    "boosts": {
+      "fortune": { "nom": "Fortune", "effet": "+{n}% fruit price" },
+      "vitesse": { "nom": "Magic Compost", "effet": "Fruit grows {n}% faster" },
+      "production": { "nom": "Golden Fireflies", "effet": "+{n}% fireflies at night" },
+      "depart": { "nom": "Piggy Bank", "effet": "{n} coins to start" }
+    }
+  },
+  "tutoriel": [
+    "Tap the ripe apples to pick them!",
+    "Basket full? Tap Sell at the stall.",
+    "Evening's coming: tap a spot on the path to place your free Lantern.",
+    "At night, tap the Nibblers to light them up!",
+    "Every Nibbler you chase turns into a firefly: fireflies buy lights.",
+    "Your Notebook keeps every Nibbler you've chased."
+  ],
+  "reglages": { "titre": "Settings", "son": "Sound", "musique": "Music", "langue": "Language", "effacer": "Delete save", "confirmer": "Really delete everything?", "oui": "Yes, delete", "active": "On", "coupe": "Off" },
+  "raisons": {
+    "pieces": "Not enough coins", "lucioles": "Not enough fireflies", "panierPlein": "Basket's full: sell first", "panierVide": "The basket is empty",
+    "rien": "Nothing ripe here", "max": "Already maxed out", "champFerme": "This field isn't open", "dejaOuvert": "Already open", "ordre": "Open the field before it first",
+    "pleine": "No room for another plant", "place": "That spot is taken", "pasLeJour": "Only during the day", "pasLaNuit": "Not during the night",
+    "attente": "Not yet: come back a bit later", "dejaFait": "Already claimed today", "inconnu": "Can't do that right now", "auPlus": "No more than 2 jars", "trop": "Sell your basket first"
+  },
+  "boutons": {
+    "vendre": "Sell", "boutique": "Shop", "lanternes": "Lights", "carnet": "Notebook", "defis": "Quests", "coffre": "Chest", "fermer": "Close",
+    "acheter": "Buy", "poser": "Place", "ameliorer": "Upgrade", "reglages": "Settings", "ouvrir": "Open", "champs": "Fields"
+  },
+  "messages": { "milliards": "{n}B", "millions": "{n}M", "tourner": "Turn your phone to help Brosso!", "champSuivant": "{champ}: {n} coins", "champOuvert": "{champ} is open!", "fin": "You chased the King off Star Hill!" }
+}
