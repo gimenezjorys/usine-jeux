@@ -20,8 +20,8 @@ Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque 
 
 | | itch.io | CrazyGames | Playgama | Ce qui manque |
 |---|---|---|---|---|
-| **Tatou Digs Deep** | Prêt | Prêt (couvertures, vidéo, textes) | Prêt (zip) | Rien côté Claude |
-| **Zou's Wild Garden** | Prêt | Prêt | Prêt (zip) | Rien côté Claude |
+| **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Prêt (zip) | Rien côté Claude |
+| **Zou's Wild Garden** | En cours (fichiers sur l'ordinateur de Paulin) | Prêt | Prêt (zip) | Rien côté Claude |
 | **Marlo's Lucky Catch** | Textes prêts | Textes prêts | Zip prêt | 6 planches d'images (3, 5 à 9), puis couvertures, captures, vidéo |
 
 Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames.zip`, `-itch.zip`, `-playgama.zip`. Une copie du 7 déc. est dans les fichiers du projet (`publication/zips/`). **Refaire les zips juste avant chaque envoi** : main bouge tous les jours.
@@ -37,7 +37,15 @@ Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames
 
 **Les règles** : un zip avec `index.html` à la racine ; au plus 1 000 fichiers, 500 Mo décompressé, 200 Mo par fichier ; aucun SDK. Publier, même gratuitement, demande 18 ans **ou** l'accord d'un parent. L'aide de l'IA se déclare (case « AI generation disclosure »).
 
-**Claude prépare** : le zip `-itch.zip`, la couverture 630 x 500, 4 captures, la page champ par champ (`jeux/<nom>/promo/itchio.md`).
+**Claude prépare** : le zip `-itch.zip`, la couverture 630 x 500, 5 captures **toutes différentes** (des moments forts : grosse trouvaille, nouvelle zone, fin du jeu), la page champ par champ (`jeux/<nom>/promo/itchio.md`). Ce qui est en ligne est rangé dans `jeux/<nom>/promo/images/itchio/`.
+
+**Pièges vus le 8 déc. (Tatou)** :
+- Valider le courriel du compte **avant** tout envoi de fichier (sinon « Please verify your email address »).
+- Le navigateur de l'appli Claude reste bloqué sur l'anti-robot Cloudflare d'itch.io : passer par l'extension Claude in Chrome (Chrome ou Edge).
+- « Uploads » ne reçoit **que le zip**, avec la case « This file will be played in the browser ». La couverture va dans « Upload Cover Image » et les captures dans « Add screenshots » (colonne de droite).
+- Taille de la fenêtre de jeu : `960` x `540`, **Mobile friendly** + orientation **Landscape**, **Fullscreen button**, jamais « Automatically start ».
+- Les menus déroulants d'itch ne prennent pas une valeur écrite par programme : cliquer le menu, puis l'option.
+- Les scripts de captures écrits avant le plein écran (#118) visaient une largeur de 1280 : vérifier chaque capture à l'œil (bandes noires, 4 fois la même image).
 
 **La personne fait** (compte une fois, puis 5 minutes par jeu) :
 1. [itch.io/register](https://itch.io/register) : créer le compte, cocher « I'm interested in distributing content on itch.io », valider le courriel.
@@ -112,7 +120,7 @@ Dans l'ordre, le reste est fait par Claude :
 
 Quand l'ordinateur est relié à la conversation et que tu es connecté au site dans le navigateur de l'appli Claude, dis « remplis la page CrazyGames de Tatou » : Claude ouvre la page, colle chaque champ, envoie le zip et les images, puis **s'arrête avant le dernier bouton** et te dit de relire et cliquer. Il ne crée jamais de compte, ne tape jamais de mot de passe, et ne clique jamais lui-même « Submit » ou « Publier ».
 
-Pour envoyer un fichier, les zips et images doivent être sur l'ordinateur : Claude les y copie lui-même (dossier relié à la conversation).
+Pour envoyer un fichier, les zips et images doivent être sur l'ordinateur : Claude les y copie lui-même (dossier relié à la conversation, par exemple `Téléchargements\usine-jeux\<jeu>-itch\`). L'extension ne sait pas remplir la fenêtre « Ouvrir » de Windows : la personne clique « Upload » et choisit le fichier dans ce dossier, Claude fait tout le reste.
 
 ## 10. Après la sortie
 
