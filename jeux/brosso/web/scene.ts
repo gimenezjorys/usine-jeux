@@ -134,7 +134,7 @@ export class SceneBrosso extends Phaser.Scene {
     }, () => this.musiqueCoupee);
 
     this.ciel = this.add.rectangle(0, 0, L, H, hex(C.cielJour)).setOrigin(0, 0).setDepth(0);
-    this.lune = this.add.graphics().setDepth(0.5).setAlpha(0);
+    this.lune = this.add.graphics().setDepth(5.5).setAlpha(0);
     dessinerDecor(this.add.graphics().setDepth(1), L, H);
     this.chemin = this.add.graphics().setDepth(2).setAlpha(0);
     this.creerPlants();

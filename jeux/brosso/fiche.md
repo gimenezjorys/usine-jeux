@@ -200,4 +200,6 @@ Semaine 2 : un 6e champ (**Marais aux nénuphars**, fruit `nenuphar`) et une Gri
 
 ## En ligne
 
-(Liens et dates après la mission de sortie.)
+Pas encore en ligne (8 déc.) : tout est prêt (`promo/crazygames.md`, `promo/itchio.md`), il reste les images (N8) puis le clic « Publier » d'un parent. Après l'envoi : lien et date ici, chiffres dans `promo/retours.md`.
+
+Nom revérifié le 8 déc. : « Brosso's Firefly Farm » est libre ; il existe de petits jeux itch.io nommés seulement « Firefly Farm », d'où le nom de Brosso devant.
