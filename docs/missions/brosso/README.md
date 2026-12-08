@@ -4,6 +4,8 @@ Le jeu n°4 (fiche : `jeux/brosso/fiche.md`). **Fait par Romain tout seul** (cho
 
 Ce qui se réutilise : le cœur commun (`commun/coeur/` : jour et nuit, coffre, album, défis, hors ligne, attentes des pubs, renaissance), le web commun (`commun/web/` : fenêtre, compteurs, bulles, textes, sauvegarde, son, renaissance, zip), les portails et leurs pubs (`commun/portails/`), la découpe d'images (`outils/images/`), et la forme de Marlo (`jeux/marlo/`) qu'on imite sans l'importer. **Tatou, Zou et Marlo ne sont jamais rebranchés ni modifiés par ces missions.**
 
+> **EN PAUSE (Jorys, 8 déc. 23 h) : ne pas publier Brosso** pour l'instant, ni CrazyGames, ni itch.io, ni aucun portail, tant que Jorys ne l'a pas levé ici. N8 et N9 peuvent se faire ; aucun clic « Publier » ni « Submit ».
+
 ## L'ordre
 
 Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié d'une limite de 5 h).
@@ -22,7 +24,7 @@ Une mission = une session (environ 1 à 2 heures de Claude, moins de la moitié 
 | 4 | **Test** : Romain (et Jorys, Paulin s'ils veulent) jouent 15 minutes, puis 5 minutes le lendemain | N8 |
 | 4 | [N9 : le réglage après le test](N9-reglage.md) | les retours |
 | 5 | [N10 : prêt pour les portails](N10-sortie.md) | N9 |
-| 5 | **Le parent clique « Publier »** | N10 |
+| 5 | **Le parent clique « Publier »** : EN PAUSE, Jorys ne veut pas de publication pour l'instant | N10, et l'accord de Jorys |
 | 6 | [N11 : le Marais aux nénuphars](N11-semaine-2.md) | la mise en ligne (fusion à J+7) |
 | 6 | [N12 : 7 jours après, la décision](N12-decision.md) | 7 jours en ligne |
 
@@ -44,7 +46,7 @@ Romain ouvre Claude Code sur **usine-jeux**, une **session neuve** par ligne, r�
 | N8 fusionnée | version jouable demandée au projet Claude | Le test de `docs/tests/brosso-test-a-trois.md` : 15 minutes sans aide, 5 minutes le lendemain, notes collées dans le projet. |
 | les tests notés | Sonnet · moyen | `Je suis Romain. Fais ma prochaine mission.` (N9) |
 | N9 fusionnée | Sonnet · moyen | `Je suis Romain. Fais ma prochaine mission.` (N10) |
-| N10 fusionnée (le parent) | — | Les clics « Publier » écrits par N10 dans `journal/demandes.md`. |
+| N10 fusionnée **et pause levée par Jorys** (le parent) | — | Les clics « Publier » écrits par N10 dans `journal/demandes.md`. |
 | le jeu en ligne | Sonnet · faible | `Je suis Romain. Fais ma prochaine mission.` (N11) |
 | 7 jours en ligne, chiffres des portails en main | Sonnet · moyen | `Je suis Romain. Fais ma prochaine mission.` (N12, puis colle les chiffres) |
 

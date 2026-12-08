@@ -16,7 +16,7 @@ Chaque voie prend ses missions de haut en bas. Les voies avancent en même temps
 
 | Qui | À faire |
 |---|---|
-| Romain | `Je suis Romain. Fais ma prochaine mission.` : le jeu n°4, **Brosso et la ferme aux lucioles**, qu'il fait **tout seul** ; fiche validée par lui le 8 déc. ; ses missions N1 à N12, une par session : [brosso/README.md](brosso/README.md). En parallèle, quand il a du quota ChatGPT : les 9 planches de [images-chatgpt.md](../../jeux/brosso/promo/images-chatgpt.md). |
+| Romain | `Je suis Romain. Fais ma prochaine mission.` : le jeu n°4, **Brosso et la ferme aux lucioles**, qu'il fait **tout seul** ; **publication en pause (Jorys, 8 déc.) : ne pas publier** ; fiche validée par lui le 8 déc. ; ses missions N1 à N12, une par session : [brosso/README.md](brosso/README.md). En parallèle, quand il a du quota ChatGPT : les 9 planches de [images-chatgpt.md](../../jeux/brosso/promo/images-chatgpt.md). |
 | Jorys (humain) | Écouter Tatou et Zou 2 minutes chacun (cases dans `journal/demandes.md`, section Jorys B). Le test à trois n'est pas fait (choix du 4 déc.). |
 | Jorys (humain) | Marlo (jeu n°3) : fiche validée et base jouable faite le 5 déc. (P1 à P4). Faire les 9 planches de [images-chatgpt.md](../../jeux/marlo/promo/images-chatgpt.md) ; ensuite P5 (Jorys B) et P6 (Paulin) : [marlo/README.md](marlo/README.md). |
 
