@@ -4,6 +4,16 @@ Une ligne par planche, la plus récente en haut de chaque jeu. **Toute session q
 
 États : `attendue` (texte prêt, pas reçue), `reçue` (dans `promo/images/recues/`), `dans le jeu` (découpée dans `web/public/images/`), `à refaire` (reçue mais refusée, dire pourquoi).
 
+## Brosso (`jeux/brosso/`)
+
+Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
+
+| Planche | État | Reçue | Dans le jeu | Note |
+|---|---|---|---|---|
+| 7-lanternes | reçue | 8 déc. (#144) | — | 5 lumières, panier, arrosoir, épouvantail, coffre, carnet ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
+| 6-grignotes | reçue | 8 déc. (#144) | — | 7 Grignotes, luciole, fruit d'or ; ElevenLabs, aperçu 1024x576 ; faite sans la planche 1 en référence |
+| 5-plants-fruits | reçue | 8 déc. (#144) | — | 5 plants, 5 fruits ; ElevenLabs, aperçu 1024x576 |
+
 ## Marlo (`jeux/marlo/`)
 
 | Planche | État | Reçue | Dans le jeu | Note |
