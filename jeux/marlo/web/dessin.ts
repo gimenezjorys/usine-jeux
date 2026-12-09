@@ -137,7 +137,7 @@ export function pluiePieces(scene: Phaser.Scene, de: { x: number; y: number }, v
 
 // Un texte qui s'envole et disparaît.
 export function flottant(scene: Phaser.Scene, x: number, y: number, texte: string, teinte = "#ffffff", taille = 34): void {
-  const t = scene.add.text(x, y, texte, { fontFamily: "system-ui, sans-serif", fontSize: `${taille}px`, color: teinte, fontStyle: "bold" })
+  const t = scene.add.text(x, y, texte, { fontFamily: apparence.theme.police, fontSize: `${taille}px`, color: teinte, fontStyle: "bold" })
     .setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(70);
   scene.tweens.add({ targets: t, y: y - 70, alpha: 0, duration: 1100, ease: "Cubic.easeOut", onComplete: () => t.destroy() });
 }

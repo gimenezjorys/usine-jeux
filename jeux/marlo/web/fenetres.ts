@@ -104,10 +104,10 @@ export class Fenetres {
   }
 
   // Une fenêtre d'information : un titre, un texte, et éventuellement un bouton d'action.
-  info(titre: string, texte: string, bouton?: string, action?: () => void): void {
+  info(titre: string, texte: string, bouton?: string, action?: () => void, ligne = ""): void {
     this.actionInfo = action;
     const f = this.f.info;
-    this.infoLignes(titre, texte, bouton ? [{ texte: "", bouton, rappel: () => { f.fermer(); this.actionInfo?.(); } }] : []);
+    this.infoLignes(titre, texte, bouton ? [{ texte: ligne, bouton, rappel: () => { f.fermer(); this.actionInfo?.(); } }] : []);
   }
 
   // Une fenêtre d'information avec ses lignes (la pub « × 2 » du retour ou du coffre).
@@ -194,7 +194,7 @@ export class Fenetres {
     const max = capaciteAquarium(p, this.eq);
     const titre = this.choisirSortie ? t("aquarium.plein") : t("aquarium.titre");
     this.f.aquarium.titre(titre);
-    this.f.aquarium.sousTitre(`${t("aquarium.places", { n: p.aquarium.length, max })} · ${t("aquarium.gain", { n: nombre(gainAquarium(p, this.eq)) })}`);
+    this.f.aquarium.sousTitre(`${t("aquarium.places", { n: p.aquarium.length, max })} · ${t("aquarium.gain", { n: gainAquarium(p, this.eq) * 60 })}`);
     if (p.aquarium.length === 0) {
       this.f.aquarium.lignes([{ texte: t("aquarium.vide") }]);
       return;
@@ -202,7 +202,7 @@ export class Fenetres {
     this.habits.aquarium.icones(p.aquarium.map((prise) => this.iconePoisson(prise.poisson, true)));
     this.f.aquarium.lignes(p.aquarium.map((prise, i) => ({
       texte: this.nomPrise(prise),
-      detail: `${t("peche.taille", { n: prise.taille })} · ${t("aquarium.gain", { n: nombre((prise.prix) / this.eq.aquarium.diviseur) })}`,
+      detail: `${t("peche.taille", { n: prise.taille })} · ${t("aquarium.gain", { n: (prise.prix * 60) / this.eq.aquarium.diviseur })}`,
       bouton: this.choisirSortie ? `${t("aquarium.sortir")} ${nombre(prixVente(p, this.eq, prise))}` : undefined,
       couleur: 0xd9566b,
       rappel: () => {

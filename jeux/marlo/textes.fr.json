@@ -216,7 +216,7 @@
   "aquarium": {
     "titre": "Aquarium",
     "mettre": "Aquarium",
-    "gain": "{n} pièces par seconde",
+    "gain": "{n} {n|pièce|pièces} par minute",
     "places": "{n} / {max} places",
     "plein": "Aquarium plein : qui sort ?",
     "sortir": "Sortir",
@@ -252,8 +252,9 @@
     "titre": "Coffre du jour",
     "ouvrir": "Ouvrir",
     "gain": "+{n} pièces",
-    "serie": "Série : {n} jours",
-    "demain": "Reviens demain !"
+    "serie": "Série : {n} {n|jour|jours}",
+    "demain": "Reviens demain !",
+    "contenu": "Des pièces t'attendent !"
   },
   "retour": {
     "titre": "Bon retour !",
