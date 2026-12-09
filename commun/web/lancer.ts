@@ -18,6 +18,7 @@ import { adresseSdkCrazyGames, adresseSdkPlaygama, languesParPays, langueSecours
 import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
+import { brancherSuivi, jalon } from "./suivi.ts";
 import type { Debug } from "./debug.ts"; // le type seulement : debug.ts n'entre jamais dans un zip de portail
 
 // La largeur du jeu pour un écran l x h, pris en paysage (un téléphone tenu en hauteur se tournera).
@@ -117,6 +118,11 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   });
   await portail.init();
   portail.chargementDebut();
+  // Où partent les joueurs : le nom du jeu vient de la construction (vite.config.ts, JEU).
+  brancherSuivi(import.meta.env.JEU ?? "exemple", portail, horloge);
+  // « partie » : le joueur est vraiment entré en jeu (après l'écran titre, s'il y en a un).
+  const partieDebut = portail.partieDebut;
+  portail.partieDebut = () => { jalon("partie"); partieDebut(); };
   portail.ecouterSon((coupe) => { sonCoupe.parPortail = coupe; appliquerSon(); });
   sonCoupe.parJoueur = portail.lire(CLE_SON) === "coupe";
   const son: SonDuJoueur = {
@@ -162,6 +168,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
         jeu = game;
         game.registry.set("contexte", contexte);
         game.events.once(Phaser.Core.Events.POST_RENDER, finirChargement);
+        game.events.once(Phaser.Core.Events.POST_RENDER, () => jalon("affiche"));
         // Phaser plafonne le delta à 1/60 s quand la fenêtre perd le focus : dans le cadre d'un portail, sur un
         // téléphone lent, tout le jeu tournait alors jusqu'à 5 fois moins vite. Le jeu garde le vrai rythme ;
         // un onglet caché reste géré à part (horloge du cœur arrêtée, delta remis à zéro au retour).

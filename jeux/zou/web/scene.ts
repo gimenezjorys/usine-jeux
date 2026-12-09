@@ -45,6 +45,7 @@ import { CLE_MUSIQUE, Fenetres, couleursFenetre, decorer } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
+import { jalon } from "../../../commun/web/suivi.ts";
 import type { NomFenetre } from "./fenetres.ts";
 
 const eq = donnees as unknown as EquilibrageZou;
@@ -750,6 +751,7 @@ export class SceneZou extends Phaser.Scene {
         flottant(this, this.etal.x, this.etal.y - 150, this.ctx.textes.t("messages.vente", { n: this.ctx.textes.nombre(r.pieces) }));
         this.time.delayedCall(600, () => this.compteurs.sauter("pieces"));
         this.bulles.etapeFaite(2);
+        jalon("vente");
         this.time.delayedCall(1600, () => this.pubs.pauseVente());
       }
       this.apres(r);
@@ -778,6 +780,8 @@ export class SceneZou extends Phaser.Scene {
     this.construireJardins();
     this.rafraichir();
     const nouveau = jardinsOuverts(this.p, eq) - 1;
+    jalon(`jardin-${nouveau + 1}`);
+    if (peutRenaitre(this.p, eq)) jalon("fin");
     this.sons.jardinOuvert();
     this.ctx.portail.momentFort();
     this.cameras.main.pan(nouveau * PAS_JARDIN + L / 2, H / 2, 700, "Sine.easeInOut");
@@ -790,6 +794,7 @@ export class SceneZou extends Phaser.Scene {
   private renaitre(): void {
     const neuve = renaitreZou(this.p, eq);
     if (neuve === undefined) return;
+    jalon("renaissance");
     this.p = neuve;
     this.choisie = "carotte";
     this.clesGraines = "";
@@ -893,6 +898,7 @@ export class SceneZou extends Phaser.Scene {
     const nom = t(`plantes.${h.hybride}.nom`);
     const carte = h.nouvelle ? { avant: t("album.recetteInconnue"), apres: nom, plante: h.hybride } : undefined;
     if (h.nouvelle) this.ctx.portail.momentFort();
+    jalon("hybride");
     this.fetes.feter(t("croisement.reussi", { plante: nom }), "#ffe066", () => this.sons.hybride(), carte);
     this.fetes.premiere("croisement", t("tutoriel.3"));
   }

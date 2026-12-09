@@ -7,6 +7,7 @@ import type { Portail } from "../../../commun/portails/portail.ts";
 import type { Traducteur } from "../../../commun/web/textes.ts";
 import apparence from "./apparence.json" with { type: "json" };
 import { couleur, styleTexte } from "./bois.ts";
+import { jalon } from "../../../commun/web/suivi.ts";
 
 const CLE_TUTORIEL = "usine.tatou.tutoriel";
 // Les phrases montrées (numéros dans « tutoriel ») : creuser, remonter et vendre, améliorer.
@@ -61,6 +62,7 @@ export class Tutoriel {
     if (this.etape !== n) return;
     this.etape += 1;
     this.portail.ecrire(CLE_TUTORIEL, String(this.etape));
+    jalon(`tuto-${this.etape}`);
     this.montrer();
   }
 
