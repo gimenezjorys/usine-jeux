@@ -1,5 +1,5 @@
 // La forme de jeux/marlo/equilibrage.json : tous les chiffres de la fiche. L'affichage lit le JSON et passe l'objet.
-import type { ReglageMeteo, ReglageJournee, ReglageCoffre, ReglageRenaissance } from "../../../commun/coeur/index.ts";
+import type { ReglageMeteo, ReglageJournee, ReglageCoffre, ReglageRenaissance, ReglageClassement } from "../../../commun/coeur/index.ts";
 
 export type IdRarete = "commun" | "peuCommun" | "rare" | "legendaire";
 
@@ -96,6 +96,7 @@ export interface EquilibrageMarlo {
   carnet: { bonusParPastille: number; bonusMax: number; eauComplete: number };
   defis: DefisEq;
   pubs: PubsEq;
+  classement: ReglageClassement; // les rivaux IA de la ligue (commun/coeur/classement.ts)
   renaissance: ReglageRenaissance; // la renaissance, Abysses ouvertes (commun/coeur/renaissance.ts)
 }
 

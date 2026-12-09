@@ -6,6 +6,8 @@ import Phaser from "phaser";
 import { creerFenetre } from "../../../commun/web/fenetre.ts";
 import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
+import { creerClassementWeb } from "../../../commun/web/classement.ts";
+import type { ClassementWeb } from "../../../commun/web/classement.ts";
 import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
@@ -24,7 +26,7 @@ const TF = apparence.theme.fenetre;
 const ICONES = apparence.theme.iconesLignes as Record<string, string>;
 const icone = (id: string): IconeLigne | undefined => (ICONES[id] ? { cle: ICONES[id] } : undefined);
 
-export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance";
+export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance" | "classement";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -33,12 +35,14 @@ export interface LiensFenetres {
   effacer(): void;
   enregistrer(): void;
   renaitre(): void; // « Renaître » confirmé : la scène remplace la partie
+  son(genre: string): void; // le son d'une annonce du classement
 }
 
 export class Fenetres {
   f: Record<NomFenetre, Fenetre>;
   private habits = {} as Record<NomFenetre, Habillage>;
   private renaissance: FenetreRenaissance;
+  classement: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes et fenêtre (commun/web/classement.ts)
   private choisirSortie = false; // l'aquarium est plein : on choisit qui sort
   private page = 0; // la page du carnet (une eau)
   private confirmer = false;
@@ -70,6 +74,13 @@ export class Fenetres {
       quandChange: () => liens.quandChange(),
       fenetre: { profondeur: 80, couleurs, largeur: TF.largeur, hauteur: TF.hauteur },
     });
+    this.classement = creerClassementWeb(scene, {
+      textes: ctx.textes, portail: ctx.portail, reglage: eq.classement, etat: () => liens.partie().classement,
+      x: apparence.classement.x, y: apparence.classement.y, enregistrer: () => liens.enregistrer(),
+      son: (genre) => liens.son(genre),
+      quandChange: () => liens.quandChange(),
+      fenetre: { profondeur: 80, couleurs, largeur: TF.largeur, hauteur: TF.hauteur },
+    });
     this.f = {
       boutique: fenetre(t("boutons.boutique")),
       aquarium: fenetre(t("aquarium.titre")),
@@ -78,6 +89,7 @@ export class Fenetres {
       reglages: fenetre(t("reglages.titre")),
       info: fenetre("", t("retour.merci"), TF.info),
       renaissance: this.renaissance.fenetre,
+      classement: this.classement.fenetre,
     };
     for (const nom of Object.keys(this.f) as NomFenetre[]) {
       const taille = nom === "info" ? TF.info : TF;
@@ -138,6 +150,7 @@ export class Fenetres {
     if (nom === "defis") this.majDefis();
     if (nom === "reglages") this.majReglages();
     if (nom === "renaissance") this.renaissance.rafraichir();
+    if (nom === "classement") this.classement.actualiser();
   }
 
   private majBoutique(): void {
