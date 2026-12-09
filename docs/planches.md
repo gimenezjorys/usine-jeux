@@ -10,6 +10,7 @@ Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
+| 9-couverture | reçue | 9 déc. (#160) | — | Brosso lève sa lanterne, Grignotes changées en lucioles, Roi Grignote, grange, pleine lune ; coin haut droit calme pour le titre ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 8-roi | reçue | 9 déc. (#159) | — | Roi Grignote, pleine lune, nuée de lucioles ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
 | 4-champs | reçue | 9 déc. (#159) | — | 4 fonds de jour (maïs, citrouilles, vigne, colline aux étoiles) en 2x2, chacun ~490 px de large : à agrandir ; ElevenLabs, sans la planche 2 en référence |
 | 7-lanternes | reçue | 8 déc. (#144) | — | 5 lumières, panier, arrosoir, épouvantail, coffre, carnet ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
@@ -34,6 +35,7 @@ Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
+| couverture itch v2 | sur itch.io | 9 déc. (ChatGPT) | — | `promo/images/itchio/itchio-couverture-630x500.png` remplacée : Zou en gros, hybrides vifs, titre lisible en 315x250 (taux de clic de l'ancienne : 0,40 %) |
 | retouche 1, 3-7 | dans le jeu | — | 8 déc. (#133) | découpes nettoyées : poches de fond blanc restées entre feuilles, tiges et anses retirées (22 images : plantes, Zou qui butine, arrosoir, panier) ; halos doré, électrique et arc-en-ciel en anneau (centre blanc opaque retiré, comme le halo mouillé) ; style 3D peint gardé |
 | 10-fonds | dans le jeu | 5 déc. (#91) | 5 déc. | 4 fonds en fondu selon le jardin regardé ; un peu doux (agrandis depuis 1024x576) |
 | 9-couverture | dans le jeu | 4 déc. (#79) | 5 déc. | miniatures 16:9 et carrée avec le titre en code (Fredoka) ; couvertures des portails (1920x1080, 800x1200, 800x800, 630x500) le 5 déc. (J10, `promo/images.ts`) |
