@@ -103,6 +103,7 @@ export class SceneMarlo extends Phaser.Scene {
   private phaseAvant = "repos";
   private glisse = { x: 0, y: 0, actif: false };
   private cacheDepuis: number | undefined;
+  private finTuto = -1; // les bulles de l'aquarium et du carnet partent seules après un moment : elles cachaient l'eau toute la partie
   private figee = false;
   private bullesMasquees = false;
   private dernierRafraichi = 0;
@@ -175,7 +176,8 @@ export class SceneMarlo extends Phaser.Scene {
     this.ctx.portail.chargementFin();
     this.majEau();
     this.rafraichir();
-    if (charge.gainHorsLigne >= 1) this.montrerRetour(charge.gainHorsLigne);
+    if (charge.gainHorsLigne >= A.retourFenetreMin) this.montrerRetour(charge.gainHorsLigne);
+    else if (charge.gainHorsLigne >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(charge.gainHorsLigne) }));
     else this.proposerCoffre();
     this.majPartie();
   }
@@ -741,7 +743,7 @@ export class SceneMarlo extends Phaser.Scene {
   private piecesCourtes(): string {
     const { t, nombre } = this.ctx.textes;
     const n = this.p.pieces;
-    return n >= A.milliard ? t("messages.milliards", { n: nombre(n / A.milliard) }) : nombre(n);
+    return n >= A.milliard ? t("messages.milliards", { n: nombre(n / A.milliard) }) : nombre(Math.floor(n)); // jamais « 5,9 » pièces
   }
 
   // Un message : au milieu de l'eau, ou au-dessus de la carte quand une prise est montrée (jamais sur la carte).
@@ -754,6 +756,11 @@ export class SceneMarlo extends Phaser.Scene {
 
   private rafraichir(): void {
     const { t, nombre } = this.ctx.textes;
+    const etape = this.bulles.etape();
+    if (etape >= 4 && etape <= 5 && this.finTuto !== etape) {
+      this.finTuto = etape;
+      this.time.delayedCall(A.tutoFinSecondes * 1000, () => this.bulles.etapeFaite(etape));
+    }
     this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.compteurs.ecrire("seau", `${this.p.seau.length}/${capaciteSeau(this.p, eq)}`);
     this.compteurs.ecrire("aquarium", `${this.p.aquarium.length}/${capaciteAquarium(this.p, eq)}`);
@@ -833,10 +840,11 @@ export class SceneMarlo extends Phaser.Scene {
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
         this.sons.coffre();
         const pub = this.pubs.ligneCoffre();
-        if (pub) this.fenetres.infoLignes(t("coffre.titre"), t("coffre.gain", { n: this.ctx.textes.nombre(r.gain) }), [pub]);
+        // la pub sur la 2e ligne : jamais à la place de « Ouvrir », sous le doigt qui vient d'ouvrir
+        if (pub) this.fenetres.infoLignes(t("coffre.titre"), t("coffre.gain", { n: this.ctx.textes.nombre(r.gain) }), [{ texte: "" }, pub]);
       }
       this.enregistrer();
-    });
+    }, t("coffre.contenu"));
   }
 
   private cacher(): void {

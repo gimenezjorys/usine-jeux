@@ -216,7 +216,7 @@
   "aquarium": {
     "titre": "Aquarium",
     "mettre": "Aquarium",
-    "gain": "{n} coins per second",
+    "gain": "{n} {n|coin|coins} per minute",
     "places": "{n} / {max} slots",
     "plein": "Aquarium full: who leaves?",
     "sortir": "Let go",
@@ -252,8 +252,9 @@
     "titre": "Daily Chest",
     "ouvrir": "Open",
     "gain": "+{n} coins",
-    "serie": "Streak: {n} days",
-    "demain": "Come back tomorrow!"
+    "serie": "Streak: {n} {n|day|days}",
+    "demain": "Come back tomorrow!",
+    "contenu": "Coins are waiting for you!"
   },
   "retour": {
     "titre": "Welcome back!",

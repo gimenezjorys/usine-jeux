@@ -43,6 +43,8 @@
   "premieres": { "y": 440, "horsEcranY": -1000, "largeur": 760, "hauteur": 110, "dureeMs": 5000 },
   "orage": { "chance": 0.12, "ecartMs": 1500 },
   "carteAutoSecondes": 2,
+  "retourFenetreMin": 20,
+  "tutoFinSecondes": 20,
   "raretes": { "commun": "#9aa5b1", "peuCommun": "#3fbf5b", "rare": "#3d8bfd", "legendaire": "#f5b301" },
   "eaux": {
     "etang": { "ciel": "#a8e0ff", "eau": "#3f9f6a", "fond": "#2f6e48", "decor": "#7cc96b" },
