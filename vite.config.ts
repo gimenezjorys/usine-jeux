@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
     root: resolve("jeux", jeu, "web"),
     base: "./", // les portails servent le jeu dans un sous-dossier
     publicDir: "public",
+    // Le nom du jeu, pour le suivi « où partent les joueurs » (commun/web/suivi.ts).
+    define: { "import.meta.env.JEU": JSON.stringify(jeu) },
     build: {
       outDir: resolve("dist", jeu, mode === "production" ? "local" : mode),
       emptyOutDir: true,

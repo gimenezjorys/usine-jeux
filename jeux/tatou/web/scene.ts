@@ -38,6 +38,7 @@ import { Revenir } from "./revenir.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
 import { Titre } from "./titre.ts";
 import { BULLES, Tutoriel } from "./tutoriel.ts";
+import { jalon } from "../../../commun/web/suivi.ts";
 
 const eq = donnees as EquilibrageTatou;
 const CLE_SAUVEGARDE = "usine.tatou";
@@ -400,7 +401,7 @@ export class SceneTatou extends Phaser.Scene {
       } else {
         casePete(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
         this.ramasser(r.butin, r.x, r.y, 0);
-        if (r.sacPlein) this.sacPlein();
+        if (r.sacPlein) { this.sacPlein(); jalon("sac-plein"); }
         this.tutoriel.etapeFaite(BULLES.creuser);
         this.time.delayedCall(M.coupMs * 0.4, () => {
           this.libreA = this.time.now + this.glisser(avant, { x: r.x, y: r.y });
@@ -522,6 +523,7 @@ export class SceneTatou extends Phaser.Scene {
     texteFlottant(this, echoppe.x, echoppe.y, this.ctx.textes.t("messages.vente", { n: Math.floor(gain) }), 44);
     this.pleuvoirPieces(this.ecranDe(echoppe.x, echoppe.y), avant);
     this.tutoriel.etapeFaite(BULLES.vendre);
+    jalon("vente");
     this.enregistrer();
   }
 
@@ -538,6 +540,7 @@ export class SceneTatou extends Phaser.Scene {
     }
     effetAchat(this.fx, this.boutique.carte(id), niveauDe(this.p, eq, id), this.quandSon(0));
     this.tutoriel.etapeFaite(BULLES.ameliorer);
+    jalon("amelioration");
     this.boutique.rafraichir();
     this.enregistrer();
   }
@@ -601,6 +604,7 @@ export class SceneTatou extends Phaser.Scene {
       eclairerCouche(this, eq, rangee, nouvelle);
     }, this.quandSon(rangee));
     this.dire(this.ctx.textes.t("messages.coucheOuverte", { couche: this.ecran.nomCouche(nouvelle) }));
+    jalon(`couche-${nouvelle + 1}`);
     this.ctx.portail.momentFort();
     this.time.delayedCall(1200, () => {
       this.occupe = false;
@@ -627,6 +631,7 @@ export class SceneTatou extends Phaser.Scene {
   // Tatou arrive au fond du monde : le message (quoi faire ensuite), un moment fort pour le portail, et on sauvegarde.
   private annoncerFond(): void {
     this.finAnnoncee = true;
+    jalon("fin");
     this.dire(this.ctx.textes.t("messages.fondDuMonde"));
     this.ctx.portail.momentFort();
     this.enregistrer();
@@ -646,6 +651,7 @@ export class SceneTatou extends Phaser.Scene {
     const neuve = renaitreTatou(this.p, eq);
     if (neuve === undefined) return;
     const gemmes = neuve.renaissance.gemmes;
+    jalon("renaissance");
     this.p = neuve;
     this.finAnnoncee = false;
     this.puits.rafraichir();

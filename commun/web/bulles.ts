@@ -9,6 +9,7 @@
 import Phaser from "phaser";
 import type { Portail } from "../portails/portail.ts";
 import reglages from "./reglages.json" with { type: "json" };
+import { jalon } from "./suivi.ts";
 
 export interface OptionsBulles {
   cle: string;
@@ -48,6 +49,7 @@ export function creerBulles(scene: Phaser.Scene, portail: Portail, options: Opti
     if (etape !== n) return;
     etape += 1;
     portail.ecrire(options.cle, String(etape));
+    jalon(`tuto-${etape}`);
     montrer();
   };
   bulle.setInteractive().on("pointerup", () => etapeFaite(etape));

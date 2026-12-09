@@ -1,0 +1,37 @@
+name: Serveur de l'usine
+# Met en ligne le petit serveur qui compte où partent les joueurs (serveur/, docs/suivi.md), à chaque fusion
+# qui le touche, ou à la main (onglet Actions, « Run workflow »).
+# Secrets : CLOUDFLARE_API_TOKEN (modèle « Edit Cloudflare Workers ») et CLOUDFLARE_ACCOUNT_ID.
+# Sans eux, la mise en ligne est sautée sans erreur.
+on:
+  push:
+    branches: [main]
+    paths: ["serveur/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: serveur
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mettre le serveur en ligne
+        working-directory: serveur
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Pas de secrets Cloudflare : mise en ligne du serveur sautée."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy

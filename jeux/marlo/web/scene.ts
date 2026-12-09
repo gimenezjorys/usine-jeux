@@ -35,6 +35,7 @@ import { Vie } from "./vie.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
+import { jalon } from "../../../commun/web/suivi.ts";
 
 const eq = donnees as unknown as EquilibrageMarlo;
 const L = reglages.largeur;
@@ -575,6 +576,7 @@ export class SceneMarlo extends Phaser.Scene {
         this.sons.vendre();
         for (let i = 0; i < n; i++) this.time.delayedCall(520 + i * 45, () => this.sons.piece()); // calé sur les pièces qui arrivent
         this.bulles.etapeFaite(3);
+        jalon("vente");
         this.pubs.pause("vente");
       }
       return;
@@ -630,6 +632,8 @@ export class SceneMarlo extends Phaser.Scene {
     this.agir(r);
     if (!r.ok) return;
     this.eauVue = suivante;
+    jalon(`eau-${suivante}`);
+    if (peutRenaitre(this.p, eq)) jalon("fin");
     this.sons.eauOuverte();
     this.dire(this.ctx.textes.t("eaux.ouverte", { nom: this.ctx.textes.t(`eaux.${suivante}`) }));
     if (peutRenaitre(this.p, eq)) { // la dernière eau : le jeu est fini, la renaissance s'annonce
@@ -872,6 +876,7 @@ export class SceneMarlo extends Phaser.Scene {
   private renaitre(): void {
     const neuve = renaitreMarlo(this.p, eq);
     if (neuve === undefined) return;
+    jalon("renaissance");
     this.p = neuve;
     this.fenetres.f.renaissance.fermer();
     this.eauVue = this.p.eau;

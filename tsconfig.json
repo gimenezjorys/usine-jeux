@@ -16,7 +16,8 @@
   "include": [
     "commun/coeur/**/*.ts",
     "jeux/*/coeur/**/*.ts",
-    "outils/**/*.ts"
+    "outils/**/*.ts",
+    "serveur/**/*.ts"
   ],
   "exclude": [
     "outils/tests/trous"
