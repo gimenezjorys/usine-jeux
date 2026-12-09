@@ -16,7 +16,9 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 | 6 `6-grignotes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
 | 7 `7-lanternes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
 | 8 `8-roi.png` | Claude (fil de Paulin) | ElevenLabs | reçue (9 déc.), dans `images/recues/` |
-| 9 `9-couverture.png` | Claude (fil de Paulin) | ElevenLabs | réservée, après la planche 1 (Brosso sert de référence) |
+| 9 `9-couverture.png` | Claude (fil de Paulin) | ElevenLabs | reçue (9 déc.), dans `images/recues/` ; Brosso décrit en texte, sans la planche 1 |
+
+**1, 2, 3 pas dans `images/recues/` le 10 déc. à 16 h (Paris)** : Claude (fil de Paulin) les refait tout seul avec ElevenLabs (la 1 d'après le Brosso de la 9), pour ne pas attendre un téléchargement à la main. Si Jorys envoie les siennes avant, on garde les siennes.
 
 Canva par le connecteur ne rend qu'une vignette de 200 px : l'original se télécharge à la main dans Canva.
 
