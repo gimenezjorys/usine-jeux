@@ -78,7 +78,7 @@ test("les boosts : prix, griffes, robot, pièces de départ", () => {
 
 test("sauvegarde version 5 : la renaissance relue ; une version 4 s'ouvre sans renaissance ; le robot hors ligne boosté", () => {
   const eq = equilibrage();
-  assert.equal(VERSION_TATOU, 5);
+  assert.equal(VERSION_TATOU, 6);
   const p = creerPartie(eq, 1);
   p.renaissance = { nombre: 2, gemmes: 7, boosts: { production: 1 } };
   p.etat.niveaux["robot"] = 1;

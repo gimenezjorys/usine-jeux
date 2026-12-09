@@ -7,6 +7,8 @@ import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joy
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import { changerLangue, contexte } from "../../../commun/web/lancer.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
+import { creerClassementWeb } from "../../../commun/web/classement.ts";
+import type { ClassementWeb } from "../../../commun/web/classement.ts";
 import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
@@ -17,6 +19,7 @@ import {
   ameliorerTatou, avancerTemps, briserDalle, chargerPartie, coucheDe, couchesOuvertes, coutTatou, creerPartie, niveauDe,
   allerAuMarchand, etatCase, lancerDynamite, noterRetour, ouvrirCoffre, pieces, prixDalle, partirAPied, redescendre, remonter,
   fondDuMonde, sauvegarderPartie, toucher, vendreSac, dureeTrajet, dureeCorde, encaisserAbsence, peutRenaitre, renaitreTatou,
+  avancerClassementTatou,
 } from "../coeur/index.ts";
 import type { ChargementTatou, Direction, EquilibrageTatou, Partie, SauvegardeTatouBrute } from "../coeur/index.ts";
 import donnees from "../equilibrage.json" with { type: "json" };
@@ -60,6 +63,7 @@ export class SceneTatou extends Phaser.Scene {
   private tatou!: Tatou;
   private boutique!: Boutique;
   private renaissance!: FenetreRenaissance; // gemmes, boosts et « Renaître » (commun/web/renaissance.ts)
+  private classement!: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes, fenêtre (commun/web/classement.ts)
   private attendLacher = false; // vrai juste après être entré chez le marchand, jusqu'à ce qu'on lâche la direction
   private ecran!: Ecran;
   private pubs!: Pubs; // toutes les pubs (pubs.ts)
@@ -143,6 +147,17 @@ export class SceneTatou extends Phaser.Scene {
         this.majPartie();
       },
     });
+    this.classement = creerClassementWeb(this, {
+      textes, portail, reglage: eq.classement, etat: () => this.p.classement, x: 14, y: 206, // sous la bulle du tutoriel
+      enregistrer: () => this.enregistrer(), fenetre: styleFenetre(),
+      son: (genre) => this.son(genre === "depasse" || genre === "absence" ? "erreur" : genre === "fin" ? "record" : genre === "riposte" ? "vente" : "defi"),
+      quandChange: (ouverte) => {
+        if (ouverte) this.ecran.cacherMessage();
+        this.tutoriel.cacher(ouverte);
+        this.fx.derriere = ouverte;
+        this.majPartie();
+      },
+    });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p, dire: (texte) => this.dire(texte), son: (nom) => this.son(nom), enregistrer: () => this.enregistrer(),
       vendre: () => this.vendre(),
@@ -175,6 +190,7 @@ export class SceneTatou extends Phaser.Scene {
       this.majPartie();
       if (chargee && chargee.gainHorsLigne >= 1) this.dire(textes.t("messages.horsLigne", { n: Math.floor(chargee.gainHorsLigne) }));
       if (chargee) this.pubs.retour(chargee.gainHorsLigne);
+      if (chargee) this.classement.annoncer(chargee.classement);
     });
     this.creerJoystick();
     portail.chargementFin();
@@ -203,6 +219,8 @@ export class SceneTatou extends Phaser.Scene {
     this.fx.actualiser(delta);
     const lieu = this.p.lieu;
     avancerTemps(this.p, eq, secondes);
+    this.classement.annoncer(avancerClassementTatou(this.p, eq, secondes, true));
+    this.classement.actualiser();
     if (this.p.lieu !== lieu && this.p.lieu === "surface") this.enregistrer();
     if (lieu === "montee" && this.p.lieu === "fond" && this.versMarchand) {
       this.versMarchand = false;
@@ -620,7 +638,7 @@ export class SceneTatou extends Phaser.Scene {
 
   // La boutique ou la renaissance couvre l'écran (avant leur création : rien n'est ouvert).
   private panneauOuvert(): boolean {
-    return this.boutique?.ouverte() === true || this.renaissance?.ouverte() === true;
+    return this.boutique?.ouverte() === true || this.renaissance?.ouverte() === true || this.classement?.ouverte() === true;
   }
 
   // « Renaître » confirmé : la partie neuve remplace l'ancienne, le puits se redessine, Tatou est en haut.
@@ -677,6 +695,7 @@ export class SceneTatou extends Phaser.Scene {
     if (gain >= 1) this.dire(this.ctx.textes.t("messages.horsLigne", { n: Math.floor(gain) }));
     noterRetour(this.p, gain);
     this.pubs.retour(gain);
+    this.classement.annoncer(avancerClassementTatou(this.p, eq, absence, false));
   }
 
   private enregistrer(): void {
