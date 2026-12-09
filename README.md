@@ -21,6 +21,7 @@ Claude lit [CLAUDE.md](CLAUDE.md) et [docs/missions/README.md](docs/missions/REA
 | `docs/publier-portails.md` | Envoyer un jeu sur CrazyGames et itch.io (partie Claude, partie humain) |
 | `docs/publier.md` | « Publie » : les branches dans main, le contrôle, les zips, le lien fixe de chaque jeu (GitHub Pages) |
 | `docs/installer-roblox.md` | Installer Roblox Studio, roblox-ts, Rojo et Claude (Windows, puis Mac) |
+| `docs/suivi.md` | Où partent les joueurs : les étapes notées par les jeux, le petit serveur (`serveur/`) et sa page |
 | `docs/pieges.md` | Les erreurs déjà faites, à ne pas refaire |
 | `docs/tests/` | Comment tester un jeu, le format d'un rapport, et les audits (le dernier : `audit-complet-2026-12-02.md`, ses preuves dans `audit-2/`) |
 | `docs/apprendre/` | Le cours TypeScript et roblox-ts d'un week-end, avec 10 exercices corrigés |

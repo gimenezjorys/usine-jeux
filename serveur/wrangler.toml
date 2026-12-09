@@ -1,0 +1,16 @@
+# Le petit serveur de l'usine : il compte où partent les joueurs (docs/suivi.md).
+# Cloudflare Workers + un Durable Object avec base SQLite : offre gratuite, sans carte bancaire.
+# Adresse en ligne : https://usine-jeux.<sous-domaine du compte>.workers.dev (à reporter dans commun/web/reglages.json, suivi.adresse).
+name = "usine-jeux"
+main = "index.ts"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "COMPTEUR"
+class_name = "Compteur"
+
+# Offre gratuite : seulement des Durable Objects avec base SQLite.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Compteur"]

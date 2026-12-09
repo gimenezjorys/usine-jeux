@@ -1,0 +1,13 @@
+{
+  "_note": "Le petit serveur de l'usine (docs/suivi.md) : il compte les jalons envoyés par les jeux (commun/web/suivi.ts). jeux et portails : les seuls noms acceptés. seaux : bornes en secondes de temps de jeu (le temps médian d'une étape se lit dans ces seaux). jalonsParJeuMax : au-delà, un nom de jalon inconnu est ignoré (personne ne peut remplir la base de faux noms). parMinute et rafale : paquets permis par adresse (en mémoire). vusMax : couples partie-jalon gardés en mémoire pour ne pas compter deux fois.",
+  "jeux": ["tatou", "zou", "marlo", "brosso", "exemple"],
+  "portails": ["itch", "playgama", "crazygames", "local"],
+  "seaux": [10, 30, 60, 120, 180, 300, 480, 720, 1200, 1800, 2700, 3600, 5400, 7200, 14400, 28800, 86400, 10000000],
+  "jalonsParPaquet": 20,
+  "secondesMax": 10000000,
+  "corpsMax": 4096,
+  "jalonsParJeuMax": 300,
+  "parMinute": 30,
+  "rafale": 15,
+  "vusMax": 50000
+}
