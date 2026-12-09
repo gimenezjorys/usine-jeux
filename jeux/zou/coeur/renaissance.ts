@@ -33,6 +33,7 @@ export function renaitreZou(partie: Partie, eq: EquilibrageZou): Partie | undefi
   renaitre(partie.renaissance, eq.renaissance, pieces(partie, eq));
   const neuve = creerPartie(eq, (partie.graine + PAS_DE_GRAINE) % 4294967296, partie.heure);
   neuve.renaissance = partie.renaissance;
+  neuve.classement = partie.classement;
   neuve.album = partie.album;
   neuve.recettes = partie.recettes;
   neuve.defis = partie.defis;

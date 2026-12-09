@@ -7,6 +7,8 @@ import { poserSurBouton } from "../../../commun/web/bouton.ts";
 import { creerJoystick, versLaFenetre, versLeJeu } from "../../../commun/web/joystick.ts";
 import type { Joystick } from "../../../commun/web/joystick.ts";
 import type { Bouton } from "../../../commun/web/bouton.ts";
+import { creerClassementWeb } from "../../../commun/web/classement.ts";
+import type { ClassementWeb } from "../../../commun/web/classement.ts";
 import { creerBulles } from "../../../commun/web/bulles.ts";
 import type { Bulles } from "../../../commun/web/bulles.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
@@ -18,7 +20,7 @@ import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
-  VERSION_ZOU, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
+  VERSION_ZOU, avancerClassementZou, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
   defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
   remplissagePanier, sauvegarderPartie, vendrePanier, peutRenaitre, renaitreZou,
 } from "../coeur/index.ts";
@@ -39,7 +41,7 @@ import type { Premiere } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
 import { Pubs } from "./pubs.ts";
 import type { GenrePub } from "./pubs.ts";
-import { CLE_MUSIQUE, Fenetres } from "./fenetres.ts";
+import { CLE_MUSIQUE, Fenetres, couleursFenetre, decorer } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
@@ -53,6 +55,8 @@ const BARRE = apparence.barre;
 const L = reglages.largeur;
 const H = reglages.hauteur;
 // Écart entre deux jardins : la place en plus d'un écran large va entre eux, le voisin reste caché.
+const GAUCHE_AIDE = 330; // le bandeau du classement (x 14, largeur 300) occupe la gauche
+const DROITE_AIDE = Math.min(reglages.largeur / 2 + 380, C.x - C.largeur / 2 - 16);
 const PAS_JARDIN = J.largeur + L - LARGEUR_BASE;
 const HAUT_JARDIN = 92; // sous la barre des compteurs
 const BAS_JARDIN = BARRE.y - BARRE.hauteur / 2 - 4;
@@ -97,6 +101,7 @@ export class SceneZou extends Phaser.Scene {
   private choisie = "carotte";
   private message!: Phaser.GameObjects.Text;
   private bulles!: Bulles;
+  private classement!: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes, fenêtre (commun/web/classement.ts)
   private fenetres!: Fenetres;
   private fonds: Phaser.GameObjects.Image[] = [];
   private glisse = { x: 0, y: 0, scroll: 0, actif: false, bouge: false, pouce: false, quand: 0 };
@@ -131,7 +136,7 @@ export class SceneZou extends Phaser.Scene {
     if (tourner) tourner.textContent = t("messages.tourner");
     this.sauvegarde = creerSauvegarde<SauvegardeZou>(this.ctx.portail, { cle: "usine.zou", version: VERSION_ZOU, migrer: (ancienne) => ancienne as SauvegardeZou });
     const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeZouBrute | undefined, maintenant())
-      ?? { partie: this.partieNeuve(), gainHorsLigne: 0, absence: 0 };
+      ?? { partie: this.partieNeuve(), gainHorsLigne: 0, absence: 0, classement: [] };
     this.p = charge.partie;
 
     this.sons = creerSons(this.game, () => this.time.now);
@@ -154,9 +159,9 @@ export class SceneZou extends Phaser.Scene {
     this.meteo = new MeteoEcran(this, this.ctx);
     this.fetes = new Fetes(this, this.ctx.portail);
     this.fetes.quandBulle = () => this.cacherAide();
-    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: 760,
-      // Jamais sur la colonne d'actions (sur un téléphone large, centrée, elle cachait « Vendre »).
-      x: Math.min(reglages.largeur / 2, C.x - C.largeur / 2 - 16 - 380) });
+    this.bulles = creerBulles(this, this.ctx.portail, { cle: "usine.zou.tutoriel", phrases: [0, 1, 2].map((i) => t(`tutoriel.${i}`)), y: 152, largeur: DROITE_AIDE - GAUCHE_AIDE,
+      // Entre le bandeau du classement (à gauche) et la colonne d'actions (à droite, « Vendre » ne doit pas être caché).
+      x: (GAUCHE_AIDE + DROITE_AIDE) / 2 });
     this.fenetres = new Fenetres(this, this.ctx, eq, {
       partie: () => this.p,
       resultat: (r) => {
@@ -185,12 +190,19 @@ export class SceneZou extends Phaser.Scene {
         this.rafraichir();
       },
     });
+    this.classement = creerClassementWeb(this, {
+      textes: this.ctx.textes, portail: this.ctx.portail, reglage: eq.classement, etat: () => this.p.classement,
+      x: 14, y: 100, enregistrer: () => this.enregistrer(), fenetre: { bouton: creerBoutonZou, couleurs: couleursFenetre() },
+      son: (genre) => { if (genre === "depasse" || genre === "absence") this.sons.erreur(); else this.sons.acheter(); },
+      quandChange: () => { this.cacherAide(); this.majPartie(); },
+    });
+    decorer(this, this.classement.fenetre);
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p,
       jour: () => aujourdhui(),
       dire: (texte) => this.dire(texte),
       recompense: (genre, ok) => this.apresPub(genre, ok),
-      bloque: () => this.fenetres.ouverte() !== undefined,
+      bloque: () => this.couvert(),
     });
     this.brancherToucher();
     this.brancherClavier();
@@ -205,6 +217,12 @@ export class SceneZou extends Phaser.Scene {
     this.ctx.portail.chargementFin();
     this.majPartie();
     if (charge.gainHorsLigne >= 1 || charge.absence >= 60) this.montrerRetour(charge.gainHorsLigne, charge.absence);
+    this.classement.annoncer(charge.classement);
+  }
+
+  // Une fenêtre (ou la ligue) couvre l'écran : le jardin n'écoute plus.
+  private couvert(): boolean {
+    return this.fenetres?.ouverte() !== undefined || this.classement?.ouverte() === true;
   }
 
   update(_temps: number, delta: number): void {
@@ -213,7 +231,10 @@ export class SceneZou extends Phaser.Scene {
     this.fondre();
     const battre = peutRenaitre(this.p, eq) && this.fenetres.ouverte() === undefined;
     this.actions.renaissance.conteneur.setScale(battre ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
-    this.evenements(avancerTemps(this.p, eq, avancer(this.ctx.horloge, delta / 1000), maintenant()));
+    const secondes = avancer(this.ctx.horloge, delta / 1000);
+    this.evenements(avancerTemps(this.p, eq, secondes, maintenant()));
+    this.classement.annoncer(avancerClassementZou(this.p, eq, secondes, true));
+    this.classement.actualiser();
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= apparence.rafraichirMs) {
       this.dernierRafraichi = 0;
@@ -459,7 +480,7 @@ export class SceneZou extends Phaser.Scene {
 
   // L'aide du tutoriel se cache sous une fenêtre ouverte et pendant une bulle de première fois (même place).
   private cacherAide(): void {
-    this.bulles?.cacher(this.fenetres?.ouverte() !== undefined || this.fetes.bulleAffichee());
+    this.bulles?.cacher(this.couvert() || this.fetes.bulleAffichee());
   }
 
   private choisir(id: string): void {
@@ -544,7 +565,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   private toucherJardin(x: number, y: number): void {
-    if (this.fenetres.ouverte()) return;
+    if (this.couvert()) return;
     const demi = J.taille / 2;
     const i = this.vues.findIndex((_, n) => {
       const place = this.placeParcelle(n);
@@ -626,7 +647,7 @@ export class SceneZou extends Phaser.Scene {
   }
 
   private piloter(delta: number): void {
-    const enJeu = this.fenetres.ouverte() === undefined && !this.ctx.horloge.enPause;
+    const enJeu = !this.couvert() && !this.ctx.horloge.enPause;
     this.joystick.activer(enJeu);
     const c = this.joystick.lire();
     if (!enJeu || c.force <= 0 || this.enVol) {
@@ -964,6 +985,7 @@ export class SceneZou extends Phaser.Scene {
     const absence = maintenant() - this.cacheDepuis;
     this.cacheDepuis = undefined;
     const gain = avancerHorsLigne(this.p, eq, absence);
+    this.classement.annoncer(avancerClassementZou(this.p, eq, absence, false));
     if (gain >= 1) this.dire(this.ctx.textes.t("retour.horsLigne", { n: this.ctx.textes.nombre(gain) }));
     this.rafraichir();
   }

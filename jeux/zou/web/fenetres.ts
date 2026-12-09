@@ -42,7 +42,7 @@ export const CLE_MUSIQUE = "usine.zou.musique";
 const F = apparence.fenetre;
 
 // Les couleurs des fenêtres : le crème et le brun des boutons et des bulles du jeu.
-function couleursFenetre(): Partial<CouleursFenetre> {
+export function couleursFenetre(): Partial<CouleursFenetre> {
   return {
     voile: couleur(F.voile), cadre: couleur(F.cadre), bord: couleur(apparence.contour), texte: apparence.boutons.texte, doux: F.doux,
     bouton: couleur(apparence.couleurs.boutique), fermer: couleur(F.fermer),
@@ -50,7 +50,7 @@ function couleursFenetre(): Partial<CouleursFenetre> {
 }
 
 // Le cadre d'une fenêtre au style des boutons : liseré clair dedans, et le titre sur un ruban vert brodé de brun.
-function decorer(scene: Phaser.Scene, f: Fenetre): Fenetre {
+export function decorer(scene: Phaser.Scene, f: Fenetre): Fenetre {
   const L = reglages.largeur;
   const haut = (reglages.hauteur - F.hauteur) / 2;
   const g = scene.add.graphics()

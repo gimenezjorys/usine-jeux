@@ -89,17 +89,17 @@ test("les boosts : prix, pousse, hérisson, pièces de départ", () => {
 
 test("sauvegarde version 2 : la renaissance relue ; une version 1 s'ouvre sans renaissance", () => {
   const eq = equilibrage();
-  assert.equal(VERSION_ZOU, 2);
+  assert.equal(VERSION_ZOU, 3);
   const p = creerPartie(eq, 1);
   p.renaissance = { nombre: 2, gemmes: 7, boosts: { production: 1 } };
   const s = JSON.parse(JSON.stringify(sauvegarderPartie(p, eq, 0))) as SauvegardeZouBrute;
-  assert.equal(s.version, 2);
+  assert.equal(s.version, 3);
   assert.deepEqual(chargerPartie(eq, s, 0)!.partie.renaissance, p.renaissance);
   const ancienne = { ...s, version: 1 } as SauvegardeZouBrute;
   delete ancienne.renaissance;
   const relue = chargerPartie(eq, ancienne, 0)!.partie;
   assert.deepEqual(relue.renaissance, { nombre: 0, gemmes: 0, boosts: {} });
-  assert.equal(sauvegarderPartie(relue, eq, 0).version, 2);
+  assert.equal(sauvegarderPartie(relue, eq, 0).version, 3);
 });
 
 // Une vie de joueur (deux parties de 10 minutes par jour, comme vie-de-joueur.test.ts) jusqu'au Jardin volcan :
