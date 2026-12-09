@@ -63,6 +63,10 @@ Au début de la session, demande qui tu es (Jorys A, Jorys B, Romain ou Paulin) 
 
 Chaque jeu a une **renaissance** (décision de Paulin, 6 déc.) : quand le joueur a fini le jeu (dernière zone ouverte, fond atteint…), un bouton « Renaissance » propose de tout recommencer contre des **gemmes** ; on garde gemmes, boosts achetés, collection (album, carnet) et défis du jour, le reste repart à zéro, et chaque renaissance multiplie tous les gains. Les règles : `commun/coeur/renaissance.ts` ; la fenêtre : `commun/web/renaissance.ts` ; les chiffres : section `renaissance` de `equilibrage.json` (4 boosts : fortune, vitesse, production, depart) ; les textes : section `renaissance` de `textes.*.json`. La fiche d'un jeu dit sa fin et ce que chaque boost accélère ; son test « vie de joueur » montre qu'après une renaissance la fin revient nettement plus vite. Exemple complet : Tatou (`jeux/tatou/coeur/renaissance.ts`).
 
+## Classement : dans chaque jeu
+
+Chaque jeu a un **classement de rivaux IA** (demande de Paulin, 9 déc.). C'est une ligue de 10 : le joueur et 9 rivaux qui jouent à son rythme et restent proches. Le joueur part 10e, monte, devient 1er, puis un rival sprinte et le dépasse, avec l'alerte « X t'a dépassé ! » et le bouton « Riposte ×2 » (une pub). Les saisons durent 20 min, sur 7 ligues ; le top 3 monte et gagne des gemmes. Les règles : `commun/coeur/classement.ts` ; le bandeau, les alertes et la fenêtre : `commun/web/classement.ts` ; les chiffres : section `classement` de `equilibrage.json` ; les textes : section `classement` de `textes.*.json`. Brancher un jeu : [docs/classement.md](docs/classement.md) (modèle : Tatou).
+
 ## Pubs et argent
 
 - **La pub est autorisée et voulue** : c'est ce qui fait gagner de l'argent. Sur les portails : pub récompensée choisie par le joueur et pub de pause à un moment calme, par le SDK du portail (`commun/portails/`). itch.io : sans pub.

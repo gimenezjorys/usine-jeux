@@ -137,8 +137,8 @@ test("sauvegarde version 4 (puis 5) : relue, et les versions 1, 2 et 3 s'ouvrent
   doublerCoffre(p, eq, 50);
   avancerTemps(p, eq, 1000);
   const s = sauvegarderPartie(p, eq, 0);
-  assert.equal(VERSION_TATOU, 5);
-  assert.deepEqual([s.version, s.gainCoffre, s.jourCoffreDouble, s.depuisPubPause], [5, 100, 50, 300]);
+  assert.equal(VERSION_TATOU, 6);
+  assert.deepEqual([s.version, s.gainCoffre, s.jourCoffreDouble, s.depuisPubPause], [6, 100, 50, 300]);
   const q = chargerPartie(eq, s, 0)!.partie;
   assert.deepEqual([q.gainCoffre, q.jourCoffreDouble, q.depuisPubPause], [100, 50, 300]);
   const anciennes: SauvegardeTatouBrute[] = [
@@ -150,9 +150,9 @@ test("sauvegarde version 4 (puis 5) : relue, et les versions 1, 2 et 3 s'ouvrent
     const r = chargerPartie(eq, ancienne, 0)!.partie;
     assert.equal(pieces(r, eq), 40, `version ${ancienne.version}`);
     assert.deepEqual([r.gainCoffre, r.jourCoffreDouble, r.depuisPubPause], [0, -1, 0]);
-    assert.equal(sauvegarderPartie(r, eq, 0).version, 5);
+    assert.equal(sauvegarderPartie(r, eq, 0).version, 6);
   }
-  assert.equal(chargerPartie(eq, { version: 6 }, 0), undefined, "plus récente que le jeu : partie neuve");
+  assert.equal(chargerPartie(eq, { version: 7 }, 0), undefined, "plus récente que le jeu : partie neuve");
 });
 
 test("Vente × 2 : proposée avec un sac à moitié plein, et rapporte bien le double annoncé", () => {

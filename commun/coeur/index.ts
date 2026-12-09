@@ -32,3 +32,8 @@ export {
   multiplicateurRenaissance, lireRenaissance, copierRenaissance,
 } from "./renaissance.ts";
 export type { BoostRenaissance, ReglageRenaissance, EtatRenaissance } from "./renaissance.ts";
+export {
+  creerClassement, placeJoueur, tailleLigue, rivalDevant, rivalDerriere, ecartDevant, tempsRestant, tableauClassement,
+  suivrePieces, oublierPieces, avancerClassement, lancerRiposte, riposteActive, riposteGratuitePossible, lireClassement, copierClassement,
+} from "./classement.ts";
+export type { ReglageClassement, RivalClassement, EtatClassement, GenreAnnonce, AnnonceClassement, LigneClassement } from "./classement.ts";

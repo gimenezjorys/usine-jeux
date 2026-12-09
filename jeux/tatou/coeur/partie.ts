@@ -2,8 +2,9 @@
 import {
   creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini,
   ajouter, creerRenaissance, multiplicateurRenaissance, lireRenaissance, copierRenaissance,
+  creerClassement, lireClassement, copierClassement, suivrePieces, avancerClassement, oublierPieces,
 } from "../../../commun/coeur/index.ts";
-import type { Etat, Stock, Niveaux, EtatRenaissance } from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux, EtatRenaissance, EtatClassement, AnnonceClassement } from "../../../commun/coeur/index.ts";
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { cleCase } from "./monde.ts";
 import { avancerTrajet } from "./sac.ts";
@@ -45,6 +46,7 @@ export interface Partie {
   jourCoffreDouble: number; // le jour où « Coffre × 2 » a été vu (-1 : jamais)
   depuisPubPause: number; // secondes de jeu depuis la dernière pub (pub de pause à la surface)
   renaissance: EtatRenaissance; // renaissances, gemmes et boosts : gardés quand Tatou renaît (renaissance.ts)
+  classement: EtatClassement; // la ligue des rivaux IA (classement.ts) : gardée quand Tatou renaît
 }
 
 // Une partie neuve : Tatou au milieu, en haut du puits, chaque amélioration à son niveau de départ.
@@ -57,6 +59,7 @@ export function creerPartie(eq: EquilibrageTatou, graine: number): Partie {
     charges: 0, recharge: 0, dernierJourCoffre: -1, serie: 0, venteDouble: false, attentePubVente: 0,
     album: {}, couchesCompletes: [], defis: defisVierges(), recordPaye: 0, recordVu: -1,
     gainRetour: 0, gainCoffre: 0, jourCoffreDouble: -1, depuisPubPause: 0, renaissance: creerRenaissance(),
+    classement: creerClassement(eq.classement, graine),
   };
   partie.charges = chargesMax(partie, eq);
   return partie;
@@ -86,6 +89,21 @@ export function avancerTemps(partie: Partie, eq: EquilibrageTatou, secondes: num
 }
 
 // Le robot a travaillé pendant l'absence (plafonnée par l'équilibrage) : encaisse et renvoie les pièces gagnées.
+// Le classement des rivaux avance (en jeu : enLigne ; une absence : non). Les pièces gagnées comptent au score ;
+// une fin de saison paie sa récompense (pièces et gemmes de renaissance), qui ne compte pas au score.
+export function avancerClassementTatou(partie: Partie, eq: EquilibrageTatou, secondes: number, enLigne: boolean): AnnonceClassement[] {
+  if (!(secondes > 0)) return [];
+  suivrePieces(partie.classement, eq.classement, pieces(partie, eq));
+  const annonces = avancerClassement(partie.classement, eq.classement, secondes, enLigne);
+  for (const annonce of annonces) {
+    if (annonce.genre !== "fin") continue;
+    ajouter(partie.etat.stock, eq.monnaie, annonce.pieces);
+    partie.renaissance.gemmes += annonce.gemmes;
+  }
+  oublierPieces(partie.classement, pieces(partie, eq));
+  return annonces;
+}
+
 export function encaisserAbsence(partie: Partie, eq: EquilibrageTatou, secondes: number): number {
   const gains = calculerHorsLigne(partie.etat, eq, secondes);
   const fois = multiplicateurRobot(partie, eq);
@@ -98,7 +116,7 @@ export function encaisserAbsence(partie: Partie, eq: EquilibrageTatou, secondes:
   return gain;
 }
 
-export const VERSION_TATOU = 5;
+export const VERSION_TATOU = 6;
 
 export interface SauvegardeTatou {
   version: number;
@@ -125,6 +143,7 @@ export interface SauvegardeTatou {
   jourCoffreDouble: number; // version 4
   depuisPubPause: number; // version 4
   renaissance: EtatRenaissance; // version 5
+  classement: EtatClassement; // version 6
   instant: number; // secondes, donné par l'affichage : sert au robot hors ligne
 }
 
@@ -154,12 +173,14 @@ export interface SauvegardeTatouBrute {
   jourCoffreDouble?: number;
   depuisPubPause?: number;
   renaissance?: EtatRenaissance;
+  classement?: EtatClassement;
   instant?: number;
 }
 
 export interface ChargementTatou {
   partie: Partie;
   gainHorsLigne: number; // pièces gagnées par le robot pendant l'absence (déjà ajoutées)
+  classement: AnnonceClassement[]; // ce que les rivaux ont fait pendant l'absence
 }
 
 function demiFenetre(eq: EquilibrageTatou): number {
@@ -196,7 +217,7 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageTatou, maintena
     couchesCompletes: partie.couchesCompletes.filter(() => true), defis: copierDefis(partie.defis),
     recordPaye: partie.recordPaye, gainCoffre: partie.gainCoffre, jourCoffreDouble: partie.jourCoffreDouble,
     depuisPubPause: minimum(partie.depuisPubPause, eq.creusage.pubs.pauseIntervalleSecondes),
-    renaissance: copierRenaissance(partie.renaissance, eq.renaissance), instant: estFini(maintenant) ? maintenant : 0,
+    renaissance: copierRenaissance(partie.renaissance, eq.renaissance), classement: copierClassement(partie.classement), instant: estFini(maintenant) ? maintenant : 0,
   };
 }
 
@@ -225,7 +246,7 @@ function copierDefis(defis: EtatDefis): EtatDefis {
 // La version 2 n'avait ni album ni défis : un album vide, aucun défi en cours, et les paliers de record déjà
 // atteints comptent comme payés (pas de pluie de pièces non méritées). La version 3 n'avait rien des pubs de B4 :
 // aucun coffre à doubler, et la pub de pause à la surface attend son intervalle complet. La version 4 n'avait pas
-// de renaissance : aucune faite, aucune gemme.
+// de renaissance : aucune faite, aucune gemme. La version 5 n'avait pas de classement : une ligue neuve (lireClassement).
 function migrerTatou(brute: SauvegardeTatouBrute, eq: EquilibrageTatou): SauvegardeTatouBrute {
   let sauvegarde = brute;
   if ((sauvegarde.version ?? 1) < 2) {
@@ -242,6 +263,9 @@ function migrerTatou(brute: SauvegardeTatouBrute, eq: EquilibrageTatou): Sauvega
   }
   if ((sauvegarde.version ?? 1) < 5) {
     sauvegarde = { ...sauvegarde, version: 5, renaissance: creerRenaissance() };
+  }
+  if ((sauvegarde.version ?? 1) < 6) {
+    sauvegarde = { ...sauvegarde, version: 6, classement: undefined };
   }
   return sauvegarde;
 }
@@ -308,6 +332,7 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
   if (estFini(vu)) partie.jourCoffreDouble = plancher(vu);
   partie.depuisPubPause = minimum(entierPositif(brute.depuisPubPause) ?? 0, eq.creusage.pubs.pauseIntervalleSecondes);
   partie.renaissance = lireRenaissance(eq.renaissance, brute.renaissance);
+  partie.classement = lireClassement(eq.classement, brute.classement, partie.graine);
   // Tatou reprend sur la rangée du haut, libre d'aller au marchand ; « Redescendre » le ramène où il était.
   if (partie.y >= 0) {
     partie.retour = partie.y;
@@ -318,6 +343,7 @@ export function chargerPartie(eq: EquilibrageTatou, ancienne: SauvegardeTatouBru
   let gainHorsLigne = 0;
   const instant = brute.instant;
   if (estFini(instant)) gainHorsLigne = encaisserAbsence(partie, eq, maintenant - instant);
+  const classement = estFini(instant) ? avancerClassementTatou(partie, eq, maintenant - instant, false) : [];
   noterRetour(partie, gainHorsLigne);
-  return { partie, gainHorsLigne };
+  return { partie, gainHorsLigne, classement };
 }

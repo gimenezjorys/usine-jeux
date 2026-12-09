@@ -31,6 +31,7 @@ export function renaitreTatou(partie: Partie, eq: EquilibrageTatou): Partie | un
   renaitre(partie.renaissance, eq.renaissance, pieces(partie, eq));
   const neuve = creerPartie(eq, (partie.graine + PAS_DE_GRAINE) % 4294967296);
   neuve.renaissance = partie.renaissance;
+  neuve.classement = partie.classement;
   neuve.album = partie.album;
   neuve.couchesCompletes = partie.couchesCompletes;
   neuve.defis = partie.defis;
