@@ -52,3 +52,15 @@ test("une partie neuve ou une version inconnue : undefined", () => {
   assert.equal(chargerPartie(eq, { version: VERSION_ZOU + 1 }, 0), undefined);
   assert.equal(chargerPartie(eq, { version: 0 }, 0), undefined);
 });
+
+test("classement : une sauvegarde sans ligue s'ouvre avec une ligue neuve, et la ligue se relit", async () => {
+  const { creerPartie, sauvegarderPartie, chargerPartie, avancerClassementZou } = await import("../index.ts");
+  const eq = equilibrage();
+  const p = creerPartie(eq, 5);
+  avancerClassementZou(p, eq, 30, true);
+  const s = JSON.parse(JSON.stringify(sauvegarderPartie(p, eq, 0)));
+  assert.equal(chargerPartie(eq, s, 0)!.partie.classement.ligue, p.classement.ligue);
+  delete s.classement;
+  s.version = 2;
+  assert.equal(chargerPartie(eq, s, 0)!.partie.classement.ligue, 0);
+});

@@ -5,8 +5,9 @@
 import {
   creerEtat, creerStock, collecter, calculerHorsLigne, encaisser, quantite, plancher, minimum, maximum, estFini, creerHasard,
   ajouter, creerRenaissance, multiplicateurRenaissance, lireRenaissance, copierRenaissance,
+  creerClassement, lireClassement, copierClassement, suivrePieces, avancerClassement, oublierPieces,
 } from "../../../commun/coeur/index.ts";
-import type { Etat, Stock, Niveaux, Hasard, EtatRenaissance } from "../../../commun/coeur/index.ts";
+import type { Etat, Stock, Niveaux, Hasard, EtatRenaissance, EtatClassement, AnnonceClassement } from "../../../commun/coeur/index.ts";
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { pousseDe } from "./equilibrage.ts";
 import type { Parcelle } from "./jardin.ts";
@@ -59,6 +60,7 @@ export interface Partie {
   hasard: Hasard; // croisements, mutations, éclairs : la même graine rejoue la même partie
   heure: number; // l'heure réelle en secondes (donnée par l'affichage), pour la météo commune ; non sauvée
   renaissance: EtatRenaissance; // renaissances, gemmes et boosts : gardés quand Zou renaît (renaissance.ts)
+  classement: EtatClassement; // la ligue des rivaux IA (classement.ts) : gardée quand Zou renaît
 }
 
 function attentesNeuves(): AttentesPubs {
@@ -77,6 +79,7 @@ export function creerPartie(eq: EquilibrageZou, graine = 0, maintenant = 0): Par
     album: creerAlbum(), recettes: [], defis: creerDefis(), meteo: { temps: "", reste: 0, vues: 0 },
     butinage: eq.jardin.croisements.intervalleSecondes, tempsJeu: 0, graine: estFini(graine) ? graine : 0,
     hasard: creerHasard(estFini(graine) ? graine : 0), heure: heureValide(maintenant), renaissance: creerRenaissance(),
+    classement: creerClassement(eq.classement, graine),
   };
   partie.boutique.stock = tirerStock(partie, eq, 0);
   return partie;
@@ -166,7 +169,22 @@ export function avancerHorsLigne(partie: Partie, eq: EquilibrageZou, absence: nu
   return gain;
 }
 
-export const VERSION_ZOU = 2;
+// Le classement des rivaux avance (en jeu : enLigne ; une absence : non). Les pièces gagnées comptent au score ;
+// une fin de saison paie sa récompense (pièces et gemmes de renaissance), qui ne compte pas au score.
+export function avancerClassementZou(partie: Partie, eq: EquilibrageZou, secondes: number, enLigne: boolean): AnnonceClassement[] {
+  if (!(secondes > 0)) return [];
+  suivrePieces(partie.classement, eq.classement, quantite(partie.etat.stock, eq.monnaie));
+  const annonces = avancerClassement(partie.classement, eq.classement, secondes, enLigne);
+  for (const annonce of annonces) {
+    if (annonce.genre !== "fin") continue;
+    ajouter(partie.etat.stock, eq.monnaie, annonce.pieces);
+    partie.renaissance.gemmes += annonce.gemmes;
+  }
+  oublierPieces(partie.classement, quantite(partie.etat.stock, eq.monnaie));
+  return annonces;
+}
+
+export const VERSION_ZOU = 3;
 
 export interface SauvegardeZou {
   version: number;
@@ -189,6 +207,7 @@ export interface SauvegardeZou {
   graine: number;
   hasard: number; // l'état du hasard de la partie
   renaissance: EtatRenaissance; // version 2
+  classement: EtatClassement; // version 3
   instant: number; // l'heure de la sauvegarde, en secondes (donnée par l'affichage)
 }
 
@@ -214,6 +233,7 @@ export interface SauvegardeZouBrute {
   graine?: number;
   hasard?: number;
   renaissance?: EtatRenaissance;
+  classement?: EtatClassement;
   instant?: number;
 }
 
@@ -260,7 +280,8 @@ export function sauvegarderPartie(partie: Partie, eq: EquilibrageZou, maintenant
     recettes: copier(partie.recettes),
     defis: { jour: d.jour, liste: d.liste.map((x) => ({ ...x })), coffreDorePaye: d.coffreDorePaye },
     meteo: { ...partie.meteo }, butinage: partie.butinage, tempsJeu: partie.tempsJeu, graine: partie.graine,
-    hasard: partie.hasard.etat, renaissance: copierRenaissance(partie.renaissance, eq.renaissance), instant: estFini(maintenant) ? maintenant : 0,
+    hasard: partie.hasard.etat, renaissance: copierRenaissance(partie.renaissance, eq.renaissance), classement: copierClassement(partie.classement),
+    instant: estFini(maintenant) ? maintenant : 0,
   };
 }
 
@@ -319,6 +340,7 @@ export interface ChargementZou {
   partie: Partie;
   gainHorsLigne: number; // les pièces du hérisson pendant l'absence
   absence: number; // secondes (0 si l'horloge a reculé)
+  classement: AnnonceClassement[]; // ce que les rivaux ont fait pendant l'absence
 }
 
 // Relit une sauvegarde (undefined : partie neuve) et fait passer l'absence. Une valeur abîmée garde sa valeur neuve.
@@ -387,11 +409,13 @@ export function chargerPartie(eq: EquilibrageZou, brute: SauvegardeZouBrute | un
   partie.butinage = minimum(positif(brute.butinage) ?? partie.butinage, eq.jardin.croisements.intervalleSecondes);
   partie.tempsJeu = positif(brute.tempsJeu) ?? 0;
   partie.renaissance = lireRenaissance(eq.renaissance, brute.renaissance);
+  partie.classement = lireClassement(eq.classement, brute.classement, partie.graine); // une version 2 : ligue neuve
   // La météo ne passe pas pendant l'absence (fiche) : le temps en cours s'arrête au retour.
   partie.meteo.temps = "";
   partie.meteo.reste = 0;
   const instant = brute.instant;
   const absence = estFini(instant) && estFini(maintenant) ? maximum(0, maintenant - instant) : 0;
   const gainHorsLigne = avancerHorsLigne(partie, eq, absence);
-  return { partie, gainHorsLigne, absence };
+  const classement = absence > 0 ? avancerClassementZou(partie, eq, absence, false) : [];
+  return { partie, gainHorsLigne, absence, classement };
 }
