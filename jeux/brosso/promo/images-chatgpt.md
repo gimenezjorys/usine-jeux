@@ -10,7 +10,8 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 |---|---|---|---|
 | 1 `1-brosso.png` | Claude (fil de Jorys) | Canva | faite ; Jorys la télécharge dans Canva et l'envoie dans le projet |
 | 2 `2-ferme-jour.png` | Claude (fil de Jorys) | Canva | faite ; idem |
-| 3 `3-chemin-nuit.png`, 4 `4-champs.png` | Jorys | ChatGPT | libérées par Claude (quota Canva épuisé) ; joindre `2-ferme-jour.png` |
+| 3 `3-chemin-nuit.png` | Claude (fil de Jorys) | Canva | faite le 9 déc. ; Jorys la télécharge dans Canva et l'envoie dans le projet |
+| 4 `4-champs.png` | Paulin | ChatGPT ou ElevenLabs | libre pour Paulin (quota Canva du fil de Jorys épuisé, ElevenLabs du compte de Jorys sans crédit) ; joindre `2-ferme-jour.png` |
 | 5 `5-plants-fruits.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` ; faite en même temps dans Canva par le fil de Jorys : garder celle qui va le mieux avec la 1 |
 | 6 `6-grignotes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
 | 7 `7-lanternes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
