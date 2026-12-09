@@ -1,11 +1,11 @@
-// L'état complet d'une partie de Marlo, le temps qui passe (en jeu et hors ligne) et la sauvegarde version 2.
+// L'état complet d'une partie de Marlo, le temps qui passe (en jeu et hors ligne) et la sauvegarde version 3.
 // La version 1 était complète (contenu : la fiche) ; la version 2 ajoute la renaissance (absente d'une version 1 :
-// aucune renaissance, aucune gemme). Une ligne en cours n'est pas sauvegardée.
+// aucune renaissance, aucune gemme) ; la version 3 ajoute le classement (absent avant : une ligue neuve). Une ligne en cours n'est pas sauvegardée.
 import {
   creerHasard, creerCoffre, creerDefis, creerAttentesPubs, decalagePourNuit, plancher, minimum, maximum, estFini,
-  creerRenaissance, lireRenaissance,
+  creerRenaissance, lireRenaissance, creerClassement, lireClassement, copierClassement, suivrePieces, avancerClassement, oublierPieces,
 } from "../../../commun/coeur/index.ts";
-import type { Hasard, EtatCoffre, EtatDefis, AttentesPubs, EtatRenaissance } from "../../../commun/coeur/index.ts";
+import type { Hasard, EtatCoffre, EtatDefis, AttentesPubs, EtatRenaissance, EtatClassement, AnnonceClassement } from "../../../commun/coeur/index.ts";
 import type { EquilibrageMarlo } from "./equilibrage.ts";
 import { avancerLigne, ligneAuRepos } from "./ligne.ts";
 import type { Ligne } from "./ligne.ts";
@@ -14,7 +14,7 @@ import { finirPremiere, suivreTemps } from "./temps.ts";
 import type { Evenement } from "./evenements.ts";
 import { preparerJour } from "./defis.ts";
 
-export const VERSION_MARLO = 2;
+export const VERSION_MARLO = 3;
 
 export type Raison =
   | "pieces" | "seauPlein" | "seauVide" | "aquariumPlein" | "eauFermee" | "dejaOuverte" | "max" | "occupe" | "rien"
@@ -69,6 +69,7 @@ export interface Partie {
   premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
   renaissance: EtatRenaissance; // renaissances, gemmes et boosts : gardés quand Marlo renaît (renaissance.ts)
+  classement: EtatClassement; // la ligue des rivaux IA (classement.ts) : gardée quand Marlo renaît
   hasard: Hasard;
   heure: number; // l'heure réelle en secondes, donnée par l'affichage ; non sauvée
   jour: number; // le numéro du jour réel ; non sauvé
@@ -102,6 +103,7 @@ export interface SauvegardeMarlo {
   premiere: { active: boolean; decalageNuit: number; legendaire?: boolean }; // legendaire : déjà pêché
   tempsJeu: number;
   renaissance: EtatRenaissance; // version 2
+  classement: EtatClassement; // version 3
   hasard: number;
 }
 
@@ -133,6 +135,7 @@ export function creerPartie(eq: EquilibrageMarlo, graine: number, maintenant: nu
     premiere: { active: true, decalageNuit: decalagePourNuit(eq.journee, heure, eq.premiereNuitSecondes) },
     tempsJeu: 0,
     renaissance: creerRenaissance(),
+    classement: creerClassement(eq.classement, graine),
     hasard: creerHasard(graine),
     heure,
     jour: jourDe(heure),
@@ -191,6 +194,7 @@ export function sauvegarderPartie(partie: Partie, maintenant: number): Sauvegard
     premiere: partie.premiere,
     tempsJeu: partie.tempsJeu,
     renaissance: partie.renaissance,
+    classement: copierClassement(partie.classement),
     hasard: partie.hasard.etat,
   };
 }
@@ -203,6 +207,7 @@ export interface Chargement {
   partie: Partie;
   gainHorsLigne: number; // ce que l'aquarium a rapporté pendant l'absence (déjà compté dans les pièces)
   absence: number; // secondes
+  classement: AnnonceClassement[]; // ce que les rivaux ont fait pendant l'absence
 }
 
 function nombre(x: number | undefined, defaut: number): number {
@@ -236,11 +241,13 @@ export function chargerPartie(eq: EquilibrageMarlo, s: SauvegardeMarloBrute | un
     premiere: s.premiere ?? neuve.premiere,
     tempsJeu: nombre(s.tempsJeu, 0),
     renaissance: lireRenaissance(eq.renaissance, s.renaissance),
+    classement: lireClassement(eq.classement, s.classement, nombre(s.hasard, 1)),
   };
   suivreTemps(partie, eq, false);
   // L'horloge qui recule ne fait rien perdre : l'absence compte pour 0.
   const absence = maximum(0, nombre(maintenant, 0) - nombre(s.instant, nombre(maintenant, 0)));
-  return { partie, gainHorsLigne: avancerHorsLigne(partie, eq, absence), absence };
+  const gainHorsLigne = avancerHorsLigne(partie, eq, absence);
+  return { partie, gainHorsLigne, absence, classement: avancerClassementMarlo(partie, eq, absence, false) };
 }
 
 // Le jeu fermé ou caché pendant `absence` secondes : l'aquarium rapporte (2 h au plus, à moitié). Rend le gain.
@@ -250,4 +257,19 @@ export function avancerHorsLigne(partie: Partie, eq: EquilibrageMarlo, absence: 
   partie.pieces += gain;
   partie.retour = gain;
   return gain;
+}
+
+// Le classement des rivaux avance (en jeu : enLigne ; une absence : non). Les pièces gagnées comptent au score ;
+// une fin de saison paie sa récompense (pièces et gemmes de renaissance), qui ne compte pas au score.
+export function avancerClassementMarlo(partie: Partie, eq: EquilibrageMarlo, secondes: number, enLigne: boolean): AnnonceClassement[] {
+  if (!(secondes > 0)) return [];
+  suivrePieces(partie.classement, eq.classement, partie.pieces);
+  const annonces = avancerClassement(partie.classement, eq.classement, secondes, enLigne);
+  for (const annonce of annonces) {
+    if (annonce.genre !== "fin") continue;
+    partie.pieces += annonce.pieces;
+    partie.renaissance.gemmes += annonce.gemmes;
+  }
+  oublierPieces(partie.classement, partie.pieces);
+  return annonces;
 }

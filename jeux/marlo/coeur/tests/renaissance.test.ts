@@ -94,7 +94,7 @@ test("les boosts : prix, attente du flotteur, aquarium, pièces de départ", () 
 
 test("sauvegarde version 2 : la renaissance relue ; une version 1 s'ouvre sans renaissance ; l'aquarium hors ligne boosté", () => {
   const eq = equilibrage();
-  assert.equal(VERSION_MARLO, 2);
+  assert.equal(VERSION_MARLO, 3);
   const p = creerPartie(eq, 1, HEURE);
   p.renaissance = { nombre: 2, gemmes: 7, boosts: { production: 1 } };
   p.aquarium.push(prise("moustachu", 600));
@@ -108,7 +108,11 @@ test("sauvegarde version 2 : la renaissance relue ; une version 1 s'ouvre sans r
   const ancienne = { ...s, version: 1 } as SauvegardeMarloBrute;
   delete ancienne.renaissance;
   assert.deepEqual(chargerPartie(eq, ancienne, HEURE)!.partie.renaissance, { nombre: 0, gemmes: 0, boosts: {} });
-  assert.equal(chargerPartie(eq, { ...s, version: 3 }, HEURE), undefined, "plus récente que le jeu : partie neuve");
+  assert.equal(chargerPartie(eq, { ...s, version: 4 }, HEURE), undefined, "plus récente que le jeu : partie neuve");
+  // une version 2 n'a pas de classement : une ligue neuve de 10, le joueur 10e
+  const v2 = { ...s, version: 2 } as SauvegardeMarloBrute;
+  delete v2.classement;
+  assert.equal(chargerPartie(eq, v2, HEURE)!.partie.classement.rivaux.length, 9);
 });
 
 // Une vie de joueur (2 parties de 10 minutes par jour, 8 h et 20 h, comme vie.ts) jusqu'aux Abysses : renvoie la

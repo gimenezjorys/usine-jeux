@@ -33,6 +33,7 @@ export function renaitreMarlo(partie: Partie, eq: EquilibrageMarlo): Partie | un
   renaitre(partie.renaissance, eq.renaissance, partie.pieces);
   const neuve = creerPartie(eq, (partie.hasard.etat + PAS_DE_GRAINE) % 4294967296, partie.heure);
   neuve.renaissance = partie.renaissance;
+  neuve.classement = partie.classement;
   neuve.carnet = partie.carnet;
   neuve.eauxCompletes = partie.eauxCompletes;
   neuve.premiere = { ...partie.premiere, active: false };

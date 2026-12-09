@@ -127,11 +127,11 @@ test("sauvegarde complète (v2) ; au retour, l'aquarium a rapporté (2 h au plus
   p.carnet.gardon = { pris: 1, record: 20, pastilles: [] };
   toucher(p, eq);
   const s = JSON.parse(JSON.stringify(sauvegarderPartie(p, HEURE)));
-  assert.equal(s.version, 2);
+  assert.equal(s.version, 3);
   const c = chargerPartie(eq, s, HEURE + 3600);
   assert.ok(c !== undefined);
   assert.equal(c.gainHorsLigne, 1800);
-  assert.equal(c.partie.pieces, 1850);
+  assert.ok(c.partie.pieces >= 1850); // plus la récompense de saison du classement
   assert.equal(c.partie.ligne.phase, "repos");
   assert.equal(c.partie.niveaux.canne, 3);
   assert.equal(c.partie.seau.length, 1);

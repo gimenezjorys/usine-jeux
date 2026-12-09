@@ -18,7 +18,7 @@ import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_MARLO, creerPartie, avancerTemps, avancerHorsLigne, toucher, etatLigne, garderAuSeau, mettreEnAquarium, vendreSeau,
   capaciteSeau, capaciteAquarium, choisirAppat, changerEau, ouvrirEau, prixEau, prochaineEau, ouvrirCoffre, coffreDisponible,
-  sauvegarderPartie, chargerPartie, momentMarlo, poissonDuJour, seauPlein, prixVente, meteoActuelle, defisDuJour, etatCoffreDore,
+  sauvegarderPartie, chargerPartie, avancerClassementMarlo, momentMarlo, poissonDuJour, seauPlein, prixVente, meteoActuelle, defisDuJour, etatCoffreDore,
   peutRenaitre, renaitreMarlo,
 } from "../coeur/index.ts";
 import type { EquilibrageMarlo, Partie, Resultat, SauvegardeMarlo, SauvegardeMarloBrute, EtatLigne } from "../coeur/index.ts";
@@ -125,7 +125,7 @@ export class SceneMarlo extends Phaser.Scene {
     if (tourner) tourner.textContent = t("messages.tourner");
     this.sauvegarde = creerSauvegarde<SauvegardeMarlo>(this.ctx.portail, { cle: CLE, version: VERSION_MARLO, migrer: (a) => a as SauvegardeMarlo });
     const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeMarloBrute | undefined, maintenant())
-      ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0 };
+      ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0, classement: [] };
     this.p = charge.partie;
     this.eauVue = this.p.eau;
     this.sons = creerSons(this.game, () => this.time.now);
@@ -176,6 +176,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.ctx.portail.chargementFin();
     this.majEau();
     this.rafraichir();
+    this.fenetres.classement.annoncer(charge.classement);
     if (charge.gainHorsLigne >= A.retourFenetreMin) this.montrerRetour(charge.gainHorsLigne);
     else if (charge.gainHorsLigne >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(charge.gainHorsLigne) }));
     else this.proposerCoffre();
@@ -205,6 +206,8 @@ export class SceneMarlo extends Phaser.Scene {
       this.bulles.cacher(masque);
       this.vie.cacherBulle(masque);
     }
+    this.fenetres.classement.annoncer(avancerClassementMarlo(this.p, eq, pas / 1000, true));
+    this.fenetres.classement.actualiser();
     this.majNageurs(delta);
     // « Renaissance » bat quand Marlo peut renaître (Abysses ouvertes).
     const renaissance = this.actions.renaissance.conteneur;
@@ -539,6 +542,7 @@ export class SceneMarlo extends Phaser.Scene {
       effacer: () => this.effacer(),
       enregistrer: () => this.enregistrer(),
       renaitre: () => this.renaitre(),
+      son: (genre) => this.sonClassement(genre),
     });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p,
@@ -860,6 +864,7 @@ export class SceneMarlo extends Phaser.Scene {
     this.cacheDepuis = undefined;
     const gain = avancerHorsLigne(this.p, eq, absence);
     if (gain >= 1) this.dire(this.ctx.textes.t("retour.texte", { n: this.ctx.textes.nombre(gain) }));
+    this.fenetres.classement.annoncer(avancerClassementMarlo(this.p, eq, absence, false));
     this.rafraichir();
   }
 
@@ -877,6 +882,14 @@ export class SceneMarlo extends Phaser.Scene {
     this.cameras.main.flash(300, 255, 255, 255);
     this.dire(this.ctx.textes.t("renaissance.fait", { n: neuve.renaissance.nombre, gemmes: neuve.renaissance.gemmes }));
     this.ctx.portail.momentFort();
+  }
+
+  // Le son d'une annonce du classement (les sons de Marlo existants).
+  private sonClassement(genre: string): void {
+    if (genre === "depasse" || genre === "absence") this.sons.erreur();
+    else if (genre === "fin") this.sons.coffre();
+    else if (genre === "riposte") this.sons.vendre();
+    else this.sons.eauOuverte();
   }
 
   private enregistrer(): void {
