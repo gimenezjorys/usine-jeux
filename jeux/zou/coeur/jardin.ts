@@ -1,6 +1,6 @@
 // Les parcelles (12 par jardin), planter, l'état d'une plante selon sa pousse, et l'ouverture des jardins.
 // La pousse d'une parcelle est en « secondes de pousse » : le temps passé × la vitesse (arrosoir, et la pluie en J4).
-import { quantite, retirer, zoneOuverte, prochaineZone, debloquer, aAssez, plancher, minimum, estFini, effetBoost } from "../../../commun/coeur/index.ts";
+import { encaisser, quantite, retirer, zoneOuverte, prochaineZone, debloquer, aAssez, plancher, minimum, estFini, effetBoost } from "../../../commun/coeur/index.ts";
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { valeurEffet, pousseDe } from "./equilibrage.ts";
 import type { Partie } from "./partie.ts";
@@ -163,7 +163,10 @@ export function ouvrirJardin(partie: Partie, eq: EquilibrageZou, idJardin: strin
   const suivante = prochaineZone(partie.etat, eq);
   if (suivante === undefined || suivante.id !== idJardin) return refuse("pasLeSuivant");
   if (!aAssez(partie.etat.stock, eq.monnaie, prix)) return refuse("pasAssezDePieces");
-  return debloquer(partie.etat, eq, idJardin) ? reussi() : refuse("pasAssezDePieces");
+  if (!debloquer(partie.etat, eq, idJardin)) return refuse("pasAssezDePieces");
+  const cadeau = eq.jardin.cadeauJardin[idJardin];
+  if (cadeau !== undefined) encaisser(partie.poche, cadeau); // C2 : le jardin arrive avec ses graines
+  return reussi();
 }
 
 export function jardinsOuverts(partie: Partie, eq: EquilibrageZou): number {

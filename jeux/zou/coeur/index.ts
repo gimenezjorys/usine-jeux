@@ -15,7 +15,7 @@ export { ameliorerZou, coutZou, niveauZou } from "./ameliorations.ts";
 export type { ResultatCoffre } from "./quotidien.ts";
 export { ouvrirCoffre, coffreDisponible, graineDuJour } from "./quotidien.ts";
 export type { Partie, AttentesPubs, MeteoPartie, SauvegardeZou, SauvegardeZouBrute, ChargementZou } from "./partie.ts";
-export { creerPartie, avancerTemps, avancerHorsLigne, avancerClassementZou, sauvegarderPartie, chargerPartie, multiplicateurHerisson, VERSION_ZOU } from "./partie.ts";
+export { creerPartie, arroser, avancerTemps, avancerHorsLigne, avancerClassementZou, sauvegarderPartie, chargerPartie, multiplicateurHerisson, VERSION_ZOU } from "./partie.ts";
 export { partieBloquee, secourir } from "./secours.ts";
 export { peutRenaitre, gemmesSiRenaissance, piecesDeDepart, renaitreZou } from "./renaissance.ts";
 // J4 : croisements, météo, mutations, album et défis, pubs. avancerTemps, recolter et vendrePanier rendent des

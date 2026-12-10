@@ -34,6 +34,7 @@ import { Pubs } from "./pubs.ts";
 import { Vie } from "./vie.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
+import { chargerSons, idsDesSons } from "../../../commun/web/son-fichier.ts";
 import type { Sons } from "./sons.ts";
 import { jalon } from "../../../commun/web/suivi.ts";
 
@@ -124,6 +125,7 @@ export class SceneMarlo extends Phaser.Scene {
 
   preload(): void {
     chargerImages(this);
+    chargerSons(this, idsDesSons(apparence.bruitages, apparence.musique));
   }
 
   create(): void {
@@ -205,7 +207,8 @@ export class SceneMarlo extends Phaser.Scene {
     // à 1/60 s tant que la fenêtre n'a pas le focus (cadre d'un portail) et le jeu ralentissait d'autant sur un
     // téléphone lent. Plafond d'un pas : un retour d'onglet ne fait pas sauter le temps.
     const pas = Math.min(this.game.loop.rawDelta, A.pasMaxMs);
-    const gain = avancerTemps(this.p, eq, avancer(this.ctx.horloge, pas / 1000), maintenant());
+    const ecoule = avancer(this.ctx.horloge, pas / 1000);
+    const gain = avancerTemps(this.p, eq, ecoule, maintenant());
     if (gain > 0) this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.vie.lire();
     this.majLigne();
@@ -218,6 +221,7 @@ export class SceneMarlo extends Phaser.Scene {
     }
     this.fenetres.classement.annoncer(avancerClassementMarlo(this.p, eq, pas / 1000, true));
     this.fenetres.classement.actualiser();
+    this.fenetres.bonus.actualiser(ecoule);
     this.majNageurs(delta);
     // « Renaissance » bat quand Marlo peut renaître (Abysses ouvertes).
     const renaissance = this.actions.renaissance.conteneur;
@@ -563,7 +567,7 @@ export class SceneMarlo extends Phaser.Scene {
       },
       effacer: () => this.effacer(),
       enregistrer: () => this.enregistrer(),
-      renaitre: () => this.renaitre(),
+      renaitre: () => this.renaitre(), calme: () => !this.ligneAlEau() && !this.carte.visible,
       son: (genre) => this.sonClassement(genre),
     });
     this.pubs = new Pubs(this, this.ctx, eq, {

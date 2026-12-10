@@ -8,6 +8,8 @@ import type { Fenetre, LigneFenetre } from "../../../commun/web/fenetre.ts";
 import { changerLangue } from "../../../commun/web/lancer.ts";
 import { creerClassementWeb } from "../../../commun/web/classement.ts";
 import type { ClassementWeb } from "../../../commun/web/classement.ts";
+import type { BonusWeb } from "../../../commun/web/bonus.ts";
+import { creerBonusMarlo } from "./bonus.ts";
 import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
@@ -26,7 +28,7 @@ const TF = apparence.theme.fenetre;
 const ICONES = apparence.theme.iconesLignes as Record<string, string>;
 const icone = (id: string): IconeLigne | undefined => (ICONES[id] ? { cle: ICONES[id] } : undefined);
 
-export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance" | "classement";
+export type NomFenetre = "boutique" | "aquarium" | "carnet" | "defis" | "reglages" | "info" | "renaissance" | "classement" | "bonus";
 
 export interface LiensFenetres {
   partie(): Partie;
@@ -36,12 +38,14 @@ export interface LiensFenetres {
   enregistrer(): void;
   renaitre(): void; // « Renaître » confirmé : la scène remplace la partie
   son(genre: string): void; // le son d'une annonce du classement
+  calme(): boolean; // aucune ligne à l'eau : un bouton de pub peut s'afficher (règle CrazyGames)
 }
 
 export class Fenetres {
   f: Record<NomFenetre, Fenetre>;
   private habits = {} as Record<NomFenetre, Habillage>;
   private renaissance: FenetreRenaissance;
+  bonus: BonusWeb; // le cadeau, le boost × 2, le prochain objectif (./bonus.ts)
   classement: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes et fenêtre (commun/web/classement.ts)
   private choisirSortie = false; // l'aquarium est plein : on choisit qui sort
   private page = 0; // la page du carnet (une eau)
@@ -77,10 +81,15 @@ export class Fenetres {
     this.classement = creerClassementWeb(scene, {
       textes: ctx.textes, portail: ctx.portail, reglage: eq.classement, etat: () => liens.partie().classement,
       x: apparence.classement.x, y: apparence.classement.y, enregistrer: () => liens.enregistrer(),
-      son: (genre) => liens.son(genre),
+      son: (genre) => liens.son(genre), calme: () => liens.calme(),
       quandChange: () => liens.quandChange(),
       fenetre: { profondeur: 80, couleurs, largeur: TF.largeur, hauteur: TF.hauteur },
     });
+    this.bonus = creerBonusMarlo(scene, ctx, eq, {
+      partie: () => liens.partie(), calme: () => liens.calme(), bloque: () => this.ouverte() !== undefined,
+      son: (genre) => liens.son(genre === "cadeau" ? "fin" : genre === "boost" ? "monte" : "proche"),
+      enregistrer: () => liens.enregistrer(), quandChange: () => liens.quandChange(),
+    }, couleurs);
     this.f = {
       boutique: fenetre(t("boutons.boutique")),
       aquarium: fenetre(t("aquarium.titre")),
@@ -90,8 +99,10 @@ export class Fenetres {
       info: fenetre("", t("retour.merci"), TF.info),
       renaissance: this.renaissance.fenetre,
       classement: this.classement.fenetre,
+      bonus: this.bonus.fenetre,
     };
     for (const nom of Object.keys(this.f) as NomFenetre[]) {
+      if (nom === "bonus") continue; // la fenêtre du cadeau s'ajuste à ses deux lignes : pas d'habit à la taille fixe
       const taille = nom === "info" ? TF.info : TF;
       this.habits[nom] = habillerFenetre(scene, this.f[nom], taille.largeur, taille.hauteur);
     }

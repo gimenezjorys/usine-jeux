@@ -66,7 +66,7 @@ test("30 jours d'absence : rien ne casse, le hérisson est plafonné, la boutiqu
   planter(p, eq, 0, "tomate");
   const c = chargerPartie(eq, sauvegarderPartie(p, eq, 0), 30 * 24 * 3600);
   assert.ok(c !== undefined);
-  assert.equal(c.gainHorsLigne, 3600 * 2 * 0.5);
+  assert.equal(c.gainHorsLigne, eq.horsLigne.dureeMaxSecondes * 2 * 0.5);
   assert.equal(etatParcelle(c.partie, eq, 0)?.etat, "mure");
   assert.equal(c.partie.parcelles[0].recoltes, 3);
   assert.equal(c.partie.boutique.numero, 30 * 24 * 12);

@@ -33,7 +33,7 @@ test("la sauvegarde version 1 a tous les champs (ceux de J4 vides) et passe par 
   assert.deepEqual(sauvegarderPartie(c.partie, eq, 5000), s);
 });
 
-test("hors ligne : les plantes poussent, le hérisson rapporte 1 h au plus, à moitié", () => {
+test("hors ligne : les plantes poussent, le hérisson rapporte 4 h au plus, à moitié", () => {
   const eq = equilibrage();
   const p = creerPartie(eq);
   p.etat.niveaux.herisson = 2;
@@ -42,7 +42,7 @@ test("hors ligne : les plantes poussent, le hérisson rapporte 1 h au plus, à m
   assert.equal(c?.gainHorsLigne, 10 * 1 * 0.5);
   assert.equal(etatParcelle(c!.partie, eq, 0)?.etat, "pousse");
   const longue = chargerPartie(eq, sauvegarderPartie(p, eq, 1000), 1000 + 5 * 3600);
-  assert.equal(longue?.gainHorsLigne, 3600 * 1 * 0.5);
+  assert.equal(longue?.gainHorsLigne, eq.horsLigne.dureeMaxSecondes * 1 * 0.5);
   assert.equal(etatParcelle(longue!.partie, eq, 0)?.etat, "mure");
 });
 

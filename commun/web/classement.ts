@@ -26,6 +26,7 @@ export interface OptionsClassement {
   y: number;
   enregistrer: () => void;
   son?: (genre: GenreAnnonce | "riposte") => void;
+  calme?: () => boolean; // faux en plein jeu : l'alerte s'affiche sans bouton de pub (règle CrazyGames). Vrai par défaut
   quandChange?: (ouverte: boolean) => void;
   fenetre?: Partial<OptionsFenetre>;
   profondeur?: number; // celle du bandeau (les alertes sont au-dessus)
@@ -162,7 +163,7 @@ export function creerClassementWeb(scene: Phaser.Scene, options: OptionsClasseme
   const annoncer = (annonces: AnnonceClassement[]): void => {
     const a = annonces[annonces.length - 1]; // la dernière dit l'état présent
     if (a === undefined) return;
-    const riposte = AVEC_RIPOSTE.includes(a.genre) && peutRiposter();
+    const riposte = AVEC_RIPOSTE.includes(a.genre) && peutRiposter() && options.calme?.() !== false;
     montrerAlerte(texteAnnonce(a), TEINTE[a.genre], riposte, a.genre === "fin" ? 6500 : riposte ? 6000 : 3200);
     options.son?.(a.genre);
     if (a.genre !== "proche") pulser();

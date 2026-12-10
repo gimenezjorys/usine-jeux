@@ -25,6 +25,8 @@
     "pieces": "{n} pièces",
     "panier": "{n}/{max}",
     "prix": "{n} pièces",
+    "fois": "× {n}",
+    "arroser": "💧 −{n} s",
     "niveau": "Niveau {n}",
     "niveauMax": "Niveau max",
     "secondes": "{n} s",
@@ -335,6 +337,12 @@
     "mutation": "Une mutation ! Une plante qui brille vaut bien plus cher à l’étal.",
     "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !",
     "secours": "Zou t’offre {n} graines : {plante} !"
+  },
+  "bonus": {
+    "cadeau": "🎁 {t}", "cadeauPret": "🎁 Ouvre !", "titre": "Un cadeau !", "sousTitre": "Un nouveau cadeau toutes les 2 minutes de jeu.",
+    "contenu": "+{n} pièces", "prendre": "Prendre", "multiplier": "× {x} ▶", "fermer": "Plus tard",
+    "boost": "⚡×{x} {m} min ▶", "boostActif": "⚡×{x} {t}",
+    "objectif": "{nom} : {n} / {prix}", "objectifPret": "{nom} : prêt !"
   },
   "classement": {
     "bandeau": "{place} · {ligue}",

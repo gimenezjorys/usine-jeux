@@ -1,7 +1,7 @@
 // La forme de jeux/zou/equilibrage.json : l'équilibrage du cœur commun (jardins = zones, plantes et hybrides =
 // ressources, hérisson = l'objet du cœur commun qui rapporte seul), plus la section « jardin ».
 // Les hybrides, mutations, la météo, l'album, les défis et les pubs sont déjà là : J4 et la suite les lisent.
-import type { Equilibrage, FormuleCout, Gain, Niveaux, ReglageClassement, ReglageRenaissance } from "../../../commun/coeur/index.ts";
+import type { Equilibrage, FormuleCout, Gain, Niveaux, ReglageBonus, ReglageClassement, ReglageRenaissance } from "../../../commun/coeur/index.ts";
 
 // Présence à la boutique à chaque réassort : chance, puis une quantité entre min et max.
 // sansLimite : toujours là, en quantité illimitée (chance, min et max ne servent pas).
@@ -81,6 +81,8 @@ export interface JardinZou {
   colonnes: number;
   poche: Gain[]; // les graines en poche au début
   secours: { plante: string; quantite: number }; // offertes quand la partie est bloquée (secours.ts)
+  arroserSecondes: number; // toucher une plante qui pousse : autant de secondes de pousse (× la vitesse de l'arrosoir)
+  cadeauJardin: Record<string, Gain[]>; // les graines offertes à l'ouverture d'un jardin : il rapporte tout de suite
   plantes: PlanteZou[];
   hybrides: HybrideZou[];
   ameliorations: AmeliorationZou[];
@@ -96,6 +98,7 @@ export interface JardinZou {
 
 export interface EquilibrageZou extends Equilibrage {
   jardin: JardinZou;
+  bonus: ReglageBonus; // le cadeau, le boost × 2, le prochain objectif (commun/coeur/bonus.ts)
   classement: ReglageClassement; // les rivaux IA de la ligue (commun/coeur/classement.ts)
   renaissance: ReglageRenaissance; // la renaissance quand le Jardin volcan est ouvert (commun/coeur/renaissance.ts)
 }
