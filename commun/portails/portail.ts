@@ -1,8 +1,8 @@
 // L'interface Portail : le jeu ne parle qu'à elle, jamais au SDK d'un portail.
-// Chaque portail fournit un « pilote » (local, crazygames, itch, playgama) ; creerPortail() l'enveloppe
+// Chaque portail fournit un « pilote » (local, crazygames, itch, playgama, arkadium) ; creerPortail() l'enveloppe
 // et fait le travail commun : temps du cœur arrêté et son coupé pendant une pub, pubs de pause espacées.
 
-export type NomPortail = "local" | "crazygames" | "itch" | "playgama";
+export type NomPortail = "local" | "crazygames" | "itch" | "playgama" | "arkadium";
 export type TypePub = "recompensee" | "pause";
 export type Evenement = "chargementDebut" | "chargementFin" | "partieDebut" | "partieFin" | "momentFort";
 
@@ -31,7 +31,7 @@ export interface Pilote {
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
-  ecouterPause?(rappel: (pause: boolean) => void): void; // le portail demande une pause (Playgama)
+  ecouterPause?(rappel: (pause: boolean) => void): void; // le portail demande une pause (Playgama, Arkadium)
   appareil(): Appareil;
 }
 

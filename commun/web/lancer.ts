@@ -12,6 +12,7 @@ import type { Pilote, Portail } from "../portails/portail.ts";
 import { piloteCrazyGames } from "../portails/crazygames.ts";
 import { piloteItch } from "../portails/itch.ts";
 import { pilotePlaygama } from "../portails/playgama.ts";
+import { piloteArkadium } from "../portails/arkadium.ts";
 import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
 import { adresseSdkCrazyGames, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
@@ -67,6 +68,7 @@ function piloteDuPortail(): Pilote {
   if (import.meta.env.MODE === "crazygames") return piloteCrazyGames(adresseSdkCrazyGames, { languesParPays, langueSecours });
   if (import.meta.env.MODE === "itch") return piloteItch();
   if (import.meta.env.MODE === "playgama") return pilotePlaygama();
+  if (import.meta.env.MODE === "arkadium") return piloteArkadium();
   return piloteLocal(dureePubLocale);
 }
 
