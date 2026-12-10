@@ -44,6 +44,7 @@ import { Pubs } from "./pubs.ts";
 import type { GenrePub } from "./pubs.ts";
 import { CLE_MUSIQUE, Fenetres, couleursFenetre, decorer } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
+import { chargerSons, idsDesSons } from "../../../commun/web/son-fichier.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
 import { jalon } from "../../../commun/web/suivi.ts";
@@ -130,6 +131,7 @@ export class SceneZou extends Phaser.Scene {
     // La police du jeu (Fredoka, servie avec le jeu) : chargée avant le premier texte ; si elle manque, la police de secours.
     this.load.font("Fredoka", apparence.police.fichier, "woff2", { weight: apparence.police.graisses });
     chargerImages(this);
+    chargerSons(this, idsDesSons(apparence.bruitages, apparence.musique));
   }
 
   create(): void {

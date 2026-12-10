@@ -1,4 +1,40 @@
 {
+  "bruitages": {
+    "_note": "Sons enregistrés, libres (SFX Kit by Wyzowl, CC0) : fichier = identifiant du kit, copié par node outils/sons/bruitages.ts zou <kit>. volume : 0 à 1, doux (un jardin, pas une mine). Les gammes de la récolte et des pièces restent dans web/sons.ts.",
+    "planter": {"fichier": "pop-medium-bubble", "volume": 0.5},
+    "mur": {"fichier": "tone-ding-high", "volume": 0.15},
+    "recolter": {"fichier": "tone-step-1", "volume": 0.45},
+    "vendre": {"fichier": "money-register", "volume": 0.6},
+    "piece": {"fichier": "tone-ding-high", "volume": 0.25},
+    "acheter": {"fichier": "notification-success-soft", "volume": 0.6},
+    "jardin": {"fichier": "sting-warm-short", "volume": 0.7},
+    "hybride": {"fichier": "notification-success-sparkle", "volume": 0.8},
+    "mouillee": {"fichier": "pop-large-bubble", "volume": 0.5},
+    "electrique": {"fichier": "shimmer-short-bright", "volume": 0.5},
+    "doree": {"fichier": "shimmer-medium-sparkle", "volume": 0.6},
+    "arcenciel": {"fichier": "shimmer-long-sparkle", "volume": 0.5},
+    "geante": {"fichier": "impact-deep-soft", "volume": 0.6},
+    "eclair": {"fichier": "bass-rumble-medium", "volume": 0.6},
+    "pluie": {"fichier": "props-drip", "volume": 0.5},
+    "vol": {"fichier": "swish-soft", "volume": 0.25},
+    "coffre": {"fichier": "notification-success-sparkle", "volume": 0.7},
+    "clic": {"fichier": "click-button-medium", "volume": 0.5},
+    "erreur": {"fichier": "notification-failure-knock", "volume": 0.5}
+  },
+  "musique": {
+    "_note": "Partitions écrites à la main, rendues en fichiers (public/sons/musique-<nom>.ogg et .mp3) par node outils/sons/musique.ts zou. Une ambiance par jardin, dans l'ordre de la fiche. Instruments General MIDI : 8 célesta, 9 glockenspiel, 11 vibraphone, 12 marimba, 108 kalimba ; basse 45 (cordes pincées).",
+    "volume": 0.45,
+    "fonduSecondes": 2,
+    "melodie": [1, 0, 3, 0, 5, 0, 3, 4, 5, 0, 6, 5, 3, 0, 2, 0, 1, 0, 3, 0, 5, 0, 8, 6, 5, 0, 3, 4, 2, 0, 1, 0],
+    "basses": [1, 0, 0, 0, 5, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0],
+    "couches": [
+      {"nom": "potager", "tempo": 100, "volume": 0.065, "basse": -12, "gamme": [72, 74, 76, 79, 81, 84, 86, 88], "instrument": 12, "basseInstrument": 45, "reverb": false},
+      {"nom": "verger", "tempo": 90, "volume": 0.07, "basse": -12, "gamme": [65, 67, 69, 72, 74, 77, 79, 81], "instrument": 11, "basseInstrument": 45, "reverb": false},
+      {"nom": "serre", "tempo": 94, "volume": 0.06, "basse": -12, "gamme": [67, 69, 71, 73, 74, 76, 78, 79], "instrument": 9, "basseInstrument": 45, "reverb": true},
+      {"nom": "lunaire", "tempo": 72, "volume": 0.05, "basse": -24, "gamme": [76, 79, 81, 83, 86, 88, 91, 93], "instrument": 8, "basseInstrument": 45, "reverb": true},
+      {"nom": "volcan", "tempo": 80, "volume": 0.05, "basse": -12, "gamme": [62, 64, 65, 67, 69, 71, 72, 74], "instrument": 108, "basseInstrument": 45, "reverb": false}
+    ]
+  },
   "fond": "#9fd8f0",
   "police": { "fichier": "polices/fredoka.woff2", "graisses": "300 700" },
   "herbe": "#7cc35a",

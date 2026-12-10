@@ -159,17 +159,38 @@
     "reposY": 545
   },
   "musique": {
+    "_note": "Partitions écrites à la main, rendues en fichiers (public/sons/musique-<nom>.ogg et .mp3) par node outils/sons/musique.ts tatou. Instruments General MIDI : 8 célesta, 11 vibraphone, 12 marimba, 108 kalimba ; basses 32-33. volume : le niveau de chaque boucle dans le jeu.",
     "volume": 0.5,
     "fonduSecondes": 2,
     "melodie": [1, 0, 3, 4, 0, 5, 4, 3, 2, 0, 3, 0, 4, 3, 2, 0, 1, 0, 3, 4, 0, 6, 5, 4, 5, 0, 4, 3, 2, 0, 1, 0],
     "basses": [1, 0, 0, 0, 4, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 4, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0],
     "couches": [
-      {"nom": "prairie", "tempo": 96, "forme": "triangle", "volume": 0.07, "basse": -12, "gamme": [60, 62, 64, 67, 69, 72, 74, 76], "echo": {"retard": 0, "retour": 0}},
-      {"nom": "argile", "tempo": 86, "forme": "sine", "volume": 0.075, "basse": -12, "gamme": [53, 55, 57, 60, 62, 65, 67, 69], "echo": {"retard": 0, "retour": 0}},
-      {"nom": "roche", "tempo": 70, "forme": "triangle", "volume": 0.058, "basse": -12, "gamme": [57, 60, 62, 64, 67, 69, 72, 74], "echo": {"retard": 0, "retour": 0}},
-      {"nom": "cristal", "tempo": 78, "forme": "sine", "volume": 0.05, "basse": -24, "gamme": [74, 76, 78, 81, 83, 86, 88, 90], "echo": {"retard": 0.36, "retour": 0.35}},
-      {"nom": "magma", "tempo": 64, "forme": "triangle", "volume": 0.05, "basse": -12, "gamme": [52, 55, 57, 58, 59, 62, 64, 67], "echo": {"retard": 0, "retour": 0}}
+      {"nom": "prairie", "tempo": 96, "volume": 0.07, "basse": -12, "gamme": [60, 62, 64, 67, 69, 72, 74, 76], "instrument": 12, "basseInstrument": 32, "reverb": false},
+      {"nom": "argile", "tempo": 86, "volume": 0.075, "basse": -12, "gamme": [53, 55, 57, 60, 62, 65, 67, 69], "instrument": 11, "basseInstrument": 32, "reverb": false},
+      {"nom": "roche", "tempo": 70, "volume": 0.058, "basse": -12, "gamme": [57, 60, 62, 64, 67, 69, 72, 74], "instrument": 108, "basseInstrument": 32, "reverb": false},
+      {"nom": "cristal", "tempo": 78, "volume": 0.05, "basse": -24, "gamme": [74, 76, 78, 81, 83, 86, 88, 90], "instrument": 8, "basseInstrument": 32, "reverb": true},
+      {"nom": "magma", "tempo": 64, "volume": 0.05, "basse": -12, "gamme": [52, 55, 57, 58, 59, 62, 64, 67], "instrument": 12, "basseInstrument": 33, "reverb": false}
     ]
+  },
+  "bruitages": {
+    "_note": "Sons enregistrés, libres (SFX Kit by Wyzowl, CC0) : fichier = identifiant du kit (un par couche pour coup et casse), copié par node outils/sons/bruitages.ts tatou <kit>. volume : 0 à 1. Les hauteurs (demi-tons des combos, de la rareté, de l'arpège des pièces) restent dans « sons ».",
+    "coup": {"fichier": ["impact-light-soft", "impact-medium-soft", "impact-medium-firm", "impact-light-hard", "impact-medium-hard"], "volume": 0.45},
+    "casse": {"fichier": ["impact-medium-firm", "impact-heavy-soft", "impact-heavy-firm", "impact-heavy-hard", "impact-heavy-hard"], "volume": 0.6},
+    "minerai": {"fichier": "pop-medium-in", "volume": 0.6},
+    "pepite": {"fichier": "shimmer-medium-sparkle", "volume": 0.8},
+    "combo": {"fichier": "tone-step-1", "volume": 0.5},
+    "vente": {"fichier": "money-register", "volume": 0.7},
+    "piece": {"fichier": "tone-ding-high", "volume": 0.3},
+    "achat": {"fichier": "notification-success-soft", "volume": 0.7},
+    "dalle": {"fichier": "impact-deep-firm", "volume": 0.8},
+    "effondrement": {"fichier": "bass-rumble-short", "volume": 0.8},
+    "dynamite": {"fichier": "boom-hit-strong", "volume": 0.9},
+    "coffre": {"fichier": "notification-success-sparkle", "volume": 0.7},
+    "defi": {"fichier": "notification-success-fanfare", "volume": 0.7},
+    "record": {"fichier": "sting-playful-short", "volume": 0.6},
+    "clic": {"fichier": "click-button-medium", "volume": 0.6},
+    "erreur": {"fichier": "notification-failure-knock", "volume": 0.6},
+    "corde": {"fichier": "mechanical-ratchet-light", "volume": 0.45}
   },
   "sons": {
     "coup": [

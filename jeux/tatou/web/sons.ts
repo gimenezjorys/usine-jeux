@@ -1,14 +1,14 @@
-// Les bruitages de Tatou : une fonction par moment du jeu. Les recettes sont dans apparence.json, section sons ;
-// la boîte à sons (couches, bruit, filtre, 8 voix, compresseur) est commun/web/son.ts.
+// Les bruitages de Tatou : une fonction par moment du jeu. Des sons enregistrés et libres (SFX Kit by Wyzowl, CC0),
+// en fichiers : section « bruitages » de apparence.json ; les hauteurs (combo, rareté, arpège des pièces) restent
+// dans la section « sons ». Le lecteur commun est commun/web/son-fichier.ts.
 // quand(nom) reçoit les rappels quandSon des effets (effets.ts) : le son part au moment où l'effet se voit.
 import type Phaser from "phaser";
-import { jouer } from "../../../commun/web/son.ts";
-import type { Recette } from "../../../commun/web/son.ts";
+import { jouerBruitage } from "../../../commun/web/son-fichier.ts";
+import type { Bruitage } from "../../../commun/web/son-fichier.ts";
 import apparence from "./apparence.json" with { type: "json" };
 
 const S = apparence.sons;
-const recette = (r: unknown): Recette => r as Recette;
-const parCouche = (liste: unknown[], couche: number): Recette => recette(liste[Math.max(0, Math.min(couche, liste.length - 1))]);
+const F = apparence.bruitages as unknown as Record<string, Bruitage>;
 
 export interface Sons {
   coup(couche: number): void;
@@ -35,41 +35,41 @@ export function creerSons(jeu: Phaser.Game, maintenantMs: () => number): Sons {
   let combo = 0; // le combo en cours : la casse suivante monte d'autant de demi-tons
   let pieces = 0; // la place dans l'arpège de la pluie de pièces
   let dernierePiece = 0;
-  const joue = (r: unknown, demiTons = 0): void => jouer(jeu, recette(r), { demiTons });
+  const joue = (nom: string, demiTons = 0, indice = 0): void => jouerBruitage(jeu, F[nom], { demiTons, indice });
   const sons: Sons = {
-    coup: (couche) => jouer(jeu, parCouche(S.coup, couche)),
+    coup: (couche) => joue("coup", 0, couche),
     casse: (couche) => {
-      jouer(jeu, parCouche(S.casse, couche), { demiTons: Math.min(combo, S.combo.max) });
+      joue("casse", Math.min(combo, S.combo.max), couche);
       combo = 0;
     },
-    minerai: (id) => joue(S.minerai.recette, S.minerai.demiTons[(S.minerai.rarete as Record<string, number>)[id] ?? 0]),
-    pepite: () => joue(S.pepite),
+    minerai: (id) => joue("minerai", S.minerai.demiTons[(S.minerai.rarete as Record<string, number>)[id] ?? 0]),
+    pepite: () => joue("pepite"),
     combo: (n) => {
       combo = Math.max(0, n - 1); // ×2 : un demi-ton, ×3 : deux… jusqu'à + 12, puis la casse seule revient en bas
-      joue(S.combo.recette, Math.min(combo, S.combo.max));
+      joue("combo", Math.min(combo, S.combo.max));
     },
     vente: () => {
       pieces = 0;
-      joue(S.vente);
+      joue("vente");
     },
     piece: () => {
       const t = maintenantMs();
       if (t - dernierePiece > S.piece.pauseMs) pieces = 0;
       dernierePiece = t;
       const arpege = S.piece.arpege;
-      if (pieces < arpege.length) joue(S.piece.recette, arpege[pieces]);
+      if (pieces < arpege.length) joue("piece", arpege[pieces]);
       pieces += 1;
     },
-    achat: () => joue(S.achat),
-    dalle: () => joue(S.dalle),
-    effondrement: () => joue(S.effondrement),
-    dynamite: () => joue(S.dynamite),
-    coffre: () => joue(S.coffre),
-    defi: () => joue(S.defi),
-    record: () => joue(S.record),
-    clic: () => joue(S.clic),
-    erreur: () => joue(S.erreur),
-    corde: () => joue(S.corde),
+    achat: () => joue("achat"),
+    dalle: () => joue("dalle"),
+    effondrement: () => joue("effondrement"),
+    dynamite: () => joue("dynamite"),
+    coffre: () => joue("coffre"),
+    defi: () => joue("defi"),
+    record: () => joue("record"),
+    clic: () => joue("clic"),
+    erreur: () => joue("erreur"),
+    corde: () => joue("corde"),
     quand: (nom, couche) => {
       const [moment, valeur = ""] = nom.split(":");
       if (moment === "coup") sons.coup(couche);
