@@ -10,7 +10,7 @@ Avant de faire une planche, regarde ce tableau : une planche réservée ne se fa
 |---|---|---|---|
 | 1 `1-brosso.png` | Claude (fil de Paulin) | ElevenLabs | reçue (10 déc.), dans `images/recues/` (la version Canva du fil de Jorys n'est jamais arrivée) |
 | 2 `2-ferme-jour.png` | Claude (fil de Paulin) | ElevenLabs | reçue (10 déc.), dans `images/recues/` |
-| 3 `3-chemin-nuit.png` | Claude (fil de Paulin) | ElevenLabs | réservée, le 10 déc. au soir (limite ElevenLabs : 3 images par 24 h) |
+| 3 `3-chemin-nuit.png` | Claude (fil de Paulin) | ElevenLabs | reçue (10 déc.), dans `images/recues/` ; 8 plateformes au lieu de 7 |
 | 4 `4-champs.png` | Claude (fil de Paulin) | ElevenLabs | reçue (9 déc.), dans `images/recues/` ; faite sans la planche 2 en référence (même cadrage décrit) |
 | 5 `5-plants-fruits.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` ; faite en même temps dans Canva par le fil de Jorys : garder celle qui va le mieux avec la 1 |
 | 6 `6-grignotes.png` | Claude (fil de Paulin) | ElevenLabs | reçue (8 déc.), dans `images/recues/` |
