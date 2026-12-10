@@ -1,11 +1,11 @@
-// Les bonus de tous les jeux (commun/web/bonus.ts), branchés sur Zou : le cadeau et le boost à droite de la colonne
-// des boutons (sous l'étal), la barre « Verger : 160 / 300 » sous le classement.
+// Les bonus de tous les jeux (commun/web/bonus.ts), branchés sur Zou : le cadeau et le boost en bas, sous la colonne
+// des boutons (elle ne bouge pas avec la largeur de l'écran), la barre « Verger : 160 / 300 » sous le classement.
 import Phaser from "phaser";
 import { ajouter, prochaineZone } from "../../../commun/coeur/index.ts";
 import { creerBonusWeb } from "../../../commun/web/bonus.ts";
 import type { BonusWeb } from "../../../commun/web/bonus.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
-import reglages from "../../../commun/web/reglages.json" with { type: "json" };
+import apparence from "./apparence.json" with { type: "json" };
 import { pieces } from "../coeur/index.ts";
 import type { EquilibrageZou, Partie } from "../coeur/index.ts";
 import { creerBoutonZou } from "./boutons.ts";
@@ -27,7 +27,7 @@ export function creerBonusZou(scene: Phaser.Scene, ctx: Contexte, eq: Equilibrag
     fenetre: { bouton: creerBoutonZou, couleurs: couleursFenetre() },
     pieces: () => pieces(liens.partie(), eq),
     donner: (n) => ajouter(liens.partie().etat.stock, eq.monnaie, n),
-    boutons: { x: reglages.largeur - 140, y: 380, vertical: true },
+    boutons: { x: apparence.colonne.x - 204, y: apparence.bonusY }, // sous la colonne des boutons, le boost juste en dessous d'elle
     objectif: {
       x: 14, y: 172, // sous le bandeau du classement
       lire: () => {

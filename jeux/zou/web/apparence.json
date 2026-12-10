@@ -1,5 +1,6 @@
 {
   "foisMutation": { "dy": 78, "taille": 34 },
+  "bonusY": 668,
   "bruitages": {
     "_note": "Sons enregistrés, libres (SFX Kit by Wyzowl, CC0) : fichier = identifiant du kit, copié par node outils/sons/bruitages.ts zou <kit>. volume : 0 à 1, doux (un jardin, pas une mine). Les gammes de la récolte et des pièces restent dans web/sons.ts.",
     "planter": {"fichier": "pop-medium-bubble", "volume": 0.5},

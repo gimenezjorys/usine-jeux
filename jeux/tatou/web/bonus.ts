@@ -18,6 +18,12 @@ export interface LiensBonusTatou {
   quandChange: (ouverte: boolean) => void;
 }
 
+// Un moment calme : chez le marchand, ou à pied en haut du puits (jamais en creusant). Ni le boost ni la riposte
+// (des pubs) ne s'offrent en plein jeu : règle CrazyGames.
+export function calmeTatou(p: Partie): boolean {
+  return p.lieu === "surface" || (p.lieu === "fond" && p.y < 0);
+}
+
 export function creerBonusTatou(scene: Phaser.Scene, ctx: Contexte, eq: EquilibrageTatou, liens: LiensBonusTatou): BonusWeb {
   const { t } = ctx.textes;
   return creerBonusWeb(scene, {
@@ -32,7 +38,7 @@ export function creerBonusTatou(scene: Phaser.Scene, ctx: Contexte, eq: Equilibr
         return zone === undefined ? undefined : { nom: t(`couches.${zone.id}`), prix: zone.cout };
       },
     },
-    calme: () => liens.partie().lieu === "surface",
+    calme: () => calmeTatou(liens.partie()),
     bloque: liens.bloque,
     enregistrer: liens.enregistrer,
     son: (genre) => liens.son(genre === "cadeau" ? "vente" : genre === "boost" ? "record" : "defi"),

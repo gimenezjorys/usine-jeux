@@ -36,7 +36,7 @@ import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
 import { Pubs } from "./pubs.ts";
 import { Revenir } from "./revenir.ts";
-import { creerBonusTatou } from "./bonus.ts";
+import { calmeTatou, creerBonusTatou } from "./bonus.ts";
 import type { BonusWeb } from "../../../commun/web/bonus.ts";
 import { chargerImages, chargerTextures, poserImages } from "./textures.ts";
 import { Titre } from "./titre.ts";
@@ -155,7 +155,7 @@ export class SceneTatou extends Phaser.Scene {
     });
     this.classement = creerClassementWeb(this, {
       textes, portail, reglage: eq.classement, etat: () => this.p.classement, x: 14, y: 206, // sous la bulle du tutoriel
-      enregistrer: () => this.enregistrer(), fenetre: styleFenetre(), calme: () => this.p.lieu === "surface",
+      enregistrer: () => this.enregistrer(), fenetre: styleFenetre(), calme: () => calmeTatou(this.p),
       son: (genre) => this.son(genre === "depasse" || genre === "absence" ? "erreur" : genre === "fin" ? "record" : genre === "riposte" ? "vente" : "defi"),
       quandChange: (ouverte) => {
         if (ouverte) this.ecran.cacherMessage();

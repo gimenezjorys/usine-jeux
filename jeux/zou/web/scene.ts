@@ -1025,7 +1025,7 @@ export class SceneZou extends Phaser.Scene {
   // gameplayStart et gameplayStop du portail : en partie seulement sans fenêtre ouverte et onglet visible
   // (pendant une pub, le portail s'en charge).
   private majPartie(): void {
-    if (this.fenetres.ouverte() === undefined && !this.titre?.visible() && !document.hidden) this.ctx.portail.partieDebut();
+    if (!this.couvert() && !document.hidden) this.ctx.portail.partieDebut(); // couvert : une fenêtre, la ligue, le cadeau ou le titre
     else this.ctx.portail.partieFin();
   }
 

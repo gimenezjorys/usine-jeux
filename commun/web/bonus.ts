@@ -77,10 +77,10 @@ export function creerBonusWeb(scene: Phaser.Scene, options: OptionsBonus): Bonus
     rappel: () => { if (libre() && cadeauPret(etat, reglage)) ouvrirFenetre(); },
   });
   boutonCadeau.conteneur.setDepth(profondeur).setScrollFactor(0, 0, true);
-  const jauge = scene.add.graphics().setDepth(profondeur + 1).setScrollFactor(0, 0, true);
+  const jauge = scene.add.graphics().setDepth(profondeur + 1).setScrollFactor(0);
 
   const fenetre = creerFenetre(scene, {
-    titre: t("bonus.titre"), fermer: t("bonus.fermer"), ajuster: true, ...options.fenetre,
+    titre: t("bonus.titre"), fermer: t("bonus.fermer"), ajuster: true, profondeur: 80, ...options.fenetre, // au-dessus des boutons de tous les jeux
     quandChange: (ouverte) => options.quandChange?.(ouverte),
   });
   fenetre.conteneur.setScrollFactor(0, 0, true);
@@ -118,7 +118,7 @@ export function creerBonusWeb(scene: Phaser.Scene, options: OptionsBonus): Bonus
     const x = options.boutons.x;
     const y = options.boutons.y + BOUTON.h;
     const mot = scene.add.text(x, y, texte, { fontFamily: reglages.police, fontSize: "40px", color: "#ffe066", fontStyle: "bold" })
-      .setOrigin(0.5).setStroke("#3b2a1a", 8).setDepth(profondeur + 20).setScrollFactor(0, 0, true);
+      .setOrigin(0.5).setStroke("#3b2a1a", 8).setDepth(profondeur + 20).setScrollFactor(0);
     scene.tweens.add({ targets: mot, y: y + 70, alpha: { from: 1, to: 0 }, scale: { from: 0.6, to: 1.3 }, duration: 1600, ease: "Cubic.easeOut", onComplete: () => mot.destroy() });
   };
 
