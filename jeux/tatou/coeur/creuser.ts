@@ -4,7 +4,7 @@ import { debloquer, prochaineZone, effetBoost } from "../../../commun/coeur/inde
 import type { EquilibrageTatou } from "./equilibrage.ts";
 import { valeurEffet } from "./equilibrage.ts";
 import { etatCase, cleCase, butinDeCase, placeDe, estPassable } from "./monde.ts";
-import { ajouterAuSac } from "./sac.ts";
+import { ajouterAuSac, sacPlein } from "./sac.ts";
 import { noterTrouvaille, ouvrirCoffreEnterre, compterCasse, suivreRecord, preparerJour, evenementsDe } from "./revenir.ts";
 import type { Evenements } from "./revenir.ts";
 import type { Partie } from "./partie.ts";
@@ -14,7 +14,8 @@ export type Direction = "gauche" | "droite" | "bas" | "haut";
 // Ce que donne un toucher (les formes attendues par le web) :
 // rien : pas possible (bord, trajet) ; deplace : Tatou est allé dans une case vide ; fissure : la case a perdu
 // de la solidité ; casse : la case (x, y) est cassée, butin = ce qui est entré dans le sac, sacPlein = un minerai
-// perdu ; tropDur : il faut de meilleures griffes ; dalle : il faut payer prix pour ouvrir la couche suivante.
+// perdu (seulement par la dynamite) ; sacPlein : la case cache un minerai et le sac est plein, Tatou ne la creuse
+// pas (le minerai attend qu'il revienne) ; tropDur : il faut de meilleures griffes ; dalle : il faut payer prix pour ouvrir la couche suivante.
 // chute : rangées descendues en tombant ; corde : vers le haut sans bloc, Tatou monte à la corde de rangees,
 // jusqu'au prochain plafond ou jusqu'en haut.
 // toucherCase renvoie aussi le chemin : les cases où Tatou est passé, dans les galeries, avant de creuser.
@@ -26,6 +27,7 @@ export type ResultatToucher = (
   | { type: "fissure"; x: number; y: number }
   | { type: "casse"; x: number; y: number; butin: string | undefined; sacPlein: boolean; chute: number }
   | { type: "tropDur" }
+  | { type: "sacPlein"; x: number; y: number }
   | { type: "dalle"; couche: number; prix: number | undefined }
 ) & Evenements;
 
@@ -137,6 +139,7 @@ function toucherSimple(partie: Partie, eq: EquilibrageTatou, direction: Directio
   }
   const force = forceGriffes(partie, eq);
   if (force <= 0 || touchersNecessaires(visee.solidite, force) > eq.creusage.touchersMaxParCase) return { type: "tropDur" };
+  if (visee.minerai !== undefined && sacPlein(partie, eq)) return { type: "sacPlein", x, y };
   if (visee.degats + force < visee.solidite) {
     partie.trous[cleCase(x, y)] = visee.degats + force;
     return { type: "fissure", x, y };

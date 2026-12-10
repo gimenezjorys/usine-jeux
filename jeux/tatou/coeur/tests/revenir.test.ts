@@ -80,6 +80,7 @@ test("défis : les mêmes pour un même jour, d'autres le lendemain, compteurs r
   let jour = 20000;
   while (!defisDuJour(p, eq, jour).some((d) => d.id === "casser")) jour += 1;
   for (let i = 0; i < 400 && !defisDuJour(p, eq, jour).find((d) => d.id === "casser")!.fait; i++) {
+    if (sacPlein(p, eq)) p.sac = {}; // vendu (sac plein, il ne creuserait plus les cases à minerai)
     toucher(p, eq, i % 4 === 0 ? "bas" : i % 8 < 4 ? "gauche" : "droite", jour);
   }
   const casser = defisDuJour(p, eq, jour).find((d) => d.id === "casser")!;

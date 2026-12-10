@@ -22,7 +22,7 @@
   "zones": [
     { "id": "prairie", "cout": 0 },
     { "id": "argile", "cout": 50 },
-    { "id": "roche", "cout": 1800 },
+    { "id": "roche", "cout": 1500 },
     { "id": "cristal", "cout": 5500 },
     { "id": "magma", "cout": 42000 }
   ],

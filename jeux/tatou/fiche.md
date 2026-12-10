@@ -26,7 +26,7 @@ Joystick sous le pouce gauche (ou flèches, ZQSD, WASD, manette), tenu : Tatou a
 |---|---|---|---|
 | 1 | Couche **Prairie** | Terre tendre (solidité 2), galets et cuivre | ouverte |
 | 2 | Couche **Argile** | 55 rangées, solidité 6, cuivre, ambre, fossiles | 50 pièces |
-| 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 800 |
+| 3 | Couche **Roche** | Solidité 12, quartz, argent, fossiles | 1 500 |
 | 4 | Couche **Cristal** | Solidité 30, améthyste, jade, géodes | 5 500 |
 | 5 | Couche **Magma** | Solidité 70, obsidienne, rubis, géodes | 42 000 |
 | 6 | **Griffes** | Force : +1 par niveau | 15 × 1,18^niveau |
@@ -56,16 +56,16 @@ Simulation faite avec les chiffres de `equilibrage.json` (3 touchers par seconde
 | 0 à 1 | Premières cases, premiers galets, première vente, première amélioration vers 30 s |
 | 1 à 2 | Couche Argile ouverte (vers 1 min 30) ; premier fossile |
 | 2 à 5 | L'Argile, plus longue et plus dure : sac et griffes améliorés, premier robot, souvent la première pépite géante |
-| 5 à 7 | Couche Roche ouverte (1 800, vers 5 min 20 en médiane ; pub de pause à ce moment calme) |
+| 5 à 7 | Couche Roche ouverte (1 500, vers 5 min en médiane quel que soit le jour ; pub de pause à ce moment calme) |
 | 7 à 10 | Première dynamite améliorée ; le Cristal (5 500) est en vue mais pas encore payé |
 
-Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre). Il faut donc revenir : avec 2 parties de 10 minutes par jour, le robot hors ligne et le coffre (`vieDeJoueur()` dans le même test), le Cristal s'ouvre à la 2e partie (1er jour), le Magma à la 7e ou 8e (4e jour, une partie plus tôt avec la pub « Vente × 2 »), le fond du monde à la 10e (5e jour) : le contenu tient les 7 jours du test des portails, jusqu'à la couche de la semaine 2. Réglage final du 4 décembre (T5, sans test à trois) : Argile de 55 rangées en solidité 6, Roche 1 800, Cristal 5 500, Magma 42 000, robot × 1,30 par niveau, hors ligne 1 heure.
+Après : Cristal vers 30 minutes de jeu d'affilée, le Magma pas en 90 minutes (joueur simulé du cœur, `jouer()` dans `coeur/tests/dix-minutes.test.ts`, 6 parties, sans le robot hors ligne ni le coffre). Il faut donc revenir : avec 2 parties de 10 minutes par jour, le robot hors ligne et le coffre (`vieDeJoueur()` dans le même test), le Cristal s'ouvre à la 2e partie (1er jour), le Magma à la 7e ou 8e (4e jour, une partie plus tôt avec la pub « Vente × 2 »), le fond du monde à la 10e (5e jour) : le contenu tient les 7 jours du test des portails, jusqu'à la couche de la semaine 2. Réglage final du 4 décembre (T5, sans test à trois) : Argile de 55 rangées en solidité 6, Roche 1 800 (1 500 depuis le 10 déc. : à 1 800, les jours où le filon n'était pas un minerai de l'Argile, le joueur simulé attendait plus de 15 min devant la dalle), Cristal 5 500, Magma 42 000, robot × 1,30 par niveau, hors ligne 1 heure.
 
 ## Revenir le lendemain
 
 - **Le robot travaille la nuit** : il rapporte hors ligne pendant 1 heure au plus, à moitié prix. Au retour : « Pendant ton absence, le robot a gagné … pièces ».
 - **Le coffre du jour** : 100 pièces × (numéro de la couche la plus profonde ouverte)², +10 % par jour de série, jusqu'à 7 jours.
-- **Le filon du jour** : chaque jour, un minerai du jeu se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même toute la journée et pour tout le monde). Si sa couche est encore fermée, il dit au joueur quoi viser en l'ouvrant.
+- **Le filon du jour** : chaque jour, un minerai du jeu se vend 2 fois plus cher (tiré au hasard avec le numéro du jour comme graine : le même toute la journée et pour tout le monde). Si sa couche est encore fermée, il dit au joueur quoi viser en l'ouvrant. Pour un débutant (Prairie seule ouverte), il est tiré parmi les minerais de la Prairie : il le trouve tout de suite.
 - Les couches sont faites pour plusieurs jours : le Cristal dès le 1er jour, le Magma vers le 4e, le fond du monde vers le 5e.
 
 ## Collection, défis, coffres et record (validés le 3 décembre)

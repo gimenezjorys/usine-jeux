@@ -96,10 +96,11 @@ export function jouerSur(
 }
 
 // part : il n'achète que ce qui coûte moins de cette part de la couche suivante (il économise).
+// Chaque graine joue un jour différent (le filon du jour change le rythme) : on mesure plusieurs vrais jours.
 export function jouer(secondes: number, graine: number, eq: EquilibrageTatou = equilibrage(), part = 0.12): Journal {
   const p = creerPartie(eq, graine);
   const journal: Journal = { ouvertures: [], partie: p };
-  jouerSur(p, eq, nouveauJoueur(), secondes, part, 0, false, (zone, seconde) => journal.ouvertures.push({ zone, seconde }));
+  jouerSur(p, eq, nouveauJoueur(), secondes, part, 20000 + graine, false, (zone, seconde) => journal.ouvertures.push({ zone, seconde }));
   return journal;
 }
 
