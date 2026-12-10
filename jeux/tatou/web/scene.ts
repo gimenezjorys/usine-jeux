@@ -165,7 +165,7 @@ export class SceneTatou extends Phaser.Scene {
       bloque: () => this.occupe || this.panneauOuvert() || this.ecranRevenir.ouverte(),
     });
     this.fx = new Effets(this, { eq, partie: () => this.p, puits: this.puits, tatou: this.tatou, ecran: this.ecran, textes, versEcran: (x, y) => this.ecranDe(x, y) });
-    this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80);
+    this.tutoriel = new Tutoriel(this, textes, portail, eq.creusage.largeurPuits * T - 80, this.ctx.tactile);
     this.ecranRevenir = new Revenir(this, this.ctx, eq, {
       partie: () => this.p, fx: this.fx, tutoriel: this.tutoriel, ecranDe: (x, y) => this.ecranDe(x, y), son: (nom) => this.son(nom),
       enregistrer: () => this.enregistrer(), quandChange: (ouverte) => {

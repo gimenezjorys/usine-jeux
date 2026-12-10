@@ -31,6 +31,7 @@ export interface Pilote {
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
+  ecouterPause?(rappel: (pause: boolean) => void): void; // le portail demande une pause (Playgama)
   appareil(): Appareil;
 }
 
@@ -48,6 +49,7 @@ export interface Portail {
   lire(cle: string): string | undefined;
   ecrire(cle: string, valeur: string): void;
   ecouterSon(rappel: (coupe: boolean) => void): void;
+  ecouterPause(rappel: (pause: boolean) => void): void;
   appareil(): Appareil;
 }
 
@@ -126,6 +128,7 @@ export function creerPortail(pilote: Pilote, crochets: CrochetsPub, options: Opt
     lire: (cle) => pilote.lire(cle),
     ecrire: (cle, valeur) => pilote.ecrire(cle, valeur),
     ecouterSon: (rappel) => pilote.ecouterSon(rappel),
+    ecouterPause: (rappel) => pilote.ecouterPause?.(rappel),
     appareil: () => pilote.appareil(),
   };
 }

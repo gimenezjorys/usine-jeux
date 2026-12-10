@@ -2,7 +2,7 @@
 
 Règles relues sur le web le **7 décembre 2026** (sources en bas de chaque partie). Un portail change ses règles souvent : avant chaque envoi, Claude relit la page citée, et si elle dit autre chose, c'est la page qui gagne.
 
-Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque jeu sont dans `jeux/<nom>/promo/` (`crazygames.md`, `itchio.md`) ; le reste est ici.
+Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque jeu sont dans `jeux/<nom>/promo/` (`crazygames.md`, `itchio.md`, `playgama.md`) ; le reste est ici.
 
 ## 1. En bref : l'ordre conseillé
 
@@ -20,8 +20,8 @@ Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque 
 
 | | itch.io | CrazyGames | Playgama | Ce qui manque |
 |---|---|---|---|---|
-| **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Prêt (zip) | Rien côté Claude |
-| **Zou's Wild Garden** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/zous-wild-garden)) | Prêt | Prêt (zip) | Rien côté Claude |
+| **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Fiche, images et zip prêts (10 déc.) | Sons en fichiers (exigence Playgama) |
+| **Zou's Wild Garden** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/zous-wild-garden)) | Prêt | Fiche, images et zip prêts (10 déc.) | Sons en fichiers (exigence Playgama) |
 | **Marlo's Lucky Catch** | Textes prêts | Textes prêts | Zip prêt | 6 planches d'images (3, 5 à 9), puis couvertures, captures, vidéo |
 
 Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames.zip`, `-itch.zip`, `-playgama.zip`. Une copie du 7 déc. est dans les fichiers du projet (`publication/zips/`). **Refaire les zips juste avant chaque envoi** : main bouge tous les jours.
@@ -78,19 +78,45 @@ Sources : [exigences techniques](https://docs.crazygames.com/requirements/techni
 
 ## 6. Playgama (un envoi, plus de 100 sites)
 
-**Les règles** : compte sur developer.playgama.com, le SDK « Bridge » intégré, le zip envoyé, un avis en 24 h, puis le jeu part sur Playgama et ses partenaires (YouTube Playables, MSN, Facebook, Samsung, Xiaomi, Y8, Lagged…). Chaque partenaire a ses règles : Playgama s'en occupe.
+Règles relues sur le wiki de Playgama le **10 décembre 2026**. Les valeurs à coller : `jeux/<nom>/promo/playgama.md`.
 
-**Notre pilote** : `commun/portails/playgama.ts` (fait le 7 déc.) : il charge Bridge, dit « game_ready », « gameplay_started/stopped », montre les pubs de pause et récompensées (récompense seulement à l'état « rewarded »), suit le son du portail et la langue du joueur. Sans SDK (bloqueur, hors ligne), le jeu tourne sans pub. Le zip : `dist/<jeu>-playgama.zip`. Il n'a pas pu être essayé avec le vrai SDK depuis la session (réseau fermé) : l'outil de test du portail le fera au premier envoi.
+**Les règles** : compte sur developer.playgama.com, le SDK « Bridge » v2 intégré, le zip envoyé (au plus 300 Mo, `index.html` à la racine), un avis en 1 à 5 jours ouvrés, puis le jeu part sur Playgama et ses partenaires (YouTube Playables, MSN, Facebook, Samsung, Xiaomi, Y8…) en 2 semaines au plus. Pour un premier jeu, l'équipe de Playgama ouvre une discussion avec nous pendant l'avis.
+
+**Les images** : trois couvertures obligatoires, au pixel près : carrée 800 x 800, portrait **1080 x 1920** (pas celle de CrazyGames), paysage 1920 x 1080 ; png ou jpeg, 10 Mo au plus. Captures et bande-annonce (mp4, 100 Mo au plus) facultatives mais conseillées (3 captures ou plus).
+
+**Les textes** : titre en anglais, le même que dans le jeu ; description et « How to play » de 100 signes au moins ; une seule catégorie, choisie d'après le geste principal ; « Story » facultative (150 à 900 signes, anglais, sans lien). Ne cocher dans « Game Features » que ce qui passe par Bridge : notre ligue de rivaux n'est **pas** un classement Playgama.
+
+**Ce qui fait refuser un jeu** (liste « self-check » du portail), et où on en est :
+
+| Exigence | Nous |
+|---|---|
+| SDK chargé dans `<head>`, avant le jeu, jamais injecté ; `playgama-bridge-config.json` à côté d'`index.html` | Fait par `vite.config.ts` dans le zip Playgama (10 déc.) |
+| Sauvegarde seulement par le stockage de Bridge (ni `localStorage`, ni cookie) | Fait : toutes nos clés dans une clé Bridge, lue une fois au début (10 déc.) |
+| Barre de chargement dite à Bridge, puis `game_ready` une fois le jeu affiché | Fait (10 % puis 100 %, puis `game_ready`) |
+| Pubs de pause aux moments calmes, espacées par Bridge (pas de minuteur à nous) | Fait : délai dans le fichier de réglages de Bridge (60 s) |
+| Récompense seulement à l'état « rewarded » ; bouton caché si le partenaire n'a pas de pub récompensée | Fait |
+| Son coupé pendant une pub, onglet caché, son coupé ou pause demandés par le portail | Fait |
+| Aucune mesure en dehors de Bridge (GA4, notre suivi…) | Fait : le suivi « où partent les joueurs » est éteint sur Playgama |
+| Au téléphone, aucune aide clavier à l'écran | Fait pour Tatou (sa première bulle parlait des flèches) ; Zou n'en a pas |
+| **Sons vrais fichiers (ogg ou mp3), faits à la main ou par un pro : le son fabriqué par le code est refusé** | **Pas fait** : tous nos sons et musiques sont fabriqués par le code (`commun/web/son.ts`, `musique.ts`). À trancher avant l'envoi |
+| Images pas 100 % générées par IA sans retouche, interface faite pour le jeu (pas d'emoji) | Nos planches ChatGPT sont découpées et retouchées : à dire dans la discussion si on nous le demande |
+| Jeu qui remplit aussi une fenêtre carrée (1:1) sans bandes vides | Pas vérifié : le jeu est en paysage, des bandes peuvent apparaître sur ordinateur |
+
+**Notre pilote** : `commun/portails/playgama.ts` : il attend Bridge, lit la langue et l'appareil du joueur, dit la barre de chargement et « game_ready », montre les pubs, suit le son et la pause du portail, et range la sauvegarde dans Bridge. Sans SDK (bloqueur, hors ligne), le jeu tourne sans pub, avec la sauvegarde du navigateur. Le zip : `dist/<jeu>-playgama.zip`. Essayé le 10 déc. avec un faux Bridge (le vrai n'est pas joignable depuis une session) : l'outil de test « Test Game » du portail le confirmera au premier envoi.
 
 **L'argent** : 70 % du revenu net jusqu'à 1 000 $, 80 % de 1 000 à 3 000 $, 90 % au-delà ; retrait dès 100 $ par PayPal, Wise, virement ou cryptomonnaie. Pas de frais.
 
-**Les textes et images** : les mêmes que CrazyGames (`crazygames.md` : titre, descriptions, contrôles, tags ; couvertures).
+**La personne (un parent) fait**, une seule fois :
 
-**La personne (un parent) fait** : créer le compte sur [developer.playgama.com](https://developer.playgama.com/), valider le courriel, puis « Add game » (Claude remplit, partie 9) et **cliquer l'envoi**.
+1. Ouvrir [developer.playgama.com](https://developer.playgama.com/), cliquer « Sign up », créer le compte avec l'adresse de l'équipe, accepter les conditions.
+2. Ouvrir le courriel de Playgama et cliquer le lien de validation.
+3. Revenir sur le site, cliquer « Add Game ».
 
-Bonus pour plus tard : Playgama propose un envoi par MCP pour les agents IA. S'il devient disponible comme connecteur, Claude pourra envoyer lui-même les mises à jour (voir partie 11).
+Puis, pour chaque jeu : remplir le formulaire avec `jeux/<nom>/promo/playgama.md` (ou laisser Claude le remplir, partie 9), téléverser le zip et les images depuis `jeux/<nom>/playgama/` des fichiers du projet, cliquer « Test Game », puis **cliquer « Submit Game »**. Coller à Claude chaque message de Playgama.
 
-Sources : [Playgama pour les développeurs](https://playgama.com/developers), [Bridge en JavaScript](https://tessl.io/registry/skills/github/popey/gamedev.sh-skills/playgama-bridge-js-sdk).
+Bonus pour plus tard : Playgama propose un serveur MCP pour les agents IA (envoi du zip, des couvertures, des captures). S'il devient un connecteur, Claude pourra envoyer lui-même les mises à jour (voir partie 11).
+
+Sources : [envoyer un jeu](https://wiki.playgama.com/playgama/submitting-a-game), [exigences](https://wiki.playgama.com/playgama/game-requirements.md), [self-check](https://wiki.playgama.com/playgama/game-requirements/game-self-check.md), [champs et images (outils MCP)](https://wiki.playgama.com/playgama/mcp/tools.md), [stockage Bridge](https://wiki.playgama.com/playgama/bridge-sdk/api/storage.md), [installation de Bridge](https://wiki.playgama.com/playgama/bridge-sdk/setup.md).
 
 ## 7. Poki (plus tard, sur dossier)
 

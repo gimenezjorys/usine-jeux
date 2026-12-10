@@ -2,7 +2,7 @@
 //   node jeux/zou/promo/images.ts
 // 4 captures 1688 x 780 (téléphone 844 x 390, × 2) en partie réelle, une vidéo de 15 s en 1920 x 1080 (ffmpeg) du
 // « moment à filmer » de la fiche (la variante : la pluie, puis Zou butine deux voisines et un hybride naît),
-// et les 4 couvertures (la planche 9, et le titre en Fredoka ; seul texte : le titre).
+// et les 5 couvertures (la planche 9, et le titre en Fredoka ; seul texte : le titre).
 // Captures et couvertures vont dans jeux/zou/promo/images/ ; la vidéo dans dist/zou-promo/ (trop lourde pour le dépôt).
 // Playwright et ffmpeg sont déjà installés dans les sessions Claude Code (sinon : PLAYWRIGHT=<chemin de index.mjs>).
 import { execSync } from "node:child_process";
@@ -143,6 +143,7 @@ const deuxLignes = ["Zou’s Wild", "Garden"];
 const couvertures: Array<[string, number, number, string[], number]> = [
   ["crazygames-paysage-1920x1080.png", 1920, 1080, [titre], 150],
   ["crazygames-portrait-800x1200.png", 800, 1200, deuxLignes, 120],
+  ["playgama-portrait-1080x1920.png", 1080, 1920, deuxLignes, 150],
   ["crazygames-carre-800x800.png", 800, 800, deuxLignes, 100],
   ["itchio-couverture-630x500.png", 630, 500, deuxLignes, 72],
 ];

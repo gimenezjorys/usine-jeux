@@ -147,8 +147,9 @@
     "pepite": "GIANT NUGGET!",
     "niveau": "Level {n}!"
   },
+  "tutorielClavier": "Hold the down arrow key: Tatou digs on his own. Up arrow: dig up or ride the rope.",
   "tutoriel": [
-    "Hold the joystick (or an arrow key) down: Tatou digs on his own. Push up to dig or ride the rope.",
+    "Hold the joystick down: Tatou digs on his own. Push up to dig or ride the rope.",
     "Ores go into your bag.",
     "When your bag is full, tap \"Go up\": Tatou climbs to the trader. Then tap \"Sell all\".",
     "Upgrade your claws to dig faster.",

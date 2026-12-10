@@ -28,9 +28,11 @@ export class Tutoriel {
   private vues: string[];
   private unique: number | undefined; // une bulle montrée une seule fois (une pastille qui apparaît), avant l'étape en cours
   private minuteur: Phaser.Time.TimerEvent | undefined;
+  private tactile: boolean; // la première bulle parle du joystick au doigt, des flèches au clavier (jamais les deux)
 
-  constructor(scene: Phaser.Scene, textes: Traducteur, portail: Portail, largeur: number) {
+  constructor(scene: Phaser.Scene, textes: Traducteur, portail: Portail, largeur: number, tactile = true) {
     this.textes = textes;
+    this.tactile = tactile;
     this.portail = portail;
     this.scene = scene;
     this.vues = (portail.lire(CLE_VUES) ?? "").split(",").filter((v) => v !== "");
@@ -114,6 +116,8 @@ export class Tutoriel {
     }
     const fini = this.etape >= PHRASES.length;
     this.bulle.setVisible(!fini && !this.cachee && !this.fete && !this.message);
-    if (!fini) this.texte.setText(this.textes.t(`tutoriel.${PHRASES[this.etape]}`));
+    if (fini) return;
+    const phrase = PHRASES[this.etape]!;
+    this.texte.setText(this.textes.t(phrase === 0 && !this.tactile ? "tutorielClavier" : `tutoriel.${phrase}`));
   }
 }

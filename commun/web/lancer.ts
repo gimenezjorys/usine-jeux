@@ -14,7 +14,7 @@ import { piloteItch } from "../portails/itch.ts";
 import { pilotePlaygama } from "../portails/playgama.ts";
 import { piloteLocal } from "../portails/local.ts";
 // Import par nom (sans « with ») : Vite ne garde que les réglages utilisés par le portail du zip.
-import { adresseSdkCrazyGames, adresseSdkPlaygama, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
+import { adresseSdkCrazyGames, languesParPays, langueSecours, delaiPubMax, dureePubLocale, intervallePubPause, intervallePubPauseCrazyGames } from "../portails/reglages.json";
 import reglages from "./reglages.json" with { type: "json" };
 import { aplatir, choisirLangue, creerTraducteur } from "./textes.ts";
 import type { Textes, Traducteur } from "./textes.ts";
@@ -66,12 +66,14 @@ export interface OptionsLancement {
 function piloteDuPortail(): Pilote {
   if (import.meta.env.MODE === "crazygames") return piloteCrazyGames(adresseSdkCrazyGames, { languesParPays, langueSecours });
   if (import.meta.env.MODE === "itch") return piloteItch();
-  if (import.meta.env.MODE === "playgama") return pilotePlaygama(adresseSdkPlaygama);
+  if (import.meta.env.MODE === "playgama") return pilotePlaygama();
   return piloteLocal(dureePubLocale);
 }
 
-// CrazyGames espace déjà ses pubs (erreur adCooldown) : pas de délai en plus de son côté.
-const intervalleDuPortail = (): number => (import.meta.env.MODE === "crazygames" ? intervallePubPauseCrazyGames : intervallePubPause);
+// CrazyGames (erreur adCooldown) et Playgama (Bridge, playgama-bridge-config.json) espacent déjà leurs pubs :
+// pas de délai en plus de leur côté (Playgama l'exige).
+const intervalleDuPortail = (): number =>
+  (import.meta.env.MODE === "crazygames" || import.meta.env.MODE === "playgama" ? intervallePubPauseCrazyGames : intervallePubPause);
 
 // Le panneau de test et window.__usine : seulement avec ?debug=1 sur le portail local.
 // Dans un zip de portail, ce test est faux à la construction : Vite retire le reste, debug.ts compris.
@@ -96,12 +98,12 @@ function finirChargement(): void {
 
 export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game> {
   const horloge = creerHorloge();
-  const sonCoupe = { parPub: false, parPortail: false, parJoueur: false, parOnglet: document.hidden };
+  const sonCoupe = { parPub: false, parPortail: false, parJoueur: false, parOnglet: document.hidden, parPause: false };
   let jeu: Phaser.Game | undefined;
   // Pendant une pub ou onglet caché : son coupé et horloge du cœur arrêtée.
   const appliquerSon = (): void => {
-    horloge.enPause = sonCoupe.parPub || sonCoupe.parOnglet;
-    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur || sonCoupe.parOnglet;
+    horloge.enPause = sonCoupe.parPub || sonCoupe.parOnglet || sonCoupe.parPause;
+    if (jeu?.sound) jeu.sound.mute = sonCoupe.parPub || sonCoupe.parPortail || sonCoupe.parJoueur || sonCoupe.parOnglet || sonCoupe.parPause;
   };
   const crochets = {
     // Pendant la pub, le jeu n'écoute plus les touchers : un doigt posé sur la pub ne touche jamais un bouton dessous
@@ -124,6 +126,7 @@ export async function lancerJeu(options: OptionsLancement): Promise<Phaser.Game>
   const partieDebut = portail.partieDebut;
   portail.partieDebut = () => { jalon("partie"); partieDebut(); };
   portail.ecouterSon((coupe) => { sonCoupe.parPortail = coupe; appliquerSon(); });
+  portail.ecouterPause((pause) => { sonCoupe.parPause = pause; appliquerSon(); });
   sonCoupe.parJoueur = portail.lire(CLE_SON) === "coupe";
   const son: SonDuJoueur = {
     coupe: () => sonCoupe.parJoueur,

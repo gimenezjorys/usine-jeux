@@ -7,9 +7,9 @@
   "intervalleSauvegarde": 10,
   "chargementFonduMs": 400,
   "suivi": {
-    "_note": "Où partent les joueurs (commun/web/suivi.ts, serveur/, docs/suivi.md). adresse : le petit serveur de l'usine sur Cloudflare. portails : où le jeu envoie ses jalons (jamais en local). minutes : jalons de temps de jeu cumulé. sessions : jalons de retour (n-ième session ; une session commence après pauseSessionMinutes sans jouer).",
+    "_note": "Où partent les joueurs (commun/web/suivi.ts, serveur/, docs/suivi.md). adresse : le petit serveur de l'usine sur Cloudflare. portails : où le jeu envoie ses jalons (jamais en local ; jamais sur Playgama, qui interdit toute mesure hors de Bridge, exigence 1.2.4). minutes : jalons de temps de jeu cumulé. sessions : jalons de retour (n-ième session ; une session commence après pauseSessionMinutes sans jouer).",
     "adresse": "https://usine-jeux.montanepaulin41.workers.dev",
-    "portails": ["itch", "playgama", "crazygames"],
+    "portails": ["itch", "crazygames"],
     "minutes": [1, 2, 3, 5, 8, 12, 20, 30, 45, 60, 90, 120],
     "sessions": [2, 3, 5, 10],
     "pauseSessionMinutes": 30,
