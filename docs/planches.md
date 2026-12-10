@@ -10,6 +10,7 @@ Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
+| 3-chemin-nuit | reçue | 10 déc. (#PR) | — | fond de nuit, même cadrage que le Verger ; 8 plateformes de pierre (7 demandées : en garder 7 ou en placer 8) ; ElevenLabs, aperçu 1024x576 |
 | 2-ferme-jour | reçue | 10 déc. (#173) | — | fond du Verger le jour : grange à gauche, étal, chemin en bas, forêt à droite ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 1-brosso | reçue | 10 déc. (#173) | — | 8 poses de Brosso (4 x 2) ; même Brosso que la couverture ; ElevenLabs, aperçu 1024x576 |
 | 9-couverture | reçue | 9 déc. (#160) | — | Brosso lève sa lanterne, Grignotes changées en lucioles, Roi Grignote, grange, pleine lune ; coin haut droit calme pour le titre ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
