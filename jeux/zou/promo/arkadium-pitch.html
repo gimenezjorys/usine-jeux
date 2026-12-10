@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- Dossier de présentation de Zou pour Arkadium (champ « Send a pitch document » du formulaire).
+     En PDF : ouvrir ce fichier dans Chromium et l'imprimer en A4 (Playwright : page.pdf), voir promo/arkadium.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zou's Wild Garden - pitch for Arkadium</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font: 10.5pt/1.4 system-ui, "Segoe UI", sans-serif; color: #24331f; margin: 0; }
+  h1 { font-size: 24pt; margin: 0 0 2mm; color: #2f5d3a; }
+  h2 { font-size: 13pt; margin: 4mm 0 2mm; break-after: avoid; color: #2f5d3a; border-bottom: 2px solid #ffd23f; padding-bottom: 1mm; }
+  p, li { margin: 0 0 2mm; }
+  ul { padding-left: 5mm; margin: 0; }
+  .sous { font-size: 12pt; color: #4f6b45; margin-bottom: 4mm; }
+  .couverture { width: 100%; border-radius: 3mm; }
+  .captures { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; margin: 2mm 12mm 0; }
+  .captures img { width: 100%; border-radius: 2mm; }
+  .captures, table { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 1mm 2mm; vertical-align: top; border-bottom: 1px solid #e3ead9; }
+  td:first-child { font-weight: 600; width: 38%; }
+</style>
+</head>
+<body>
+  <h1>Zou's Wild Garden</h1>
+  <p class="sous">A cozy garden game about crossing plants and chasing rare mutations. HTML5, finished and playable today.</p>
+  <img class="couverture" src="images/crazygames-paysage-1920x1080.png" alt="Zou's Wild Garden cover">
+
+  <h2>The game</h2>
+  <p>Zou, a little bee gardener, plants seeds, harvests ripe crops and sells her basket at the market stall. The twist is <b>cross-breeding</b>: two ripe plants side by side, and Zou buzzes between them to create a brand-new hybrid seed (tomato + carrot = a "tomarrot"). Finding the right neighbours is a gentle placement puzzle that fills an album.</p>
+  <p>Every few minutes the weather changes: <b>rain</b> speeds up growth, <b>storms</b> and <b>rainbows</b> turn crops into wet, electric, golden or rainbow mutations worth up to 50 times more. Five gardens to unlock (Veggie Patch, Orchard, Greenhouse, Moon Garden, Volcano Garden), a shop with a daily restock, upgrades, daily goals, offline earnings and a soft league of rival gardeners.</p>
+
+  <h2>Why it fits Arkadium players</h2>
+  <ul>
+    <li>Calm and non-violent, rated for everyone, no timer pressure: play five minutes or an hour.</li>
+    <li>One-finger or mouse controls; every action has an on-screen button, keyboard shortcuts on desktop.</li>
+    <li>Collection and discovery (album of plants, hybrids and mutations) give a reason to come back every day.</li>
+    <li>Ends with a "rebirth" that keeps the collection and boosts the next run, for long-term players.</li>
+  </ul>
+
+  <h2>Screens</h2>
+  <div class="captures">
+    <img src="images/capture-1-jardin.png" alt="Garden">
+    <img src="images/capture-2-pluie.png" alt="Rain">
+    <img src="images/capture-3-hybride.png" alt="New hybrid">
+    <img src="images/capture-4-boutique.png" alt="Shop">
+  </div>
+
+  <h2>Monetization plan</h2>
+  <ul>
+    <li><b>Rewarded video</b> chosen by the player (for example "Magic rain": the whole garden grows faster).</li>
+    <li><b>Interstitials</b> only at calm moments, at most one every three minutes.</li>
+    <li>No real-money purchases today; open to Arkadium's gems or bundles if the Game Producer recommends them.</li>
+  </ul>
+
+  <h2>Technical specifications</h2>
+  <table>
+    <tr><td>Engine</td><td>Phaser 3, TypeScript, HTML5 (Canvas / WebGL)</td></tr>
+    <tr><td>Size</td><td>About 3.3 MB in total, playable in a few seconds</td></tr>
+    <tr><td>Devices</td><td>Desktop, phone and tablet; landscape game that stays centred (letterboxed) in any container from 2:1 to 1:2, no orientation lock</td></tr>
+    <tr><td>Arkadium SDK v2</td><td>Already integrated in a dedicated build: onTestReady, onGameStart, persistence through the SDK, interstitial and rewarded ads, GAME_PAUSE / GAME_RESUME, audio muted when the window loses focus, no full-screen button, no external links</td></tr>
+    <tr><td>Languages</td><td>English and French (more on request)</td></tr>
+    <tr><td>Saves</td><td>Automatic, a few kilobytes</td></tr>
+  </table>
+
+  <h2>Status and timeline</h2>
+  <p>The game is complete and live on itch.io: <b>paulinmtan.itch.io/zous-wild-garden</b>. The Arkadium build can be tested in your sandbox as soon as you share access; we can adjust balancing, add languages or adapt the ad placements within a week or two.</p>
+
+  <h2>The team</h2>
+  <p>A small independent team of three game makers releasing a new casual web game every one to two weeks (a digging game, this garden game and a fishing collection game so far).</p>
+</body>
+</html>

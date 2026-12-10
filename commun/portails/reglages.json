@@ -1,6 +1,7 @@
 {
   "adresseSdkCrazyGames": "https://sdk.crazygames.com/crazygames-sdk-v3.js",
   "adresseSdkPlaygama": "https://bridge.playgama.com/v2/stable/playgama-bridge.js",
+  "adresseSdkArkadium": "https://developers.arkadium.com/cdn/sdk/v2/sdk.js",
   "languesParPays": { "FR": "fr", "BE": "fr", "LU": "fr", "MC": "fr", "SN": "fr", "CI": "fr", "CM": "fr", "MA": "fr", "TN": "fr", "DZ": "fr" },
   "langueSecours": "en",
   "intervallePubPause": 180,
@@ -8,7 +9,7 @@
   "delaiPubMax": 120,
   "dureePubLocale": 2,
   "zip": {
-    "portails": ["crazygames", "itch", "playgama"],
+    "portails": ["crazygames", "itch", "playgama", "arkadium"],
     "maxOctets": 20971520,
     "maxFichiers": 1500,
     "interdits": ["__usine"]

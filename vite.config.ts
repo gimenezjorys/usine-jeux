@@ -19,6 +19,20 @@ function bridgePlaygama(): Plugin {
   };
 }
 
+// Zip Arkadium : son SDK dans <head>, et jamais l'écran « Tourne ton téléphone » : Arkadium interdit de bloquer
+// l'orientation. Tenu en hauteur, le jeu reste en paysage, centré avec des bandes (docs/publication/README.md, partie 7 bis).
+function sdkArkadium(): Plugin {
+  return {
+    name: "sdk-arkadium",
+    transformIndexHtml: () => [
+      { tag: "script", attrs: { src: reglagesPortails.adresseSdkArkadium }, injectTo: "head-prepend" },
+      { tag: "style", children: "#tourner { display: none !important; }", injectTo: "head" },
+    ],
+  };
+}
+
+const extensionsDuPortail: Record<string, () => Plugin> = { playgama: bridgePlaygama, arkadium: sdkArkadium };
+
 export default defineConfig(({ mode }) => {
   const jeu = process.env.JEU ?? "exemple";
   return {
@@ -27,7 +41,7 @@ export default defineConfig(({ mode }) => {
     publicDir: "public",
     // Le nom du jeu, pour le suivi « où partent les joueurs » (commun/web/suivi.ts).
     define: { "import.meta.env.JEU": JSON.stringify(jeu) },
-    plugins: mode === "playgama" ? [bridgePlaygama()] : [],
+    plugins: extensionsDuPortail[mode] ? [extensionsDuPortail[mode]()] : [],
     build: {
       outDir: resolve("dist", jeu, mode === "production" ? "local" : mode),
       emptyOutDir: true,
