@@ -34,6 +34,7 @@ import { Pubs } from "./pubs.ts";
 import { Vie } from "./vie.ts";
 import { lancerMusique } from "./musique.ts";
 import { creerSons } from "./sons.ts";
+import { chargerSons, idsDesSons } from "../../../commun/web/son-fichier.ts";
 import type { Sons } from "./sons.ts";
 import { jalon } from "../../../commun/web/suivi.ts";
 
@@ -124,6 +125,7 @@ export class SceneMarlo extends Phaser.Scene {
 
   preload(): void {
     chargerImages(this);
+    chargerSons(this, idsDesSons(apparence.bruitages, apparence.musique));
   }
 
   create(): void {
