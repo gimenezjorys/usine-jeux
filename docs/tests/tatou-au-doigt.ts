@@ -132,13 +132,19 @@ try {
     e = await partie(page);
     ok("reprise chez le marchand", e.lieu === "surface", e.lieu);
     await page.screenshot({ path: join(captures, "2-surface.png") });
-    await bouton(page, "pubVente", 200);
-    await attendre(page, "window.__usine.partie.venteDouble === true");
-    ok("pub vue : la prochaine vente compte double", (await partie(page)).venteDouble === true);
+    // « Vente × 2 » vend tout de suite le sac doublé (fiche, « Les pubs sur les portails »).
     const avant = (await partie(page)).etat.stock.pieces;
-    await bouton(page, "vendre");
+    await bouton(page, "pubVente", 200);
+    await attendre(page, `window.__usine.partie.etat.stock.pieces > ${avant}`);
     e = await partie(page);
-    ok("vente × 2 : (3 galets + 2 cuivres = 9) × 2 = 18 pièces", e.etat.stock.pieces - avant === 18, String(e.etat.stock.pieces - avant));
+    ok("pub vue : le sac est vendu tout de suite, et vide", Object.values(e.sac).every((n) => n === 0), JSON.stringify(e.sac));
+    // Le prix normal du sac (galet, cuivre, filon du jour × 2 compris), puis × 2 pour la pub.
+    const eqT = JSON.parse(readFileSync(join(depot, "jeux/tatou/equilibrage.json"), "utf8"));
+    const { filonDuJour } = await import(join(depot, "jeux/tatou/coeur/index.ts"));
+    const filon = filonDuJour({ etat: { zones: ["prairie"] } }, eqT, Math.floor(Date.now() / 86400000));
+    const prix = (id: string): number => eqT.ressources.find((r: { id: string }) => r.id === id).prixVente * (filon === id ? eqT.creusage.quotidien.multiplicateurFilon : 1);
+    const attendu = 2 * (3 * prix("galet") + 2 * prix("cuivre"));
+    ok(`vente × 2 : (3 galets + 2 cuivres) × 2 = ${attendu} pièces`, e.etat.stock.pieces - avant === attendu, String(e.etat.stock.pieces - avant));
     await bouton(page, "boutique", 400);
     await page.screenshot({ path: join(captures, "3-boutique.png") });
     const griffes = e.ameliorations.griffes;

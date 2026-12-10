@@ -78,14 +78,15 @@ test("une couche ajoutée sous le Magma (semaine 2) rouvre la descente", () => {
   assert.equal(fondDuMonde(p, eq), false);
 });
 
-test("cas limite : sac plein au fond, le minerai est perdu sans rien casser", () => {
+test("cas limite : sac plein au fond, une case à minerai n'est pas creusée (rien de perdu), la terre seule oui", () => {
   const eq = equilibrage();
   const p = auFond(eq);
   p.x = 0;
   p.sac["galet"] = capacite(p, eq);
+  const avecMinerai = etatCase(p, eq, 1, p.y).minerai !== undefined;
   let r = toucher(p, eq, "droite");
   for (let i = 0; i < 30 && r.type === "fissure"; i++) r = toucher(p, eq, "droite");
-  assert.equal(r.type, "casse");
+  assert.equal(r.type, avecMinerai ? "sacPlein" : "casse");
   if (r.type === "casse") assert.equal(r.butin, undefined);
   assert.equal(quantite(p.sac, "galet"), capacite(p, eq));
   assert.equal(toucher(p, eq, "bas").type, "dalle");

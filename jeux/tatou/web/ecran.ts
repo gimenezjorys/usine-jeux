@@ -42,6 +42,7 @@ export class Ecran {
   private pastilleCouche: Phaser.GameObjects.Graphics;
   private boutons = {} as Record<NomBouton, Bouton>;
   private message: Phaser.GameObjects.Text;
+  private fondMessage: Phaser.GameObjects.Graphics; // une plaque de bois sous le message : lisible sur le ciel comme dans la terre
   private sacAffiche = "";
   private coucheAffichee = -1;
 
@@ -93,6 +94,7 @@ export class Ecran {
     bouton("langue", L - 250, Y, t("boutons.langueCourt"), C.sombre, 84, 52);
     this.creerBoutonsRonds();
 
+    this.fondMessage = scene.add.graphics({ x: L / 2, y: 210 }).setScrollFactor(0).setDepth(24).setAlpha(0);
     this.message = scene.add.text(L / 2, 210, "", { ...this.styleMessage(), align: "center", wordWrap: { width: 820 } })
       .setStroke(apparence.contour, 8).setOrigin(0.5).setScrollFactor(0).setDepth(25).setAlpha(0);
   }
@@ -208,10 +210,17 @@ export class Ecran {
   }
 
   dire(texte: string): void {
-    this.scene.tweens.killTweensOf(this.message);
-    this.message.setText(texte).setAlpha(1).setScale(0.6);
-    this.scene.tweens.add({ targets: this.message, scale: 1, duration: 260, ease: "Back.Out" });
-    this.scene.tweens.add({ targets: this.message, alpha: 0, delay: apparence.dureeMessage * 1000, duration: 400 });
+    const cibles = [this.message, this.fondMessage];
+    this.scene.tweens.killTweensOf(cibles);
+    this.message.setText(texte).setAlpha(1).setScale(1);
+    const l = this.message.width + 48;
+    const h = this.message.height + 22;
+    this.fondMessage.clear();
+    dessinerPastille(this.fondMessage, -l / 2, -h / 2 - 2, l, h);
+    this.fondMessage.setAlpha(1);
+    for (const c of cibles) c.setScale(0.6);
+    this.scene.tweens.add({ targets: cibles, scale: 1, duration: 260, ease: "Back.Out" });
+    this.scene.tweens.add({ targets: cibles, alpha: 0, delay: apparence.dureeMessage * 1000, duration: 400 });
   }
 
   // Un message est à l'écran (la bulle du tutoriel, au même endroit, attend qu'il s'efface).
@@ -220,8 +229,9 @@ export class Ecran {
   }
 
   cacherMessage(): void {
-    this.scene.tweens.killTweensOf(this.message);
+    this.scene.tweens.killTweensOf([this.message, this.fondMessage]);
     this.message.setAlpha(0);
+    this.fondMessage.setAlpha(0);
   }
 
   rebond(objet: Phaser.GameObjects.Image): void {

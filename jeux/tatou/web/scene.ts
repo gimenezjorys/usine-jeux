@@ -401,13 +401,19 @@ export class SceneTatou extends Phaser.Scene {
       } else {
         casePete(this.fx, r.x, r.y, dx, dy, this.quandSon(r.y));
         this.ramasser(r.butin, r.x, r.y, 0);
-        if (r.sacPlein) { this.sacPlein(); jalon("sac-plein"); }
+        if (r.sacPlein) this.sacPlein();
         this.tutoriel.etapeFaite(BULLES.creuser);
         this.time.delayedCall(M.coupMs * 0.4, () => {
           this.libreA = this.time.now + this.glisser(avant, { x: r.x, y: r.y });
         });
         this.libreA = temps + M.coupMs * 0.4 + M.pasMs;
       }
+    } else if (r.type === "sacPlein") { // le minerai reste dans la case : il attend que Tatou ait vendu
+      this.son("erreur");
+      this.tatou.coup(dx, dy, M.elan * 0.5);
+      this.sacPlein();
+      jalon("sac-plein");
+      this.libreA = temps + 700;
     } else if (r.type === "tropDur") {
       this.son("erreur");
       this.tatou.coup(dx, dy, M.elan * 0.5);

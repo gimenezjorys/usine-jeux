@@ -4,6 +4,7 @@ Les lignes sorties de `journal/jorys.md` (il en garde 10), la plus récente en h
 
 | Date | Mission | Fait | Reste à faire |
 |------|---------|------|---------------|
+| 2026-12-06 | Marlo : textes de P7 rangés (Jorys B) | Les clés de `web/textes.complement.*.json` sont dans `textes.fr.json` et `textes.en.json` ; fichiers et fusion de `main.ts` retirés. | rien |
 | 2026-12-06 | Marlo : fiche à jour de P6 (Jorys B) | Récif 1 000 000, Abysses 50 000 000, 1er légendaire garanti dans `fiche.md` ; textes FR/EN des raisons `attente` et `dejaFait`. Fiche Tatou déjà à jour (T5). | rien |
 | 2026-12-06 | Marlo P5 : les sons (faite sur le compte de Paulin) | Bruitages en code (lancer et ploc, « ! », ferrage, tirage qui monte, raté, fuite, prise par rareté, vente et pièces, achat, eau, coffre, pluie, éclair, erreur) ; musique douce par eau, plus lente et sourde la nuit ; `docs/tests/marlo-test-a-trois.md`. | Une écoute humaine de 2 minutes (demandes, Pour Jorys B). |
 | 2026-12-05 | Marlo : la base (P1 à P4, faites en une session à la demande de Jorys) | Fiche validée ; météo, jour/nuit et attentes des pubs dans le cœur commun ; textes FR/EN ; cœur de la pêche (18 tests, Roblox OK) ; jeu jouable au doigt en formes simples, `marlo-au-doigt` tout OK. Rivière à 150 (au lieu de 300) pour l'ouvrir vers 3 min. | Les 9 images (Jorys), puis P5 sons, P6 collection, P7 écran de la vie, P8 images. |

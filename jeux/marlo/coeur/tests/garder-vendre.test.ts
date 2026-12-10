@@ -40,11 +40,11 @@ test("seau : la carte va au seau ; plein, elle attend la vente ; vendre paie tou
   assert.equal(p.seau.length, 1);
 });
 
-test("aquarium : 3 places, gain = prix ÷ 600 par seconde ; plein, le poisson choisi sort vendu", () => {
+test("aquarium : 3 places, gain = prix ÷ 300 par seconde ; plein, le poisson choisi sort vendu", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 2, HEURE);
   sansJour(p, eq);
-  for (const prix of [600, 1200, 1800]) {
+  for (const prix of [300, 600, 900]) {
     p.prise = prise("moustachu", prix);
     assert.equal(mettreEnAquarium(p, eq).ok, true);
   }
@@ -54,8 +54,8 @@ test("aquarium : 3 places, gain = prix ÷ 600 par seconde ; plein, le poisson ch
   assert.deepEqual(mettreEnAquarium(p, eq), { ok: false, raison: "aquariumPlein", gain: 0 });
   const r = mettreEnAquarium(p, eq, 0);
   assert.equal(r.ok, true);
-  assert.equal(r.gain, 600);
-  assert.deepEqual(p.aquarium.map((x) => x.prix), [1200, 1800, 3000]);
+  assert.equal(r.gain, 300);
+  assert.deepEqual(p.aquarium.map((x) => x.prix), [600, 900, 3000]);
   p.niveaux.aquarium = 50;
   assert.equal(capaciteAquarium(p, eq), 20);
 });
@@ -121,7 +121,7 @@ test("sauvegarde complète (v2) ; au retour, l'aquarium a rapporté (2 h au plus
   const eq = equilibrage();
   const p = creerPartie(eq, 7, HEURE);
   p.pieces = 50;
-  p.aquarium.push(prise("moustachu", 600));
+  p.aquarium.push(prise("moustachu", 300));
   p.seau.push(prise("gardon", 4));
   p.niveaux.canne = 3;
   p.carnet.gardon = { pris: 1, record: 20, pastilles: [] };

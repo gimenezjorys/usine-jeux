@@ -166,7 +166,7 @@ test("pubs : « Le rattraper » reprend le combat d'un rare enfui, une fois ; le
 test("pubs : Aquarium × 2 au retour, Coffre × 2 une fois par jour, pause après une vente toutes les 5 min", () => {
   const eq = equilibrage();
   const p = creerPartie(eq, 1, HEURE);
-  p.aquarium.push(prise("moustachu", 600));
+  p.aquarium.push(prise("moustachu", 300));
   const c = chargerPartie(eq, sauvegarderPartie(p, HEURE), HEURE + 3600);
   assert.ok(c !== undefined);
   const q = c.partie;

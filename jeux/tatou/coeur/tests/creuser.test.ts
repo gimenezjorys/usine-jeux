@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { quantite } from "../../../../commun/coeur/index.ts";
-import { creerPartie, toucher, toucherCase, etatCase, briserDalle, devantDalle, remplissageSac } from "../index.ts";
+import { creerPartie, toucher, toucherCase, etatCase, briserDalle, devantDalle, remplissageSac, capacite } from "../index.ts";
 import { equilibrage } from "./outils.ts";
 
 test("deux touchers cassent la terre de la Prairie, Tatou entre dans la case", () => {
@@ -85,18 +85,22 @@ test("trop dur au-delà de touchersMaxParCase", () => {
   assert.equal(toucher(p, eq, "bas").type, "fissure");
 });
 
-test("le butin va dans le sac, sauf quand il est plein", () => {
+test("le butin va dans le sac ; sac plein, Tatou ne casse plus une case à minerai (rien de perdu)", () => {
   const eq = equilibrage();
   eq.creusage.chanceMinerai = 1;
   eq.creusage.couches[0]!.solidite = 1;
   const p = creerPartie(eq, 1);
   let perdus = 0;
-  for (let i = 0; i < 12; i++) {
+  let gardes = 0;
+  const cap = capacite(p, eq);
+  for (let i = 0; i < cap + 4; i++) {
     const r = toucher(p, eq, "bas");
     if (r.type === "casse" && r.sacPlein) perdus++;
+    if (r.type === "sacPlein") gardes++;
   }
-  assert.equal(remplissageSac(p, eq), 8);
-  assert.equal(perdus, 4);
+  assert.equal(remplissageSac(p, eq), cap);
+  assert.equal(perdus, 0);
+  assert.equal(gardes, 4);
 });
 
 test("la dalle : rien sans payer, elle se brise en payant la couche suivante", () => {

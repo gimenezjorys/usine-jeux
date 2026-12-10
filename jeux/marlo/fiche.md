@@ -51,7 +51,7 @@ Chaque eau est un écran (on glisse de l'une à l'autre). La première est ouver
 | **Rivière** | `riviere` | 150 | eau claire, galets, petite cascade |
 | **Lac de montagne** | `lac` | 2 500 | eau turquoise glacée, sapins, sommets enneigés |
 | **Récif** | `recif` | 1 000 000 | mer bleue, coraux, sable blanc |
-| **Abysses** | `abysses` | 50 000 000 | mer sombre la nuit, lueurs au fond |
+| **Abysses** | `abysses` | 100 000 000 | mer sombre la nuit, lueurs au fond |
 
 Rareté, et poids du tirage : commun 60, peu commun 28, rare 10, légendaire 2 (seulement si sa condition est remplie ; sinon il ne sort pas). Prix = prix de base × taille (de × 0,7 pour la plus petite à × 1,3 pour la plus grande) × variante × poisson du jour × bonus du carnet.
 
@@ -107,7 +107,7 @@ Tirées à la prise. Au plus **une couleur** (on garde la meilleure), plus éven
 ## L'aquarium (notre angle)
 
 - On commence avec **3 places** (amélioration jusqu'à 20). Une prise s'y met d'un bouton sur sa carte ; si l'aquarium est plein, on choisit le poisson qui sort : il est **vendu à son prix** (on ne perd jamais rien).
-- Chaque poisson de l'aquarium rapporte **son prix ÷ 600 pièces par seconde** (il rembourse sa vente en 10 minutes). Même jeu fermé : 2 heures au plus, à moitié (le hors ligne du cœur commun).
+- Chaque poisson de l'aquarium rapporte **son prix ÷ 300 pièces par seconde** (il rembourse sa vente en 5 minutes). Même jeu fermé : 2 heures au plus, à moitié (le hors ligne du cœur commun).
 - À l'écran, les poissons y nagent, avec leur variante qui brille : c'est la vitrine du joueur, et la capture d'écran qu'il partage.
 - Un bouton « Tout encaisser » n'existe pas : les pièces tombent toutes seules dans le compteur (pas de geste à répéter).
 
@@ -146,7 +146,7 @@ Paysage 16:9 (et une version carrée). Au centre, Marlo sur son ponton, canne pl
 | 5 à 8 | Première nuit (variante fantôme, l'Esturgeon d'argent) ; aquarium amélioré |
 | 8 à 10 | Le Lac de montagne (2 500) s'ouvre (pub de pause à ce moment calme) |
 
-Ensuite : le Récif (1 000 000) et les Abysses (50 000 000) s'ouvrent après plusieurs jours de jeu, avec 2 parties de 10 minutes par jour (l'aquarium hors ligne et le coffre aident ; avec les anciens prix, 60 000 et 1 000 000, le joueur simulé ouvrait tout le 1er jour, l'aquarium rapportant 6 fois sa valeur). Vérifié par les tests « 10 minutes » et « vie de joueur » (P3, P6, P9) ; le vrai réglage se fait avec les chiffres du portail.
+Ensuite : le Récif (1 000 000) et les Abysses (100 000 000) s'ouvrent après plusieurs jours de jeu, avec 2 parties de 10 minutes par jour (l'aquarium hors ligne et le coffre aident ; avec les anciens prix, 60 000 et 1 000 000, le joueur simulé ouvrait tout le 1er jour, l'aquarium rapportant 6 fois sa valeur). Vérifié par les tests « 10 minutes » et « vie de joueur » (P3, P6, P9) ; le vrai réglage se fait avec les chiffres du portail.
 
 ## Revenir le lendemain (repris de Tatou et Zou)
 
