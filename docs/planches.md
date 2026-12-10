@@ -10,6 +10,8 @@ Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
 
 | Planche | État | Reçue | Dans le jeu | Note |
 |---|---|---|---|---|
+| 2-ferme-jour | reçue | 10 déc. (#173) | — | fond du Verger le jour : grange à gauche, étal, chemin en bas, forêt à droite ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
+| 1-brosso | reçue | 10 déc. (#173) | — | 8 poses de Brosso (4 x 2) ; même Brosso que la couverture ; ElevenLabs, aperçu 1024x576 |
 | 9-couverture | reçue | 9 déc. (#160) | — | Brosso lève sa lanterne, Grignotes changées en lucioles, Roi Grignote, grange, pleine lune ; coin haut droit calme pour le titre ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 8-roi | reçue | 9 déc. (#159) | — | Roi Grignote, pleine lune, nuée de lucioles ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
 | 4-champs | reçue | 9 déc. (#159) | — | 4 fonds de jour (maïs, citrouilles, vigne, colline aux étoiles) en 2x2, chacun ~490 px de large : à agrandir ; ElevenLabs, sans la planche 2 en référence |
