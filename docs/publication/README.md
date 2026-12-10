@@ -12,6 +12,7 @@ Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque 
 | 2 | **CrazyGames** | Gros public (surtout 13-25 ans), envoi ouvert, avis en 1 à 2 jours | Pubs de son SDK, après le « Full Launch » | **Un parent** (il encaisse) |
 | 3 | **Playgama** | Envoi ouvert, avis en 24 h, puis redistribué sur plus de 100 sites (YouTube Playables, MSN, Y8…) | 70 % jusqu'à 1 000 $, puis 80 %, puis 90 % | **Un parent** |
 | 4 | **Poki** (plus tard) | Le plus gros portail, mais sur dossier et il préfère l'exclusivité web | 50 % des joueurs venus par Poki, 100 % de ceux qu'on amène | **Un parent** signe le contrat |
+| 5 (essai) | **Arkadium** | Public adulte (25 ans et plus), 18 millions de joueurs par mois, 300 sites partenaires ; envoi d'un simple lien, puis tri sévère | **30 %** des revenus (et non plus 75 % : chiffre de 2024) ; sans exclusivité en « License » | **Un parent** (il signe le contrat) |
 | — | GameDistribution | Même rôle que Playgama (redistribution) : on n'en prend qu'un pour commencer | Partage, versé dès 50 € | — |
 
 **Recommandation** : itch.io et CrazyGames d'abord pour Tatou et Zou (tout est prêt), Playgama juste après (le pilote est fait), Marlo dès que ses 6 dernières images sont dans le jeu. Poki : on lui envoie notre meilleur jeu quand les chiffres de CrazyGames le désignent (temps de jeu, retour des joueurs).
@@ -129,6 +130,34 @@ Sources : [envoyer un jeu](https://wiki.playgama.com/playgama/submitting-a-game)
 **Ce qui reste à coder** (le jour où on envoie) : un pilote `commun/portails/poki.ts` (`PokiSDK.init`, `gameLoadingFinished`, `gameplayStart/Stop`, `commercialBreak`, `rewardedBreak`), le SDK mis dans le zip, et vérifier qu'aucune police n'est chargée depuis Internet. Une mission pour Romain.
 
 Sources : [exigences Poki](https://sdk.poki.com/requirements), [contrats Poki](https://sdk.poki.com/deals), [guide 2026](https://app.cinevva.com/guides/publish-game-poki).
+
+## 7 bis. Arkadium (sur dossier, essai avec Zou)
+
+Règles relues sur le site d'Arkadium le **10 décembre 2026**. Les valeurs à coller : `jeux/zou/promo/arkadium.md`.
+
+**Le parcours** : on ne téléverse rien au départ. Un formulaire en ligne ([developers.arkadium.com/submitgame](https://developers.arkadium.com/submitgame)) demande un **lien jouable** (notre page itch.io), le genre et une courte description ; réponse en deux semaines environ. Si l'équipe d'Arkadium dit oui : contrat (signé par un parent), puis un « Game Producer » nous guide pour brancher leur SDK et mettre le jeu en ligne sur arkadium.com et ses partenaires. Ils trient sur le design, l'allure, la rétention (temps de jeu, retours) et l'accord avec leur catalogue (jeux calmes pour adultes : mahjong, solitaire, mots, jardinage…).
+
+**L'argent** : la page dit aujourd'hui **« 30 % revenue share »** pour nous, en « License » (jeu déjà fini, **sans exclusivité**) comme en « Publish » (projet financé, **avec exclusivité**). Le chiffre de 75 % (presse, avril 2024) ne figure plus nulle part. On choisit **License** : Zou reste sur itch.io et pourra partir sur Playgama.
+
+**Ce qu'ils exigent du jeu** (exigences techniques, MUST), et où on en est :
+
+| Exigence | Nous |
+|---|---|
+| SDK v2 (`ArkadiumGameSDK.getInstance()`), `onTestReady` quand le jeu est prêt (sinon l'Arena reste voilée), `onGameStart` une fois | Fait : `commun/portails/arkadium.ts`, zip `dist/<jeu>-arkadium.zip` (10 déc.) |
+| Sauvegarde seulement par le SDK (`persistence`), moins de 500 Ko | Fait : toutes nos clés dans une clé du SDK, écrite par lot |
+| Pubs par le SDK : `showInterstitialAd` aux pauses, `showRewardAd` (récompense si `value` vaut 1) | Fait (nos pubs de pause restent espacées de 3 min) |
+| Pause quand l'Arena la demande (`GAME_PAUSE`, `GAME_RESUME`) | Fait |
+| Son coupé quand l'onglet ou la fenêtre perd le focus ; aucun son avant le premier toucher | Fait (onglet caché et fenêtre quittée) ; le navigateur bloque le son avant le premier toucher |
+| Cadre de 2:1 (paysage) à 1:2 (portrait), jamais d'orientation imposée, bandes si le jeu ne remplit pas | Fait dans le zip Arkadium : pas d'écran « Tourne ton téléphone », le jeu reste centré avec des bandes. Vu en 844 x 390, 667 x 375, 800 x 400, 390 x 844, 400 x 800 |
+| Pas de bouton plein écran, aucun lien vers l'extérieur, aucune mesure à nous | Zou n'en a pas ; le suivi « où partent les joueurs » n'est pas actif sur Arkadium |
+| Anglais obligatoire ; français, italien, allemand, espagnol conseillés | Anglais et français |
+| Contenu « E for Everyone » | Oui |
+
+Le vrai SDK n'est pas joignable depuis une session (adresse bloquée) : le pilote est essayé avec un faux SDK. Leur « Sandbox » le confirmera quand le Game Producer nous le demandera.
+
+**La personne (un parent) fait**, une seule fois : remplir le formulaire avec `jeux/zou/promo/arkadium.md` (guide clic par clic en tête du fichier), joindre `zou-pitch-arkadium.pdf`, cocher l'accord, puis **cliquer « Submit game »**. Coller à Claude la réponse d'Arkadium.
+
+Sources : [Arkadium for Developers](https://developers.arkadium.com/), [FAQ](https://developers.arkadium.com/faq), [formulaire](https://developers.arkadium.com/submitgame), [SDK : démarrage](https://arkadiumsdk.z19.web.core.windows.net/docs/getting-started), [exigences techniques](https://arkadiumsdk.z19.web.core.windows.net/docs/technical-requirements), [exigences d'intégration](https://arkadiumsdk.z19.web.core.windows.net/docs/integration-requirements), [cycle de vie](https://arkadiumsdk.z19.web.core.windows.net/docs/features/lifecycle-events), [pubs](https://arkadiumsdk.z19.web.core.windows.net/docs/features/ads), [sauvegarde](https://arkadiumsdk.z19.web.core.windows.net/docs/features/persistence), [annonce de 2024 (75 %)](https://gamesbeat.com/arkadium-opens-platform-for-developers-with-75-revenue-share/).
 
 ## 8. Les seules actions qui demandent un humain
 
