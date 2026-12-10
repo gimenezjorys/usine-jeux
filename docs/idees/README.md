@@ -26,6 +26,7 @@ Après le top 5 : reprendre les idées suivantes de la table de l'[audit n°3](a
 | [roblox-vs-web.md](roblox-vs-web.md) | Pourquoi web d'abord, les portails, ce qui fait passer le test CrazyGames | Pour la cible de la fiche (10 min de jeu, retour le lendemain) |
 | [etude-roblox.md](etude-roblox.md) | Le marché Roblox fin 2026 : tendances, argent, découverte, erreurs, 5 niches | Pour la partie « Sur Roblox » d'une fiche, et avant un portage |
 | [30-idees-roblox.md](30-idees-roblox.md) | 30 idées pensées pour Roblox, avec leur fiche n°1 détaillée | Réserve d'angles et de noms ; son calendrier n'est plus suivi |
+| [ameliorations-dec-2026.md](ameliorations-dec-2026.md) | Les améliorations proposées pour Tatou, Zou et Marlo (10 déc.), classées de la plus rentable à la moins rentable, avec l'effort | Avant une mission d'amélioration ou un renvoi à CrazyGames |
 | [historique.md](historique.md) | L'audit business et le kit de prompts du 1er déc., résumés | Rarement : pour savoir d'où viennent les règles |
 
 Les pages Claude d'origine restent privées au compte de Jorys : ces copies font foi pour les sessions.
