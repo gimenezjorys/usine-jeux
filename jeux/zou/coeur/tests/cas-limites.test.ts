@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  creerPartie, planter, avancerTemps, recolter, acheterGraine, sauvegarderPartie, chargerPartie, etatParcelle, ouvrirBoutique,
+  creerPartie, planter, avancerTemps, recolter, acheterGraine, sauvegarderPartie, chargerPartie, etatParcelle, ouvrirBoutique, partieBloquee,
 } from "../index.ts";
 import type { SauvegardeZouBrute } from "../index.ts";
 import { quantite } from "../../../../commun/coeur/index.ts";
@@ -88,4 +88,21 @@ test("une sauvegarde abîmée s'ouvre quand même (valeurs absurdes ignorées)",
   assert.deepEqual([p.parcelles[0].pousse, p.parcelles[0].recoltes, p.parcelles[1].plante], [40, 3, ""]);
   assert.deepEqual([p.ameliorations.arrosoir, p.etat.niveaux.herisson], [20, 0]);
   assert.equal(c.absence, 0);
+});
+
+test("partie bloquée (Z9) : sans pièce, sans graine, sans plante, Zou offre des graines de secours", () => {
+  const eq = equilibrage();
+  const p = creerPartie(eq);
+  p.poche = {};
+  p.etat.stock[eq.monnaie] = 1;
+  assert.ok(partieBloquee(p, eq));
+  const ev = avancerTemps(p, eq, 1);
+  assert.equal(ev.secours, eq.jardin.secours.plante);
+  assert.equal(quantite(p.poche, eq.jardin.secours.plante), eq.jardin.secours.quantite);
+  assert.equal(partieBloquee(p, eq), false);
+  assert.equal(avancerTemps(p, eq, 1).secours, undefined);
+  // Avec de quoi acheter une carotte, pas de cadeau.
+  p.poche = {};
+  p.etat.stock[eq.monnaie] = 2;
+  assert.equal(avancerTemps(p, eq, 1).secours, undefined);
 });

@@ -55,6 +55,13 @@ interface Nageur {
   y0: number; // la hauteur de nage (l'image se balance autour)
 }
 
+
+// Une plaque sombre aux bords ronds sous un texte blanc (nom de l'eau, eau suivante) : x est le bord gauche, y le milieu.
+function plaque(g: Phaser.GameObjects.Graphics, x: number, y: number, l: number, h: number): void {
+  g.fillStyle(0x000000, 0.25).fillRoundedRect(x + 3, y - h / 2 + 5, l, h, h / 2)
+    .fillStyle(0x1d4f6e, 0.85).fillRoundedRect(x, y - h / 2, l, h, h / 2)
+    .lineStyle(3, 0x2b1d12).strokeRoundedRect(x, y - h / 2, l, h, h / 2);
+}
 export class SceneMarlo extends Phaser.Scene {
   private ctx!: Contexte;
   private p!: Partie;
@@ -69,7 +76,6 @@ export class SceneMarlo extends Phaser.Scene {
   private pointe = { x: A.marlo.pointeX, y: A.marlo.pointeY }; // le bout de la canne, d'où part le fil
   private cartePoisson?: Phaser.GameObjects.Image;
   private carteHalo?: Phaser.GameObjects.Image;
-  private iconeTemps?: Phaser.GameObjects.Image;
   private flotteurImages?: { repos: Phaser.GameObjects.Image; plonge: Phaser.GameObjects.Image; haut: number };
   private sons!: Sons;
   private vie!: Vie; // le temps à l'écran, les événements du cœur, les premières fois
@@ -91,6 +97,9 @@ export class SceneMarlo extends Phaser.Scene {
   private cadenas!: Phaser.GameObjects.Container;
   private boutonOuvrir!: Bouton;
   private fleches!: { gauche: Bouton; droite: Bouton };
+  private cadreNomEau!: Phaser.GameObjects.Graphics;
+  private etiquetteEau!: Phaser.GameObjects.Text; // « Rivière · 150 » au-dessus de la flèche ▶ (M9)
+  private cadreEtiquette!: Phaser.GameObjects.Graphics;
   private compteurs!: BarreCompteurs;
   private actions = {} as Record<NomAction, Bouton>;
   private appats: Record<string, Bouton> = {};
@@ -218,6 +227,7 @@ export class SceneMarlo extends Phaser.Scene {
     const prix = suivante === undefined ? undefined : prixEau(eq, suivante);
     const fleche = this.fleches.droite.conteneur;
     fleche.setScale(fleche.visible && prix !== undefined && this.p.pieces >= prix ? 1 + 0.12 * Math.sin(this.time.now / 140) : 1);
+    this.majEauSuivante(suivante, prix, fleche.visible);
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= A.rafraichirMs) {
       this.dernierRafraichi = 0;
@@ -285,6 +295,11 @@ export class SceneMarlo extends Phaser.Scene {
     this.barre.x = b.x + (l.reussies === l.touches - 1 && l.touches > 1 ? Phaser.Math.Between(-3, 3) : 0);
   }
 
+  private ligneAlEau(): boolean {
+    const phase = etatLigne(this.p, eq).phase;
+    return phase === "attente" || phase === "touche" || phase === "combat";
+  }
+
   private majLigne(): void {
     const l = etatLigne(this.p, eq);
     const pointe = this.pointe;
@@ -325,17 +340,15 @@ export class SceneMarlo extends Phaser.Scene {
   private poserIcone(bouton: Bouton, id: string, l: number, h: number, taille: number): void {
     const cle = (I.icones as Record<string, string | number>)[id];
     if (typeof cle !== "string" || !aImage(this, cle)) return;
-    poserSurBouton(bouton, imageTaillee(this, cle, -l / 2 + taille * 0.35, -h / 2 - taille * 0.05, taille));
+    // Dans le bouton, à gauche (M13 : elle dépassait sur le bouton du dessus) ; le texte se range à sa droite.
+    poserSurBouton(bouton, imageTaillee(this, cle, -l / 2 + 10 + taille / 2, 0, taille));
+    const place = l - taille - 26;
+    bouton.etiquette.setX((taille + 6) / 2).setWordWrapWidth(place).setAlign("center");
+    // un mot trop long pour la place (« Aquarium ») rapetisse au lieu de toucher le bord
+    let police = Number.parseInt(String(bouton.etiquette.style.fontSize), 10);
+    while (bouton.etiquette.width > place && police > 18) bouton.etiquette.setFontSize(--police);
   }
 
-  // Le temps qu'il fait, en haut à gauche : pluie, orage, arc-en-ciel, ou la lune la nuit.
-  private majIconeTemps(): void {
-    const m = meteoActuelle(this.p, eq);
-    const cle = ["pluie", "orage", "arcEnCiel"].includes(m.temps) ? `meteo-${m.temps}` : m.nuit ? "meteo-nuit" : undefined;
-    if (cle === undefined || !aImage(this, cle)) { this.iconeTemps?.setVisible(false); return; }
-    if (!this.iconeTemps) this.iconeTemps = this.add.image(I.meteo.x, I.meteo.y, cle).setDepth(31);
-    this.iconeTemps.setTexture(cle).setVisible(true).setScale(I.meteo.taille / Math.max(this.iconeTemps.width, this.iconeTemps.height));
-  }
 
   private majPose(phase: string): void {
     const marlo = this.marloImage;
@@ -381,13 +394,13 @@ export class SceneMarlo extends Phaser.Scene {
       // « Nouveau ! » ou le record : au coin de la carte, pas sur le poisson
       const coin = A.message.coinCarte;
       if (c?.nouveau) flottant(this, coin.x, coin.y, t("peche.nouveau"), "#ffe14d");
-      else if (c?.record) flottant(this, coin.x, coin.y, t("peche.recordTaille", { n: l.prise?.taille ?? 0 }), "#7dff8a", 38);
+      else if (c?.record) flottant(this, coin.x, coin.y, t("peche.recordTaille", { n: l.prise?.taille ?? 0 }), "#7dff8a", 32);
       if (c && c.eauComplete !== "") {
         this.dire(t("carnet.eauComplete", { eau: t(`eaux.${c.eauComplete}`), n: this.ctx.textes.nombre(c.gain) }));
         pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
       }
       this.cameras.main.flash(120, 255, 255, 255);
-      if (l.prise && l.prise.unSur >= eq.peche.bandeauUnSur) this.montrerBandeau(l.prise.unSur);
+      if (l.prise && l.prise.unSur >= eq.peche.bandeauUnSur) this.montrerBandeau(l.prise.unSur, l.rarete === "legendaire" ? prixVente(this.p, eq, l.prise) : 0);
     }
   }
 
@@ -462,8 +475,11 @@ export class SceneMarlo extends Phaser.Scene {
     this.bulles.etapeFaite(4);
   }
 
-  private montrerBandeau(unSur: number): void {
-    this.bandeau.setText(this.ctx.textes.t("rarete.bandeau", { n: this.ctx.textes.nombre(unSur) })).setVisible(true).setAlpha(1).setScale(0.5);
+  // jackpot : le prix d'un légendaire (M10 : 494 pièces d'un coup après des prises à 5, sans rien qui l'explique).
+  private montrerBandeau(unSur: number, jackpot = 0): void {
+    const { t, nombre } = this.ctx.textes;
+    const texte = jackpot > 0 ? t("rarete.jackpot", { n: nombre(unSur), p: nombre(jackpot) }) : t("rarete.bandeau", { n: nombre(unSur) });
+    this.bandeau.setText(texte).setVisible(true).setAlpha(1).setScale(0.5);
     this.tweens.add({ targets: this.bandeau, scale: 1, duration: 260, ease: "Back.easeOut" });
     this.tweens.add({ targets: this.bandeau, alpha: 0, delay: 2600, duration: 500, onComplete: () => this.bandeau.setVisible(false) });
     this.ctx.portail.momentFort();
@@ -505,7 +521,7 @@ export class SceneMarlo extends Phaser.Scene {
     };
     const a = A.appats;
     eq.appats.forEach((ap, i) => {
-      this.appats[ap.id] = creerBouton(this, { x: a.x + i * a.pas, y: a.y, largeur: a.largeur, hauteur: a.hauteur, couleur: 0x8a5a33, texte: t(`appats.${ap.id}.nom`), taille: 22, rappel: () => this.choisirAppat(ap.id) });
+      this.appats[ap.id] = creerBouton(this, { x: a.x + i * a.pas, y: a.y, largeur: a.largeur, hauteur: a.hauteur, couleur: 0x8a5a33, texte: t(`appats.${ap.id}.court`), taille: 22, rappel: () => this.choisirAppat(ap.id) });
       this.appats[ap.id].conteneur.setDepth(30);
       this.poserIcone(this.appats[ap.id], ap.id, a.largeur, a.hauteur, I.icones.tailleAppat);
     });
@@ -520,6 +536,11 @@ export class SceneMarlo extends Phaser.Scene {
       fontFamily: reglages.police, fontSize: `${taille}px`, color: "#ffffff", fontStyle: "bold", align: "center",
     }).setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
     this.nomEau = texte((n.gauche + n.droite) / 2, n.y, 28);
+    // M18 : le nom de l'eau sur une plaque, comme les boutons (il flottait sur l'eau).
+    this.cadreNomEau = this.add.graphics().setDepth(29);
+    const e = A.etiquetteEau;
+    this.etiquetteEau = texte(e.x, e.y, 24).setOrigin(1, 0.5);
+    this.cadreEtiquette = this.add.graphics().setDepth(29);
     this.message = texte(640, A.message.y, 38).setDepth(60).setAlpha(0);
     this.bandeau = texte(640, A.message.bandeauY, 46) // sous la carte de la prise, qu'il accompagne toujours.setColor("#ffe14d").setDepth(65).setVisible(false);
     // L'eau suivante, fermée : un voile, un cadenas et « Ouvrir ».
@@ -664,6 +685,23 @@ export class SceneMarlo extends Phaser.Scene {
     }
   }
 
+  // M9 : la prochaine eau et son prix sont écrits au-dessus de la flèche ▶, et une bulle prévient la première fois
+  // qu'on a de quoi l'ouvrir (avant, rien ne montrait la Rivière : on pouvait rester à l'Étang sans le savoir).
+  private majEauSuivante(suivante: string | undefined, prix: number | undefined, flecheVisible: boolean): void {
+    const { t, nombre } = this.ctx.textes;
+    const texte = suivante !== undefined && prix !== undefined && flecheVisible && this.eauVue === this.p.eau
+      ? t("eaux.prochaine", { nom: t(`eaux.${suivante}`), n: nombre(prix) }) : "";
+    if (texte !== this.etiquetteEau.text) {
+      this.etiquetteEau.setText(texte);
+      this.cadreEtiquette.clear();
+      if (texte !== "") plaque(this.cadreEtiquette, this.etiquetteEau.x - this.etiquetteEau.width - 16, this.etiquetteEau.y, this.etiquetteEau.width + 32, 44);
+    }
+    this.etiquetteEau.setColor(prix !== undefined && this.p.pieces >= prix ? "#ffe14d" : "#ffffff");
+    if (suivante !== undefined && prix !== undefined && this.p.pieces >= prix && this.eauVue !== "") {
+      this.vie.premiere("eauSuivante", t("premieres.eauSuivante", { nom: t(`eaux.${suivante}`) }));
+    }
+  }
+
   private majEau(): void {
     const { t, nombre } = this.ctx.textes;
     const fermee = this.eauVue === "";
@@ -671,6 +709,8 @@ export class SceneMarlo extends Phaser.Scene {
     dessinerDecor(this.decor, montree, L, H);
     this.changerFond(montree);
     this.nomEau.setText(t(`eaux.${montree}`));
+    this.cadreNomEau.clear();
+    plaque(this.cadreNomEau, this.nomEau.x - this.nomEau.width / 2 - 18, this.nomEau.y, this.nomEau.width + 36, 48);
     this.cadenas.setVisible(fermee);
     if (fermee) {
       (this.cadenas.getData("nom") as Phaser.GameObjects.Text).setText(`🔒 ${t(`eaux.${montree}`)}`);
@@ -772,15 +812,15 @@ export class SceneMarlo extends Phaser.Scene {
     this.compteurs.ecrire("pieces", this.piecesCourtes());
     this.compteurs.ecrire("seau", `${this.p.seau.length}/${capaciteSeau(this.p, eq)}`);
     this.compteurs.ecrire("aquarium", `${this.p.aquarium.length}/${capaciteAquarium(this.p, eq)}`);
-    this.actions.vendre.activer(this.p.seau.length > 0);
-    this.majIconeTemps();
+    // M16 : grisé pendant que la ligne est à l'eau (vendre faisait fuir le poisson sans prévenir).
+    this.actions.vendre.activer(this.p.seau.length > 0 && !this.ligneAlEau());
     this.actions.coffre.conteneur.setVisible(coffreDisponible(this.p));
     this.actions.renaissance.conteneur.setVisible(peutRenaitre(this.p, eq) || this.p.renaissance.nombre > 0);
     for (const ap of eq.appats) {
       const b = this.appats[ap.id];
       if (!b) continue;
       const n = this.p.poche[ap.id] ?? 0;
-      b.etiquette.setText(ap.lot > 0 ? `${t(`appats.${ap.id}.nom`)} ${n}` : t(`appats.${ap.id}.nom`));
+      b.etiquette.setText(ap.lot > 0 ? `${t(`appats.${ap.id}.court`)} ${n}` : t(`appats.${ap.id}.court`));
       b.conteneur.setScale(this.p.appat === ap.id ? 1.08 : 0.92).setAlpha(this.p.appat === ap.id || n > 0 || ap.lot === 0 ? 1 : 0.55);
     }
     this.vie.maj();
@@ -800,7 +840,11 @@ export class SceneMarlo extends Phaser.Scene {
       const image = clePoisson(this, prise.poisson);
       const geant = prise.variantes.includes("geant");
       let g: Nageur["g"];
-      if (image) g = this.add.image(0, 0, image).setDepth(2.5).setScale(I.aquarium.poisson * (geant ? I.aquarium.geant : 1)).setAlpha(prise.variantes.includes("fantome") ? 0.7 : 1);
+      if (image) {
+        g = this.add.image(0, 0, image).setDepth(2.5).setScale(I.aquarium.poisson * (geant ? I.aquarium.geant : 1)).setAlpha(prise.variantes.includes("fantome") ? 0.7 : 1);
+        // M17 : un liseré clair autour du poisson, pour qu'il se lise sur l'eau bleue (WebGL seulement).
+        g.preFX?.addGlow(0xfffbe0, 3, 0, false, 0.1, 8);
+      }
       else dessinerPoisson((g = this.add.graphics().setDepth(2.5)), 0, 0, geant ? 44 : 34, prise.poisson, prise.variantes);
       const cleH = cleHalo(this, prise.variantes);
       const halo = cleH ? imageTaillee(this, cleH, 0, 0, I.halo.aquarium * (geant ? 1.2 : 1)).setDepth(2.4) : undefined;

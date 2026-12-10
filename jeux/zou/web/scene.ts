@@ -36,6 +36,7 @@ import {
 } from "./dessin.ts";
 import { creerBoutonZou } from "./boutons.ts";
 import { aImage, chargerImages, cleHalo, clePlante, icone } from "./images.ts";
+import { Titre } from "./titre.ts";
 import { Fetes } from "./fetes.ts";
 import type { Premiere } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
@@ -101,6 +102,7 @@ export class SceneZou extends Phaser.Scene {
   private clesGraines = "";
   private choisie = "carotte";
   private message!: Phaser.GameObjects.Text;
+  private titre!: Titre;
   private bulles!: Bulles;
   private classement!: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes, fenêtre (commun/web/classement.ts)
   private fenetres!: Fenetres;
@@ -204,6 +206,7 @@ export class SceneZou extends Phaser.Scene {
       dire: (texte) => this.dire(texte),
       recompense: (genre, ok) => this.apresPub(genre, ok),
       bloque: () => this.couvert(),
+      explique: () => this.fetes.bulleAffichee(),
     });
     this.brancherToucher();
     this.brancherClavier();
@@ -216,14 +219,20 @@ export class SceneZou extends Phaser.Scene {
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.fenetres.tic() });
     this.rafraichir();
     this.ctx.portail.chargementFin();
+    // L'écran titre d'abord : la partie, le retour et la ligue attendent le premier toucher.
+    this.bulles.cacher(true);
+    this.titre = new Titre(this, this.ctx.textes, () => {
+      this.bulles.cacher(false);
+      this.majPartie();
+      if (charge.gainHorsLigne >= 1 || charge.absence >= 60) this.montrerRetour(charge.gainHorsLigne, charge.absence);
+      this.classement.annoncer(charge.classement);
+    });
     this.majPartie();
-    if (charge.gainHorsLigne >= 1 || charge.absence >= 60) this.montrerRetour(charge.gainHorsLigne, charge.absence);
-    this.classement.annoncer(charge.classement);
   }
 
   // Une fenêtre (ou la ligue) couvre l'écran : le jardin n'écoute plus.
   private couvert(): boolean {
-    return this.fenetres?.ouverte() !== undefined || this.classement?.ouverte() === true;
+    return this.fenetres?.ouverte() !== undefined || this.classement?.ouverte() === true || this.titre?.visible() === true;
   }
 
   update(_temps: number, delta: number): void {
@@ -232,7 +241,7 @@ export class SceneZou extends Phaser.Scene {
     this.fondre();
     const battre = peutRenaitre(this.p, eq) && this.fenetres.ouverte() === undefined;
     this.actions.renaissance.conteneur.setScale(battre ? 1 + 0.05 * Math.sin(this.time.now / 140) : 1);
-    const secondes = avancer(this.ctx.horloge, delta / 1000);
+    const secondes = this.titre.visible() ? 0 : avancer(this.ctx.horloge, delta / 1000);
     this.evenements(avancerTemps(this.p, eq, secondes, maintenant()));
     this.classement.annoncer(avancerClassementZou(this.p, eq, secondes, true));
     this.classement.actualiser();
@@ -289,7 +298,13 @@ export class SceneZou extends Phaser.Scene {
       const titre = this.add.text(x0 + 2 * J.pas - 5, J.titreY, t(`jardins.${jardin.id}.nom`), {
         fontFamily: reglages.police, fontSize: "30px", color: "#fffbe8", fontStyle: "bold",
       }).setOrigin(0.5).setStroke(apparence.contour, 6);
-      this.monde.add(titre);
+      // Une petite plaque brune sous le nom (Z5 : il flottait sur l'herbe).
+      const lp = titre.width + 36;
+      const hp = titre.height + 6;
+      const plaque = this.add.graphics()
+        .fillStyle(couleur(apparence.contour), 0.6).fillRoundedRect(titre.x - lp / 2, J.titreY - hp / 2, lp, hp, hp / 2)
+        .lineStyle(2, 0xfff6e2, 0.7).strokeRoundedRect(titre.x - lp / 2 + 3, J.titreY - hp / 2 + 3, lp - 6, hp - 6, hp / 2 - 3);
+      this.monde.add([plaque, titre]);
       if (!ouvert) this.dessinerCadenas(x0 + (3 * J.pas + J.taille) / 2, J.haut + J.pas + J.taille / 2, jardin.cout);
     });
     if (visibles === ouverts) this.cadenas = undefined;
@@ -699,6 +714,7 @@ export class SceneZou extends Phaser.Scene {
 
   private brancherClavier(): void {
     this.input.keyboard?.on("keydown", (e: KeyboardEvent) => {
+      if (this.titre.visible()) return this.titre.fermer();
       if (e.key === " ") this.vendre();
       const n = Number(e.key);
       const graine = n >= 1 && n <= 9 ? this.graines[n - 1] : undefined;
@@ -872,6 +888,10 @@ export class SceneZou extends Phaser.Scene {
     for (const m of ev.pastille ?? []) {
       this.fetes.feter(t("album.pastille", { nom: t(`mutations.${m}.nom`) }), "#ffd0f0", () => this.sons.mutation(m));
     }
+    if (ev.secours !== undefined) {
+      const n = eq.jardin.secours.quantite;
+      this.fetes.feter(t("premieres.secours", { n, plante: t(`plantes.${ev.secours}.nom`) }), "#b8f28a", () => this.sons.coffre());
+    }
     for (const _ of ev.defiFait ?? []) this.fetes.feter(t("defis.fait"), "#b8f28a", () => this.sons.coffre());
     if (ev.jardinComplet) {
       const nom = t(`jardins.${ev.jardinComplet.jardin}.nom`);
@@ -909,7 +929,12 @@ export class SceneZou extends Phaser.Scene {
     if (genre === "reassort") this.fenetres.rafraichir("boutique");
     if (!ok) return;
     this.sons.acheter();
-    if (genre === "reassort") this.dire(this.ctx.textes.t("boutique.reassortFait"));
+    if (genre === "reassort") {
+      // Boutique ouverte : la nouvelle s'écrit sous son titre, pas sur « Fermer » (Z6).
+      const texte = this.ctx.textes.t("boutique.reassortFait");
+      if (this.fenetres.f.boutique.ouverte()) this.fenetres.annoncerBoutique(texte);
+      else this.dire(texte);
+    }
     if (genre === "herisson" || genre === "coffre") pluiePieces(this, { x: L / 2, y: H / 2 }, this.compteurs.place("pieces"), 12);
     this.enregistrer();
     this.rafraichir();
@@ -939,20 +964,21 @@ export class SceneZou extends Phaser.Scene {
     this.time.delayedCall(250, () => flottant(this, ecran.x, ecran.y - 100, `${noms} · ${t("affichage.prix", { n: nombre(prix) })}`, "#ffd23f"));
   }
 
-  // Le panier sous son compteur : une bille par récolte, avec son halo si elle est mutée, plus grosse si géante.
+  // Le panier dans son compteur : une jauge sous « 12/20 » (Z2 : plus de billes qui débordaient sur la ligue),
+  // verte, puis orange presque plein, rouge plein.
   private dessinerPanier(): void {
-    const cle = this.p.panier.map((r) => `${r.plante}:${r.mutations.join("+")}`).join(",");
+    const n = remplissagePanier(this.p);
+    const max = capacitePanier(this.p, eq);
+    const cle = `${n}/${max}`;
     if (cle === this.clePanier) return;
     this.clePanier = cle;
     if (!this.panierVu) this.panierVu = this.add.graphics().setScrollFactor(0).setDepth(31);
     const g = this.panierVu.clear();
-    const { x } = this.compteurs.place("panier");
-    this.p.panier.slice(-12).forEach((r, i) => {
-      const px = x - 6 + i * 17;
-      const rayon = 7 * tailleMutation(r.mutations);
-      dessinerHalo(g, r.mutations.filter((m) => m !== "geante"), px, 96, rayon + 3);
-      g.fillStyle(couleurPlante(r.plante)).fillCircle(px, 96, rayon).lineStyle(2, couleur(apparence.contour)).strokeCircle(px, 96, rayon);
-    });
+    const J = apparence.jaugePanier;
+    const part = max > 0 ? Math.min(1, n / max) : 0;
+    const teinte = part >= 1 ? J.plein : part >= J.presque ? J.presqueCouleur : J.couleur;
+    g.fillStyle(couleur(apparence.contour), 0.25).fillRoundedRect(J.x, J.y, J.largeur, J.hauteur, J.hauteur / 2);
+    if (part > 0) g.fillStyle(couleur(teinte)).fillRoundedRect(J.x, J.y, Math.max(J.hauteur, J.largeur * part), J.hauteur, J.hauteur / 2);
   }
 
   private dire(texte: string): void {
@@ -973,7 +999,7 @@ export class SceneZou extends Phaser.Scene {
   // gameplayStart et gameplayStop du portail : en partie seulement sans fenêtre ouverte et onglet visible
   // (pendant une pub, le portail s'en charge).
   private majPartie(): void {
-    if (this.fenetres.ouverte() === undefined && !document.hidden) this.ctx.portail.partieDebut();
+    if (this.fenetres.ouverte() === undefined && !this.titre?.visible() && !document.hidden) this.ctx.portail.partieDebut();
     else this.ctx.portail.partieFin();
   }
 

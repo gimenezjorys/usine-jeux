@@ -117,19 +117,23 @@
     "prix": "{n} coins",
     "fermee": "Unlock {nom} to fish here",
     "suivante": "Next water",
+    "prochaine": "{nom} · {n} coins",
     "ouverte": "{nom} unlocked!"
   },
   "appats": {
     "titre": "Bait",
     "ver": {
+      "court": "Worm",
       "nom": "Worm",
       "effet": "Free, unlimited"
     },
     "grillon": {
+      "court": "Cricket",
       "nom": "Cricket",
       "effet": "Rares × 2"
     },
     "crevette": {
+      "court": "Shrimp",
       "nom": "Glow Shrimp",
       "effet": "Legendaries × 3"
     },
@@ -173,7 +177,8 @@
     "rare": "Rare",
     "legendaire": "Legendary",
     "unSur": "1 in {n}",
-    "bandeau": "Rare catch: 1 in {n}!"
+    "bandeau": "Rare catch: 1 in {n}!",
+    "jackpot": "Jackpot! 1 in {n}: {p} coins!"
   },
   "peche": {
     "toucher": "Tap the water to cast",
@@ -263,7 +268,7 @@
   },
   "pubs": {
     "rattraper": "Catch it!",
-    "chance": "Lucky Break",
+    "chance": "Lucky",
     "pluieMagique": "Magic Rain",
     "venteDouble": "Sell × 2",
     "aquariumDouble": "Aquarium × 2",
@@ -272,6 +277,7 @@
     "bloquee": "No ad available right now",
     "video": "▶",
     "merci": "Thanks!",
+    "pluieMagiqueActive": "Magic rain: {n}s",
     "chanceActive": "Lucky strike: {n} s",
     "rattraperTexte": "It's getting away! Watch an ad to catch it"
   },
@@ -332,7 +338,8 @@
     "pluie": "It's raining: fish bite faster! Some fish only come out in the rain.",
     "orage": "Thunder rumbles: rare fish love this weather.",
     "legendaire": "The weather is perfect: a legendary from this water can bite now!",
-    "aquariumPlein": "The aquarium is full: choose who leaves to make room. Expand it in the shop."
+    "aquariumPlein": "The aquarium is full: choose who leaves to make room. Expand it in the shop.",
+    "eauSuivante": "You can open: {nom}! Tap the ▶ arrow at the bottom right."
   },
   "renaissance": {
     "bouton": "Rebirth",

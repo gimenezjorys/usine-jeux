@@ -17,6 +17,7 @@ import { ajouterMutation } from "./evenements.ts";
 import { tirerMutations } from "./mutations.ts";
 import { prochainTemps, avancerMeteo, meteoActuelle, heureValide } from "./meteo.ts";
 import { avancerCroisements } from "./croisements.ts";
+import { secourir } from "./secours.ts";
 import type { Recolte } from "./panier.ts";
 import type { Boutique } from "./boutique.ts";
 import { creerBoutique, tirerStock, avancerBoutique } from "./boutique.ts";
@@ -124,6 +125,8 @@ function avancerPas(partie: Partie, eq: EquilibrageZou, pas: number, ev: Eveneme
   partie.heure += pas;
   avancerMeteo(partie, eq, pas, prochain, ev);
   avancerCroisements(partie, eq, pas, ev);
+  const offerte = secourir(partie, eq);
+  if (offerte !== "") ev.secours = offerte;
   const a = partie.attentes;
   a.pluie = attendre(a.pluie, pas);
   a.reassort = attendre(a.reassort, pas);

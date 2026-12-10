@@ -276,7 +276,7 @@
     "pousse": "Your garden kept growing while you were away!"
   },
   "pubs": {
-    "pluieMagique": "Magic rain\nfast growth {s}s",
+    "pluieMagique": "Magic rain\n{s}s",
     "reassort": "Restock\n(ad)",
     "venteDouble": "Sell × {n}\n+{p} coins",
     "herissonDouble": "Hedgehog × {n}\n+{p} coins",
@@ -333,7 +333,8 @@
     "pluie": "Rain! Everything grows 1.5 times faster, and ripening plants can turn wet (× 2).",
     "orage": "A storm! Lightning strikes a ripe plant: harvest it, it turns electric (× 10).",
     "mutation": "A mutation! A glowing plant sells for much more at the stand.",
-    "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!"
+    "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!",
+    "secours": "Zou gives you {n} seeds: {plante}!"
   },
   "classement": {
     "bandeau": "{place} · {ligue}",

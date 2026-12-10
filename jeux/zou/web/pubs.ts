@@ -30,6 +30,7 @@ export interface LiensPubs {
   dire(texte: string): void;
   recompense(genre: GenrePub, ok: boolean): void; // après la pub (ok : récompense donnée) : son, sauvegarde, affichage
   bloque(): boolean; // une fenêtre ouverte, Zou en vol : aucune proposition au-dessus de l'étal
+  explique(): boolean; // une bulle de première fois se lit (l'orage…) : pas de pub de pause qui la ferait manquer (Z4)
 }
 
 export class Pubs {
@@ -158,13 +159,13 @@ export class Pubs {
 
   // Un jardin vient de s'ouvrir : un moment calme (le portail espace de toute façon ses pubs).
   pauseJardin(): void {
-    if (this.ctx.portail.pubsDisponibles()) this.pubPause();
+    if (this.ctx.portail.pubsDisponibles() && !this.liens.explique()) this.pubPause();
   }
 
   // Après une vente : au plus toutes les 5 minutes, jamais dans les 3 premières.
   pauseVente(): void {
     const p = this.liens.partie();
-    if (this.ctx.portail.pubsDisponibles() && momentPubPause(p, this.eq)) this.pubPause();
+    if (this.ctx.portail.pubsDisponibles() && !this.liens.explique() && momentPubPause(p, this.eq)) this.pubPause();
   }
 
   // L'attente repart seulement si la pub a vraiment été montrée (trop tôt, sans pub ou en erreur : on réessaiera).

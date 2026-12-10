@@ -88,6 +88,9 @@ async function toucher(page: Page, gx: number, gy: number, attente: number): Pro
 const DESSOUS: [number, number] = [640, 380]; // sous Tatou (colonne 5)
 const B = { vendre: [1180, 150], boutique: [1180, 374], redescendre: [1180, 486], dynamite: [1180, 262], dalle: [1180, 374], fermer: [640, 646], griffes: [925, 148] } as const;
 const appuyer = (page: Page, nom: keyof typeof B, attente: number): Promise<void> => toucher(page, B[nom][0], B[nom][1], attente);
+// Les boutons de l'écran (web/ecran.ts) : au fond, la colonne de droite ; à la surface, la rangée du bas.
+const REMONTER: [number, number] = [1150, 548];
+const SURFACE = { vendre: [816, 662] as [number, number], redescendre: [1180, 662] as [number, number] };
 
 // ---------- Les 4 captures ----------
 // Depuis le plein écran (#118), Tatou repart toujours de la surface : on le fait creuser au clavier (flèche du bas
@@ -132,18 +135,17 @@ async function creuser(page: Page, ms: number): Promise<void> {
 {
   const dossier = mkdtempSync(join(tmpdir(), "tatou-video-"));
   const { page, fermer } = await ouvrir(1920, 1080, partie(["prairie", "argile"], 60, 1500, 5, { ambre: 8, cuivre: 6, fossile: 1 }), dossier);
-  await appuyer(page, "vendre", 1000);
-  await appuyer(page, "boutique", 900);
-  await appuyer(page, "griffes", 700);
-  await appuyer(page, "fermer", 400);
-  await appuyer(page, "redescendre", 3300);
-  for (let i = 0; i < 5; i++) await toucher(page, ...DESSOUS, 420);
-  await toucher(page, 560, 300, 380);
-  await toucher(page, 480, 300, 380);
-  await appuyer(page, "dynamite", 1000);
-  for (let i = 0; i < 6; i++) await toucher(page, ...DESSOUS, 380);
-  await appuyer(page, "dalle", 2300);
-  for (let i = 0; i < 6; i++) await toucher(page, ...DESSOUS, 450);
+  // Depuis le plein écran (#118), Tatou repart de la surface et l'écran titre attend un toucher : les touchers
+  // « sous Tatou » ne le faisaient plus creuser (il restait à la surface toute la vidéo). Il creuse donc au clavier,
+  // comme pour les captures, et les boutons sont touchés à leur place (collés au bord droit).
+  await toucher(page, 640, 640, 700); // « Toucher pour jouer »
+  await creuser(page, 4200);
+  await toucher(page, 1149, 655, 1100); // Dynamite
+  await creuser(page, 3200);
+  await toucher(page, ...REMONTER, 3600);
+  await toucher(page, ...SURFACE.vendre, 1300);
+  await toucher(page, ...SURFACE.redescendre, 600);
+  await creuser(page, 4500);
   await fermer();
   const film = readdirSync(dossier).find((f) => f.endsWith(".webm"));
   if (film) {

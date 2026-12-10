@@ -41,6 +41,8 @@ export interface OptionsFenetre {
   couleurs?: Partial<CouleursFenetre>;
   quandChange?: (ouverte: boolean) => void;
   bouton?: (scene: Phaser.Scene, options: OptionsBouton) => Bouton; // les boutons au style du jeu (creerBouton par défaut)
+  ajuster?: boolean; // la fenêtre prend la hauteur de ses lignes (hauteur devient un maximum), au lieu d'un grand vide
+  lisere?: boolean; // un liseré blanc à l'intérieur du cadre (le style de Zou)
 }
 
 export interface Fenetre {
@@ -59,6 +61,7 @@ const DEFAUT: CouleursFenetre = {
   voile: 0x000000, cadre: 0xfff6e2, bord: 0x6b4a2b, texte: "#3b2a1a", doux: "#7a6450", bouton: 0x3fa45b, fermer: 0xd9566b,
 };
 const MAX_PAR_COLONNE = 5;
+const HAUTEUR_MIN = 330; // une fenêtre ajustée : le titre, une ligne et « Fermer »
 const PAS = 92;
 
 export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fenetre {
@@ -72,9 +75,13 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     ({ fontFamily: reglages.police, fontSize: `${taille}px`, color: couleur, fontStyle: gras ? "bold" : "normal" });
 
   const voile = scene.add.rectangle(L / 2, H / 2, L, H, c.voile, 0.55).setInteractive();
-  const cadre = scene.add.graphics()
-    .fillStyle(c.cadre).fillRoundedRect((L - largeur) / 2, haut, largeur, hauteur, 28)
-    .lineStyle(6, c.bord).strokeRoundedRect((L - largeur) / 2, haut, largeur, hauteur, 28);
+  const cadre = scene.add.graphics();
+  const dessinerCadre = (h: number): void => {
+    cadre.clear().fillStyle(c.cadre).fillRoundedRect((L - largeur) / 2, haut, largeur, h, 28)
+      .lineStyle(6, c.bord).strokeRoundedRect((L - largeur) / 2, haut, largeur, h, 28);
+    if (options.lisere) cadre.lineStyle(3, 0xffffff, 0.8).strokeRoundedRect((L - largeur) / 2 + 10, haut + 10, largeur - 20, h - 20, 20);
+  };
+  dessinerCadre(hauteur);
   const titre = scene.add.text(L / 2, haut + 44, options.titre, style(38, c.texte)).setOrigin(0.5);
   const sousTitre = scene.add.text(L / 2, haut + 92, "", style(28, c.doux, false)).setOrigin(0.5);
   const liste = scene.add.container(0, 0);
@@ -91,6 +98,22 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     x: L / 2, y: haut + hauteur - 56, largeur: 260, hauteur: 84, couleur: c.fermer, texte: options.fermer, taille: 30, rappel: fermer,
   });
   conteneur.add(boutonFermer.conteneur);
+
+  // ajuster : la fenêtre a la hauteur de ses lignes, centrée à l'ouverture. Ouverte, elle ne fait que grandir vers
+  // le bas, sans bouger : un bouton ne glisse jamais sous le doigt (un réassort qui ajoute une graine, par exemple).
+  let hauteurActuelle = hauteur;
+  const ajusterA = (rangees: number): void => {
+    if (!options.ajuster) return;
+    const besoin = Math.min(hauteur, Math.max(HAUTEUR_MIN, 160 + (rangees - 1) * PAS + 170));
+    const h = conteneur.visible ? Math.max(hauteurActuelle, besoin) : besoin;
+    if (h === hauteurActuelle && conteneur.visible) return;
+    hauteurActuelle = h;
+    dessinerCadre(h);
+    boutonFermer.conteneur.y = haut + h - 56;
+    if (!conteneur.visible) conteneur.y = (hauteur - h) / 2;
+    conteneur.y = Math.min(conteneur.y, H - 10 - haut - h); // grandie ouverte : le bas reste à l'écran
+    voile.y = H / 2 - conteneur.y;
+  };
 
   // Une liste de même forme (même nombre de lignes, boutons aux mêmes places) est mise à jour sur place :
   // un bouton n'est jamais détruit entre l'appui et le lever du doigt.
@@ -128,6 +151,7 @@ export function creerFenetre(scene: Phaser.Scene, options: OptionsFenetre): Fene
     const largeurColonne = (largeur - 40) / colonnes;
     const largeurBouton = colonnes === 1 ? 240 : colonnes === 2 ? 190 : 150;
     ICONE = ICONES[colonnes - 1] ?? 40;
+    ajusterA(parColonne);
     contenu.forEach((ligne, i) => {
       const col = Math.floor(i / parColonne);
       const bord = (L - largeur) / 2 + 20 + col * largeurColonne + 16;

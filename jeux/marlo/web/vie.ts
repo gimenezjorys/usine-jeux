@@ -17,7 +17,7 @@ const A = apparence;
 const CLE_PREMIERES = "usine.marlo.premieres";
 const CLE_CARNET = "usine.marlo.carnetNouveau";
 
-export type Premiere = "nuit" | "pluie" | "orage" | "legendaire" | "aquariumPlein";
+export type Premiere = "nuit" | "pluie" | "orage" | "legendaire" | "aquariumPlein" | "eauSuivante";
 
 export interface LiensVie {
   partie(): Partie;
@@ -35,6 +35,9 @@ export class Vie {
   private ciel: Phaser.GameObjects.Graphics;
   private eclair: Phaser.GameObjects.Graphics;
   private annonce: Phaser.GameObjects.Text;
+  private cadreAnnonce: Phaser.GameObjects.Graphics; // M12 : le bandeau a un fond, comme les boutons
+  private iconeTemps?: Phaser.GameObjects.Image; // M11 : dans le bandeau, plus sur l'aquarium
+  private cleAnnonce = "";
   private bulle: Phaser.GameObjects.Container;
   private bulleTexte: Phaser.GameObjects.Text;
   private file: string[] = [];
@@ -52,8 +55,9 @@ export class Vie {
     this.carnetNouveau = ctx.portail.lire(CLE_CARNET) === "1";
     this.ciel = scene.add.graphics().setDepth(5);
     this.eclair = scene.add.graphics().setDepth(6);
-    this.annonce = scene.add.text(L / 2, 112, "", { fontFamily: reglages.police, fontSize: "26px", color: "#ffffff", fontStyle: "bold", align: "center" })
+    this.annonce = scene.add.text(L / 2, A.annonce.y, "", { fontFamily: reglages.police, fontSize: "26px", color: "#ffffff", fontStyle: "bold", align: "center" })
       .setOrigin(0.5).setStroke("#2b1d12", 7).setDepth(30);
+    this.cadreAnnonce = scene.add.graphics().setDepth(29);
     const B = A.premieres;
     const fond = scene.add.graphics()
       .fillStyle(0x000000, 0.25).fillRoundedRect(-B.largeur / 2 + 4, -B.hauteur / 2 + 6, B.largeur, B.hauteur, 20)
@@ -174,6 +178,7 @@ export class Vie {
     let texte = "";
     if (a?.genre === "meteo") texte = t("meteo.annonce", { temps: t(`meteo.${a.temps}`), n: Math.ceil(a.dans) });
     else if (a) texte = t(a.genre === "nuit" ? "journee.nuitDans" : "journee.jourDans", { n: Math.ceil(a.dans) });
+    else if (temps === "pluie" && p.pluieMagique > 0) texte = t("pubs.pluieMagiqueActive", { n: Math.ceil(p.pluieMagique) });
     else if (temps !== "") texte = t("meteo.commence", { temps: t(`meteo.${temps}`) });
     else if (p.chance > 0) texte = t("pubs.chanceActive", { n: Math.ceil(p.chance) });
     if (texte !== "" && this.annonce.text === "") {
@@ -181,6 +186,32 @@ export class Vie {
       this.scene.tweens.add({ targets: this.annonce, scale: 1, duration: 240, ease: "Back.easeOut" });
     }
     this.annonce.setText(texte).setColor(a ? "#ffe14d" : "#ffffff");
+    this.majCadreAnnonce(texte, temps);
+  }
+
+  // Le fond du bandeau et l'icône du temps en cours (pluie, orage, arc-en-ciel) à sa gauche. La nuit n'a pas
+  // d'icône : la lune est déjà dans le ciel (M11 : il y en avait deux).
+  private majCadreAnnonce(texte: string, temps: string): void {
+    const cle = texte !== "" && ["pluie", "orage", "arcEnCiel"].includes(temps) && this.scene.textures.exists(`meteo-${temps}`) ? `meteo-${temps}` : "";
+    const signature = `${texte}|${cle}`;
+    if (signature === this.cleAnnonce) return;
+    this.cleAnnonce = signature;
+    this.cadreAnnonce.clear();
+    this.iconeTemps?.setVisible(false);
+    if (texte === "") return;
+    const B = A.annonce;
+    const icone = cle === "" ? 0 : B.icone + 8;
+    const l = this.annonce.width + 36 + icone;
+    const h = B.hauteur;
+    const gauche = L / 2 - l / 2;
+    this.annonce.setX(L / 2 + icone / 2);
+    this.cadreAnnonce.fillStyle(0x000000, 0.25).fillRoundedRect(gauche + 3, B.y - h / 2 + 5, l, h, h / 2)
+      .fillStyle(0x1d4f6e, 0.85).fillRoundedRect(gauche, B.y - h / 2, l, h, h / 2)
+      .lineStyle(3, 0x2b1d12).strokeRoundedRect(gauche, B.y - h / 2, l, h, h / 2);
+    if (cle === "") return;
+    if (!this.iconeTemps) this.iconeTemps = this.scene.add.image(0, B.y, cle).setDepth(31);
+    this.iconeTemps.setTexture(cle).setVisible(true).setPosition(gauche + 14 + B.icone / 2, B.y)
+      .setScale(B.icone / Math.max(this.iconeTemps.width, this.iconeTemps.height));
   }
 
   private legendairePossible(p: Partie, m: { temps: string; nuit: boolean }): boolean {
