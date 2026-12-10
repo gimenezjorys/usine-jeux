@@ -22,7 +22,7 @@ import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
   VERSION_ZOU, avancerClassementZou, avancerHorsLigne, avancerTemps, capacitePanier, chargerPartie, coffreDisponible, creerPartie, etatParcelle,
   defisDuJour, etatCoffreDore, graineDuJour, jardinsOuverts, meteoActuelle, ouvrirCoffre, panierPlein, pieces, planter, prixRecolte, prochaineMeteo, recolter,
-  remplissagePanier, sauvegarderPartie, vendrePanier, peutRenaitre, renaitreZou,
+  remplissagePanier, sauvegarderPartie, vendrePanier, peutRenaitre, renaitreZou, arroser, multiplicateurMutations,
 } from "../coeur/index.ts";
 import type {
   EquilibrageZou, EtatParcelle, EvenementsZou, HybrideNe, Partie, Resultat, SauvegardeZou, SauvegardeZouBrute,
@@ -76,6 +76,7 @@ interface VueParcelle {
   halo: Phaser.GameObjects.Image;
   sol: Phaser.GameObjects.Image | undefined;
   barre: Phaser.GameObjects.Graphics;
+  fois: Phaser.GameObjects.Text; // « × 8 » au-dessus d'une plante mûre mutée (C4)
   cle: string;
 }
 
@@ -325,8 +326,10 @@ export class SceneZou extends Phaser.Scene {
       const halo = this.add.image(0, apparence.images.haloY, "__DEFAULT").setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
       const plante = this.add.container(x, y, [dessin, image, halo]);
       const barre = this.add.graphics();
-      this.monde.add([plante, barre]);
-      this.vues.push({ plante, dessin, image, halo, barre, sol: sols[i], cle: "" });
+      const fois = this.add.text(x, y - apparence.foisMutation.dy, "", { fontFamily: reglages.police, fontSize: `${apparence.foisMutation.taille}px`, color: "#ffd23f", fontStyle: "bold" })
+        .setOrigin(0.5).setStroke(apparence.contour, 7).setVisible(false);
+      this.monde.add([plante, barre, fois]);
+      this.vues.push({ plante, dessin, image, halo, barre, fois, sol: sols[i], cle: "" });
     }
     this.cameras.main.setBounds(0, 0, Math.max(L, largeurMonde), H);
   }
@@ -393,6 +396,8 @@ export class SceneZou extends Phaser.Scene {
           if (mure) this.tweens.add({ targets: vue.plante, scaleX: taille * 1.1, scaleY: taille * 0.92, duration: 320, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
         }
         vue.cle = cle;
+        const fois = mure && mutations.length > 0 ? multiplicateurMutations(eq, mutations) : 1;
+        vue.fois.setVisible(fois > 1).setText(this.ctx.textes.t("affichage.fois", { n: this.ctx.textes.nombre(fois) }));
       }
       vue.barre.clear();
       if (vu.etat === "graine" || vu.etat === "pousse") {
@@ -636,6 +641,17 @@ export class SceneZou extends Phaser.Scene {
     }
     if (auto && vu.etat !== "mure") return;
     const r = recolter(this.p, eq, i);
+    if (!r.ok && !auto && (vu.etat === "graine" || vu.etat === "pousse")) {
+      // C1 : toucher une plante qui pousse la fait grandir (une goutte, « −1 s ») au lieu de « Pas encore mûre ».
+      const ev = arroser(this.p, eq, i);
+      if (ev !== undefined) {
+        flottant(this, ecran.x, ecran.y - 60, t("affichage.arroser", { n: eq.jardin.arroserSecondes }), "#9fd8ff");
+        this.evenements(ev);
+        this.sons.planter();
+        this.dessinerParcelles();
+        return;
+      }
+    }
     if (!r.ok) {
       this.apres(r, { n: Math.ceil(vu.secondesRestantes) });
       return;

@@ -25,6 +25,8 @@
     "pieces": "{n} coins",
     "panier": "{n}/{max}",
     "prix": "{n} coins",
+    "fois": "× {n}",
+    "arroser": "💧 −{n} s",
     "niveau": "Level {n}",
     "niveauMax": "Max level",
     "secondes": "{n} s",

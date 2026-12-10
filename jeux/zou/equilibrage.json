@@ -35,12 +35,19 @@
     { "id": "lunaire", "cout": 72000 },
     { "id": "volcan", "cout": 1000000 }
   ],
-  "horsLigne": { "dureeMaxSecondes": 28800, "part": 0.5 },
+  "horsLigne": { "dureeMaxSecondes": 14400, "part": 0.5 },
   "jardin": {
     "parcellesParJardin": 12,
     "colonnes": 4,
     "poche": [{ "ressource": "carotte", "quantite": 3 }, { "ressource": "tomate", "quantite": 1 }],
     "secours": { "plante": "carotte", "quantite": 3 },
+    "arroserSecondes": 1,
+    "cadeauJardin": {
+      "verger": [{ "ressource": "pomme", "quantite": 4 }, { "ressource": "myrtille", "quantite": 1 }],
+      "serre": [{ "ressource": "piment", "quantite": 3 }, { "ressource": "courge", "quantite": 1 }],
+      "lunaire": [{ "ressource": "champilune", "quantite": 3 }, { "ressource": "fleurEtoile", "quantite": 1 }],
+      "volcan": [{ "ressource": "fruitBraise", "quantite": 3 }, { "ressource": "cactusDragon", "quantite": 1 }]
+    },
     "plantes": [
       { "id": "carotte", "zone": "potager", "prixGraine": 2, "pousseSecondes": 20, "recoltes": 1, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
       { "id": "tomate", "zone": "potager", "prixGraine": 10, "pousseSecondes": 40, "recoltes": 3, "boutique": { "chance": 1, "min": 3, "max": 6, "sansLimite": false } },
@@ -92,7 +99,7 @@
       { "id": "arcEnCiel", "multiplicateur": 50, "couleur": true, "chance": 0.002, "meteo": "arcEnCiel", "chanceMeteo": 0.03 }
     ],
     "meteo": {
-      "intervalleSecondes": 240, "dureeSecondes": 60, "annonceSecondes": 10, "eclairSecondes": 5,
+      "intervalleSecondes": 240, "dureeSecondes": 60, "annonceSecondes": 30, "eclairSecondes": 5,
       "temps": [
         { "id": "pluie", "poids": 50, "vitessePousse": 1.5 },
         { "id": "orage", "poids": 25, "vitessePousse": 1 },

@@ -81,6 +81,8 @@ export interface JardinZou {
   colonnes: number;
   poche: Gain[]; // les graines en poche au début
   secours: { plante: string; quantite: number }; // offertes quand la partie est bloquée (secours.ts)
+  arroserSecondes: number; // toucher une plante qui pousse : autant de secondes de pousse (× la vitesse de l'arrosoir)
+  cadeauJardin: Record<string, Gain[]>; // les graines offertes à l'ouverture d'un jardin : il rapporte tout de suite
   plantes: PlanteZou[];
   hybrides: HybrideZou[];
   ameliorations: AmeliorationZou[];

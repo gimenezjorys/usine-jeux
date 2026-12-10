@@ -76,7 +76,7 @@
   ],
   "seau": { "base": 10, "parNiveau": 5 },
   "aquarium": { "base": 3, "parNiveau": 1, "max": 20, "diviseur": 300 },
-  "horsLigne": { "dureeMaxSecondes": 28800, "part": 0.5 },
+  "horsLigne": { "dureeMaxSecondes": 7200, "part": 0.5 },
   "meteo": {
     "intervalleSecondes": 240,
     "dureeSecondes": 60,

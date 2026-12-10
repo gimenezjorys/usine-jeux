@@ -11,20 +11,21 @@ function changements(ev: EvenementsZou): string[] {
   return (ev.meteo ?? []).map((m) => `${m.temps}:${m.quand}`);
 }
 
-test("première partie : la pluie à 3 min (annoncée 10 s avant), puis l'orage à 7 min", () => {
+test("première partie : la pluie à 3 min (annoncée 30 s avant), puis l'orage à 7 min", () => {
   const eq = equilibrage();
+  const a = eq.jardin.meteo.annonceSecondes;
   const p = creerPartie(eq, 1, 5000);
-  assert.deepEqual(changements(avancerTemps(p, eq, 169)), []);
+  assert.deepEqual(changements(avancerTemps(p, eq, 179 - a)), []);
   assert.equal(prochaineMeteo(p, eq), undefined);
   assert.deepEqual(changements(avancerTemps(p, eq, 1)), ["pluie:annonce"]);
-  assert.deepEqual(prochaineMeteo(p, eq), { temps: "pluie", dans: 10 });
-  assert.deepEqual(changements(avancerTemps(p, eq, 10)), ["pluie:debut"]);
+  assert.deepEqual(prochaineMeteo(p, eq), { temps: "pluie", dans: a });
+  assert.deepEqual(changements(avancerTemps(p, eq, a)), ["pluie:debut"]);
   assert.equal(meteoActuelle(p, eq).vitessePousse, 1.5);
   assert.ok(changements(avancerTemps(p, eq, 60)).includes("pluie:fin"));
-  avancerTemps(p, eq, 409 - p.tempsJeu);
+  avancerTemps(p, eq, 419 - a - p.tempsJeu);
   assert.equal(p.meteo.temps, "");
   assert.deepEqual(changements(avancerTemps(p, eq, 1)), ["orage:annonce"]);
-  assert.deepEqual(changements(avancerTemps(p, eq, 10)), ["orage:debut"]);
+  assert.deepEqual(changements(avancerTemps(p, eq, a)), ["orage:debut"]);
 });
 
 test("ensuite : le temps de la tranche de 4 minutes de l'heure réelle, le même pour tous", () => {

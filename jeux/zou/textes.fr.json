@@ -25,6 +25,8 @@
     "pieces": "{n} pièces",
     "panier": "{n}/{max}",
     "prix": "{n} pièces",
+    "fois": "× {n}",
+    "arroser": "💧 −{n} s",
     "niveau": "Niveau {n}",
     "niveauMax": "Niveau max",
     "secondes": "{n} s",

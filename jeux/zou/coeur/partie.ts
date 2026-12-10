@@ -11,7 +11,7 @@ import type { Etat, Stock, Niveaux, Hasard, EtatRenaissance, EtatClassement, Ann
 import type { EquilibrageZou } from "./equilibrage.ts";
 import { pousseDe } from "./equilibrage.ts";
 import type { Parcelle } from "./jardin.ts";
-import { creerParcelles, fairePousser, etatDe } from "./jardin.ts";
+import { creerParcelles, fairePousser, etatDe, vitessePousse } from "./jardin.ts";
 import type { EvenementsZou } from "./evenements.ts";
 import { ajouterMutation } from "./evenements.ts";
 import { tirerMutations } from "./mutations.ts";
@@ -132,6 +132,21 @@ function avancerPas(partie: Partie, eq: EquilibrageZou, pas: number, ev: Eveneme
   a.reassort = attendre(a.reassort, pas);
   a.vente = attendre(a.vente, pas);
   a.pause += pas;
+}
+
+// C1 : toucher une plante qui pousse la fait grandir d'arroserSecondes (× la vitesse de l'arrosoir). Elle peut mûrir
+// d'un coup : ses mutations se tirent alors sous le temps qu'il fait. Renvoie undefined si la plante ne pousse pas.
+export function arroser(partie: Partie, eq: EquilibrageZou, index: number): EvenementsZou | undefined {
+  const parcelle = partie.parcelles[index];
+  const pousse = parcelle === undefined ? undefined : pousseDe(eq, parcelle.plante);
+  if (parcelle === undefined || pousse === undefined) return undefined;
+  const etat = etatDe(eq, parcelle);
+  if (etat !== "graine" && etat !== "pousse") return undefined;
+  const ev: EvenementsZou = {};
+  const avant = pasMures(partie, eq);
+  parcelle.pousse = minimum(parcelle.pousse + eq.jardin.arroserSecondes * vitessePousse(partie, eq), pousse.pousseSecondes);
+  tirerSiMure(partie, eq, avant, partie.meteo.temps, ev);
+  return ev;
 }
 
 // Le temps de jeu passe, seconde par seconde : les plantes poussent (plus vite sous la pluie) et tirent leurs
