@@ -2,7 +2,7 @@
 //   node jeux/tatou/promo/images.ts
 // Construit la version itch, la sert, la joue au doigt et rend dans jeux/tatou/promo/images/ :
 // 4 captures 1688 x 780 (téléphone 844 x 390, × 2), une vidéo de 20 s en 1920 x 1080 (ffmpeg),
-// et les 4 couvertures (les dessins SVG du jeu, textures.ts, et le titre en Fredoka ; seul texte : le titre).
+// et les 5 couvertures (les dessins SVG du jeu, textures.ts, et le titre en Fredoka ; seul texte : le titre).
 // Playwright et ffmpeg sont déjà installés dans les sessions Claude Code (sinon : PLAYWRIGHT=<chemin de index.mjs>).
 import { execSync } from "node:child_process";
 import { createServer } from "node:http";
@@ -14,6 +14,7 @@ import { build } from "vite";
 import { catalogue } from "../web/textures.ts";
 import apparence from "../web/apparence.json" with { type: "json" };
 import en from "../textes.en.json" with { type: "json" };
+import reglages from "../../../commun/web/reglages.json" with { type: "json" };
 
 const depot = fileURLToPath(new URL("../../../", import.meta.url));
 const sortie = join(depot, "jeux/tatou/promo/images");
@@ -73,11 +74,15 @@ async function ouvrir(largeur: number, hauteur: number, sauvegarde: string, vide
   return { page, fermer: () => contexte.close() };
 }
 
-// Un toucher à une place du jeu (1280 x 720), mise à l'échelle de la fenêtre comme le fait Phaser.
+// Un toucher à une place du jeu prévu en 1280 x 720. Depuis le plein écran (#118), le jeu est plus large
+// (720 de haut, largeur selon l'écran : largeurPourEcran) : les boutons de droite (x ≥ 900) restent collés
+// au bord droit, le reste suit le milieu.
 async function toucher(page: Page, gx: number, gy: number, attente: number): Promise<void> {
   const { width, height } = page.viewportSize();
-  const k = Math.min(width / 1280, height / 720);
-  await page.touchscreen.tap((width - 1280 * k) / 2 + gx * k, (height - 720 * k) / 2 + gy * k);
+  const largeur = Math.max(reglages.largeur, Math.round(reglages.hauteur * Math.min(reglages.rapportMax, width / height))); // comme largeurPourEcran (lancer.ts)
+  const x = gx >= 900 ? largeur - (1280 - gx) : gx + (largeur - 1280) / 2;
+  const k = Math.min(width / largeur, height / 720);
+  await page.touchscreen.tap((width - largeur * k) / 2 + x * k, (height - 720 * k) / 2 + gy * k);
   await page.waitForTimeout(attente);
 }
 const DESSOUS: [number, number] = [640, 380]; // sous Tatou (colonne 5)
@@ -85,29 +90,39 @@ const B = { vendre: [1180, 150], boutique: [1180, 374], redescendre: [1180, 486]
 const appuyer = (page: Page, nom: keyof typeof B, attente: number): Promise<void> => toucher(page, B[nom][0], B[nom][1], attente);
 
 // ---------- Les 4 captures ----------
+// Depuis le plein écran (#118), Tatou repart toujours de la surface : on le fait creuser au clavier (flèche du bas
+// tenue), puis on photographie. Les boutons de droite sont trouvés par toucher() (collés au bord droit).
+
+async function creuser(page: Page, ms: number): Promise<void> {
+  await page.keyboard.down("ArrowDown");
+  await page.waitForTimeout(ms);
+  await page.keyboard.up("ArrowDown");
+  await page.waitForTimeout(250);
+}
 
 {
   const { page, fermer } = await ouvrir(844, 390, partie(["prairie", "argile"], 38, 640, 5, { ambre: 3, cuivre: 2 }));
-  await appuyer(page, "redescendre", 4500);
-  for (let i = 0; i < 3; i++) await toucher(page, ...DESSOUS, 380);
-  await toucher(page, 560, 300, 260);
+  await creuser(page, 2600);
   await page.screenshot({ path: join(sortie, "capture-1-creuser.png") });
   await fermer();
 }
 {
   const { page, fermer } = await ouvrir(844, 390, partie(["prairie", "argile", "roche"], 115, 5200, 12, { quartz: 4 }));
-  await appuyer(page, "redescendre", 4500);
-  for (let i = 0; i < 3; i++) await toucher(page, ...DESSOUS, 500);
-  await toucher(page, ...DESSOUS, 700);
+  await creuser(page, 9000);
   await page.screenshot({ path: join(sortie, "capture-2-dalle.png") });
   await fermer();
 }
 {
   const { page, fermer } = await ouvrir(844, 390, partie(["prairie", "argile", "roche"], 90, 2300, 12, { quartz: 9, argent: 6, fossile: 1 }));
-  await appuyer(page, "vendre", 280);
+  await creuser(page, 3500);
+  await toucher(page, 1149, 655, 350); // Dynamite : le carré de 3 x 3 saute
   await page.screenshot({ path: join(sortie, "capture-3-vente.png") });
-  await page.waitForTimeout(1500);
-  await appuyer(page, "boutique", 500);
+  await fermer();
+}
+{
+  const { page, fermer } = await ouvrir(844, 390, partie(["prairie", "argile", "roche"], 90, 2300, 12, { quartz: 9, argent: 6, fossile: 1 }));
+  await creuser(page, 1500);
+  await toucher(page, 903, 114, 900); // l'album des minerais
   await page.screenshot({ path: join(sortie, "capture-4-boutique.png") });
   await fermer();
 }
@@ -216,6 +231,7 @@ const deuxLignes = [debutTitre!, finTitre.join(" ")];
 const couvertures: Array<[string, number, number, number, number, string[], number]> = [
   ["crazygames-paysage-1920x1080.png", 1920, 1080, 150, 420, [titre], 150],
   ["crazygames-portrait-800x1200.png", 800, 1200, 120, 470, deuxLignes, 120],
+  ["playgama-portrait-1080x1920.png", 1080, 1920, 160, 760, deuxLignes, 150],
   ["crazygames-carre-800x800.png", 800, 800, 110, 330, deuxLignes, 100],
   ["itchio-couverture-630x500.png", 630, 500, 80, 210, deuxLignes, 72],
 ];

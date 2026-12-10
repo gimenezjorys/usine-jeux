@@ -8,7 +8,7 @@ import type { Plugin } from "vite";
 import reglagesPortails from "./commun/portails/reglages.json" with { type: "json" };
 
 // Zip Playgama : le SDK Bridge en tout premier dans <head> (ni async, ni injecté par le code) et son
-// fichier de réglages à côté d'index.html. Ce sont deux exigences du portail (docs/publication/playgama.md).
+// fichier de réglages à côté d'index.html. Ce sont deux exigences du portail (docs/publication/README.md, partie 6).
 function bridgePlaygama(): Plugin {
   return {
     name: "bridge-playgama",
