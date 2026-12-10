@@ -22,9 +22,10 @@
     "roiGrignote": { "couleur": "#3a2a6a", "taille": 64 }
   },
   "lanternes": { "lanterne": "#ffd23f", "tournesol": "#ffb02f", "champignon": "#ff6fb0", "bocal": "#b8ff6a", "feu": "#ff7a2f" },
+  "images": {"dossier": "images/", "liste": ["fond-verger", "fond-mais", "fond-citrouilles", "fond-vigne", "fond-colline", "fond-nuit", "lune", "nuee", "luciole", "fruitOr", "brosso-bailler", "brosso-content", "brosso-cueille", "brosso-lanterne", "brosso-panier", "brosso-repos", "brosso-salut", "brosso-surpris", "fruit-citrouille", "fruit-epi", "fruit-fruitEtoile", "fruit-pomme", "fruit-raisin", "grignote-brumette", "grignote-doree", "grignote-filou", "grignote-grignote", "grignote-jumelles", "grignote-pataud", "grignote-roiGrignote", "grignote-souffleur", "grignote-voletteur", "objet-arrosoir", "objet-bocal", "objet-carnet", "objet-champignon", "objet-coffre", "objet-epouvantail", "objet-feu", "objet-lanterne", "objet-panier", "objet-tournesol", "plant-citrouilles", "plant-colline", "plant-mais", "plant-verger", "plant-vigne"], "fonduMs": 450, "brosso": {"pied": 40, "hauteur": 170, "passageMs": 600}, "grignoteEchelle": 2.7, "plant": {"hauteur": 130, "fruit": 36, "fruitOr": 40}, "lanterne": {"defaut": 110, "lanterne": 130, "tournesol": 120, "champignon": 90, "bocal": 80, "feu": 80}, "lune": {"x": 0.55, "y": 120, "pleine": 130, "croissant": 90}},
   "terrain": {
     "grenierX": 190, "foretMarge": 230, "sol": 615, "ciel": 560,
-    "plants": { "gauche": 360, "marge": 300, "rangs": [360, 530], "parRang": 4, "rayon": 58, "toucher": 82 },
+    "plants": { "gauche": 650, "marge": 330, "rangs": [455, 555], "parRang": 4, "rayon": 58, "toucher": 56 },
     "grenier": { "x": 105, "y": 610 },
     "vendre": { "x": 120, "y": 668 },
     "brosso": { "x": 262, "y": 580 }
