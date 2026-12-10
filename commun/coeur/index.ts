@@ -37,3 +37,8 @@ export {
   suivrePieces, oublierPieces, avancerClassement, lancerRiposte, riposteActive, riposteGratuitePossible, lireClassement, copierClassement,
 } from "./classement.ts";
 export type { ReglageClassement, RivalClassement, EtatClassement, GenreAnnonce, AnnonceClassement, LigneClassement } from "./classement.ts";
+export {
+  creerBonus, suivreGains, recalerBonus, avancerBonus, rythmeDeGains, cadeauPret, remplissageCadeau, valeurCadeau, ouvrirCadeau,
+  boostPossible, lancerBoost,
+} from "./bonus.ts";
+export type { ReglageBonus, EtatBonus } from "./bonus.ts";

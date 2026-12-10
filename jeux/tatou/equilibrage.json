@@ -26,7 +26,7 @@
     { "id": "cristal", "cout": 5500 },
     { "id": "magma", "cout": 42000 }
   ],
-  "horsLigne": { "dureeMaxSecondes": 3600, "part": 0.5 },
+  "horsLigne": { "dureeMaxSecondes": 28800, "part": 0.5 },
   "creusage": {
     "largeurPuits": 11,
     "rangeesGardees": 15,
@@ -92,6 +92,12 @@
       { "id": "caisseDynamite", "prixRobux": 25, "dynamites": 5 },
       { "id": "coffreRobot", "prixRobux": 49, "secondesDeRobot": 7200 }
     ]
+  },
+  "bonus": {
+    "_note": "Le cadeau qui se remplit, le boost × 2 contre une pub, le prochain objectif (commun/coeur/bonus.ts, docs/idees/ameliorations-dec-2026.md A1 à A3).",
+    "cadeau": { "chargeSecondes": 120, "gainSecondes": 45, "minimum": 20, "multiplicateurPub": 3 },
+    "boost": { "facteur": 2, "dureeSecondes": 300, "attenteSecondes": 600, "apresSecondes": 90 },
+    "fenetreRythmeSecondes": 300
   },
   "classement": {
     "forces": [1.15, 1.08, 1, 0.94, 0.87, 0.78, 0.68, 0.55, 0.4], "noms": 40,

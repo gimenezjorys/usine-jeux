@@ -188,6 +188,12 @@
       }
     }
   },
+  "bonus": {
+    "cadeau": "🎁 {t}", "cadeauPret": "🎁 Ouvre !", "titre": "Un cadeau !", "sousTitre": "Un nouveau cadeau toutes les 2 minutes de jeu.",
+    "contenu": "+{n} pièces", "prendre": "Prendre", "multiplier": "× {x} ▶", "fermer": "Plus tard",
+    "boost": "⚡×{x} {m} min ▶", "boostActif": "⚡×{x} {t}",
+    "objectif": "{nom} : {n} / {prix}", "objectifPret": "{nom} : prêt !"
+  },
   "classement": {
     "bandeau": "{place} · {ligue}",
     "bandeauPremier": "{place} · {ligue}",

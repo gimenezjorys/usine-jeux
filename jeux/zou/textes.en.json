@@ -336,6 +336,12 @@
     "defis": "Three challenges every day: complete them for coins, and all three for the golden chest!",
     "secours": "Zou gives you {n} seeds: {plante}!"
   },
+  "bonus": {
+    "cadeau": "🎁 {t}", "cadeauPret": "🎁 Open!", "titre": "A gift!", "sousTitre": "A new gift every 2 minutes of play.",
+    "contenu": "+{n} coins", "prendre": "Take", "multiplier": "× {x} ▶", "fermer": "Later",
+    "boost": "⚡×{x} {m} min ▶", "boostActif": "⚡×{x} {t}",
+    "objectif": "{nom}: {n} / {prix}", "objectifPret": "{nom}: ready!"
+  },
   "classement": {
     "bandeau": "{place} · {ligue}",
     "bandeauPremier": "{place} · {ligue}",

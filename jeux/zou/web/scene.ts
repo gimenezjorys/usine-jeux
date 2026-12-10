@@ -41,6 +41,8 @@ import { Fetes } from "./fetes.ts";
 import type { Premiere } from "./fetes.ts";
 import { MeteoEcran } from "./meteo.ts";
 import { Pubs } from "./pubs.ts";
+import { creerBonusZou } from "./bonus.ts";
+import type { BonusWeb } from "../../../commun/web/bonus.ts";
 import type { GenrePub } from "./pubs.ts";
 import { CLE_MUSIQUE, Fenetres, couleursFenetre, decorer } from "./fenetres.ts";
 import { lancerMusique } from "./musique.ts";
@@ -114,6 +116,7 @@ export class SceneZou extends Phaser.Scene {
   private pilote = false; // le joystick (ou les flèches) guide Zou en ce moment
   private enVol = false;
   private sons!: Sons;
+  private bonus!: BonusWeb; // le cadeau, le boost × 2, le prochain objectif (./bonus.ts)
   private cacheDepuis: number | undefined;
   private figee = false; // la sauvegarde a été vieillie (test) : plus d'écriture avant le rechargement
   private dernierRafraichi = 0;
@@ -202,6 +205,10 @@ export class SceneZou extends Phaser.Scene {
       quandChange: () => { this.cacherAide(); this.majPartie(); },
     });
     decorer(this, this.classement.fenetre);
+    this.bonus = creerBonusZou(this, this.ctx, eq, {
+      partie: () => this.p, bloque: () => this.couvert(), sonCadeau: () => this.sons.coffre(), sonBoost: () => this.sons.acheter(),
+      enregistrer: () => this.enregistrer(), quandChange: () => { this.cacherAide(); this.majPartie(); },
+    });
     this.pubs = new Pubs(this, this.ctx, eq, {
       partie: () => this.p,
       jour: () => aujourdhui(),
@@ -234,7 +241,7 @@ export class SceneZou extends Phaser.Scene {
 
   // Une fenêtre (ou la ligue) couvre l'écran : le jardin n'écoute plus.
   private couvert(): boolean {
-    return this.fenetres?.ouverte() !== undefined || this.classement?.ouverte() === true || this.titre?.visible() === true;
+    return this.fenetres?.ouverte() !== undefined || this.classement?.ouverte() === true || this.bonus?.ouverte() === true || this.titre?.visible() === true;
   }
 
   update(_temps: number, delta: number): void {
@@ -247,6 +254,7 @@ export class SceneZou extends Phaser.Scene {
     this.evenements(avancerTemps(this.p, eq, secondes, maintenant()));
     this.classement.annoncer(avancerClassementZou(this.p, eq, secondes, true));
     this.classement.actualiser();
+    this.bonus.actualiser(secondes);
     this.dernierRafraichi += delta;
     if (this.dernierRafraichi >= apparence.rafraichirMs) {
       this.dernierRafraichi = 0;
