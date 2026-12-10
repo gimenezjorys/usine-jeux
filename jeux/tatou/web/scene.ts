@@ -31,6 +31,7 @@ import { Puits, T, Tatou, centreX, centreY, colonneMarchand, dessinerSurface, ec
 import { Effets, brisureDalle, casePete, coupDeGriffe, effetAchat, explosionDynamite, grains, mineraiJaillit, pepiteGeante, pluieDePieces } from "./effets.ts";
 import { Ecran, PLACE_COFFRE, aujourdhui } from "./ecran.ts";
 import { lancerMusique } from "./musique.ts";
+import { chargerSons, idsDesSons } from "../../../commun/web/son-fichier.ts";
 import { creerSons } from "./sons.ts";
 import type { Sons } from "./sons.ts";
 import { Pubs } from "./pubs.ts";
@@ -94,6 +95,7 @@ export class SceneTatou extends Phaser.Scene {
   preload(): void {
     chargerTextures(this);
     chargerImages(this);
+    chargerSons(this, idsDesSons(apparence.bruitages, apparence.musique));
   }
 
   create(): void {

@@ -21,8 +21,8 @@ Ce guide remplace `docs/publier-portails.md`. Les valeurs à coller pour chaque 
 
 | | itch.io | CrazyGames | Playgama | Ce qui manque |
 |---|---|---|---|---|
-| **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Fiche, images et zip prêts (10 déc.) | Sons en fichiers (exigence Playgama) |
-| **Zou's Wild Garden** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/zous-wild-garden)) | Prêt | Fiche, images et zip prêts (10 déc.) | Sons en fichiers (exigence Playgama) |
+| **Tatou Digs Deep** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/tatou-digs-deep)) | Prêt (couvertures, vidéo, textes) | Fiche, images, zip et sons prêts (10 déc.) | Rien côté Claude |
+| **Zou's Wild Garden** | **En ligne** (8 déc., [lien](https://paulinmtan.itch.io/zous-wild-garden)) | Prêt | Fiche, images, zip et sons prêts (10 déc.) | Rien côté Claude |
 | **Marlo's Lucky Catch** | Textes prêts | Textes prêts | Zip prêt | 6 planches d'images (3, 5 à 9), puis couvertures, captures, vidéo |
 
 Les zips se refont sur main avec `npm run zip -- <jeu>` : `dist/<jeu>-crazygames.zip`, `-itch.zip`, `-playgama.zip`. Une copie du 7 déc. est dans les fichiers du projet (`publication/zips/`). **Refaire les zips juste avant chaque envoi** : main bouge tous les jours.
@@ -99,7 +99,7 @@ Règles relues sur le wiki de Playgama le **10 décembre 2026**. Les valeurs à 
 | Son coupé pendant une pub, onglet caché, son coupé ou pause demandés par le portail | Fait |
 | Aucune mesure en dehors de Bridge (GA4, notre suivi…) | Fait : le suivi « où partent les joueurs » est éteint sur Playgama |
 | Au téléphone, aucune aide clavier à l'écran | Fait pour Tatou (sa première bulle parlait des flèches) ; Zou n'en a pas |
-| **Sons vrais fichiers (ogg ou mp3), faits à la main ou par un pro : le son fabriqué par le code est refusé** | **Pas fait** : tous nos sons et musiques sont fabriqués par le code (`commun/web/son.ts`, `musique.ts`). À trancher avant l'envoi |
+| Sons en vrais fichiers (ogg ou mp3), faits à la main ou par un pro : le son fabriqué par le code est refusé | Fait pour Tatou et Zou (10 déc.) : bruitages enregistrés libres (SFX Kit by Wyzowl, CC0) et nos partitions jouées par de vrais instruments (FluidR3, MIT), lus par `commun/web/son-fichier.ts`. Marlo et Brosso : encore en code, à refaire pareil avant leur envoi (`outils/sons/`) |
 | Images pas 100 % générées par IA sans retouche, interface faite pour le jeu (pas d'emoji) | Nos planches ChatGPT sont découpées et retouchées : à dire dans la discussion si on nous le demande |
 | Jeu qui remplit aussi une fenêtre carrée (1:1) sans bandes vides | Pas vérifié : le jeu est en paysage, des bandes peuvent apparaître sur ordinateur |
 
