@@ -29,8 +29,9 @@ import type { EquilibrageBrosso, Partie, Resultat, SauvegardeBrosso, SauvegardeB
 import donnees from "../equilibrage.json" with { type: "json" };
 import apparence from "./apparence.json" with { type: "json" };
 import {
-  CONTOUR, hex, dessinerBrosso, dessinerChemin, dessinerDecor, dessinerGrignote, dessinerLanterne, dessinerPlaceVide, dessinerPlant, flottant, voler,
+  CONTOUR, hex, dessinerBrosso, dessinerChemin, dessinerDecor, dessinerGrignote, dessinerLanterne, dessinerPlaceVide, dessinerPlant, flottant, voler, PLACES_FRUITS,
 } from "./dessin.ts";
+import { Fonds, PosesBrosso, aImage, chargerImages, imageDebout, imageGrignote, imageLanterne } from "./images.ts";
 import { Fenetres } from "./fenetres.ts";
 import { court } from "./format.ts";
 import { Pubs } from "./pubs.ts";
@@ -45,6 +46,7 @@ const H = reglages.hauteur;
 const T = apparence.terrain;
 const I = apparence.interface;
 const C = apparence.couleurs;
+const I_ = apparence.images;
 const X0 = T.grenierX;
 const X1 = L - T.foretMarge;
 const px = (x: number): number => X0 + x * (X1 - X0);
@@ -63,6 +65,8 @@ interface VuePlant {
   x: number;
   y: number;
   cle: string;
+  img?: Phaser.GameObjects.Image;
+  fruits: Phaser.GameObjects.Image[];
 }
 
 // Le mélange de deux couleurs (part de 0 à 1).
@@ -91,7 +95,11 @@ export class SceneBrosso extends Phaser.Scene {
   private chemin!: Phaser.GameObjects.Graphics;
   private lumieres!: Phaser.GameObjects.Graphics;
   private plants: VuePlant[] = [];
-  private lanternes: Record<number, { g: Phaser.GameObjects.Graphics; cle: string }> = {};
+  private lanternes: Record<number, { g: Phaser.GameObjects.Graphics; cle: string; img?: Phaser.GameObjects.Image }> = {};
+  private fonds!: Fonds;
+  private poses!: PosesBrosso;
+  private luneImg?: Phaser.GameObjects.Image;
+  private force = 0; // la force de la nuit (0 le jour, 1 en pleine nuit), pour les lumières
   private places: Phaser.GameObjects.Arc[] = [];
   private grignotes = new Map<number, Phaser.GameObjects.Container>();
   private actions!: Record<NomAction, Bouton>;
@@ -116,6 +124,10 @@ export class SceneBrosso extends Phaser.Scene {
     super("brosso");
   }
 
+  preload(): void {
+    chargerImages(this);
+  }
+
   create(): void {
     this.ctx = contexte(this);
     const { t } = this.ctx.textes;
@@ -135,12 +147,16 @@ export class SceneBrosso extends Phaser.Scene {
 
     this.ciel = this.add.rectangle(0, 0, L, H, hex(C.cielJour)).setOrigin(0, 0).setDepth(0);
     this.lune = this.add.graphics().setDepth(5.5).setAlpha(0);
-    dessinerDecor(this.add.graphics().setDepth(1), L, H);
+    this.fonds = new Fonds(this, L, H);
+    if (!this.fonds.actif) dessinerDecor(this.add.graphics().setDepth(1), L, H);
+    if (aImage(this, "lune")) this.luneImg = this.add.image(L * I_.lune.x, I_.lune.y, "lune").setDepth(5.5).setAlpha(0);
     this.chemin = this.add.graphics().setDepth(2).setAlpha(0);
     this.creerPlants();
     const b = this.add.graphics();
-    dessinerBrosso(b);
     this.brosso = this.add.container(T.brosso.x, T.brosso.y, [b]).setDepth(4);
+    this.poses = new PosesBrosso(this, this.brosso);
+    if (this.poses.actif) b.setVisible(false);
+    else dessinerBrosso(b);
     this.tweens.add({ targets: this.brosso, y: T.brosso.y - 6, duration: 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     this.voile = this.add.rectangle(0, 0, L, H, 0x0b0a2a, 1).setOrigin(0, 0).setDepth(5).setAlpha(0);
     this.lumieres = this.add.graphics().setDepth(6).setBlendMode(Phaser.BlendModes.ADD);
@@ -234,7 +250,12 @@ export class SceneBrosso extends Phaser.Scene {
     for (let i = 0; i < eq.ferme.placesParChamp; i++) {
       const x = P.gauche + (i % P.parRang) * pas;
       const y = P.rangs[Math.floor(i / P.parRang)] ?? 0;
-      this.plants.push({ g: this.add.graphics().setPosition(x, y).setDepth(3), x, y, cle: "" });
+      const v: VuePlant = { g: this.add.graphics().setPosition(x, y).setDepth(3.2), x, y, cle: "", fruits: [] };
+      if (aImage(this, "plant-verger")) {
+        v.img = imageDebout(this, "plant-verger", I_.plant.hauteur).setPosition(x, y).setDepth(3).setVisible(false);
+        for (let k = 0; k < PLACES_FRUITS.length; k++) v.fruits.push(this.add.image(x, y, "fruit-pomme").setDepth(3.1).setVisible(false));
+      }
+      this.plants.push(v);
     }
   }
 
@@ -249,8 +270,26 @@ export class SceneBrosso extends Phaser.Scene {
       const cle = plant ? `${champ.id}-${plant.murs}-${plant.ors}-${progres}` : "vide";
       if (cle === v.cle) return;
       v.cle = cle;
-      if (plant) dessinerPlant(v.g, champ.id, couleur, plant.murs, plant.ors, progres);
+      if (plant) dessinerPlant(v.g, champ.id, couleur, plant.murs, plant.ors, progres, v.img !== undefined);
       else dessinerPlaceVide(v.g);
+      if (v.img) this.habillerPlant(v, champ.id, c.fruit, plant ? plant.murs : 0, plant ? plant.ors : 0, plant !== undefined);
+    });
+  }
+
+  // Le plant en image, et ses fruits mûrs (le fruit d'or pour les dorés).
+  private habillerPlant(v: VuePlant, champ: string, fruit: string, murs: number, ors: number, present: boolean): void {
+    if (!v.img) return;
+    const cle = `plant-${champ}`;
+    v.img.setVisible(present && aImage(this, cle));
+    if (aImage(this, cle) && v.img.texture.key !== cle) v.img.setTexture(cle).setScale(I_.plant.hauteur / v.img.height);
+    v.fruits.forEach((f, i) => {
+      const dore = i < ors;
+      const cleFruit = dore ? "fruitOr" : `fruit-${fruit}`;
+      const [fx, fy] = PLACES_FRUITS[i] ?? [0, 0];
+      f.setVisible(present && i < murs && aImage(this, cleFruit));
+      if (!f.visible) return;
+      f.setTexture(cleFruit).setPosition(v.x + (fx ?? 0), v.y + (fy ?? 0) - T.plants.rayon * 1.5);
+      f.setScale((dore ? I_.plant.fruitOr : I_.plant.fruit) / Math.max(f.width, f.height));
     });
   }
 
@@ -281,7 +320,7 @@ export class SceneBrosso extends Phaser.Scene {
     const xs = emplacements(this.p, eq);
     if (this.cleChemin !== xs.length) {
       this.cleChemin = xs.length;
-      dessinerChemin(this.chemin, X0, X1, xs.map(px));
+      dessinerChemin(this.chemin, X0, X1, xs.map(px), this.fonds.actif);
     }
     const phase = this.p.phase;
     const soir = phase === "crepuscule" || phase === "nuit";
@@ -304,13 +343,25 @@ export class SceneBrosso extends Phaser.Scene {
       v.g.setPosition(px(l.x), T.sol + 10).setVisible(true);
       if (v.cle !== cle) {
         v.cle = cle;
-        dessinerLanterne(v.g, l.sorte, l.eteinte);
+        v.img?.destroy();
+        v.img = imageLanterne(this, l.sorte);
+        if (v.img) v.g.clear();
+        else dessinerLanterne(v.g, l.sorte, l.eteinte);
+        if (v.img && l.eteinte) v.img.setTint(0x555555);
       }
+      v.img?.setPosition(px(l.x), T.sol + 10).setVisible(true);
     }
-    for (const [place, v] of Object.entries(this.lanternes)) if (!vues.has(Number(place))) v.g.setVisible(false);
+    for (const [place, v] of Object.entries(this.lanternes)) if (!vues.has(Number(place))) { v.g.setVisible(false); v.img?.setVisible(false); }
   }
 
   // Le ciel : jour bleu, crépuscule qui rougit puis bleuit, nuit sombre, aube qui revient.
+  // La nuit, Brosso lève sa lanterne : la pose de fond est celle de nuit.
+  private nuitPose(phase: string): boolean {
+    if (phase !== "nuit" && phase !== "crepuscule") return false;
+    this.poses.poser("lanterne");
+    return true;
+  }
+
   private majCiel(): void {
     const m = momentDuCycle(this.p, eq);
     const jour = hex(C.cielJour);
@@ -331,18 +382,23 @@ export class SceneBrosso extends Phaser.Scene {
       voile = 0.5 * k;
     }
     this.ciel.setFillStyle(couleur);
-    if (this.lune.getData("pleine") !== m.pleineLune) {
+    this.fonds.maj(this.p.champ, m.phase === "jour" ? 0 : Math.min(1, voile * 2));
+    this.force = voile * 2;
+    if (this.poses.actif && !this.nuitPose(m.phase)) this.poses.poser(m.phase === "aube" ? "bailler" : "repos");
+    if (this.luneImg) {
+      this.luneImg.setScale((m.pleineLune ? I_.lune.pleine : I_.lune.croissant) / this.luneImg.height).setAlpha(Math.min(1, voile * 2));
+    } else if (this.lune.getData("pleine") !== m.pleineLune) {
       this.lune.setData("pleine", m.pleineLune).clear().fillStyle(0xfff6c8).fillCircle(L * 0.55, 120, m.pleineLune ? 56 : 40);
       if (!m.pleineLune) this.lune.fillStyle(0x1c1a46).fillCircle(L * 0.55 + 18, 110, 36);
     }
-    this.lune.setAlpha(voile * 2);
-    this.voile.setAlpha(voile);
+    this.lune.setAlpha(this.luneImg ? 0 : voile * 2);
+    this.voile.setAlpha(this.fonds.actif ? voile * 0.2 : voile);
     this.chemin.setAlpha(m.phase === "jour" ? 0 : Math.min(1, voile * 2 + 0.3));
   }
 
   private majLumieres(): void {
     const g = this.lumieres.clear();
-    const force = this.voile.alpha * 2;
+    const force = this.force;
     if (force <= 0) return;
     for (const l of lumieresVisibles(this.p, eq)) {
       if (l.eteinte) continue;
@@ -361,8 +417,14 @@ export class SceneBrosso extends Phaser.Scene {
       let c = this.grignotes.get(v.id);
       if (!c) {
         const g = this.add.graphics();
-        dessinerGrignote(g, v.sorte);
-        c = this.add.container(px(v.x), py(v.y), [g]).setDepth(9).setScale(v.petite ? 0.6 : 1);
+        const taille = (apparence.grignotes as Record<string, { taille: number }>)[v.sorte]?.taille ?? 26;
+        const img = imageGrignote(this, v.sorte, taille);
+        if (img) c = this.add.container(px(v.x), py(v.y), [img]);
+        else {
+          dessinerGrignote(g, v.sorte);
+          c = this.add.container(px(v.x), py(v.y), [g]);
+        }
+        c.setDepth(9).setScale(v.petite ? 0.6 : 1);
         this.grignotes.set(v.id, c);
       }
       if (v.sorte === "roiGrignote") {
@@ -373,6 +435,7 @@ export class SceneBrosso extends Phaser.Scene {
       if (v.sorte === "doree" && Math.random() < 0.3) voler(this, { x: px(v.x), y: py(v.y) - 20 }, { x: px(v.x) + 30, y: py(v.y) - 60 }, 0xffe27a, 4);
       const sautille = Math.abs(Math.sin(this.time.now / 140 + v.id)) * 8;
       c.setPosition(px(v.x), py(v.y) - sautille - 20);
+      c.setAngle(Math.sin(this.time.now / 120 + v.id) * 7); // il se dandine en marchant
       c.setAlpha(v.visible ? 0.3 + 0.7 * v.ombre : 0);
     }
     if (vues.size > 0) this.sons.pas();
@@ -580,11 +643,13 @@ export class SceneBrosso extends Phaser.Scene {
       }
       if (e.dore) flottant(this, v?.x ?? L / 2, (v?.y ?? 300) - 140, t("fruits.or", { fruit: t(`fruits.${e.fruit}`) }), "#ffd23f", 28);
       this.compteurs.sauter("panier");
+      this.poses.jouer("cueille");
       this.sons.cueillir();
       if (e.dore) this.sons.or();
     } else if (e.type === "vente") {
       for (let i = 0; i < 8; i++) voler(this, { x: T.vendre.x + (i % 4) * 12, y: T.vendre.y - 40 }, this.compteurs.place("pieces"), 0xffc83d, 12, i * 50);
       flottant(this, T.vendre.x, T.vendre.y - 80, `+${court(this.ctx.textes, e.gain)}`, "#ffd23f");
+      this.poses.jouer("content", 900);
       this.sons.vendre();
       for (let i = 0; i < 8; i++) this.sons.piece();
       this.compteurs.sauter("pieces");

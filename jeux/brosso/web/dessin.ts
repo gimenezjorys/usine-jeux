@@ -34,20 +34,22 @@ export function dessinerDecor(g: Phaser.GameObjects.Graphics, L: number, H: numb
 }
 
 // Le chemin de la nuit, de la forêt au grenier, et ses emplacements de lanterne.
-export function dessinerChemin(g: Phaser.GameObjects.Graphics, x0: number, x1: number, places: number[]): void {
+export function dessinerChemin(g: Phaser.GameObjects.Graphics, x0: number, x1: number, places: number[], sansChemin = false): void {
   g.clear();
-  g.fillStyle(hex(C.chemin)).fillRoundedRect(x0 - 20, T.sol - 22, x1 - x0 + 60, 44, 20);
-  g.lineStyle(4, CONTOUR, 0.5).strokeRoundedRect(x0 - 20, T.sol - 22, x1 - x0 + 60, 44, 20);
+  if (!sansChemin) g.fillStyle(hex(C.chemin)).fillRoundedRect(x0 - 20, T.sol - 22, x1 - x0 + 60, 44, 20);
+  if (!sansChemin) g.lineStyle(4, CONTOUR, 0.5).strokeRoundedRect(x0 - 20, T.sol - 22, x1 - x0 + 60, 44, 20);
   for (const px of places) g.fillStyle(0x6b4a2b).fillCircle(px, apparence.interface.emplacement.y, 10);
 }
 
-const PLACES_FRUITS = [[-28, -18], [22, -30], [4, 12]];
+export const PLACES_FRUITS = [[-28, -18], [22, -30], [4, 12]];
 
 // Un plant et ses fruits mûrs (les fruits d'or brillent) ; sa forme dépend du champ.
-export function dessinerPlant(g: Phaser.GameObjects.Graphics, champ: string, couleur: number, murs: number, ors: number, progres: number): void {
+export function dessinerPlant(g: Phaser.GameObjects.Graphics, champ: string, couleur: number, murs: number, ors: number, progres: number, images = false): void {
   g.clear();
   const r = T.plants.rayon;
-  if (champ === "mais") {
+  if (images) {
+    // le plant et les fruits sont des images (scene.ts) : seul le bourgeon reste dessiné
+  } else if (champ === "mais") {
     g.fillStyle(0x5fae3a).fillRoundedRect(-10, -r * 2, 20, r * 2, 8).lineStyle(4, CONTOUR).strokeRoundedRect(-10, -r * 2, 20, r * 2, 8);
     g.fillStyle(0x7cc46a).fillEllipse(-26, -r, 44, 16).fillEllipse(26, -r * 1.4, 44, 16);
   } else if (champ === "citrouilles" || champ === "vigne") {
@@ -62,7 +64,7 @@ export function dessinerPlant(g: Phaser.GameObjects.Graphics, champ: string, cou
     const [bx, by] = PLACES_FRUITS[murs] ?? [0, 0];
     g.fillStyle(0xb8e89a).fillCircle(bx ?? 0, (by ?? 0) - r * 1.5, 4 + 8 * Math.min(1, progres));
   }
-  for (let i = 0; i < murs && i < PLACES_FRUITS.length; i++) {
+  for (let i = 0; i < murs && i < PLACES_FRUITS.length && !images; i++) {
     const [fx, fy] = PLACES_FRUITS[i] ?? [0, 0];
     const dore = i < ors;
     const y = (fy ?? 0) - r * 1.5;
