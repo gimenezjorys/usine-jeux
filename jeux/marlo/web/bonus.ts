@@ -1,5 +1,6 @@
 // Les bonus de tous les jeux (commun/web/bonus.ts), branchés sur Marlo : sous le classement, la barre
-// « Rivière : 29 / 150 », puis le cadeau et le boost côte à côte (dans le ciel, loin de l'eau qu'on touche).
+// « Rivière : 29 / 150 » ; le cadeau et le boost côte à côte en bas, entre les appâts et l'eau suivante (le haut de
+// l'écran sert à la barre du combat et aux annonces).
 import Phaser from "phaser";
 import { creerBonusWeb } from "../../../commun/web/bonus.ts";
 import type { BonusWeb } from "../../../commun/web/bonus.ts";
@@ -25,7 +26,7 @@ export function creerBonusMarlo(scene: Phaser.Scene, ctx: Contexte, eq: Equilibr
     textes: ctx.textes, portail: ctx.portail, reglage: eq.bonus, fenetre: { profondeur: 80, couleurs },
     pieces: () => liens.partie().pieces,
     donner: (n) => { liens.partie().pieces += n; },
-    boutons: { x: B.x, y: B.y, largeur: B.largeur }, // sous la barre de l'objectif, dans le ciel
+    boutons: { x: B.x, y: B.y, largeur: B.largeur }, // en bas, entre les appâts et l'eau suivante (le haut sert au combat)
     objectif: {
       x: apparence.classement.x, y: apparence.classement.y + 72, // sous le bandeau du classement
       lire: () => {
