@@ -5,7 +5,7 @@
     { "id": "riviere", "prix": 150 },
     { "id": "lac", "prix": 2500 },
     { "id": "recif", "prix": 1000000 },
-    { "id": "abysses", "prix": 50000000 }
+    { "id": "abysses", "prix": 100000000 }
   ],
   "raretes": [
     { "id": "commun", "poids": 60, "allerRetour": 1.6, "touches": 1 },
@@ -75,7 +75,7 @@
     { "id": "arcEnCiel", "prix": 50, "chance": 0.002, "chanceTemps": 0.03, "temps": "arcEnCiel" }
   ],
   "seau": { "base": 10, "parNiveau": 5 },
-  "aquarium": { "base": 3, "parNiveau": 1, "max": 20, "diviseur": 600 },
+  "aquarium": { "base": 3, "parNiveau": 1, "max": 20, "diviseur": 300 },
   "horsLigne": { "dureeMaxSecondes": 7200, "part": 0.5 },
   "meteo": {
     "intervalleSecondes": 240,
