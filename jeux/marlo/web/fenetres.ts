@@ -120,11 +120,14 @@ export class Fenetres {
     this.actionInfo = action;
     const f = this.f.info;
     this.infoLignes(titre, texte, bouton ? [{ texte: ligne, bouton, rappel: () => { f.fermer(); this.actionInfo?.(); } }] : []);
+    // M15 : avant d'ouvrir le coffre, on n'a encore rien gagné : « Fermer », pas « Super ! ».
+    if (bouton) f.boutonFermer.etiquette.setText(this.ctx.textes.t("boutons.fermer"));
   }
 
   // Une fenêtre d'information avec ses lignes (la pub « × 2 » du retour ou du coffre).
   infoLignes(titre: string, texte: string, lignes: LigneFenetre[]): void {
     const f = this.f.info;
+    f.boutonFermer.etiquette.setText(this.ctx.textes.t("retour.merci"));
     f.titre(titre);
     f.sousTitre(texte);
     f.lignes(lignes);

@@ -117,19 +117,23 @@
     "prix": "{n} pièces",
     "fermee": "Pour pêcher ici, ouvre : {nom}",
     "suivante": "Eau suivante",
+    "prochaine": "{nom} · {n} pièces",
     "ouverte": "Nouvelle eau ouverte : {nom} !"
   },
   "appats": {
     "titre": "Appâts",
     "ver": {
+      "court": "Ver",
       "nom": "Ver",
       "effet": "Gratuit, à volonté"
     },
     "grillon": {
+      "court": "Grillon",
       "nom": "Grillon",
       "effet": "Rares × 2"
     },
     "crevette": {
+      "court": "Crevette",
       "nom": "Crevette lumineuse",
       "effet": "Légendaires × 3"
     },
@@ -173,7 +177,8 @@
     "rare": "Rare",
     "legendaire": "Légendaire",
     "unSur": "1 sur {n}",
-    "bandeau": "Prise rare : 1 sur {n} !"
+    "bandeau": "Prise rare : 1 sur {n} !",
+    "jackpot": "Jackpot ! 1 sur {n} : {p} pièces !"
   },
   "peche": {
     "toucher": "Touche l'eau pour lancer",
@@ -263,7 +268,7 @@
   },
   "pubs": {
     "rattraper": "Le rattraper",
-    "chance": "Coup de chance",
+    "chance": "Chance",
     "pluieMagique": "Pluie magique",
     "venteDouble": "Vente × 2",
     "aquariumDouble": "Aquarium × 2",
@@ -272,6 +277,7 @@
     "bloquee": "Pub indisponible pour l'instant",
     "video": "▶",
     "merci": "Merci !",
+    "pluieMagiqueActive": "Pluie magique : {n} s",
     "chanceActive": "Coup de chance : {n} s",
     "rattraperTexte": "Il s'échappe ! Regarde une pub pour le rattraper"
   },
@@ -332,7 +338,8 @@
     "pluie": "Il pleut : ça mord plus vite ! Certains poissons ne sortent que sous la pluie.",
     "orage": "L'orage gronde : les poissons rares aiment ce temps-là.",
     "legendaire": "Le temps est parfait : un légendaire de cette eau peut mordre maintenant !",
-    "aquariumPlein": "L'aquarium est plein : choisis qui sort pour faire de la place. Agrandis-le à la boutique."
+    "aquariumPlein": "L'aquarium est plein : choisis qui sort pour faire de la place. Agrandis-le à la boutique.",
+    "eauSuivante": "Tu peux ouvrir : {nom} ! Touche la flèche ▶ en bas à droite."
   },
   "renaissance": {
     "bouton": "Renaissance",

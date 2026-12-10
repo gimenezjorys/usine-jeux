@@ -26,6 +26,7 @@ export interface EvenementsZou {
   pastille?: string[]; // les pastilles de mutation qui viennent de s'allumer sur sa carte
   defiFait?: string[]; // les défis du jour qui viennent d'être remplis
   jardinComplet?: { jardin: string; pieces: number }; // tout un jardin trouvé, payé une fois
+  secours?: string; // la partie était bloquée : Zou offre ces graines (secours.ts)
 }
 
 export function ajouterHybride(ev: EvenementsZou, h: HybrideNe): void {

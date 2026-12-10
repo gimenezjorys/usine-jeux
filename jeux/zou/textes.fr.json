@@ -276,7 +276,7 @@
     "pousse": "Ton jardin a continué de pousser pendant ton absence !"
   },
   "pubs": {
-    "pluieMagique": "Pluie magique\npousse rapide {s} s",
+    "pluieMagique": "Pluie magique\n{s} s",
     "reassort": "Réassort\n(pub)",
     "venteDouble": "Vente × {n}\n+{p} pièces",
     "herissonDouble": "Hérisson × {n}\n+{p} pièces",
@@ -333,7 +333,8 @@
     "pluie": "Il pleut ! Tout pousse 1,5 fois plus vite, et les plantes qui mûrissent peuvent devenir mouillées (× 2).",
     "orage": "L’orage ! Un éclair frappe une plante mûre : récolte-la, elle devient électrique (× 10).",
     "mutation": "Une mutation ! Une plante qui brille vaut bien plus cher à l’étal.",
-    "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !"
+    "defis": "Trois défis chaque jour : remplis-les pour des pièces, et les trois pour le coffre doré !",
+    "secours": "Zou t’offre {n} graines : {plante} !"
   },
   "classement": {
     "bandeau": "{place} · {ligue}",

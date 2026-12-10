@@ -184,7 +184,11 @@ export function dessinerSurface(scene: Phaser.Scene, eq: EquilibrageTatou): void
   const herbe = apparence.couches[0] as { herbe: string };
   g.fillStyle(couleur(herbe.herbe)).fillRect(0, -10, reglages.largeur, 10);
   // L'image de la surface (prairie, poulie, échoppe) remplace collines et échoppe dessinées, au-dessus du puits.
-  if (enImage("surface")) scene.add.image(marge(eq), 0, "surface").setOrigin(0, 1).setDepth(0.4);
+  if (enImage("surface")) {
+    scene.add.image(marge(eq), 0, "surface").setOrigin(0, 1).setDepth(0.4);
+    // À droite du puits, sous la colonne de boutons (T5) : la même prairie en miroir, pour que le ciel continue.
+    scene.add.image(marge(eq) + eq.creusage.largeurPuits * T, 0, "surface").setOrigin(0, 1).setFlipX(true).setDepth(0.39);
+  }
   else dessinerEchoppe(scene, centreX(eq, eq.creusage.largeurPuits - 2));
   if (enImage("marchand")) {
     const x = enImage("surface") ? apparence.images.marchandX : centreX(eq, eq.creusage.largeurPuits - 2);

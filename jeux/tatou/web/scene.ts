@@ -248,7 +248,8 @@ export class SceneTatou extends Phaser.Scene {
   // ---- Les caméras : le monde zoomé pour remplir l'écran, l'interface par-dessus à sa taille ----
 
   private preparerCameras(): void {
-    this.zoom = L / (eq.creusage.largeurPuits * T);
+    // T5 : le puits laisse une marge à droite, sous la colonne de boutons : Tatou n'y passe plus dessous.
+    this.zoom = (L - apparence.margeBoutons) / (eq.creusage.largeurPuits * T);
     const monde = this.cameras.main.setBackgroundColor(apparence.fond).setZoom(this.zoom);
     monde.scrollX = marge(eq) - (L - L / this.zoom) / 2;
     this.ui = this.cameras.add(0, 0, L, H);
@@ -268,7 +269,8 @@ export class SceneTatou extends Phaser.Scene {
   // La caméra suit Tatou : il se tient un peu au-dessus du milieu, on voit ce qu'il y a sous ses pieds.
   private scrollVoulu(): number {
     const visible = H / this.zoom;
-    const part = this.tatou.conteneur.y < 0 ? 0.66 : 0.42; // à la surface, plus de ciel
+    // à la surface, plus de ciel ; au fond, Tatou sous le bandeau de la ligue (T5 : il passait dessous à gauche)
+    const part = this.tatou.conteneur.y < 0 ? 0.66 : apparence.mouvement.cameraFond;
     return this.tatou.conteneur.y - visible * part - (H - visible) / 2;
   }
 

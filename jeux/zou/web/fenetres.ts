@@ -50,11 +50,12 @@ export function couleursFenetre(): Partial<CouleursFenetre> {
 }
 
 // Le cadre d'une fenêtre au style des boutons : liseré clair dedans, et le titre sur un ruban vert brodé de brun.
-export function decorer(scene: Phaser.Scene, f: Fenetre): Fenetre {
+// lisere : faux pour une fenêtre ajustée à ses lignes, dont le cadre dessine déjà le liseré à sa hauteur.
+export function decorer(scene: Phaser.Scene, f: Fenetre, lisere = true): Fenetre {
   const L = reglages.largeur;
   const haut = (reglages.hauteur - F.hauteur) / 2;
-  const g = scene.add.graphics()
-    .lineStyle(3, 0xffffff, 0.8).strokeRoundedRect((L - F.largeur) / 2 + 10, haut + 10, F.largeur - 20, F.hauteur - 20, 20);
+  const g = scene.add.graphics();
+  if (lisere) g.lineStyle(3, 0xffffff, 0.8).strokeRoundedRect((L - F.largeur) / 2 + 10, haut + 10, F.largeur - 20, F.hauteur - 20, 20);
   const r = F.ruban;
   const x = L / 2 - r.largeur / 2;
   const y = haut + 44 - r.hauteur / 2;
@@ -74,6 +75,7 @@ export class Fenetres {
   private eq: EquilibrageZou;
   private liens: LiensFenetres;
   private reassortAffiche = "";
+  private annonceTics = 0; // secondes pendant lesquelles le sous-titre de la boutique garde une annonce
   private articlesMax = 0; // le plus de graines montrées dans la boutique depuis le début de la partie
   private confirmer = false;
   private album: CartesAlbum;
@@ -84,8 +86,10 @@ export class Fenetres {
     this.eq = eq;
     this.liens = liens;
     const { t } = ctx.textes;
-    const nouvelle = (titre: string, fermer = t("boutons.fermer")): Fenetre => decorer(scene,
-      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou, couleurs: couleursFenetre() }));
+    // ajuster : la fenêtre à la taille de ses lignes (Z7 : coffre et boutique n'ont plus de grand vide).
+    const nouvelle = (titre: string, fermer = t("boutons.fermer"), ajuster = false): Fenetre => decorer(scene,
+      creerFenetre(scene, { titre, fermer, quandChange: () => liens.quandChange(), bouton: creerBoutonZou, couleurs: couleursFenetre(), ajuster, lisere: ajuster }),
+      !ajuster);
     this.renaissance = creerFenetreRenaissance(scene, {
       textes: ctx.textes, reglage: eq.renaissance, etat: () => liens.partie().renaissance, pieces: () => pieces(liens.partie(), eq),
       peutRenaitre: () => peutRenaitre(liens.partie(), eq), renaitre: () => liens.renaitre(), quandAchat: () => liens.boostAchete(),
@@ -93,12 +97,12 @@ export class Fenetres {
     });
     decorer(scene, this.renaissance.fenetre);
     this.f = {
-      boutique: nouvelle(t("boutique.titre")),
+      boutique: nouvelle(t("boutique.titre"), t("boutons.fermer"), true),
       ameliorations: nouvelle(t("boutons.ameliorer")),
       jardins: nouvelle(t("jardins.titre")),
       album: nouvelle(t("album.titre")),
-      defis: nouvelle(t("defis.titre")),
-      info: nouvelle("", t("boutons.super")),
+      defis: nouvelle(t("defis.titre"), t("boutons.fermer"), true),
+      info: nouvelle("", t("boutons.super"), true),
       reglages: nouvelle(t("reglages.titre")),
       renaissance: this.renaissance.fenetre,
     };
@@ -172,7 +176,17 @@ export class Fenetres {
     this.f.defis.lignes(lignes.map((l, i) => (i === lignes.length - 1 ? { ...l, couleur: couleur(apparence.couleurs.coffre) } : l)));
   }
 
+  // Une annonce (« La boutique s'est remplie ! ») à la place du compte à rebours, quelques secondes.
+  annoncerBoutique(texte: string): void {
+    this.annonceTics = apparence.annonceBoutiqueSecondes;
+    this.f.boutique.sousTitre(texte);
+  }
+
   private sousTitreBoutique(): void {
+    if (this.annonceTics > 0) {
+      this.annonceTics -= 1;
+      return;
+    }
     const reste = Math.ceil(ouvrirBoutique(this.liens.partie(), this.eq).avantReassort);
     const m = `${Math.floor(reste / 60)}:${String(reste % 60).padStart(2, "0")}`;
     this.f.boutique.sousTitre(this.ctx.textes.t("boutique.reassort", { m }));

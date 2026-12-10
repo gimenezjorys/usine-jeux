@@ -1,6 +1,7 @@
 {
   "case": 80,
-  "colonnesSousBoutons": 2,
+  "colonnesSousBoutons": 0,
+  "margeBoutons": 250,
   "voileBoutons": 0.45,
   "boutonGris": "#9a8f85",
   "titreBarreHaut": 96,
@@ -79,7 +80,7 @@
     "barreHaut": 44,
     "boutons": { "vert": "#4cc93a", "bleu": "#3a9bff", "orange": "#ff8c1a", "violet": "#9b5cf0", "or": "#ffc22e", "rose": "#ff4f8b", "rouge": "#e8463a", "sombre": "#9a6232", "bois": "#c8783a" }
   },
-  "mouvement": { "pasMs": 150, "pasMinMs": 70, "accelerationPas": 0.82, "elanPauseMs": 120, "coupMs": 165, "chuteBaseMs": 120, "chuteRacineMs": 110, "elan": 14, "cameraMs": 80, "cordeHaut": 700, "zoneJoystick": 0.42 },
+  "mouvement": { "pasMs": 150, "pasMinMs": 70, "accelerationPas": 0.82, "elanPauseMs": 120, "coupMs": 165, "chuteBaseMs": 120, "chuteRacineMs": 110, "elan": 14, "cameraMs": 80, "cameraFond": 0.55, "cordeHaut": 700, "zoneJoystick": 0.42 },
   "ciel": { "haut": "#5fb4ec", "bas": "#bfe6ff", "soleil": "#ffe27a", "nuage": "#ffffff", "colline": "#6fa84a", "collineLoin": "#8cbf66" },
   "couches": [
     { "clair": "#c7955a", "moyen": "#946538", "sombre": "#5c3c20", "herbe": "#7cc04a", "herbeSombre": "#4f8a2c" },

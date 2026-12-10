@@ -40,6 +40,7 @@
     "parcellesParJardin": 12,
     "colonnes": 4,
     "poche": [{ "ressource": "carotte", "quantite": 3 }, { "ressource": "tomate", "quantite": 1 }],
+    "secours": { "plante": "carotte", "quantite": 3 },
     "plantes": [
       { "id": "carotte", "zone": "potager", "prixGraine": 2, "pousseSecondes": 20, "recoltes": 1, "boutique": { "chance": 1, "min": 1, "max": 1, "sansLimite": true } },
       { "id": "tomate", "zone": "potager", "prixGraine": 10, "pousseSecondes": 40, "recoltes": 3, "boutique": { "chance": 1, "min": 3, "max": 6, "sansLimite": false } },

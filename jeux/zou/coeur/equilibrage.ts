@@ -80,6 +80,7 @@ export interface JardinZou {
   parcellesParJardin: number;
   colonnes: number;
   poche: Gain[]; // les graines en poche au début
+  secours: { plante: string; quantite: number }; // offertes quand la partie est bloquée (secours.ts)
   plantes: PlanteZou[];
   hybrides: HybrideZou[];
   ameliorations: AmeliorationZou[];

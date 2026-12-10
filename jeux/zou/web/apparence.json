@@ -153,9 +153,9 @@
   },
   "pubs": {
     "proposition": {
-      "x": 930,
+      "x": 915,
       "y": 400,
-      "largeur": 230,
+      "largeur": 260,
       "hauteur": 84
     },
     "ecartPropositionsSecondes": 20,
@@ -329,6 +329,9 @@
       "accent": "#ffe066"
     }
   },
+  "annonceBoutiqueSecondes": 3,
+  "jaugePanier": { "x": 334, "y": 64, "largeur": 116, "hauteur": 8, "couleur": "#6cc04a", "presque": 0.8, "presqueCouleur": "#f0a030", "plein": "#e04a3a" },
+  "titre": { "voile": 0.45, "carte": { "largeur": 820, "hauteur": 230, "y": 150 }, "tailleNom": 74, "tailleAccroche": 30, "zouHauteur": 170, "boutonY": 560, "tailleBouton": 38, "barreHaut": 90 },
   "fenetre": {
     "largeur": 1080,
     "hauteur": 690,

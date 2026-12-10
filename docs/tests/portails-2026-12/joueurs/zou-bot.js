@@ -44,11 +44,12 @@ fs.mkdirSync(out, { recursive: true });
     await pendantPub('vente');
     await shot(`c${c}-vendu`);
     await tap(635, 132, 900); // Boutique
-    for (let i = 0; i < 6; i++) await tap(630, 95, 200); // carottes
-    for (let i = 0; i < 2; i++) await tap(630, 145, 200); // tomates
-    await tap(630, 195, 200); // fraise
+    // La boutique a la taille de ses lignes (3 graines + la ligne de pub) : lignes et « Fermer » plus bas qu'avant.
+    for (let i = 0; i < 6; i++) await tap(630, 117, 200); // carottes
+    for (let i = 0; i < 2; i++) await tap(630, 167, 200); // tomates
+    await tap(630, 217, 200); // fraise
     await shot(`c${c}-boutique`);
-    await tap(421, 351, 700);
+    await tap(421, 329, 700);
     if (c % 3 === 0) {
       await tap(635, 184, 900); // Améliorer
       for (const y of [95, 145, 195, 245, 295]) await tap(630, y, 250);
