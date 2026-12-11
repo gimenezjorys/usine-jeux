@@ -12,7 +12,7 @@ Le compte est celui d'un parent : c'est lui qui encaissera (voir `docs/recherche
 | Couverture carrée | `images/crazygames-carre-800x800.png` | 800 x 800 (1:1) |
 | Vidéo | `dist/brosso-promo/brosso-video-15s-1920x1080.mp4` | 15 s (au plus 20 s et 50 Mo) ; vraie partie filmée (pleine lune, le Roi Grignote) |
 
-**Couvertures provisoires** : une vraie image du jeu en formes simples. Quand les 9 planches ChatGPT sont arrivées (N8), refaire captures, vidéo et couvertures en une commande : `node jeux/brosso/promo/images.ts` (prendre alors la planche 9 comme fond). Mieux vaut envoyer **après N8** : CrazyGames juge aussi la beauté. Contrôle qualité : `crazygames-controle.md`.
+**Couvertures, captures et vidéo refaites le 11 déc.** avec les vraies images du jeu et la planche 9 en fond (`node jeux/brosso/promo/images.ts`, 3 min). Contrôle qualité : `crazygames-controle.md`.
 
 ## Le formulaire, champ par champ
 
@@ -36,7 +36,7 @@ Le compte est celui d'un parent : c'est lui qui encaissera (voir `docs/recherche
 11. **Languages** : English, French (le jeu prend la langue donnée par CrazyGames, anglais sinon ; bouton pour changer dans les réglages).
 12. **SDK** : oui, CrazyGames SDK v3 (pubs et sauvegarde). Pubs : récompensées choisies par le joueur (« Get it back », « Magic light », « Grow × 2 », « Sell × 2 », « Farm × 2 », « Chest × 2 »), **jamais pendant la nuit**, et une pub de pause à l'aube après le bilan (dès la nuit 2) ou quand un champ s'ouvre (au plus toutes les 5 minutes) ; aucun achat.
 13. **Covers** : les trois images du tableau. **Preview video** : la vidéo.
-14. **Usage of AI** (si la question est posée) : oui. Code et textes faits avec l'aide de Claude, images faites avec ChatGPT (après N8) ; relus et testés par l'équipe.
+14. **Usage of AI** (si la question est posée) : oui. Code et textes faits avec l'aide de Claude, images faites avec ElevenLabs ; relus et testés par l'équipe.
 15. **Launch** : `Basic Launch`. Le jeu remplit déjà les règles du Full Launch : `crazygames-controle.md`.
 16. **Stop.** Le parent relit, puis clique lui-même sur « Submit ».
 

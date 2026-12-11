@@ -7,7 +7,7 @@ Le jeu est gratuit, sans pub et sans paiement. Avant 18 ans, il faut l'accord d'
 | Quoi | Fichier |
 |---|---|
 | Le jeu | `dist/brosso-itch.zip` (`npm run zip -- brosso` sur main) : 6 fichiers, 1,28 Mo (8 déc.), `index.html` à la racine, aucune pub ni bouton de pub |
-| Couverture | `images/itchio-couverture-630x500.png` (630 x 500 ; provisoire jusqu'à N8) |
+| Couverture | `images/itchio-couverture-630x500.png` (630 x 500, planche 9 recadrée + titre ; refaite le 11 déc.) |
 | Captures | `images/capture-1-ferme.png`, `capture-2-crepuscule.png`, `capture-3-roi.png`, `capture-4-boutique.png` (1688 x 780, vraies parties) |
 
 ## La page « Create a new project », champ par champ
@@ -38,7 +38,7 @@ Le jeu est gratuit, sans pub et sans paiement. Avant 18 ans, il faut l'accord d'
     > **Commandes :** touche ou glisse sur les plants pour cueillir, touche Vendre à l'étal. Au crépuscule, touche une place du chemin pour poser une lanterne. La nuit, touche les Grignotes. Glisse pour changer de champ.
 12. **Genre** : `Simulation`
 13. **Tags** : `farming`, `idle`, `incremental`, `tower-defense`, `cute`, `2d`, `casual`, `mobile`, `touch`, `singleplayer`
-14. **AI generation disclosure** : `Yes`, puis cocher **Code** et **Text & Dialog** (et **Graphics** après N8) : code et textes avec Claude ; relus et testés par l'équipe.
+14. **AI generation disclosure** : `Yes`, puis cocher **Code** et **Text & Dialog** et **Graphics** (images ElevenLabs) : code et textes avec Claude ; relus et testés par l'équipe.
 15. **App store links** : rien. **Custom noun** : rien.
 16. **Community** : `Comments`.
 17. **Visibility & access** : `Draft` pour le premier enregistrement.
