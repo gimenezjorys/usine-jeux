@@ -193,6 +193,7 @@ export class SceneBrosso extends Phaser.Scene {
       x: 14, y: 70, profondeur: 31, enregistrer: () => this.enregistrer(), fenetre: { profondeur: 60 },
       son: (genre) => { if (genre === "depasse" || genre === "absence") this.sons.erreur(); else this.sons.acheter(); },
       quandChange: () => this.quandFenetre(),
+      calme: () => this.p.phase !== "nuit", // la nuit : l'alerte sans bouton de pub (fiche, règle CrazyGames)
     });
     this.bulles = creerBulles(this, this.ctx.portail, {
       cle: `${CLE}.tutoriel`, phrases: [0, 1, 2, 3, 4, 5].map((i) => t(`tutoriel.${i}`)), y: I.bulles,
