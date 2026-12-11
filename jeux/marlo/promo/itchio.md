@@ -1,6 +1,6 @@
 # Marlo's Lucky Catch sur itch.io
 
-Même page que Tatou (`jeux/tatou/promo/itchio.md`, mêmes réglages aux points 4 à 10 et 14 à 19) ; seules les valeurs ci-dessous changent. **Pas encore prêt** : couverture 630 x 500 et 4 captures à faire après P8 (planches 3, 5 à 9).
+Même page que Tatou (`jeux/tatou/promo/itchio.md`, mêmes réglages aux points 4 à 10 et 14 à 19) ; seules les valeurs ci-dessous changent. Images prêtes (11 déc.) : `jeux/marlo/promo/images/itchio/` (couverture 630 x 500 par `node jeux/marlo/promo/couverture.ts`, 5 captures 1688 x 780 de la vraie partie). Écoute humaine des sons (2 min) à faire avant la sortie.
 
 1. **Title** : `Marlo's Lucky Catch`
 2. **Project URL** : `marlos-lucky-catch`

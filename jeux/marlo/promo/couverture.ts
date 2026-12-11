@@ -1,6 +1,7 @@
 // Les miniatures de Marlo pour les portails, composées avec les images du jeu (même style que l'écran) :
 //   node jeux/marlo/promo/couverture.ts
 // Rend jeux/marlo/promo/images/miniature-16x9.jpg (1280 x 720) et miniature-carree.jpg (800 x 800).
+// Et itchio/itchio-couverture-630x500.png.
 // Seul texte : le titre, en Fredoka, sur le ruban jaune des fenêtres du jeu.
 // Playwright est déjà installé dans les sessions Claude Code (sinon : PLAYWRIGHT=<chemin de index.mjs>).
 import { execSync } from "node:child_process";
@@ -52,7 +53,7 @@ for (const [nom, l, h, echelle] of [["miniature-16x9", 1280, 720, 1], ["miniatur
   await p.setContent(page(l, h));
   if (echelle !== 1) await p.evaluate((z: number) => { (document.body.style as any).zoom = String(z); }, echelle);
   await p.evaluate(() => document.fonts.ready);
-  await (nom.startsWith("itchio") ? p.screenshot({ path: join(sortie, `${nom}.png`) }) : p.screenshot({ path: join(sortie, `${nom}.jpg`), type: "jpeg", quality: 90 }));
+  await (nom.startsWith("itchio") ? p.screenshot({ path: join(sortie, "itchio", `${nom}.png`) }) : p.screenshot({ path: join(sortie, `${nom}.jpg`), type: "jpeg", quality: 90 }));
   await p.close();
 }
 await navigateur.close();
