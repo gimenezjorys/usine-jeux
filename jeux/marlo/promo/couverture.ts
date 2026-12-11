@@ -20,7 +20,7 @@ const titre = (en as { titre?: string }).titre ?? "Marlo's Lucky Catch";
 
 // Une scène : le fond de l'Étang, Marlo et son poisson doré, trois prises rares avec leur halo, l'arc-en-ciel, le titre.
 function page(l: number, h: number): string {
-  const carre = l === h;
+  const carre = l / h < 1.5; // carrée ou presque (couverture itch.io 630 x 500 : page 800 x 635 réduite)
   const poisson = (nom: string, halo: string, x: number, y: number, t: number, r: number): string => `
     <div class="p" style="left:${x}px;top:${y}px;width:${t}px;height:${t}px;transform:rotate(${r}deg)">
       <img src="${img(halo)}" style="width:100%;height:100%"><img class="f" src="${img(nom)}"></div>`;
@@ -47,11 +47,12 @@ function page(l: number, h: number): string {
 }
 
 const navigateur = await chromium.launch();
-for (const [nom, l, h] of [["miniature-16x9", 1280, 720], ["miniature-carree", 800, 800]] as const) {
-  const p = await navigateur.newPage({ viewport: { width: l, height: h } });
+for (const [nom, l, h, echelle] of [["miniature-16x9", 1280, 720, 1], ["miniature-carree", 800, 800, 1], ["itchio-couverture-630x500", 800, 635, 630 / 800]] as const) {
+  const p = await navigateur.newPage({ viewport: { width: Math.round(l * echelle), height: Math.round(h * echelle) } });
   await p.setContent(page(l, h));
+  if (echelle !== 1) await p.evaluate((z: number) => { (document.body.style as any).zoom = String(z); }, echelle);
   await p.evaluate(() => document.fonts.ready);
-  await p.screenshot({ path: join(sortie, `${nom}.jpg`), type: "jpeg", quality: 90 });
+  await (nom.startsWith("itchio") ? p.screenshot({ path: join(sortie, `${nom}.png`) }) : p.screenshot({ path: join(sortie, `${nom}.jpg`), type: "jpeg", quality: 90 }));
   await p.close();
 }
 await navigateur.close();

@@ -1,0 +1,38 @@
+import { createRequire } from "node:module"; const require = createRequire(import.meta.url);
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { extname, join } from "node:path";
+import { build } from "vite";
+const depot = "/home/claude/usine-jeux";
+const { jouer } = await import(depot + "/jeux/marlo/coeur/tests/joueur.ts");
+const { equilibrage } = await import(depot + "/jeux/marlo/coeur/tests/outils.ts");
+const { sauvegarderPartie } = await import(depot + "/jeux/marlo/coeur/index.ts");
+const { chromium } = await import(join(require("node:child_process").execSync("npm root -g").toString().trim(),"playwright","index.mjs"));
+process.env.JEU = "marlo";
+await build({ configFile: join(depot, "vite.config.ts"), mode: "itch", logLevel: "warn" });
+const site = join(depot, "dist/marlo/itch");
+const T: Record<string,string> = {".html":"text/html",".js":"text/javascript",".woff2":"font/woff2",".css":"text/css",".webp":"image/webp",".png":"image/png",".mp3":"audio/mpeg",".ogg":"audio/ogg",".json":"application/json"};
+const srv = createServer((req,res)=>{ let c=join(site,decodeURIComponent((req.url??"/").split("?")[0]!)); if(existsSync(c)&&statSync(c).isDirectory()) c=join(c,"index.html"); if(!c.startsWith(site)||!existsSync(c)){res.writeHead(404);res.end();return;} res.writeHead(200,{"content-type":T[extname(c)]??"application/octet-stream"}); res.end(readFileSync(c)); });
+await new Promise<void>(r=>srv.listen(0,"127.0.0.1",()=>r()));
+const url=`http://127.0.0.1:${(srv.address() as any).port}/`;
+const nav=await chromium.launch();
+const eq=equilibrage();
+const sortie=process.argv[2]!;
+const etapes=[[90,1],[300,2],[700,3],[1500,4],[3000,5]] as const;
+for (const [i,[sec,g]] of etapes.entries()) {
+  const b=jouer(eq,sec,g); b.partie.premiere.active=false;
+  const s=sauvegarderPartie(b.partie, Date.now()/1000);
+  console.log(i+1, sec, b.partie.eau, b.partie.eaux.join(","), b.partie.pieces|0);
+  const ctx=await nav.newContext({viewport:{width:844,height:390},deviceScaleFactor:2,hasTouch:true,isMobile:true,locale:"en-US"});
+  const page=await ctx.newPage();
+  page.on("pageerror",e=>console.log("ERR",e.message));
+  await page.addInitScript(([k,v])=>{ if(sessionStorage.getItem("p")) return; localStorage.setItem(k,v); localStorage.setItem("usine.marlo.premieres","9"); sessionStorage.setItem("p","1"); },["usine.marlo",JSON.stringify({version:3,donnees:s})] as any);
+  await page.goto(url); await page.waitForTimeout(2500);
+  await page.touchscreen.tap(422,281); await page.waitForTimeout(700);
+  const acts=[[430,200,0],[430,200,0],[810,132,0],[810,184,0],[810,236,0]] as const;
+  const [x,y]=acts[i]!; await page.touchscreen.tap(x,y);
+  await page.waitForTimeout(i<2? 1500+i*2500 : 1200);
+  await page.screenshot({path:join(sortie,`capture-${i+1}.png`)});
+  await ctx.close();
+}
+await nav.close(); srv.close();
