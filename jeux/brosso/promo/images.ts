@@ -145,11 +145,12 @@ const fond = join(dossierVideo, "fond-couverture.png");
   }
 }
 
-// ---- Les couvertures : la nuit de pleine lune remplit le cadre ; le titre, seul texte, en haut ----
+// ---- Les couvertures : la planche 9 remplit le cadre ; le titre, seul texte, en haut ----
 const fredoka = readFileSync(join(depot, "jeux/brosso/web/public/polices/fredoka-600.woff2")).toString("base64");
-const image = readFileSync(fond).toString("base64");
+// Fond : la planche 9 (couverture reçue, 1024 x 576), recadrée au centre selon le format.
+const image = readFileSync(join(sortie, "recues/9-couverture.png")).toString("base64");
 function couverture(L: number, H: number, titre: string[], taille: number): string {
-  const [LI, HI] = [1920, 1080];
+  const [LI, HI] = [1024, 576];
   const k = Math.max(L / LI, H / HI);
   const [w, h] = [LI * k, HI * k];
   const x = (L - w) / 2;
