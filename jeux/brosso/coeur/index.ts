@@ -7,7 +7,7 @@ export type { ReglageVague, SorteVague, Arrivee } from "./vagues.ts";
 export { momentDeJeu } from "./cycle.ts";
 export type { ReglageJourDeJeu, MomentDeJeu } from "./cycle.ts";
 // N3 : la partie, la ferme, la nuit, les lanternes.
-export { VERSION_BROSSO, creerPartie, avancerTemps, sauvegarderPartie, chargerPartie, avancerHorsLigne, jourDe } from "./partie.ts";
+export { VERSION_BROSSO, creerPartie, avancerTemps, sauvegarderPartie, chargerPartie, avancerHorsLigne, avancerClassementBrosso, jourDe } from "./partie.ts";
 export type { Partie, Raison, Resultat, SauvegardeBrosso, SauvegardeBrossoBrute, Chargement, Plant, Champ, LigneDePanier, LanternePosee, Phase } from "./partie.ts";
 export {
   cueillir, vendrePanier, valeurPanier, prixFruit, capacitePanier, remplissagePanier, panierPlein, gainParSeconde, pousseDe,

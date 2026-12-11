@@ -1,5 +1,5 @@
 // La forme de jeux/brosso/equilibrage.json : tous les chiffres de la fiche. L'affichage lit le JSON et passe l'objet.
-import type { ReglageCoffre, ReglageRenaissance } from "../../../commun/coeur/index.ts";
+import type { ReglageCoffre, ReglageClassement, ReglageRenaissance } from "../../../commun/coeur/index.ts";
 import type { ReglageVague, SorteVague } from "./vagues.ts";
 import type { ReglageJourDeJeu } from "./cycle.ts";
 
@@ -80,6 +80,7 @@ export interface EquilibrageBrosso {
     venteDouble: { attenteSecondes: number };
     fermeDouble: { minimum: number };
   };
+  classement: ReglageClassement; // les rivaux IA de la ligue (commun/coeur/classement.ts)
   renaissance: ReglageRenaissance;
 }
 
