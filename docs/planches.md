@@ -14,9 +14,9 @@ Qui fait quoi : tableau en tête de `jeux/brosso/promo/images-chatgpt.md`.
 | 2-ferme-jour | dans le jeu | 10 déc. (#173) | 10 déc. (N8) | fond du Verger le jour : grange à gauche, étal, chemin en bas, forêt à droite ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
 | 1-brosso | dans le jeu | 10 déc. (#173) | 10 déc. (N8) | 8 poses de Brosso (4 x 2) ; même Brosso que la couverture ; ElevenLabs, aperçu 1024x576 |
 | 9-couverture | reçue | 9 déc. (#160) | — | Brosso lève sa lanterne, Grignotes changées en lucioles, Roi Grignote, grange, pleine lune ; coin haut droit calme pour le titre ; ElevenLabs (gpt-image-2), aperçu 1024x576 |
-| 8-roi | dans le jeu | 9 déc. (#159) | 10 déc. (N8) | Roi Grignote, pleine lune, nuée de lucioles ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
+| 8-roi | dans le jeu | 9 déc. (#159) | 10 déc. (N8) | Roi Grignote, pleine lune, nuée de lucioles ; nuée placée la nuit (classement, mission du 11 déc.) ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
 | 4-champs | dans le jeu | 9 déc. (#159) | 10 déc. (N8) | 4 fonds de jour (maïs, citrouilles, vigne, colline aux étoiles) en 2x2, chacun ~490 px de large : à agrandir ; ElevenLabs, sans la planche 2 en référence ; N8 : coupée en 4 fonds |
-| 7-lanternes | dans le jeu | 8 déc. (#144) | 10 déc. (N8) | 5 lumières, panier, arrosoir, épouvantail, coffre, carnet ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
+| 7-lanternes | dans le jeu | 8 déc. (#144) | 10 déc. (N8) | 5 lumières, panier, arrosoir, épouvantail, coffre, carnet ; coffre et carnet aussi en pastille sur leurs boutons (11 déc.) ; ElevenLabs (gpt-image-2, texte seul), aperçu 1024x576 |
 | 6-grignotes | dans le jeu | 8 déc. (#144) | 10 déc. (N8) | 7 Grignotes, luciole, fruit d'or ; ElevenLabs, aperçu 1024x576 ; faite sans la planche 1 en référence |
 | 5-plants-fruits | dans le jeu | 8 déc. (#144) | 10 déc. (N8) | 5 plants, 5 fruits ; ElevenLabs, aperçu 1024x576 |
 

@@ -338,6 +338,7 @@
    "minimum": 50
   }
  },
+ "classement": {"forces": [1.15, 1.08, 1, 0.94, 0.87, 0.78, 0.68, 0.55, 0.4], "noms": 40, "dureeSaisonSecondes": 1200, "avanceDepartSecondes": 25, "rythmeMin": 1, "fenetreRythmeSecondes": 60, "fenetreBaisseSecondes": 600, "humeurSecondes": 20, "humeurEcart": 0.25, "plafondAvance": 1.5, "freinAvance": 0.4, "plancherRetard": 0.5, "elanRetard": 1.6, "bonusParLigue": 0.06, "ligues": 7, "montee": 3, "descente": 2, "sprint": {"apresPremierSecondes": 50, "dureeSecondes": 15, "avance": 0.05, "parSaison": 2}, "riposte": {"facteur": 2, "dureeSecondes": 60, "gratuitesParSaison": 1}, "recompenseSecondes": [300, 220, 170, 130, 100, 80, 60, 45, 35, 25], "gemmes": [3, 2, 1], "alerteSecondes": 45, "procheSecondes": 60, "procheEcart": 0.1, "finProcheSecondes": 60, "absenceMaxSecondes": 7200},
  "renaissance": {
   "gemmesBase": 10,
   "piecesPalier": 10000,

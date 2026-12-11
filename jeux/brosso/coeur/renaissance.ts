@@ -1,6 +1,6 @@
 // La renaissance de Brosso (règle de l'usine) : la Colline aux étoiles ouverte et le Roi Grignote chassé après,
 // Brosso peut recommencer plus fort. Gardés : gemmes et boosts, carnet, défis et coffre du jour, attentes des pubs.
-// Le reste repart à zéro (pièces, lucioles, plants, champs, lanternes, améliorations, numéro de la nuit).
+// La ligue du classement est gardée aussi. Le reste repart à zéro (pièces, lucioles, plants, champs, lanternes, améliorations, numéro de la nuit).
 import { effetBoost, gemmesARecevoir, renaitre, plancher, peutAcheterBoost, acheterBoost as acheterBoostCommun, coutBoost } from "../../../commun/coeur/index.ts";
 import type { EquilibrageBrosso } from "./equilibrage.ts";
 import type { Partie, Resultat } from "./partie.ts";
@@ -26,6 +26,7 @@ export function renaitreBrosso(partie: Partie, eq: EquilibrageBrosso): Partie | 
   renaitre(partie.renaissance, eq.renaissance, partie.pieces);
   const neuve = creerPartie(eq, (partie.hasard.etat + PAS_DE_GRAINE) % 4294967296, partie.heure);
   neuve.renaissance = partie.renaissance;
+  neuve.classement = partie.classement;
   neuve.carnet = partie.carnet;
   neuve.coffre = partie.coffre;
   neuve.defis = partie.defis;

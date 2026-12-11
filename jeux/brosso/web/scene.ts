@@ -12,6 +12,8 @@ import type { Bulles } from "../../../commun/web/bulles.ts";
 import { creerBarreCompteurs } from "../../../commun/web/compteurs.ts";
 import type { BarreCompteurs } from "../../../commun/web/compteurs.ts";
 import { contexte } from "../../../commun/web/lancer.ts";
+import { creerClassementWeb } from "../../../commun/web/classement.ts";
+import type { ClassementWeb } from "../../../commun/web/classement.ts";
 import { creerFenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { FenetreRenaissance } from "../../../commun/web/renaissance.ts";
 import type { Contexte } from "../../../commun/web/lancer.ts";
@@ -20,7 +22,7 @@ import { reveillerAuToucher } from "../../../commun/web/son.ts";
 import { creerSauvegarde } from "../../../commun/web/sauvegarde.ts";
 import type { Sauvegarde } from "../../../commun/web/sauvegarde.ts";
 import {
-  VERSION_BROSSO, creerPartie, avancerTemps, sauvegarderPartie, chargerPartie, cueillir, vendrePanier, capacitePanier,
+  VERSION_BROSSO, creerPartie, avancerTemps, avancerClassementBrosso, sauvegarderPartie, chargerPartie, cueillir, vendrePanier, capacitePanier,
   remplissagePanier, changerChamp, momentDuCycle, appelerNuit, toucherNuit, grignotesVisibles, lumieresVisibles, emplacements,
   deplacerLanterne, coffreDisponible, champDe, lireEvenements, fruitDuJour, prochainChamp, prixChamp, peutRenaitre, renaitreBrosso,
   carnetDe, defisDuJour, etatCoffreDore,
@@ -83,6 +85,7 @@ export class SceneBrosso extends Phaser.Scene {
   private fenetres!: Fenetres;
   private pubs!: Pubs;
   private sons!: Sons;
+  private classement!: ClassementWeb; // la ligue des rivaux IA : bandeau, alertes, fenêtre (commun/web/classement.ts)
   private renaissance!: FenetreRenaissance;
   private boutonRenaissance!: Bouton;
   private points!: { carnet: Phaser.GameObjects.Arc; defis: Phaser.GameObjects.Arc };
@@ -99,6 +102,7 @@ export class SceneBrosso extends Phaser.Scene {
   private fonds!: Fonds;
   private poses!: PosesBrosso;
   private luneImg?: Phaser.GameObjects.Image;
+  private nuee?: Phaser.GameObjects.Image; // la nuée de lucioles qui flotte au-dessus du chemin la nuit
   private force = 0; // la force de la nuit (0 le jour, 1 en pleine nuit), pour les lumières
   private places: Phaser.GameObjects.Arc[] = [];
   private grignotes = new Map<number, Phaser.GameObjects.Container>();
@@ -135,7 +139,7 @@ export class SceneBrosso extends Phaser.Scene {
     if (tourner) tourner.textContent = t("messages.tourner");
     this.sauvegarde = creerSauvegarde<SauvegardeBrosso>(this.ctx.portail, { cle: CLE, version: VERSION_BROSSO, migrer: (a) => a as SauvegardeBrosso });
     const charge = chargerPartie(eq, this.sauvegarde.charger() as SauvegardeBrossoBrute | undefined, maintenant())
-      ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0 };
+      ?? { partie: creerPartie(eq, Math.floor(Math.random() * 1e9), maintenant()), gainHorsLigne: 0, absence: 0, classement: [] };
     this.p = charge.partie;
     this.musiqueCoupee = this.ctx.portail.lire(CLE_MUSIQUE) === "coupee";
     reveillerAuToucher(this.game);
@@ -150,6 +154,7 @@ export class SceneBrosso extends Phaser.Scene {
     this.fonds = new Fonds(this, L, H);
     if (!this.fonds.actif) dessinerDecor(this.add.graphics().setDepth(1), L, H);
     if (aImage(this, "lune")) this.luneImg = this.add.image(L * I_.lune.x, I_.lune.y, "lune").setDepth(5.5).setAlpha(0);
+    if (aImage(this, "nuee")) this.nuee = this.add.image(L * 0.3, 190, "nuee").setDepth(5.6).setAlpha(0);
     this.chemin = this.add.graphics().setDepth(2).setAlpha(0);
     this.creerPlants();
     const b = this.add.graphics();
@@ -183,6 +188,12 @@ export class SceneBrosso extends Phaser.Scene {
       peutRenaitre: () => peutRenaitre(this.p), renaitre: () => this.renaitre(), quandAchat: () => this.enregistrer(),
       quandChange: () => this.quandFenetre(), fenetre: { profondeur: 60 },
     });
+    this.classement = creerClassementWeb(this, {
+      textes: this.ctx.textes, portail: this.ctx.portail, reglage: eq.classement, etat: () => this.p.classement,
+      x: 14, y: 70, profondeur: 31, enregistrer: () => this.enregistrer(), fenetre: { profondeur: 60 },
+      son: (genre) => { if (genre === "depasse" || genre === "absence") this.sons.erreur(); else this.sons.acheter(); },
+      quandChange: () => this.quandFenetre(),
+    });
     this.bulles = creerBulles(this, this.ctx.portail, {
       cle: `${CLE}.tutoriel`, phrases: [0, 1, 2, 3, 4, 5].map((i) => t(`tutoriel.${i}`)), y: I.bulles,
     });
@@ -199,6 +210,7 @@ export class SceneBrosso extends Phaser.Scene {
       this.fenetres.retour = charge.gainHorsLigne;
       this.fenetres.ouvrir("retour");
     } else if (coffreDisponible(this.p) && this.p.tempsJeu > 0) this.fenetres.ouvrir("coffre");
+    this.classement.annoncer(charge.classement);
     this.majPartie();
   }
 
@@ -210,7 +222,7 @@ export class SceneBrosso extends Phaser.Scene {
 
   // La fenêtre ouverte (le temps du jeu s'arrête tant qu'il y en a une).
   private ouverte(): string | undefined {
-    return this.fenetres.ouverte() ?? (this.renaissance?.ouverte() ? "renaissance" : undefined);
+    return this.fenetres.ouverte() ?? (this.renaissance?.ouverte() ? "renaissance" : undefined) ?? (this.classement?.ouverte() ? "classement" : undefined);
   }
 
   // Une fenêtre s'ouvre ou se ferme : portail, écran, et la pub de pause quand tout est refermé (après le bilan).
@@ -225,7 +237,11 @@ export class SceneBrosso extends Phaser.Scene {
     const pas = Math.min(this.game.loop.rawDelta, I.pasMaxMs) / 1000;
     const ecoule = avancer(this.ctx.horloge, pas);
     // Le temps du jeu s'arrête tant qu'une fenêtre est ouverte (poser une lanterne sans stress).
-    if (this.ouverte() === undefined && ecoule > 0) avancerTemps(this.p, eq, ecoule, maintenant());
+    if (this.ouverte() === undefined && ecoule > 0) {
+      avancerTemps(this.p, eq, ecoule, maintenant());
+      this.classement.annoncer(avancerClassementBrosso(this.p, eq, ecoule, true));
+    }
+    this.classement.actualiser();
     for (const e of lireEvenements(this.p)) this.lire(e);
     this.majCiel();
     this.majGrignotes();
@@ -392,6 +408,11 @@ export class SceneBrosso extends Phaser.Scene {
       if (!m.pleineLune) this.lune.fillStyle(0x1c1a46).fillCircle(L * 0.55 + 18, 110, 36);
     }
     this.lune.setAlpha(this.luneImg ? 0 : voile * 2);
+    if (this.nuee) {
+      const t = this.time.now / 1000;
+      this.nuee.setScale(150 / this.nuee.height).setPosition(L * 0.3 + Math.sin(t * 0.5) * 40, 190 + Math.sin(t * 0.9) * 10)
+        .setAlpha(Math.min(1, voile * 2) * (0.7 + 0.3 * Math.sin(t * 2.1)));
+    }
     this.voile.setAlpha(this.fonds.actif ? voile * 0.2 : voile);
     this.chemin.setAlpha(m.phase === "jour" ? 0 : Math.min(1, voile * 2 + 0.3));
   }
@@ -482,6 +503,13 @@ export class SceneBrosso extends Phaser.Scene {
     };
     const point = (b: Bouton): Phaser.GameObjects.Arc =>
       this.add.circle(b.conteneur.x + I.colonne.largeur / 2 - 8, b.conteneur.y - I.colonne.hauteur / 2 + 6, 13, 0xff3b3b).setStrokeStyle(3, 0xffffff).setDepth(34).setVisible(false);
+    // Les petits objets du carnet et du coffre : une pastille d'image au coin gauche de leur bouton.
+    for (const [nom, cle] of [["carnet", "objet-carnet"], ["coffre", "objet-coffre"]] as const) {
+      if (!aImage(this, cle)) continue;
+      const bouton = this.actions[nom].conteneur;
+      const img = this.add.image(-I.colonne.largeur / 2 + 6, -I.colonne.hauteur / 2 + 10, cle).setDepth(1);
+      bouton.add(img.setScale(44 / img.height));
+    }
     this.points = { carnet: point(this.actions.carnet), defis: point(this.actions.defis) };
     const R = I.renaissance;
     this.boutonRenaissance = creerBouton(this, { x: R.x, y: R.y, largeur: 230, hauteur: 84, couleur: hex(C.violet), texte: t("renaissance.bouton"), taille: 26, rappel: () => { this.renaissance.rafraichir(); this.renaissance.ouvrir(); } });
